@@ -17,7 +17,7 @@ address,name,site,kind
 0x000e1d70,UProceduralSound_Serialize,0x000e1d75,whole class
 0x000e3da0,USound_Serialize,0x000e3da5,whole class
 0x000e4e60,USoundGroup_Serialize,0x000e4e65,whole class
-0x000f91e0,Viewport_vt11,0x000f91e6,whole class
+0x000f91e0,UViewport_Serialize,0x000f91e6,whole class
 0x001118d0,AController_Spawned,0x001118d9,forced
 0x0012c360,AFluidSurfaceInfo_Spawned,0x0012c369,forced
 0x00131900,UPolys_Serialize,0x00131908,whole class

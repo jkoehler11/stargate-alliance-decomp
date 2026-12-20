@@ -1,5 +1,4 @@
 class,package,site_va,site_body,body_module,module_source,sites,verdict
-ActorChannel,Engine,0x0010bbe9,Engine_UnChan,Engine,assert,1,unanimous
 Animation,Engine,0x00221956,Engine_UnSkeletalMesh,Engine,assert,1,unanimous
 ArrayProperty,Core,0x0007d069,Core_UnProp,Core,assert,1,unanimous
 AudioSubsystem,Engine,0x000e5809,Engine_UnAudio,Engine,assert,1,unanimous
@@ -19,8 +18,6 @@ CQueueXMO,,,,,,0,no-site
 CUIPlugin,,,,,,0,no-site
 CVoiceMailPseudoFeature,,,,,,0,no-site
 CVoiceMailPseudoFeature_member_0x8,,,,,,0,no-site
-Channel,Engine,0x001083c6,Engine_UnChan,Engine,assert,1,unanimous
-ChannelDownload,Engine,0x0011f099,Engine_UnDownload,Engine,assert,1,unanimous
 ClassProperty,Core,0x0007cd65,Core_UnProp,Core,assert,1,unanimous
 Client,Engine,0x000fd969,Engine_UnCamMgr,Engine,assert,1,unanimous
 Const,Core,0x0003b1b5,Core_UnClass,Core,assert,1,unanimous
@@ -71,7 +68,6 @@ PackageCheckInfo,Engine,0x001873c5,Engine_UnPackageCheckInfo,Engine,assert,1,una
 PackageMap,Core,0x0003ed36,Core_UnCoreNet,Core,assert,1,unanimous
 PackageMapLevel,Engine,0x00183986,Engine_UnNetDrv,Engine,assert,1,unanimous
 PackageMapLevel_member_0x28,,,,,,0,no-site
-PackageMapLevel_member_0x2c,,,,,,0,no-site
 PendingLevel,Engine,0x001a51d9,Engine_UnPenLev,Engine,assert,1,unanimous
 PointerProperty,Core,0x0007c9a9,Core_UnProp,Core,assert,1,unanimous
 Primitive,Engine,0x001cb3d5,Engine_UnPrim,Engine,assert,1,unanimous

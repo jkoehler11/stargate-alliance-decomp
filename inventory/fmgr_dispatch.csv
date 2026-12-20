@@ -5,16 +5,16 @@ slot,target,name,size,answers,sites,at,functions
 0x0c,0x000341e0,UMeshInstance_MatchRefBone,6,"or     eax,0xffffffff ret    0x4",28,0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a,FConfigCacheIni_Find XboxAudio_XboxAudioSubsystem UObject_execGetPerObjectNames appCreateTempFilename
 0x10,0x00018bc0,FUN_00018bc0,5,"xor    eax,eax ret    0xc",19,0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f,no committed function Core_UnMisc Core_UnObj Core_UnObjBas
 0x14,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",7,0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343,Core_UExporter Engine_UExportCacheCommandlet FCacheFile_SaveData UStreamInterface_CreateStream
-0x18,0x000341f0,FUN_000341f0,8,"mov    eax,0x1 ret    0x1c",4,0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6,UDemoRecDriver_TickDispatch Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main
+0x18,0x000341f0,FUN_000341f0,8,"mov    eax,0x1 ret    0x1c",4,0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6,UDemoRecDriver_TickDispatch UDownload_DownloadDone UDecompressCommandlet_Main UCompressCommandlet_Main
 0x1c,0x00167f40,FUN_00167f40,5,"xor    eax,eax ret    0x14",8,0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf,Core_UnObj Core_UnObjBas AFileLog_FinishLog AFileLog_execOpenLog
 0x20,0x00034200,NullRenderDevice_member_0xb8_vt24,7,"xor    eax,eax xor    edx,edx ret    0x4",0,,
 0x24,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",0,,
-0x28,0x00018bb0,FUN_00018bb0,5,"xor    eax,eax ret    0x8",15,0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a,AFileLog_execOpenLog Engine_UnCamera Download_vt32 FUN_00138680
+0x28,0x00018bb0,FUN_00018bb0,5,"xor    eax,eax ret    0x8",15,0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a,AFileLog_execOpenLog Engine_UnCamera UDownload_ReceiveData FUN_00138680
 0x2c,0x00018bc0,FUN_00018bc0,5,"xor    eax,eax ret    0xc",2,0x001be975 0x002932a5,FUN_001be920 UStreamInterface_execRemoveDirectory
-0x30,0x00034570,FUN_00034570,22,"push   ecx mov    eax,DWORD PTR [esp+0x8] xor    ecx,ecx",28,0x0005a6ed 0x00068c23 0x00068fe4 0x0007f32d 0x0007f34b 0x000b1268,appFindPackageFile UObject_CacheDrivers USystem_Exec FUN_000b0f20
+0x30,0x00034570,FUN_00034570,22,"push   ecx mov    eax,DWORD PTR [esp+0x8] xor    ecx,ecx",28,0x0005a6ed 0x00068c23 0x00068fe4 0x0007f32d 0x0007f34b 0x000b1268,appFindPackageFile UObject_CacheDrivers USystem_Exec KCreateAssetDB
 0x34,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",4,0x0029304d 0x002930b6 0x002933de 0x00293401,UStreamInterface_execGetBaseDirectory UStreamInterface_execValidDirectory
 0x38,0x00034210,FUN_00034210,33,"push   ecx push   esi mov    esi,DWORD PTR [esp+0xc]",3,0x001be3a7 0x00293039 0x00293061,FUN_001be350 UStreamInterface_execGetBaseDirectory
-0x3c,0x00034240,FUN_00034240,531,"push   0xffffffff push   0x3f4bb9 mov    eax,fs:0x0",1,0x002931dd,UStreamInterface_execCreateDirectory
+0x3c,0x00034240,FFileManager_ExpandPath,531,"push   0xffffffff push   0x3f4bb9 mov    eax,fs:0x0",1,0x002931dd,UStreamInterface_execCreateDirectory
 0x40,0x00018bb0,FUN_00018bb0,5,"xor    eax,eax ret    0x8",0,,
 0x44,0x00018b60,,,jmp    0x7e800,0,,
 0x48,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",1,0x00294810,UStreamInterface_execGetDriveLetters

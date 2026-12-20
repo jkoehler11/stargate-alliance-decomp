@@ -5,7 +5,7 @@ address,name,size,encoding,terminal,target,slot,target_name,hops,target_kind,tar
 0x00065250,thunk_UObject_LoadLocalized,5,jmp-rel32,jmp-rel32,0x00064f00,,UObject_LoadLocalized,1,body,
 0x00076240,thunk_FUN_00075c30,5,jmp-rel32,jmp-rel32,0x00075c30,,FUN_00075c30,1,body,
 0x0007e4f0,thunk_FUN_00343fae,5,jmp-rel32,jmp-rel32,0x00343fae,,FUN_00343fae,2,chain-jump,`jmp dword ptr [0x004c6cc4]`
-0x000f1940,thunk_FUN_000ef1a0,5,jmp-rel32,jmp-rel32,0x000ef1a0,,FUN_000ef1a0,1,body,
+0x000f1940,thunk_FCacheFileManager_LoadCacheFiles,5,jmp-rel32,jmp-rel32,0x000ef1a0,,FCacheFileManager_LoadCacheFiles,1,body,
 0x000f6d10,thunk_FUN_0001b310,5,jmp-rel32,jmp-rel32,0x0001b310,,FUN_0001b310,1,body,
 0x00163d50,thunk_APawn_IsLocallyControlled,5,jmp-rel32,jmp-rel32,0x00195150,,APawn_IsLocallyControlled,1,body,
 0x00168440,thunk_UPrimitive_Serialize,5,jmp-rel32,jmp-rel32,0x001ca680,,UPrimitive_Serialize,1,body,
@@ -47,7 +47,7 @@ address,name,size,encoding,terminal,target,slot,target_name,hops,target_kind,tar
 0x00355bae,thunk__convolve,5,jmp-rel32,jmp-rel32,0x00355a5b,,_convolve,1,body,
 0x00355e65,thunk__x_corr,5,jmp-rel32,jmp-rel32,0x00355dc5,,_x_corr,1,body,
 0x0035b920,thunk__MidEstPitch,5,jmp-rel32,jmp-rel32,0x0035d8c0,,_MidEstPitch,1,body,
-0x003832a0,thunk_FUN_003830f0,5,jmp-rel32,jmp-rel32,0x003830f0,,FUN_003830f0,1,body,
+0x003832a0,thunk_MdtConvertVector,5,jmp-rel32,jmp-rel32,0x003830f0,,MdtConvertVector,1,body,
 0x003978d0,thunk_FUN_003d8db0,6,jmp-indirect,jmp-indirect,0x003d8db0,0x005ccae8,FUN_003d8db0,1,call-forward,"one `call` and no other work, then return"
 0x00398a50,thunk_FUN_00398b50,5,jmp-rel32,jmp-rel32,0x00398b50,,FUN_00398b50,1,adjustor,"reads `this` from the stack, replaces it, and tail-jumps"
 0x003dc5c0,thunk_FUN_003da760,5,jmp-rel32,jmp-rel32,0x003da760,,FUN_003da760,1,body,

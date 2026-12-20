@@ -267,7 +267,7 @@ def edit_rows(path, edit):
         fh.writelines(lines)
 
 
-def apply(rows, tails, args):
+def apply(rows, tails, args, evidence=evidence):
     """The map takes one repair per address. So a placeholder that a repair put there is renamed in that repair's own row, and a
     repair of a fragment gives way to the row that drops the fragment."""
     actions = {r["address"]: r["action"] for r in lv.read_csv(lm.BOUNDARIES)}

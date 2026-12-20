@@ -90,29 +90,29 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00516fd4,14,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d47f0, FUN_001d48b0); shared family - (0)"
 0x0051700c,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d5050); shared family - (0)
 0x00517044,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d50d0); shared family - (0)
-0x0051707c,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d6e00, FUN_001d8200); shared family - (0)"
+0x0051707c,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FCoronaRender_RenderCoronas, FUN_001d8200); shared family - (0)"
 0x005170a8,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d6b60); shared family - (0)
 0x005170f4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001da700); shared family - (0)
 0x00517134,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dae70); shared family - (0)
 0x005171b4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dbed0); shared family - (0)
-0x00517214,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001df140); shared family - (0)
-0x00517238,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001df140); shared family - (0)
+0x00517214,9,1,,,,plain-only,plain 1; stores by 1 bod (FProjectorRenderBatch_Render); shared family - (0)
+0x00517238,5,1,,,,plain-only,plain 1; stores by 1 bod (FProjectorRenderBatch_Render); shared family - (0)
 0x0051724c,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001de030, FUN_001df420); shared family - (0)"
 0x00517260,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001de090); shared family - (0)
 0x005172ec,5,0,,,,no-store,no store; stores by 0 bodies (-); shared family - (0)
-0x00517428,2,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001e2110); shared family - (0)
-0x00517430,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001dfde0, FUN_001e1140); shared family - (0)"
+0x00517428,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
+0x00517430,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspDrawList_Render, FUN_001dfde0); shared family - (0)"
 0x00517444,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dfe60); shared family - (0)
 0x00517468,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dff10); shared family - (0)
-0x0051748c,2,4,,,,plain-only,"plain 4; stores by 4 bodies (Core_UnObjBas, Core_UnTemplate, FUN_001e2110, FUN_001ee0e0); shared family - (0)"
-0x005174a0,2,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001e2110); shared family - (0)
+0x0051748c,2,4,,,,plain-only,"plain 4; stores by 4 bodies (Core_UnObjBas, Core_UnTemplate, FBspDrawList_AddNode, RenderBatchedStaticMesh); shared family - (0)"
+0x005174a0,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
 0x005174a8,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001e04e0, FUN_001e0840); shared family - (0)"
 0x00517588,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001e04e0, FUN_001e0840); shared family - (0)"
 0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_001eab90, FUN_001eacc0, FUN_00418e70); shared family - (0)"
-0x00517e88,5,2,,,,plain-only,"plain 2; stores by 2 bodies (Core_UnTemplate, FUN_001ed2e0); shared family - (0)"
+0x00517e88,5,2,,,,plain-only,"plain 2; stores by 2 bodies (Core_UnTemplate, DrawSortedSection); shared family - (0)"
 0x00517ff0,9,5,,,,plain-only,"plain 5; stores by 5 bodies (Engine_UnRenderUtil, FUN_001f1f10, FUN_001f42c0, FUN_001f4330); shared family - (0)"
 0x00518080,18,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FSolidColorTexture); shared family - (0)
-0x005180c8,15,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001f44b0, FUN_001f5f70); shared family - (0)"
+0x005180c8,15,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FAuxRenderTarget, dtor_FAuxRenderTarget); shared family - (0)"
 0x00518104,7,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FRawIndexBuffer); shared family - (0)
 0x00518120,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f5ee0); shared family - (0)
 0x00518160,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_001f7050, FUN_001f70c0, FUN_001f76b0); shared family - (0)"
@@ -228,6 +228,6 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x005404bc,14,2,,,,plain-only,"plain 2; stores by 2 bodies (??0COneToOneEncoder@@QAE@XZ, ??_GCOneToOneEncoder@@UAEPAXI@Z); shared family - (0)"
 0x005404f4,11,2,,,,plain-only,"plain 2; stores by 2 bodies (??0CDecoderXMO@@QAE@XZ, ??1CDecoderXMO@@UAE@XZ); shared family - (0)"
 0x00540520,11,2,,,,plain-only,"plain 2; stores by 2 bodies (??0COneToOneDecoder@@QAE@XZ, ??_GCOneToOneDecoder@@UAEPAXI@Z); shared family - (0)"
-0x00564da4,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00385690); shared family - (0)
-0x00564dbc,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_00385690, FUN_0038b1a0, FUN_0038b280); shared family - (0)"
+0x00564da4,6,1,,,,plain-only,plain 1; stores by 1 bod (MdtKeaAddConstraintForces); shared family - (0)
+0x00564dbc,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_0038b1a0, FUN_0038b280, MdtKeaAddConstraintForces); shared family - (0)"
 0x0057534c,2,3,,,,plain-only,"plain 3; stores by 3 bodies (??0exception@@QAE@ABV0@@Z, ??1exception@@UAE@XZ, FUN_003e6555); shared family - (0)"

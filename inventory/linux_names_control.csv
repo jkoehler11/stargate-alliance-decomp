@@ -1,0 +1,9 @@
+pairs,right,wrong
+"3204 alone, global",185,8
+"3204 alone, local",78,4
+"3204 alone, order",36,0
+"3236 alone, global",118,17
+"3236 alone, local",72,11
+"3236 alone, order",60,1
+both builds,802,5
+the builds disagree,0,20

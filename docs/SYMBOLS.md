@@ -492,7 +492,6 @@ return).
 |---|---:|---|
 | `0x0001b310` | 2 | body |
 | `0x00075c30` | 1 | body |
-| `0x000ef1a0` | 1 | body |
 | `0x0017a250` | 1 | body |
 | `0x001d4d10` | 1 | body |
 | `0x00278780` | 1 | body |
@@ -501,7 +500,6 @@ return).
 | `0x00343fae` | 2 | chain-jump: `jmp dword ptr [0x004c6cc4]` |
 | `0x00344480` | 1 | body |
 | `0x0034451b` | 1 | body |
-| `0x003830f0` | 1 | body |
 | `0x00398b50` | 1 | adjustor: reads `this` from the stack, replaces it, and tail-jumps |
 | `0x003d8db0` | 1 | call-forward: one `call` and no other work, then return |
 | `0x003da760` | 1 | body |
@@ -512,7 +510,7 @@ return).
 | `0x004a0416` | 1 | body |
 | `0x004a0e0a` | 1 | body |
 
-**21 distinct targets** behind the 23 unnamed thunk rows: body 17, chain-jump 1, vcall 1, adjustor 1, call-forward 1.
+**19 distinct targets** behind the 21 unnamed thunk rows: body 15, chain-jump 1, vcall 1, adjustor 1, call-forward 1.
 <!-- /generated:thunk-targets -->
 
 The five non-`body` shapes are **compiler furniture that never had a name in the source**: a chain hop

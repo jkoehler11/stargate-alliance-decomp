@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **61, in 45 bodies** |
+| … inside a named function | **75, in 57 bodies** |
 | … of those, an object-layer body | 13, in 8 bodies |
-| … of those, a statically linked library body | **48, in 37 bodies** |
+| … of those, a statically linked library body | **62, in 49 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
@@ -551,15 +551,15 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 <!-- generated:native-class-packages -->
 | the 68 native classes' package | classes | `<Class>_vt<slot>` rows |
 | --- | --- | --- |
-| `Engine` | 51 | 188 |
-| `Core` | 26 | 127 |
-| `IpDrv` | 5 | 16 |
+| `Engine` | 48 | 159 |
+| `Core` | 26 | 86 |
+| `IpDrv` | 5 | 11 |
 | `XboxAudio` | 2 | 9 |
 | `XboxDrv` | 2 | 24 |
 | `D3DDrv` | 1 | 1 |
-| **total** | **87** | **365** |
+| **total** | **84** | **290** |
 
-87 class(es) resolve, 0 conflict, 0 land in no attributed body, 28 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
+84 class(es) resolve, 0 conflict, 0 land in no attributed body, 27 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->
 
 ## Status

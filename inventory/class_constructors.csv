@@ -271,7 +271,7 @@ function_va,function_name,class,table_va,object_size,form,stack_args,returns_thi
 0x00075760,dtor_Commandlet,Commandlet,0x004de008,476,dtor,0,no,,0x0007577d,0x00066b60,class table installed before any call; the body does not return this
 0x00066cb0,ctor_Package,Package,0x004de088,56,ctor,0,yes,,0x00066cd6,0x00066cb0,class table installed after a call into the base constructor; the body returns this
 0x000755e0,dtor_Package,Package,0x004de088,56,dtor,0,no,,0x000755fd,0x00066cb0,class table installed before any call; the body does not return this
-0x0006d520,FUN_0006d520,Package,0x004de088,56,unclassified,0,no,0x000572b0,0x0006da4d,0x00066cb0,shape signatures disagree; left unclassified
+0x0006d520,UObject_StaticInit,Package,0x004de088,56,unclassified,0,no,0x000572b0,0x0006da4d,0x00066cb0,shape signatures disagree; left unclassified
 0x00067ea0,FUN_00067ea0,Enum,0x004de118,64,ctor,4,yes,0x00038d70,0x00067eaf,0x000758e0,class table installed after a call into the base constructor; the body returns this
 0x000758e0,ctor_Enum,Enum,0x004de118,64,ctor,0,yes,,0x000758e4,0x000758e0,class table installed after a call into the base constructor; the body returns this
 0x00075930,dtor_Enum,Enum,0x004de118,64,dtor,0,no,,0x0007594d,0x000758e0,class table installed before any call; the body does not return this

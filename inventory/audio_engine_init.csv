@@ -14,7 +14,7 @@ dispatch,0x001213c4,+0x7c -> 0x0002fd70 XboxAudio_CreateDevice,slot 31 of the ob
 dispatch,0x001213ee,+0xc -> 0x00032090 deleting_dtor_XBoxAudioSubsystem,slot 3 of the object built into +0x34; XboxAudioSubsystem's own table installs that
 dispatch,0x00121484,+0x80,slot 32 of the object built into +0x3c
 clear,0x001213f1,+0x34,the field is zeroed on the failure path
-call,0x0012137d,FUN_000572b0,6 bytes
+call,0x0012137d,appCmdLine,6 bytes
 call,0x00121383,ParseParam,83 bytes
 call,0x00121399,UAudioSubsystem_StaticClass,38 bytes
 call,0x0012139f,Core_UnObj,379 bytes

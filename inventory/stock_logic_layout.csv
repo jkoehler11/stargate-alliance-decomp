@@ -1,24 +1,37 @@
 kind,class,game,stock,bodies,seen_in
 element size,,80,68,1,UCanvas_SetScreenLight
 element size,,100,88,1,UMeshAnimation_MoveSequenceByIndex
-element size,,160,112,12,USkeletalMeshInstance_IsAnimating USkeletalMeshInstance_FreezeAnimAt USkeletalMeshInstance_IsAnimTweening USkeletalMeshInstance_IsAnimLooping
+element size,,160,112,13,USkeletalMeshInstance_IsAnimating USkeletalMeshInstance_FreezeAnimAt USkeletalMeshInstance_IsAnimTweening USkeletalMeshInstance_IsAnimLooping
+member,DemoRecConnection,108,112,1,UDemoRecConnection_LowLevelSend
 member,Level,268,260,1,ULevel_CompactActors
 member,Linker,136,132,1,ULinker_Serialize
 member,Linker,140,136,1,ULinker_Serialize
 member,Linker,144,140,1,ULinker_Serialize
+member,Linker,168,164,1,ULinker_QuickMD5
+member,Linker,169,165,1,ULinker_QuickMD5
+member,Linker,170,166,1,ULinker_QuickMD5
 member,LinkerLoad,1104,1100,1,ULinkerLoad_DetachLazyLoader
 member,LinkerSave,256,248,1,ULinkerSave_Destroy
 member,NetConnection,108,112,2,UActorChannel_Init UVoiceChannel_Serialize
 member,NetConnection,192,188,1,UDownload_ReceiveFile
 member,NetConnection,216,212,4,UChannel_Init UActorChannel_Init UFileChannel_Init UVoiceChannel_Init
+member,NetConnection,20216,16092,1,UNetConnection_PurgeAcks
+member,NetConnection,20220,16096,1,UNetConnection_PurgeAcks
+member,NetConnection,20224,16100,1,UNetConnection_PurgeAcks
+member,NetConnection,20228,16104,1,UNetConnection_ReceivedNak
+member,NetConnection,20232,16108,1,UNetConnection_ReceivedNak
 member,NetConnection,20252,16128,1,UActorChannel_SetClosingFlag
 member,NetConnection,20276,16152,1,UDownload_Destroy
 member,SkeletalMeshInstance,460,444,1,USkeletalMeshInstance_GetRootRotation
 member,StaticMesh,276,248,1,UStaticMesh_PostEditChange
 member,StaticMesh,280,252,1,UStaticMesh_PostEditChange
-member,StaticMesh,288,260,1,UStaticMesh_Rename
+member,StaticMesh,288,260,2,UStaticMesh_Rename UStaticMesh_PointCheck
+member,StaticMesh,292,264,1,UStaticMesh_PointCheck
+member,StaticMesh,296,268,1,UStaticMesh_PointCheck
+member,TcpipConnection,20370,16246,1,UTcpipConnection_LowLevelGetRemoteAddress
+member,TcpipConnection,20372,16248,1,UTcpipConnection_LowLevelGetRemoteAddress
 slot,actor,118,109,2,AActor_GetTopPlayerController USubActionCameraEffect_Update
 slot,actor,119,110,2,APawn_GetVehicleBase AAIController_AcceptNearbyPath
-slot,controller,118,109,1,APlayerController_GetViewTarget
+slot,controller,118,109,2,APlayerController_GetViewTarget APawn_IsHumanControlled
 slot,guicontroller,38,35,1,UGUIController_execResetInput
 slot,guimulticomponent,62,55,1,UGUIMultiComponent_execInitializeControls

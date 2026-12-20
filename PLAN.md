@@ -26079,3 +26079,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   refused, 12 of them virtual methods with the call copied in.
 - **Control.** Nine stubs named earlier get the same names. 113 of the 122 new `Engine` names are also exports of UT2004 3236.
 - **Measured.** **12,549 of 17,553 (71.49%)** named.
+
+### Execution notes (2026-12-19, names from the Linux clients)
+
+- **Task.** Name Karma and what else the Windows DLLs do not export. About 1,170 functions between `0x00370000` and `0x003e4000` had no names.
+- **Found.** The Linux patches of UT2004 for builds 3204 and 3236 are on the Internet Archive. Their clients export about 12,000 functions each.
+- **The change.** `tools/linux-name-match.py` pairs functions across compilers by offsets, constants, strings, calls and source order
+  (`docs/LINUX_NAMES.md`). It names 1,064 functions, 581 of them in the physics library, qhull included.
+- **Control.** Known pairs were hidden, a quarter at a time. Where the two builds agree, 802 came back right and 5 wrong.
+- **Also found.** 618 functions that have only a source file label now have a real name in `inventory/linux_names.csv`. The module attribution reads
+  the labels, so it must change before the names can go into the map.
+- **Measured.** **13,484 of 17,553 (76.82%)** named.
