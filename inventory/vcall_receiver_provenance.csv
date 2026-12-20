@@ -46,7 +46,7 @@ site_va,slot,function,function_va,origin,origin_va,producer,global,interface,vta
 0x0005979b,20,FUN_00059650+0x14b,0x00059650,stack,0x00059768,,,untyped-stack,,,,,,,,
 0x000598ed,20,FUN_000597f0,0x000597f0,call-result,0x000598c1,call   DWORD PTR [eax+0x4],,call-result-unnamed,,,,,,,,
 0x001d6f3c,20,FCoronaRender_RenderCoronas,0x001d6e00,stack,0x001d6f18,,,untyped-stack,,,,,,,,
-0x001da536,20,FUN_001d9fa0,0x001d9fa0,frame,,,,untyped-frame,,,,,,,,
+0x001da536,20,FLevelSceneNode_Render,0x001d9fa0,frame,,,,untyped-frame,,,,,,,,
 0x001f1f93,20,FUN_001f1f50,0x001f1f50,field,0x001f1f72,,,untyped-field,,,,,,,,
 0x001f473a,20,FCanvasUtil_Flush,0x001f4700,field,0x001f471c,,,untyped-field,,,,,,,,
 0x002c48c5,20,FTcpLink_Listen+0x1d5,0x002c46f0,stack,0x002c488d,,,untyped-stack,,,,,,,,

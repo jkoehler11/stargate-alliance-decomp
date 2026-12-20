@@ -25,7 +25,7 @@ ControlChannel,Engine,0x00108c06,UControlChannel_GetPrivateStaticClass,Engine,as
 ConvexVolume,Engine,0x0011ac38,UConvexVolume_GetPrivateStaticClass,Engine,assert,1,unanimous
 D3DRenderDevice,D3DDrv,0x002b3cf9,D3DDrv_D3DRenderDevice,D3DDrv,assert,1,unanimous
 DelegateProperty,Core,0x0007ca69,UDelegateProperty_GetPrivateStaticClass,Core,assert,1,unanimous
-DemoPlayPendingLevel,Engine,0x0011be49,Engine_UnDemoPenLev,Engine,assert,1,unanimous
+DemoPlayPendingLevel,Engine,0x0011be49,UDemoPlayPendingLevel_GetPrivateStaticClass,Engine,assert,1,unanimous
 DemoPlayPendingLevel_member_0x28,,,,,,0,no-site
 DemoRecConnection,Engine,0x0011d599,UDemoRecConnection_GetPrivateStaticClass,Engine,assert,1,unanimous
 DemoRecDriver,Engine,0x0011d659,UDemoRecDriver_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -72,7 +72,6 @@ PendingLevel,Engine,0x001a51d9,UPendingLevel_GetPrivateStaticClass,Engine,assert
 PointerProperty,Core,0x0007c9a9,UPointerProperty_GetPrivateStaticClass,Core,assert,1,unanimous
 Primitive,Engine,0x001cb3d5,UPrimitive_GetPrivateStaticClass,Engine,assert,1,unanimous
 ProjectorPrimitive,Engine,0x001ce185,UProjectorPrimitive_GetPrivateStaticClass,Engine,assert,1,unanimous
-Property,Core,0x000778d9,UProperty_GetPrivateStaticClass,Core,assert,1,unanimous
 RenderResource,Engine,0x001eafb6,URenderResource_GetPrivateStaticClass,Engine,assert,1,unanimous
 SkeletalMesh,Engine,0x0022d9a9,USkeletalMesh_GetPrivateStaticClass,Engine,assert,1,unanimous
 SkeletalMeshInstance,Engine,0x0022da69,USkeletalMeshInstance_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -100,7 +99,7 @@ VertexStreamCOLOR,Engine,0x001ebf55,UVertexStreamCOLOR_GetPrivateStaticClass,Eng
 VertexStreamPosNormTex,Engine,0x001ec0b5,UVertexStreamPosNormTex_GetPrivateStaticClass,Engine,assert,1,unanimous
 VertexStreamUV,Engine,0x001ec005,UVertexStreamUV_GetPrivateStaticClass,Engine,assert,1,unanimous
 VertexStreamVECTOR,Engine,0x001ebea5,UVertexStreamVECTOR_GetPrivateStaticClass,Engine,assert,1,unanimous
-Viewport,Engine,0x000f92c9,Engine_UnCamera,Engine,assert,1,unanimous
+Viewport,Engine,0x000f92c9,UViewport_GetPrivateStaticClass,Engine,assert,1,unanimous
 VoiceChannel,Engine,0x00109876,UVoiceChannel_GetPrivateStaticClass,Engine,assert,1,unanimous
 XBoxAudioSubsystem,XboxAudio,0x000313f9,XboxAudio_XboxAudioSubsystem,XboxAudio,assert,1,unanimous
 XHVVoiceSubsystem,XboxAudio,0x00033d95,XboxAudio_XHVVoiceSubsystem,XboxAudio,assert,1,unanimous

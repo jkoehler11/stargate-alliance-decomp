@@ -1,8 +1,8 @@
 module,functions,named_from_asserts,bytes,mean_size
-(other named),6828,6828,1412152,206.8
-(unnamed),4089,0,916001,224.0
-Engine,3890,3890,1109106,285.1
-Core,1141,1141,467191,409.5
+(other named),6870,6870,1431131,208.3
+(unnamed),4040,0,895330,221.6
+Engine,3895,3895,1110610,285.1
+Core,1143,1143,467379,408.9
 Gui,488,488,94526,193.7
 (dispatch: declared),273,273,84397,309.1
 stargategame,225,225,42127,187.2

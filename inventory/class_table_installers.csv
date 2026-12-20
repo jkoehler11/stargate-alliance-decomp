@@ -87,14 +87,14 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x005124a4,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00186c60, ctor_FCollisionOctree); shared family - (0)"
 0x005139f4,8,3,FUN_001a57f0|ctor_NetPendingLevel|dtor_NetPendingLevel,at-least-NetPendingLevel,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_001a57f0, ctor_NetPendingLevel, dtor_NetPendingLevel); shared family - (0)"
 0x00516fa8,10,5,,,,plain-only,"plain 5; stores by 5 bodies (FUN_001d3f70, FUN_001d4070, FUN_001d4cf0, FUN_001d4d10); shared family - (0)"
-0x00516fd4,14,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d47f0, FUN_001d48b0); shared family - (0)"
+0x00516fd4,14,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d48b0, ctor_FLevelSceneNode); shared family - (0)"
 0x0051700c,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d5050); shared family - (0)
 0x00517044,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d50d0); shared family - (0)
 0x0051707c,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FCoronaRender_RenderCoronas, FUN_001d8200); shared family - (0)"
 0x005170a8,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d6b60); shared family - (0)
-0x005170f4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001da700); shared family - (0)
-0x00517134,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dae70); shared family - (0)
-0x005171b4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dbed0); shared family - (0)
+0x005170f4,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FCameraSceneNode); shared family - (0)
+0x00517134,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FPlayerSceneNode); shared family - (0)
+0x005171b4,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FActorSceneNode); shared family - (0)
 0x00517214,9,1,,,,plain-only,plain 1; stores by 1 bod (FProjectorRenderBatch_Render); shared family - (0)
 0x00517238,5,1,,,,plain-only,plain 1; stores by 1 bod (FProjectorRenderBatch_Render); shared family - (0)
 0x0051724c,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001de030, FUN_001df420); shared family - (0)"
@@ -106,16 +106,16 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00517468,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dff10); shared family - (0)
 0x0051748c,2,4,,,,plain-only,"plain 4; stores by 4 bodies (Core_UnObjBas, Core_UnTemplate, FBspDrawList_AddNode, RenderBatchedStaticMesh); shared family - (0)"
 0x005174a0,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
-0x005174a8,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001e04e0, FUN_001e0840); shared family - (0)"
-0x00517588,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001e04e0, FUN_001e0840); shared family - (0)"
-0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_001eab90, FUN_001eacc0, FUN_00418e70); shared family - (0)"
+0x005174a8,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspLightDrawList_Render, FUN_001e04e0); shared family - (0)"
+0x00517588,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspLightDrawList_Render, FUN_001e04e0); shared family - (0)"
+0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_001eab90, FUN_00418e70, UpdateVertexPools); shared family - (0)"
 0x00517e88,5,2,,,,plain-only,"plain 2; stores by 2 bodies (Core_UnTemplate, DrawSortedSection); shared family - (0)"
 0x00517ff0,9,5,,,,plain-only,"plain 5; stores by 5 bodies (Engine_UnRenderUtil, FUN_001f1f10, FUN_001f42c0, FUN_001f4330); shared family - (0)"
 0x00518080,18,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FSolidColorTexture); shared family - (0)
 0x005180c8,15,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FAuxRenderTarget, dtor_FAuxRenderTarget); shared family - (0)"
 0x00518104,7,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FRawIndexBuffer); shared family - (0)
 0x00518120,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f5ee0); shared family - (0)
-0x00518160,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_001f7050, FUN_001f70c0, FUN_001f76b0); shared family - (0)"
+0x00518160,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FTempLineBatcher_Render, FUN_001f7050, FUN_001f70c0); shared family - (0)"
 0x00518184,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001f7120, FUN_001f75c0); shared family - (0)"
 0x005181a8,9,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FRawColorStream); shared family - (0)
 0x005181d0,3,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002004c0); shared family - (0)

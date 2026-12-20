@@ -832,12 +832,12 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
 | at-least | 37 | 36 | 0 | 13 | 1 | 0 |
-| plain-only | 205 | 196 | 7 | 35 | 8 | 1 |
+| plain-only | 205 | 193 | 7 | 35 | 8 | 4 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 176 are called only from bodies with no class symbol, 7 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 173 are called only from bodies with no class symbol, 7 are called from a body inside a map gap and 9 have no `E8` caller at all.**
 
 **10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
@@ -1823,7 +1823,7 @@ it.
 | `stub` | 303 | 38 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 194 mapped over 171 distinct bodies, 294 U40 gap heads, 76 outside the map, 303 stubs and 38 purecalls; 89 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 194 mapped over 171 distinct bodies, 294 U40 gap heads, 76 outside the map, 303 stubs and 38 purecalls; 94 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -1836,7 +1836,7 @@ it.
 | `0x00034240` | FFileManager_ExpandPath | `0x004c85b0` `0x004c8db8` |
 | `0x0008a940` | FUN_0008a940 | `0x004e3520` `0x00517214` `0x00523340` |
 | `0x001d5510` | FUN_001d5510 | `0x00516fd4` `0x005170f4` |
-| `0x001d6040` | FUN_001d6040 | `0x00516fd4` `0x005170f4` |
+| `0x001d6040` | FLevelSceneNode_FilterActor | `0x00516fd4` `0x005170f4` |
 | `0x001d63a0` | FUN_001d63a0 | `0x00516fd4` `0x005170f4` |
 | `0x002c3db0` | FUN_002c3db0 | `0x0052cefc` `0x0052d3e8` `0x0052ef14` |
 | `0x002c4f10` | FUdpLink_BindPort | `0x0052cefc` `0x0052ef14` |
@@ -2487,7 +2487,7 @@ than inferred.
 
 **The 342 bodies are 500 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 480 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
 
-**The control is the map's own names: 439 of 445 agree, 6 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 6 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
+**The control is the map's own names: 423 of 429 agree, 6 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 6 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
 
 **The gap census's own slot names survive the walk: 1 of 3 name the declarer, 0 name someone else, and 2 have no declarer to agree with.** The first-hit table agrees with the declaration walk where the subtree's root is the table the reference landed in, which is the common case; the artifact is what makes the difference checkable rather than assumed.
 
@@ -3537,8 +3537,8 @@ are **not** named: the table states no name for them and a role read off an argu
 | `0x005ccae8` | `0x0008e045` | `KInitGameKarma` | `0x000ad880` | - | `FUN_003d8db0` |
 | `0x005ccaf0` | `0x0008e04f` | `KInitGameKarma` | `0x000ad890` | - | `FUN_003d8dc0` |
 | `0x005ccb1c` | `0x0008e063` | `KInitGameKarma` | `0x000ad920` | - | `FUN_003d9290` |
-| `0x005ccb20` | `0x0008e06d` | `KInitGameKarma` | `0x000ad950` | MePoolMallocDestroy | `FUN_003d9330` |
-| `0x005ccb24` | `0x0008e077` | `KInitGameKarma` | `0x000ad900` | MePoolMallocReset | `0x003d9260` |
+| `0x005ccb20` | `0x0008e06d` | `KInitGameKarma` | `0x000ad950` | KPoolMallocDestroy | `FUN_003d9330` |
+| `0x005ccb24` | `0x0008e077` | `KInitGameKarma` | `0x000ad900` | KPoolMallocReset | `0x003d9260` |
 | `0x005ccb28` | `0x0008e081` | `KInitGameKarma` | `0x000ad970` | FUN_000ad970 | `FUN_003d9370` |
 | `0x005ccb2c` | `0x0008e08b` | `KInitGameKarma` | `0x000ad9b0` | KPoolMallocPutStruct | `FUN_003d9390` |
 | `0x005ccb30` | `0x0008e095` | `KInitGameKarma` | `0x000ada00` | - | `FUN_003de510` |

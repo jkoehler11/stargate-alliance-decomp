@@ -2,7 +2,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x00134d42,0x00000000,,,unnamed global
 0x00134d40,FUN_00134d40,global_write,0x00134d4e,0x00000000,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x00134d9e,0x00508f5c,,,TRAVEL_
-0x00134d40,FUN_00134d40,call,0x00134dab,0x00036dc0,__wcsnicmp,-,
+0x00134d40,FUN_00134d40,call,0x00134dab,0x00036dc0,appStrnicmp,-,
 0x00134d40,FUN_00134d40,literal,0x00134dbb,0x004dc798,,,Auto
 0x00134d40,FUN_00134d40,call,0x00134dc0,0x0001b260,FUN_0001b260,unnamed,
 0x00134d40,FUN_00134d40,literal,0x00134dc5,0x00508cd4,,,defaultdevice
@@ -30,7 +30,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,call,0x00134f80,0x000574d0,FUN_000574d0,unnamed,
 0x00134d40,FUN_00134d40,global_read,0x00134f85,0x005fe108,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x00134fa6,0x00090030,KInitLevelKarma,-,
-0x00134d40,FUN_00134d40,call,0x00134fcb,0x00090cd0,FUN_00090cd0,unnamed,
+0x00134d40,FUN_00134d40,call,0x00134fcb,0x00090cd0,KInitActorKarma,-,
 0x00134d40,FUN_00134d40,global_read,0x00134ff1,0x007aa50c,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x0013500a,0x000c8690,AGameInfo_GetPrivateStaticClass,Engine,
 0x00134d40,FUN_00134d40,global_write,0x00135012,0x007aa50c,,,unnamed global

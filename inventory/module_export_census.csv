@@ -40,7 +40,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000199e0,FUN_000199e0,Core,.text,162,3,0,1,4,0,0,0,3,1,format,,
 0x00019a90,FUN_00019a90,Core,.text,262,2,0,1,2,0,0,0,1,1,format,,
 0x00019cb0,FOutputDeviceAnsiError_HandleError,Core,.text,139,2,0,1,1,0,0,0,0,1,text,,
-0x00019d50,FUN_00019d50,Core,.text,90,3,6,0,1,0,0,0,1,0,format,,
+0x00019d50,FFeedbackContextAnsi_LocalPrint,Core,.text,90,3,6,0,1,0,0,0,1,0,format,,
 0x00019db0,FFeedbackContextAnsi_YesNof,Core,.text,180,4,0,1,0,0,0,0,0,0,silent,,
 0x00019e90,FUN_00019e90,Core,.text,56,1,0,1,2,0,0,0,0,2,text,,
 0x00019ed0,FUN_00019ed0,Core,.text,53,1,0,1,0,0,0,0,0,0,silent,,
@@ -678,7 +678,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0004f580,FString_Split,Core,.text,245,6,13,0,0,0,0,0,0,0,silent,,
 0x0004f680,Core_UnTemplate,Core,.text,622,4,43,0,5,1,0,0,0,1,src,Core,h
 0x0004f900,FUN_0004f900,Core,.text,26,1,6,0,0,0,0,0,0,0,silent,,
-0x0004f970,FUN_0004f970,Core,.text,83,1,4,0,0,0,0,0,0,0,silent,,
+0x0004f970,ctor_FObjectExport,Core,.text,83,1,4,0,0,0,0,0,0,0,silent,,
 0x0004f9d0,FUN_0004f9d0,Core,.text,100,4,2,0,0,0,0,0,0,0,silent,,
 0x0004fa50,FUN_0004fa50,Core,.text,61,1,2,0,0,0,0,0,0,0,silent,,
 0x0004fa90,FUN_0004fa90,Core,.text,79,2,2,0,0,0,0,0,0,0,silent,,
@@ -700,7 +700,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000516e0,ctor_FPackageFileSummary,Core,.text,51,1,7,0,0,0,0,0,0,0,silent,,
 0x00051720,FUN_00051720,Core,.text,614,6,12,0,0,0,0,0,0,0,silent,,
 0x00051990,Core_UnLinker,Core,.text,311,1,2,0,4,2,0,0,0,2,src,Core,cpp
-0x00051ad0,FUN_00051ad0,Core,.text,139,2,2,0,0,0,0,0,0,0,silent,,
+0x00051ad0,ULinkerLoad_Verify,Core,.text,139,2,2,0,0,0,0,0,0,0,silent,,
 0x00051b90,ULinkerLoad_LoadAllObjects,Core,.text,35,1,2,0,0,0,0,0,0,0,silent,,
 0x00051bc0,ULinkerLoad_FindExportIndex,Core,.text,476,3,1,0,3,0,0,0,0,3,text,,
 0x00051da0,ULinkerLoad_Create,Core,.text,136,4,1,0,2,0,0,0,0,2,text,,
@@ -726,7 +726,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00053b70,dtor_LinkerSaveGame,Core,.text,89,1,1,0,0,0,0,0,0,0,silent,,
 0x00053be0,deleting_dtor_LinkerLoadGame,Core,.text,33,1,0,1,0,0,0,0,0,0,silent,,
 0x00053c10,dtor_LinkerLoadGame,Core,.text,89,1,1,0,0,0,0,0,0,0,silent,,
-0x00053c70,FUN_00053c70,Core,.text,571,1,0,0,0,0,0,0,0,0,silent,,
+0x00053c70,ctor_FGlobalMath,Core,.text,571,1,0,0,0,0,0,0,0,0,silent,,
 0x00053eb0,FVector_Rotation,Core,.text,102,1,29,0,0,0,0,0,0,0,silent,,
 0x00054c60,FUN_00054c60,Core,.text,309,1,0,0,0,0,0,0,0,0,silent,,
 0x00054da0,FUN_00054da0,Core,.text,920,1,1,0,0,0,0,0,0,0,silent,,
@@ -813,7 +813,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00062770,UObject_ExitProperties,Core,.text,43,1,2,0,0,0,0,0,0,0,silent,,
 0x00062840,UObject_StaticTick,Core,.text,92,1,1,0,4,1,0,0,2,1,src,Core,cpp
 0x000628a0,UObject_ConditionalShutdownAfterError,Core,.text,78,1,3,0,0,0,0,0,0,0,silent,,
-0x00062a00,FUN_00062a00,Core,.text,9,2,1,0,0,0,0,0,0,0,silent,,
+0x00062a00,UObject_VerifyLinker,Core,.text,9,2,1,0,0,0,0,0,0,0,silent,,
 0x00062af0,UObject_GetInitialized,Core,.text,6,1,480,0,0,0,0,0,0,0,ret-stub,,
 0x00062b00,UObject_GetTransientPackage,Core,.text,6,1,90,0,0,0,0,0,0,0,ret-stub,,
 0x00062b30,UObject_UnhashObject,Core,.text,115,0,2,0,4,2,0,0,0,2,src,Core,cpp
@@ -874,7 +874,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00066b60,ctor_Commandlet,Core,.text,120,1,6,0,0,0,0,0,0,0,silent,,
 0x00066be0,UCommandlet_execMain,Core,.text,199,2,0,2,0,0,0,0,0,0,silent,,
 0x00066cb0,ctor_Package,Core,.text,77,1,0,0,0,0,0,0,0,0,silent,,
-0x00066d20,Core_UnObj,Core,.text,180,1,2,0,4,1,0,0,0,3,src,Core,cpp
+0x00066d20,ULanguage_GetPrivateStaticClass,Core,.text,180,1,2,0,4,1,0,0,0,3,src,Core,cpp
 0x00066de0,UObject_PostLoad,Core,.text,459,3,17,270,1,0,0,0,0,1,text,,
 0x00066fb0,UObject_DumpProfilingData,Core,.text,706,8,2,0,6,0,0,0,2,3,format,,
 0x00067280,FUN_00067280,Core,.text,140,2,4,0,0,0,0,0,0,0,silent,,
@@ -1304,7 +1304,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00090420,FUN_00090420,Engine,.text,1512,11,2,0,8,0,0,0,4,4,format,,
 0x00090a10,KInitActorCollision,Engine,.text,555,9,3,0,13,4,0,1,0,8,src,Engine,cpp
 0x00090c40,KTermActorCollision,Engine,.text,134,5,2,0,2,0,0,0,0,2,text,,
-0x00090cd0,FUN_00090cd0,Engine,.text,383,8,7,0,0,0,0,0,0,0,silent,,
+0x00090cd0,KInitActorKarma,Engine,.text,383,8,7,0,0,0,0,0,0,0,silent,,
 0x00090e50,KTermActorKarma,Engine,.text,178,8,6,0,0,0,0,0,0,0,silent,,
 0x00090f10,KTermLevelKarma,Engine,.text,796,18,2,0,23,9,0,1,2,11,src,Engine,cpp
 0x00091230,KSetActorCollision,Engine,.text,376,10,2,0,1,0,0,0,0,1,text,,
@@ -1462,7 +1462,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000a4a20,AActor_execKGetSkelMass,Engine,.text,337,6,0,2,4,0,0,0,0,4,text,,
 0x000a4b80,UKarmaParams_InitializePrivateStaticClass,Engine,.text,264,5,14,0,5,0,0,0,0,5,text,,
 0x000a4c90,UKarmaParams_GetPrivateStaticClass,Engine,.text,179,1,14,0,4,1,0,0,0,3,src,Engine,cpp
-0x000a4d50,Engine_KScript,Engine,.text,179,1,5,0,4,1,0,0,0,3,src,Engine,cpp
+0x000a4d50,UKarmaParamsRBFull_GetPrivateStaticClass,Engine,.text,179,1,5,0,4,1,0,0,0,3,src,Engine,cpp
 0x000a4e10,UKarmaParamsSkel_GetPrivateStaticClass,Engine,.text,179,1,6,0,4,1,0,0,0,3,src,Engine,cpp
 0x000a4ed0,AKActor_GetPrivateStaticClass,Engine,.text,180,1,7,0,4,1,0,0,0,3,src,Engine,cpp
 0x000a4f90,AKTire_GetPrivateStaticClass,Engine,.text,180,1,4,0,4,1,0,0,0,3,src,Engine,cpp
@@ -1489,7 +1489,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000a6980,AActor_execKSetInertiaTensor,Engine,.text,219,2,0,2,0,0,0,0,0,0,silent,,
 0x000a6a60,AActor_execKSetCOMOffset,Engine,.text,134,2,0,2,0,0,0,0,0,0,silent,,
 0x000a6af0,AActor_execKGetCOMOffset,Engine,.text,188,2,0,2,0,0,0,0,0,0,silent,,
-0x000a6bb0,Engine_KScript,Engine,.text,347,3,0,2,7,3,0,0,0,4,src,Engine,cpp
+0x000a6bb0,AActor_execKMakeRagdollAvailable,Engine,.text,347,3,0,2,7,3,0,0,0,4,src,Engine,cpp
 0x000a6d10,Cast_AVolume,Core,.text,85,2,1,0,1,0,0,0,0,1,text,,
 0x000a6d70,Cast_APhysicsVolume,Core,.text,85,2,7,0,1,0,0,0,0,1,text,,
 0x000a6dd0,FUN_000a6dd0,Core,.text,61,2,3,0,0,0,0,0,0,0,silent,,
@@ -1555,7 +1555,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000ab8b0,Engine_KTriListGen,Engine,.text,1277,1,1,0,6,3,0,0,0,3,src,Engine,cpp
 0x000abdb0,FUN_000abdb0,Core,.text,945,2,2,0,0,0,0,0,0,0,silent,,
 0x000ac170,KTriListQuery,Core,.text,4607,13,2,0,5,2,0,0,0,3,src,Engine,cpp
-0x000ad444,Engine_KTriListGen,Engine,.text,190,1,0,0,2,1,0,0,0,1,src,Engine,cpp
+0x000ad444,KTriListGenerator,Engine,.text,190,1,0,0,2,1,0,0,0,1,src,Engine,cpp
 0x000ad510,FUN_000ad510,Engine,.text,18,1,2,0,0,0,0,0,0,0,silent,,
 0x000ad530,FUN_000ad530,Engine,.text,32,1,6,0,0,0,0,0,0,0,silent,,
 0x000ad550,FUN_000ad550,Engine,.text,56,1,1,0,0,0,0,0,0,0,silent,,
@@ -1701,7 +1701,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000c17e0,FUN_000c17e0,Engine,.text,103,1,0,0,3,0,0,0,0,1,text,,
 0x000c1850,FUN_000c1850,Engine,.text,36,2,1,0,0,0,0,0,0,0,silent,,
 0x000c1880,FUN_000c1880,Engine,.text,55,1,1,0,0,0,0,0,0,0,silent,,
-0x000c18c0,FUN_000c18c0,Engine,.text,220,4,23,0,0,0,0,0,0,0,silent,,
+0x000c18c0,ctor_FString,Engine,.text,220,4,23,0,0,0,0,0,0,0,silent,,
 0x000c19a0,FUN_000c19a0,Engine,.text,138,3,9,0,0,0,0,0,0,0,silent,,
 0x000c1a30,ctor_ExportCacheCommandlet,Engine,.text,18,0,0,0,0,0,0,0,0,0,silent,,
 0x000c1a50,deleting_dtor_ExportCacheCommandlet,Engine,.text,33,1,0,1,0,0,0,0,0,0,silent,,
@@ -1804,10 +1804,10 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000c7bd0,APawn_SetBase,Engine,.text,108,3,0,13,0,0,0,0,0,0,silent,,
 0x000c7c50,ULevelSummary_GetPrivateStaticClass,Engine,.text,182,1,6,0,3,1,0,0,0,2,src,Engine,cpp
 0x000c7d10,ULogEntry_GetPrivateStaticClass,Engine,.text,180,1,3,0,4,1,0,0,0,3,src,Engine,cpp
-0x000c7dd0,FUN_000c7dd0,Engine,.text,101,2,5,0,0,0,0,0,0,0,silent,,
+0x000c7dd0,AActor_SetDrawScale,Engine,.text,101,2,5,0,0,0,0,0,0,0,silent,,
 0x000c7e40,AActor_SetStaticMesh,Engine,.text,118,2,1,0,0,0,0,0,0,0,silent,,
 0x000c7ec0,AActor_SetDrawType,Engine,.text,94,2,4,0,0,0,0,0,0,0,silent,,
-0x000c7f20,FUN_000c7f20,Engine,.text,113,2,2,0,0,0,0,0,0,0,silent,,
+0x000c7f20,AActor_SetDrawScale3D,Engine,.text,113,2,2,0,0,0,0,0,0,0,silent,,
 0x000c7fa0,AActor_Serialize,Engine,.text,110,4,1,164,0,0,0,0,0,0,silent,,
 0x000c8010,AActor_GetActorRenderData,Engine,.text,128,2,19,0,0,0,0,0,0,0,silent,,
 0x000c8090,AActor_GetPrivateStaticClass,Engine,.text,183,1,114,0,4,1,0,0,0,3,src,Engine,cpp
@@ -1826,7 +1826,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000c8a50,ANavigationPoint_GetPrivateStaticClass,Engine,.text,183,1,42,0,4,1,0,0,0,3,src,Engine,cpp
 0x000c8b10,ASmallNavigationPoint_GetPrivateStaticClass,Engine,.text,183,1,17,0,4,1,0,0,0,3,src,Engine,cpp
 0x000c8bd0,Engine_UnActor,Engine,.text,183,1,3,0,4,1,0,0,0,3,src,Engine,cpp
-0x000c8c90,Engine_UnActor,Engine,.text,183,1,5,0,4,1,0,0,0,3,src,Engine,cpp
+0x000c8c90,AScout_GetPrivateStaticClass,Engine,.text,183,1,5,0,4,1,0,0,0,3,src,Engine,cpp
 0x000c8d50,AInterpolationPoint_GetPrivateStaticClass,Engine,.text,183,1,5,0,4,1,0,0,0,3,src,Engine,cpp
 0x000c8e10,ADecoration_GetPrivateStaticClass,Engine,.text,183,1,7,0,4,1,0,0,0,3,src,Engine,cpp
 0x000c8ed0,AProjectile_GetPrivateStaticClass,Engine,.text,183,1,4,0,4,1,0,0,0,3,src,Engine,cpp
@@ -1930,7 +1930,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000d4f40,ALinkedReplicationInfo_InitializePrivateStaticClass,Engine,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x000d5050,ASceneReplicationInfo_InitializePrivateStaticClass,Engine,.text,264,5,5,0,5,0,0,0,0,5,text,,
 0x000d5160,AGameReplicationInfo_InitializePrivateStaticClass,Engine,.text,264,5,32,0,5,0,0,0,0,5,text,,
-0x000d5270,Engine_UnActor,Engine,.text,186,1,16,0,4,1,0,0,0,3,src,Engine,cpp
+0x000d5270,APlayerController_GetPrivateStaticClass,Engine,.text,186,1,16,0,4,1,0,0,0,3,src,Engine,cpp
 0x000d5330,ALadder_InitializePrivateStaticClass,Engine,.text,264,5,7,0,5,0,0,0,0,5,text,,
 0x000d5440,APhysicsVolume_InitializePrivateStaticClass,Engine,.text,264,5,12,0,5,0,0,0,0,5,text,,
 0x000d5550,ABlockingVolume_InitializePrivateStaticClass,Engine,.text,264,5,6,0,5,0,0,0,0,5,text,,
@@ -2234,13 +2234,13 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000ec3d0,UCacheManager_ParseCrosshair,Engine,.text,410,9,2,0,3,0,0,0,1,2,format,,
 0x000ec570,FUN_000ec570,Engine,.text,299,3,2,0,0,0,0,0,0,0,silent,,
 0x000ec6a0,UCacheManager_CreateMapEntry,Engine,.text,1173,9,2,0,18,0,0,0,8,2,format,,
-0x000ee220,FUN_000ee220,Engine,.text,160,3,1,0,0,0,0,0,0,0,silent,,
+0x000ee220,FCacheFileManager_DeleteCacheFile,Engine,.text,160,3,1,0,0,0,0,0,0,0,silent,,
 0x000ee2c0,FCacheFile_SaveData,Engine,.text,381,7,4,0,2,0,0,0,2,0,format,,
 0x000ee500,FUN_000ee500,Engine,.text,229,7,1,0,1,0,0,0,1,0,format,,
 0x000ee5f0,FCacheFile_RemoveItem,Engine,.text,283,7,1,0,1,0,0,0,1,0,format,,
 0x000ee710,execGetTeamSymbolList,Engine,.text,745,4,0,2,1,0,0,0,0,1,text,,
 0x000eea20,Engine_UnCacheManager,Engine,.text,87,1,4,0,3,2,0,0,0,1,src,Engine,cpp
-0x000eea80,FUN_000eea80,Engine,.text,114,3,1,0,0,0,0,0,0,0,silent,,
+0x000eea80,FCacheFileManager_RemoveCacheEntry,Engine,.text,114,3,1,0,0,0,0,0,0,0,silent,,
 0x000eeb00,FUN_000eeb00,Engine,.text,116,3,2,0,0,0,0,0,0,0,silent,,
 0x000eeb80,FUN_000eeb80,Engine,.text,108,5,1,0,0,0,0,0,0,0,silent,,
 0x000eec00,FUN_000eec00,Engine,.text,235,5,1,0,1,0,0,0,0,1,text,,
@@ -2256,7 +2256,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000f1950,FUN_000f1950,Engine,.text,41,2,1,0,0,0,0,0,0,0,silent,,
 0x000f1980,FUN_000f1980,Engine,.text,102,2,6,0,0,0,0,0,0,0,silent,,
 0x000f19f0,FUN_000f19f0,Engine,.text,61,2,1,0,0,0,0,0,0,0,silent,,
-0x000f1af0,FUN_000f1af0,Engine,.text,332,7,1,0,4,0,0,0,0,4,text,,
+0x000f1af0,ctor_FCacheTracker,Engine,.text,332,7,1,0,4,0,0,0,0,4,text,,
 0x000f1c40,FUN_000f1c40,Engine,.text,96,2,6,0,0,0,0,0,0,0,silent,,
 0x000f1ca0,UCacheManager_Close,Engine,.text,155,10,1,0,0,0,0,0,0,0,silent,,
 0x000f1d40,UCacheManager_Destroy,Engine,.text,34,3,0,1,0,0,0,0,0,0,silent,,
@@ -2291,7 +2291,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000f6710,Cast_UCrosshairPack,Core,.text,85,2,1,0,1,0,0,0,0,1,text,,
 0x000f6770,Cast_AVehicle,Core,.text,85,2,7,0,1,0,0,0,0,1,text,,
 0x000f67d0,Cast_AAnnouncerVoice,Core,.text,85,2,1,0,1,0,0,0,0,1,text,,
-0x000f6830,FUN_000f6830,Core,.text,130,2,2,0,0,0,0,0,0,0,silent,,
+0x000f6830,FArray_Insert,Core,.text,130,2,2,0,0,0,0,0,0,0,silent,,
 0x000f68c0,Core_UnTemplate,Core,.text,151,1,2,0,6,3,0,0,0,3,src,Core,h
 0x000f6960,FUN_000f6960,Core,.text,68,2,2,0,0,0,0,0,0,0,silent,,
 0x000f69b0,FUN_000f69b0,Core,.text,123,2,3,0,0,0,0,0,0,0,silent,,
@@ -2350,7 +2350,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000f9080,ctor_CacheManager,Core,.text,89,0,1,0,0,0,0,0,0,0,silent,,
 0x000f90e0,deleting_dtor_CacheManager,Engine,.text,33,1,0,1,0,0,0,0,0,0,silent,,
 0x000f9110,dtor_CacheManager,Engine,.text,183,9,1,0,0,0,0,0,0,0,silent,,
-0x000f9250,Engine_UnCamera,Engine,.text,180,1,10,0,4,1,0,0,0,3,src,Engine,cpp
+0x000f9250,UViewport_GetPrivateStaticClass,Engine,.text,180,1,10,0,4,1,0,0,0,3,src,Engine,cpp
 0x000f9310,UViewport_InitializePrivateStaticClass,Engine,.text,264,5,10,0,5,0,0,0,0,5,text,,
 0x000f9470,UViewport_IsWire,Engine,.text,112,1,36,0,0,0,0,0,0,0,silent,,
 0x000f94e0,Engine_UnCamera,Engine,.text,183,1,0,2,2,1,0,0,0,1,src,Engine,cpp
@@ -2641,7 +2641,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0011b6d0,UDemoPlayPendingLevel_Tick,Engine,.text,180,1,0,1,4,2,0,0,0,2,src,Engine,cpp
 0x0011b7a0,UDemoPlayPendingLevel_InitializePrivateStaticClass,Engine,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x0011bce0,FUN_0011bce0,Engine,.text,236,3,2,0,1,0,0,0,0,1,text,,
-0x0011bdd0,Engine_UnDemoPenLev,Engine,.text,183,1,3,0,4,1,0,0,0,3,src,Engine,cpp
+0x0011bdd0,UDemoPlayPendingLevel_GetPrivateStaticClass,Engine,.text,183,1,3,0,4,1,0,0,0,3,src,Engine,cpp
 0x0011be90,Core_UnObjBas,Core,.text,131,2,2,0,3,1,0,0,0,2,src,Core,h
 0x0011bf20,dtor_LevelBase,Core,.text,112,3,3,0,0,0,0,0,0,0,silent,,
 0x0011bf90,FUN_0011bf90,Core,.text,132,3,3,0,0,0,0,0,0,0,silent,,
@@ -2865,7 +2865,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00136740,FUN_00136740,Engine,.text,754,8,1,0,4,0,0,0,2,2,format,,
 0x00136a40,FUN_00136a40,Engine,.text,1053,12,5,0,15,0,1,1,5,8,asset,,
 0x00136e60,Engine_UnGame,Engine,.text,2410,22,0,1,20,0,0,0,1,18,format,,
-0x00138f70,Engine_UnGame,Engine,.text,180,1,10,0,4,1,0,0,0,3,src,Engine,cpp
+0x00138f70,UGameEngine_GetPrivateStaticClass,Engine,.text,180,1,10,0,4,1,0,0,0,3,src,Engine,cpp
 0x00139030,UGameEngine_Init,Engine,.text,3348,34,0,1,40,0,0,0,1,35,format,,
 0x0013bdd0,UCrosshairPack_GetPrivateStaticClass,Engine,.text,176,1,6,0,4,1,0,0,0,3,src,Engine,cpp
 0x0013be80,Core_UnClass,Core,.text,47779,0,0,1,0,0,0,0,0,0,failed,,
@@ -2968,8 +2968,8 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00150750,FUN_00150750,Engine,.text,76,2,0,0,0,0,0,0,0,0,silent,,
 0x001507a0,ctor_InteractionMaster,Engine,.text,18,0,0,0,0,0,0,0,0,0,silent,,
 0x001507c0,UInteractionMaster_eventProcess_Message,Engine,.text,287,4,2,0,0,0,0,0,0,0,silent,,
-0x00152640,FUN_00152640,Core,.text,982,3,3,0,0,0,0,0,0,0,silent,,
-0x00152a20,FUN_00152a20,Core,.text,58,2,1,0,0,0,0,0,0,0,silent,,
+0x00152640,ctor_FkDOPBoxCollisionCheck,Core,.text,982,3,3,0,0,0,0,0,0,0,silent,,
+0x00152a20,ctor_FkDOPPointCollisionCheck,Core,.text,58,2,1,0,0,0,0,0,0,0,silent,,
 0x00152a60,FUN_00152a60,Core,.text,328,2,1,0,0,0,0,0,0,0,silent,,
 0x00152bb0,FUN_00152bb0,Core,.text,228,3,1,0,0,0,0,0,0,0,silent,,
 0x00152ca0,FUN_00152ca0,Core,.text,306,2,1,0,0,0,0,0,0,0,silent,,
@@ -3339,7 +3339,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001714c0,Cast_UActionPause,Engine,.text,85,2,2,0,1,0,0,0,0,1,text,,
 0x00171520,Cast_UActionMoveCamera,Engine,.text,85,2,4,0,1,0,0,0,0,1,text,,
 0x00171580,FMatineeTools_Init,Engine,.text,803,3,0,0,36,9,0,0,0,27,src,Engine,cpp
-0x00171980,FUN_00171980,Engine,.text,44,3,1,0,0,0,0,0,0,0,silent,,
+0x00171980,FMatineeTools_GetPathStyle,Engine,.text,44,3,1,0,0,0,0,0,0,0,silent,,
 0x001719b0,FUN_001719b0,Engine,.text,79,1,6,0,0,0,0,0,0,0,silent,,
 0x00171ac0,FMatineeTools_GetPrevAction,Engine,.text,77,1,5,0,0,0,0,0,0,0,silent,,
 0x00171cf0,FMatineeTools_GetSamples,Engine,.text,1191,6,2,0,0,0,0,0,0,0,silent,,
@@ -3393,7 +3393,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00177780,Core_UnTemplate,Core,.text,249,4,0,1,6,3,0,0,0,3,src,Core,h
 0x00177880,UModel_ClearRenderData,Core,.text,187,3,1,0,0,0,0,0,0,0,silent,,
 0x00177950,UModel_BuildRenderData,Core,.text,2135,7,2,0,2,1,0,0,0,1,src,Core,h
-0x001781b0,Core_UnTemplate,Core,.text,1122,12,2,0,7,3,0,0,0,4,src,Core,h
+0x001781b0,UModel_EmptyModel,Core,.text,1122,12,2,0,7,3,0,0,0,4,src,Core,h
 0x00178620,FUN_00178620,Core,.text,419,2,2,0,0,0,0,0,0,0,silent,,
 0x00178b60,UModel_GetPrivateStaticClass,Engine,.text,182,1,3,0,4,1,0,0,0,3,src,Engine,cpp
 0x00178c20,FUN_00178c20,Engine,.text,73,2,1,0,0,0,0,0,0,0,silent,,
@@ -3555,12 +3555,12 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00183da0,FUN_00183da0,Engine,.text,351,3,3,0,0,0,0,0,0,0,silent,,
 0x00183f00,FUN_00183f00,Engine,.text,117,1,1,0,0,0,0,0,0,0,silent,,
 0x00183fd0,FUN_00183fd0,Engine,.text,442,1,3,0,0,0,0,0,0,0,silent,,
-0x001848e0,FUN_001848e0,Engine,.text,735,4,2,0,0,0,0,0,0,0,silent,,
+0x001848e0,FOctreeNode_ActorNonZeroExtentLineCheck,Engine,.text,735,4,2,0,0,0,0,0,0,0,silent,,
 0x00184bd0,FUN_00184bd0,Engine,.text,605,4,2,0,0,0,0,0,0,0,silent,,
 0x00184e30,Engine_UnOctree,Engine,.text,624,2,2,0,2,1,0,0,0,1,src,Engine,cpp
 0x001850a0,FUN_001850a0,Engine,.text,528,3,2,0,0,0,0,0,0,0,silent,,
 0x001852b0,FUN_001852b0,Engine,.text,464,3,2,0,0,0,0,0,0,0,silent,,
-0x00185480,FUN_00185480,Engine,.text,1474,4,0,1,0,0,0,0,0,0,silent,,
+0x00185480,FCollisionOctree_ActorLineCheck,Engine,.text,1474,4,0,1,0,0,0,0,0,0,silent,,
 0x00185c90,FUN_00185c90,Engine,.text,291,2,0,1,0,0,0,0,0,0,silent,,
 0x00185e30,FUN_00185e30,Engine,.text,125,1,1,0,0,0,0,0,0,0,silent,,
 0x00185eb0,FUN_00185eb0,Engine,.text,718,3,3,0,0,0,0,0,0,0,silent,,
@@ -3606,7 +3606,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0018e650,FUN_0018e650,Engine,.text,593,4,1,0,0,0,0,0,0,0,silent,,
 0x0018e8b0,UParticleMaterial_GetPrivateStaticClass,Engine,.text,179,1,6,0,4,1,0,0,0,3,src,Engine,cpp
 0x0018e970,AEmitter_Initialize,Engine,.text,957,4,0,3,2,0,0,0,0,2,text,,
-0x0018ed30,Engine_UnParticleSystem,Engine,.text,180,1,12,0,4,1,0,0,0,3,src,Engine,cpp
+0x0018ed30,AEmitter_GetPrivateStaticClass,Engine,.text,180,1,12,0,4,1,0,0,0,3,src,Engine,cpp
 0x0018edf0,Cast_AProjector,Engine,.text,85,2,3,0,1,0,0,0,0,1,text,,
 0x0018ee50,FUN_0018ee50,Engine,.text,183,1,4,0,0,0,0,0,0,0,silent,,
 0x0018ef10,ctor_ParticleMaterial,Core,.text,89,3,0,0,0,0,0,0,0,0,silent,,
@@ -3665,7 +3665,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001b2ab0,AActor_performPhysics,Core,.text,363,6,0,151,0,0,0,0,0,0,silent,,
 0x001b2c60,APawn_startNewPhysics,Core,.text,171,9,7,0,1,0,0,0,1,0,format,,
 0x001b2d50,Core_UnClass,Core,.text,1469,3,0,13,2,1,0,0,0,1,src,Core,h
-0x001b3310,FUN_001b3310,Core,.text,567,2,3,0,0,0,0,0,0,0,silent,,
+0x001b3310,APawn_Swim,Core,.text,567,2,3,0,0,0,0,0,0,0,silent,,
 0x001b3550,APawn_physSwimming,Core,.text,2464,7,1,0,0,0,0,0,0,0,silent,,
 0x001b97b0,ctor_PSUseTexIndexMaterial,Engine,.text,18,1,0,0,0,0,0,0,0,0,silent,,
 0x001b97f0,deleting_dtor_PSUseTexIndexMaterial,Engine,.text,33,1,0,1,0,0,0,0,0,0,silent,,
@@ -3958,12 +3958,12 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001d0d80,dtor_Projector,Core,.text,79,1,2,0,0,0,0,0,0,0,silent,,
 0x001d0de0,Core_UnClass,Core,.text,4207,9,1,0,14,4,0,0,0,10,src,Engine,cpp
 0x001d2e20,UReachSpec_defineFor,Engine,.text,221,4,1,0,1,0,0,0,1,0,format,,
-0x001d2f40,FUN_001d2f40,Engine,.text,119,2,3,0,1,0,0,0,0,1,text,,
+0x001d2f40,FRebuildOptions_Init,Engine,.text,119,2,3,0,1,0,0,0,0,1,text,,
 0x001d2fc0,thunk_FUN_0001b310,Engine,.text,5,1,2,0,0,0,0,0,0,0,ret-stub,,
 0x001d2fd0,FUN_001d2fd0,Engine,.text,329,3,2,0,0,0,0,0,0,0,silent,,
 0x001d3120,FUN_001d3120,Engine,.text,322,3,1,0,0,0,0,0,0,0,silent,,
 0x001d3430,Engine_UnRebuildTools,Engine,.text,259,4,0,0,0,0,0,0,0,0,silent,,
-0x001d3540,FUN_001d3540,Engine,.text,398,6,1,0,0,0,0,0,0,0,silent,,
+0x001d3540,ctor_FRebuildOptions,Engine,.text,398,6,1,0,0,0,0,0,0,0,silent,,
 0x001d36d0,FUN_001d36d0,Engine,.text,157,4,0,0,0,0,0,0,0,0,silent,,
 0x001d3780,FUN_001d3780,Engine,.text,78,3,0,0,0,0,0,0,0,0,silent,,
 0x001d37d0,FUN_001d37d0,Engine,.text,793,8,0,0,15,0,2,0,1,11,asset,,
@@ -3992,11 +3992,11 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001d9300,Core_UnClass,Core,.text,488,3,2,0,3,1,0,0,0,2,src,Core,h
 0x001d94f0,FUN_001d94f0,Core,.text,1401,3,1,0,0,0,0,0,0,0,silent,,
 0x001d9a70,FUN_001d9a70,Core,.text,1067,14,1,0,2,0,0,0,0,2,text,,
-0x001da700,FUN_001da700,Engine,.text,315,4,7,0,0,0,0,0,0,0,silent,,
-0x001da840,FUN_001da840,Engine,.text,1573,13,2,2,2,0,0,0,0,2,text,,
-0x001dae70,FUN_001dae70,Engine,.text,92,2,4,0,0,0,0,0,0,0,silent,,
-0x001daed0,Engine_UnRender,Engine,.text,4081,18,3,1,2,0,0,0,0,2,text,,
-0x001dbed0,FUN_001dbed0,Core,.text,102,2,5,0,0,0,0,0,0,0,silent,,
+0x001da700,ctor_FCameraSceneNode,Engine,.text,315,4,7,0,0,0,0,0,0,0,silent,,
+0x001da840,FCameraSceneNode_Render,Engine,.text,1573,13,2,2,2,0,0,0,0,2,text,,
+0x001dae70,ctor_FPlayerSceneNode,Engine,.text,92,2,4,0,0,0,0,0,0,0,silent,,
+0x001daed0,FPlayerSceneNode_Render,Engine,.text,4081,18,3,1,2,0,0,0,0,2,text,,
+0x001dbed0,ctor_FActorSceneNode,Core,.text,102,2,5,0,0,0,0,0,0,0,silent,,
 0x001dbf40,FUN_001dbf40,Core,.text,143,1,1,0,0,0,0,0,0,0,silent,,
 0x001dbfd0,Core_UnClass,Core,.text,5067,33,4,0,0,0,0,0,0,0,silent,,
 0x001dd3b0,Engine_UnRender,Engine,.text,1585,6,1,2,2,1,0,0,0,1,src,Engine,cpp
@@ -4036,7 +4036,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001eabc0,Engine_UnRenderPool,Engine,.text,48,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x001eabf0,FUN_001eabf0,Engine,.text,24,1,1,0,0,0,0,0,0,0,silent,,
 0x001eac10,GetVertexPool,Engine,.text,161,2,2,0,1,0,0,0,0,1,text,,
-0x001eacc0,FUN_001eacc0,Engine,.text,146,2,2,0,0,0,0,0,0,0,silent,,
+0x001eacc0,UpdateVertexPools,Engine,.text,146,2,2,0,0,0,0,0,0,0,silent,,
 0x001ead60,dtor_RenderResource,Engine,.text,79,2,4,0,0,0,0,0,0,0,silent,,
 0x001eadb0,deleting_dtor_RenderResource,Engine,.text,33,2,0,1,0,0,0,0,0,0,silent,,
 0x001eade0,dtor_VertexStreamBase,Engine,.text,79,3,6,0,0,0,0,0,0,0,silent,,
@@ -4103,14 +4103,14 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001f1740,FUN_001f1740,Core,.text,13,1,4,0,0,0,0,0,0,0,silent,,
 0x001f1750,FUN_001f1750,Core,.text,569,1,2,0,0,0,0,0,0,0,silent,,
 0x001f19a0,FUN_001f19a0,Core,.text,802,1,2,0,0,0,0,0,0,0,silent,,
-0x001f1cd0,FUN_001f1cd0,Engine,.text,239,2,2,0,0,0,0,0,0,0,silent,,
+0x001f1cd0,FConvexVolume_ClipPolygon,Engine,.text,239,2,2,0,0,0,0,0,0,0,silent,,
 0x001f1f10,FUN_001f1f10,Engine,.text,61,1,1,0,0,0,0,0,0,0,silent,,
 0x001f1f50,FUN_001f1f50,Engine,.text,358,1,15,0,0,0,0,0,0,0,silent,,
 0x001f2100,FUN_001f2100,Engine,.text,555,2,17,0,0,0,0,0,0,0,silent,,
 0x001f23b0,Engine_UnRenderUtil,Engine,.text,57,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x001f2400,Engine_UnRenderUtil,Engine,.text,24,0,0,1,1,1,0,0,0,0,src,Engine,cpp
 0x001f259b,Engine_UnRenderUtil,Engine,.text,79,0,0,0,4,2,0,0,0,2,src,Engine,cpp
-0x001f26a0,FUN_001f26a0,Engine,.text,216,2,90,0,0,0,0,0,0,0,silent,,
+0x001f26a0,FLineBatcher_DrawLine,Engine,.text,216,2,90,0,0,0,0,0,0,0,silent,,
 0x001f2b50,FLineBatcher_DrawBox,Engine,.text,520,2,10,0,0,0,0,0,0,0,silent,,
 0x001f2d60,FLineBatcher_DrawCircle,Engine,.text,440,2,14,0,0,0,0,0,0,0,silent,,
 0x001f5bd0,FCanvasUtil_DrawString,Core,.text,633,3,4,0,0,0,0,0,0,0,silent,,
@@ -4124,7 +4124,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001f75c0,FUN_001f75c0,Core,.text,93,2,32,0,0,0,0,0,0,0,silent,,
 0x001f7620,ctor_FRawColorStream,Core,.text,88,1,5,0,0,0,0,0,0,0,silent,,
 0x001f7680,FUN_001f7680,Core,.text,35,3,6,0,0,0,0,0,0,0,silent,,
-0x001f76b0,FUN_001f76b0,Core,.text,898,8,1,0,0,0,0,0,0,0,silent,,
+0x001f76b0,FTempLineBatcher_Render,Core,.text,898,8,1,0,0,0,0,0,0,0,silent,,
 0x001f7a70,FUN_001f7a70,Core,.text,339,4,5,0,0,0,0,0,0,0,silent,,
 0x001f7bd0,FUN_001f7bd0,Core,.text,222,4,3,0,0,0,0,0,0,0,silent,,
 0x001f7cb0,Core_UnObjBas,Core,.text,131,2,2,0,3,1,0,0,0,2,src,Core,h
@@ -4395,7 +4395,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00225fe0,FUN_00225fe0,Engine,.text,79,4,1,0,1,0,0,0,0,1,text,,
 0x002260b0,USkeletalMesh_ConformSkeletonTo,Engine,.text,581,3,0,0,4,0,0,0,4,0,format,,
 0x00226300,FUN_00226300,Engine,.text,182,2,1,0,0,0,0,0,0,0,silent,,
-0x00226460,FUN_00226460,Engine,.text,101,2,6,0,0,0,0,0,0,0,silent,,
+0x00226460,USkeletalMeshInstance_GetAnimRateOnChannel,Engine,.text,101,2,6,0,0,0,0,0,0,0,silent,,
 0x002264d0,USkeletalMeshInstance_AnimIsInGroup,Engine,.text,43,2,0,1,0,0,0,0,0,0,silent,,
 0x00227fa0,UAnimNotify_DestroyEffect_InitializePrivateStaticClass,Engine,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x002280b0,UAnimNotify_Sound_InitializePrivateStaticClass,Engine,.text,264,5,3,0,5,0,0,0,0,5,text,,
@@ -4777,7 +4777,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0026aeb0,UTerrainSector_IsSectorAll,Engine,.text,304,2,2,0,0,0,0,0,0,0,silent,,
 0x0026afe0,FUN_0026afe0,Engine,.text,610,2,4,0,0,0,0,0,0,0,silent,,
 0x0026b250,UTerrainPrimitive_LineCheck,Engine,.text,74,1,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x0026b2a0,Engine_UnTerrain,Engine,.text,64,1,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x0026b2a0,UTerrainPrimitive_PointCheck,Engine,.text,64,1,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x0026b2e0,UTerrainPrimitive_GetPrivateStaticClass,Engine,.text,179,1,2,0,3,1,0,0,0,2,src,Engine,cpp
 0x0026b3a0,ATerrainInfo_PrecomputeLayerWeights,Engine,.text,372,2,1,0,1,0,0,0,0,1,text,,
 0x0026b520,ATerrainInfo_CombineLayerWeights,Engine,.text,653,3,1,0,3,0,0,0,2,1,format,,
@@ -5042,7 +5042,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00294760,UStreamInterface_execGetDriveLetters,Engine,.text,281,3,0,2,0,0,0,0,0,0,silent,,
 0x00294880,UStreamInterface_execLoadPlaylist,Engine,.text,375,6,0,2,1,0,0,0,1,0,format,,
 0x00294a00,UStreamInterface_execGetDirectoryContents,Engine,.text,1372,18,0,2,2,0,0,0,2,0,format,,
-0x00294f60,Engine_UStreamInterface,Engine,.text,179,1,7,0,4,1,0,0,0,3,src,Engine,cpp
+0x00294f60,UStream_GetPrivateStaticClass,Engine,.text,179,1,7,0,4,1,0,0,0,3,src,Engine,cpp
 0x00295020,UStreamTag_GetPrivateStaticClass,Engine,.text,179,1,6,0,4,1,0,0,0,3,src,Engine,cpp
 0x002950e0,UStreamTag_execDumpTag,Engine,.text,167,4,0,2,2,0,0,0,1,1,format,,
 0x00295190,UStreamTag_RefreshShortcuts,Engine,.text,229,4,1,0,1,0,0,0,1,0,format,,

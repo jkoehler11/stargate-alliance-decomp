@@ -28,7 +28,7 @@ address,size,name,evidence,callers
 0x000a48d0,336,AActor_execKSetSkelVel,(Karma:) execKSetSkelVel: No skeletal mesh.,
 0x000a4a20,337,AActor_execKGetSkelMass,(Karma:) execKGetSkelMass: No skeletal mesh. | (Karma:) execKGetSkelMass: Ragdoll not initialised. | (Karma:) execKGetSkelMass: Total mass of zero.,
 0x000a4c90,179,UKarmaParams_GetPrivateStaticClass,KarmaParams,0x00012620 0x00091450 0x00098c90 0x0009a320 0x000a2050 0x000a2e10
-0x000a4d50,179,Engine_KScript,KarmaParamsRBFull,0x00012620 0x00017f10 0x000a2c90 0x0013be80
+0x000a4d50,179,UKarmaParamsRBFull_GetPrivateStaticClass,KarmaParamsRBFull,0x00012620 0x00017f10 0x000a2c90 0x0013be80
 0x000a4e10,179,UKarmaParamsSkel_GetPrivateStaticClass,KarmaParamsSkel,0x00012620 0x00017ee0 0x0008f4f0 0x000a7d40 0x0013be80
 0x000a51d0,708,AActor_execKAddBoneLifter,(Karma:) execKAddBoneLifter: Bone has no Karma model. | (Karma:) execKAddBoneLifter: Bone has no dynamics. | (Karma:) execKAddBoneLifter: Bone not found. | (Karma:) execKAddBoneLifter: No skeletal mesh. | (Karma:) execKAddBoneLifter: Ragdoll not initialised.,
 0x000a63e0,387,AActor_execKRemoveLifterFromBone,(Karma:) execKRemoveLifterFromBone: Bone not found. | (Karma:) execKRemoveLifterFromBone: No skeletal mesh.,

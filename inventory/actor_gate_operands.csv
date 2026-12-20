@@ -48,7 +48,7 @@ field +0x548,0x0008f644,KTickLevelKarma,(other named),test,1,0x20,test [edx+0x54
 field +0x548,0x000c4f3a,AActor_ProcessEvent,Engine,test,1,0x8,test [eax+0x548],
 field +0x548,0x000dad1d,AGameReplicationInfo_GetOptimizedRepList,Engine,load,4,,"mov edx,[ecx+0x548]",
 field +0x548,0x000dad27,AGameReplicationInfo_GetOptimizedRepList,Engine,test,4,,"cmp edx,[ecx+0x548]",
-field +0x548,0x000e7e47,BeamEmitter_vt36,Engine,other,,,0f 10 [esi+0x548],
+field +0x548,0x000e7e47,UBeamEmitter_SpawnParticle,Engine,other,,,0f 10 [esi+0x548],
 field +0x548,0x00146ff0,Core_UnClass,Core,test,1,0x8,test [edi+0x548],
 field +0x548,0x001472e1,Core_UnClass,Core,store,4,0x8,"or [eax+0x548],imm",
 field +0x548,0x0015d969,ULevel_WelcomePlayer,Engine,load,4,,"mov ecx,[edx+0x548]",

@@ -10,7 +10,7 @@ site_va,function,form,width,immediate,classes,lca,verdict
 0x000c4f3a,AActor_ProcessEvent,test,1,0x8,Actor,Actor,single-class
 0x000dad1d,AGameReplicationInfo_GetOptimizedRepList,load,4,,GameReplicationInfo,GameReplicationInfo,single-class
 0x000dad27,AGameReplicationInfo_GetOptimizedRepList,test,4,,GameReplicationInfo,GameReplicationInfo,single-class
-0x000e7e47,BeamEmitter_vt36,other,,,BeamEmitter,BeamEmitter,single-class
+0x000e7e47,BeamEmitter_vt36,other,,,,,no-table-row
 0x00146ff0,Core_UnClass,test,1,0x8,Actor GameEngine KVehicle LineOfSightTrigger Pawn SVehicle,Object,common-ancestor
 0x001472e1,Core_UnClass,store,4,0x8,Actor GameEngine KVehicle LineOfSightTrigger Pawn SVehicle,Object,common-ancestor
 0x0015d969,ULevel_WelcomePlayer,load,4,,,,no-table-row

@@ -1469,7 +1469,7 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `FUN_00090cd0`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `appStrnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `KInitActorKarma`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
@@ -1659,7 +1659,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x000c4f3a` | AActor_ProcessEvent | Engine | test | 1 | 0x8 | `test [eax+0x548]` |
 | `0x000dad1d` | AGameReplicationInfo_GetOptimizedRepList | Engine | load | 4 | - | `mov edx,[ecx+0x548]` |
 | `0x000dad27` | AGameReplicationInfo_GetOptimizedRepList | Engine | test | 4 | - | `cmp edx,[ecx+0x548]` |
-| `0x000e7e47` | BeamEmitter_vt36 | Engine | other | - | - | `0f 10 [esi+0x548]` |
+| `0x000e7e47` | UBeamEmitter_SpawnParticle | Engine | other | - | - | `0f 10 [esi+0x548]` |
 | `0x00146ff0` | Core_UnClass | Core | test | 1 | 0x8 | `test [edi+0x548]` |
 | `0x001472e1` | Core_UnClass | Core | store | 4 | 0x8 | `or [eax+0x548],imm` |
 | `0x0015d969` | ULevel_WelcomePlayer | Engine | load | 4 | - | `mov ecx,[edx+0x548]` |
@@ -2414,16 +2414,16 @@ diagnostic, not a refusal: both outcomes fall to the one epilogue.
 | `file-not-found` | `0x072d39` | pushes `FileNotFound` |
 | `name-copy` | `0x072d5f` | calls `appStrncpy` |
 | `sep-backslash` | `0x072d70` | pushes `\` |
-| `sep-backslash-scan` | `0x072d76` | calls `_wcsstr` |
+| `sep-backslash-scan` | `0x072d76` | calls `appStrstr` |
 | `sep-backslash-skip` | `0x072d9f` | reads `esi,[esi+eax*2]` |
 | `sep-slash` | `0x072da4` | pushes `/` |
-| `sep-slash-scan` | `0x072daa` | calls `_wcsstr` |
+| `sep-slash-scan` | `0x072daa` | calls `appStrstr` |
 | `sep-slash-skip` | `0x072dc4` | reads `[eax+0x2]` |
 | `sep-colon` | `0x072dc9` | pushes `:` |
-| `sep-colon-scan` | `0x072dcf` | calls `_wcsstr` |
+| `sep-colon-scan` | `0x072dcf` | calls `appStrstr` |
 | `sep-colon-skip` | `0x072de9` | reads `[eax+0x2]` |
 | `ext-dot` | `0x072dee` | pushes `.` |
-| `ext-dot-scan` | `0x072df4` | calls `_wcsstr` |
+| `ext-dot-scan` | `0x072df4` | calls `appStrstr` |
 | `ext-dot-cut` | `0x072e0e` | reads `WORD PTR [eax],0x0` |
 | `filename-to-package` | `0x072e16` | calls `UObject_CreatePackage` |
 | `filename-log` | `0x072e31` | pushes `FilenameToPackage` |
@@ -2935,7 +2935,7 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 | `0x00084e1d` | `AxEmitter_Spawned` | always |
 | `0x0008a7f9` | `AxProcMesh_Spawned` | always |
 | `0x0008c5f1` | `xWeatherEffect_vt40` | always |
-| `0x00090d41` | `FUN_00090cd0` | always |
+| `0x00090d41` | `KInitActorKarma` | always |
 | `0x001118d9` | `AController_Spawned` | always |
 | `0x0012c369` | `AFluidSurfaceInfo_Spawned` | always |
 | `0x0017b4b9` | `AMover_Spawned` | always |

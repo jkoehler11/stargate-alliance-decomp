@@ -51,7 +51,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0006f57d,20,esi,Core_UnObjBas,0x0006f4b0,0x0006f578,8d 85 40 fd ff ff,"lea    eax,[ebp-0x2c0]",not-a-boundary,,,,,0,0,no,spans,"lea    eax,[ebp-0x2c0]",,,
 0x000c33b7,20,ecx,Engine_UnActCol+0xd47,0x000c2670,0x000c33b2,0f 84 a7 fb ff ff,je     0xc2f5f,not-a-boundary,,,,,0,0,no,spans,je     0xc2f5f,,,
 0x001d6f3c,20,edx,FCoronaRender_RenderCoronas,0x001d6e00,0x001d6f36,8b 13,"mov edx,[ebx]",object-head,ebx,,,,0,80,yes,agree,call   DWORD PTR [edx+0x50],stack,0x001d6f18,ebx
-0x001da536,20,edx,FUN_001d9fa0,0x001d9fa0,0x001da52f,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,358,yes,agree,call   DWORD PTR [edx+0x50],frame,,ebp
+0x001da536,20,edx,FLevelSceneNode_Render,0x001d9fa0,0x001da52f,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,358,yes,agree,call   DWORD PTR [edx+0x50],frame,,ebp
 0x001eff39,20,ebx,Core_UnTemplate,0x001ee690,0x001eff38,85 ff,"test   edi,edi",not-a-boundary,,,,,0,0,no,spans,"test   edi,edi",,,
 0x001f1f93,20,edx,FUN_001f1f50,0x001f1f50,0x001f1f78,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,23,yes,agree,call   DWORD PTR [edx+0x50],field,0x001f1f72,ecx
 0x001f473a,20,edx,FCanvasUtil_Flush,0x001f4700,0x001f471f,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,23,yes,agree,call   DWORD PTR [edx+0x50],field,0x001f471c,ecx

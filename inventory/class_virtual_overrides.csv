@@ -38,7 +38,7 @@ override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,18,0x000d7370,0x000624
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,19,0x000c4f60,0x00020f00,AActor_PreEditUndo,UNullRenderDevice_StaticConstructor,40
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,20,0x000c6d00,0x00020f00,AActor_PostEditUndo,UNullRenderDevice_StaticConstructor,69
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,26,0x000c4a30,0x00031e70,AActor_NetDirty,FUN_00031e70,24
-override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,28,0x002100d0,0x00040470,AActor_ExecutingBadStateCode,UObject_execUndefined,98
+override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,28,0x002100d0,0x00040470,AActor_ExecutingBadStateCode,UObject_ExecutingBadStateCode,98
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,29,0x000c55b0,0x00062bb0,FUN_000c55b0,FUN_00062bb0,15
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,30,0x000cd640,,AActor_GetOptimizedRepList,,7185
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,31,0x000c53c0,,AActor_IsJoinedTo,,58
@@ -157,7 +157,7 @@ added,AnimNotify,Engine,0x0051ad50,31,Object,0x004dd2a8,30,30,0x000ea7f0,,FUN_00
 class-slot,AnimNotify_DestroyEffect,Engine,0x0051afd0,31,AnimNotify,0x0051ad50,31,3,0x0021f950,0x0021f660,deleting_dtor_AnimNotify_DestroyEffect,deleting_dtor_AnimNotify,33
 override,AnimNotify_DestroyEffect,Engine,0x0051afd0,31,AnimNotify,0x0051ad50,31,30,0x00225750,0x000ea7f0,UAnimNotify_DestroyEffect_Notify,FUN_000ea7f0,122
 class-slot,AnimNotify_Effect,Engine,0x0051b050,31,AnimNotify,0x0051ad50,31,3,0x0021f9f0,0x0021f660,deleting_dtor_AnimNotify_Effect,deleting_dtor_AnimNotify,33
-override,AnimNotify_Effect,Engine,0x0051b050,31,AnimNotify,0x0051ad50,31,30,0x00236ef0,0x000ea7f0,AnimNotify_Effect_vt30,FUN_000ea7f0,742
+override,AnimNotify_Effect,Engine,0x0051b050,31,AnimNotify,0x0051ad50,31,30,0x00236ef0,0x000ea7f0,UAnimNotify_Effect_Notify,FUN_000ea7f0,742
 class-slot,AnimNotify_LIPSinc,Engine,0x0051af50,31,AnimNotify,0x0051ad50,31,3,0x0021f8b0,0x0021f660,deleting_dtor_AnimNotify_LIPSinc,deleting_dtor_AnimNotify,33
 override,AnimNotify_LIPSinc,Engine,0x0051af50,31,AnimNotify,0x0051ad50,31,30,0x002371e0,0x000ea7f0,AnimNotify_LIPSinc_vt30,FUN_000ea7f0,126
 class-slot,AnimNotify_MatSubAction,Engine,0x0051add0,31,AnimNotify,0x0051ad50,31,3,0x0021f6d0,0x0021f660,deleting_dtor_AnimNotify_MatSubAction,deleting_dtor_AnimNotify,33
@@ -191,7 +191,7 @@ override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,18,0x000
 override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,30,0x000e6850,0x0018a760,UBeamEmitter_Initialize,UParticleEmitter_Initialize,225
 override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,31,0x000e90e0,0x0018a8c0,UBeamEmitter_CleanUp,UParticleEmitter_CleanUp,53
 override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,33,0x000e6940,0x00187d70,BeamEmitter_vt33,UParticleEmitter_Scale,439
-override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,36,0x000e6b00,0x00188210,BeamEmitter_vt36,UParticleEmitter_SpawnParticle,5427
+override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,36,0x000e6b00,0x00188210,UBeamEmitter_SpawnParticle,UParticleEmitter_SpawnParticle,5427
 override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,37,0x000e8d10,0x0018a900,UBeamEmitter_UpdateParticles,UParticleEmitter_UpdateParticles,974
 override,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,39,0x000e9220,0x00187f60,BeamEmitter_vt39,UParticleEmitter_RenderParticles,3725
 added,BeamEmitter,Engine,0x004f7758,42,ParticleEmitter,0x004f76b8,40,40,0x000e9120,,UBeamEmitter_UpdateActorHitList,,251
@@ -374,8 +374,8 @@ override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,11,0x002e80
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,49,0x002e15e0,0x0027a420,UFireTexture_Clear,UTexture_Clear,38
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,50,0x002e87b0,0x002e7720,UFireTexture_Init,UFractalTexture_Init,605
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,52,0x002e5970,0x00279a80,UFireTexture_ConstantTimeTick,UTexture_ConstantTimeTick,136
-override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,53,0x002e5a00,0x001271f0,FireTexture_vt53,FUN_001271f0,242
-override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,54,0x002e5b00,0x001271f0,FireTexture_vt54,FUN_001271f0,118
+override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,53,0x002e5a00,0x001271f0,UFireTexture_MousePosition,FUN_001271f0,242
+override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,54,0x002e5b00,0x001271f0,UFireTexture_Click,FUN_001271f0,118
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,58,0x002e5940,0x001271f0,FireTexture_vt58,FUN_001271f0,43
 class-slot,FluidSurfaceInfo,Engine,0x00507f90,123,Info,0x004ca238,123,3,0x0012da10,0x00021bb0,deleting_dtor_FluidSurfaceInfo,deleting_dtor_Info,33
 override,FluidSurfaceInfo,Engine,0x00507f90,123,Info,0x004ca238,123,9,0x0012c330,0x000c6ad0,AFluidSurfaceInfo_PostLoad,AActor_PostLoad,16
@@ -690,7 +690,7 @@ added,Keypoint,Engine,0x004c9e58,124,Actor,0x004c9c60,123,123,0x00031e70,,FUN_00
 class-slot,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,3,0x000de780,0x000de660,deleting_dtor_Ladder,deleting_dtor_SmallNavigationPoint,33
 override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,99,0x0017f760,0x00018bd0,Ladder_vt99,FUN_00018bd0,137
 override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,100,0x0017e210,0x000171c0,Ladder_vt100,FUN_000171c0,6
-override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,123,0x0017e4f0,0x0017d940,Ladder_vt123,ANavigationPoint_ProscribedPathTo,58
+override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,123,0x0017e4f0,0x0017d940,ALadder_ProscribedPathTo,ANavigationPoint_ProscribedPathTo,58
 override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,124,0x00181820,0x001800d0,ALadder_addReachSpecs,ANavigationPoint_addReachSpecs,592
 override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,126,0x0017f0b0,0x00020f00,ALadder_InitForPathFinding,UNullRenderDevice_StaticConstructor,349
 override,Ladder,Engine,0x004f01d0,138,SmallNavigationPoint,0x004efd80,138,128,0x00182220,0x001821b0,ALadder_ClearPaths,ANavigationPoint_ClearPaths,80
@@ -990,7 +990,7 @@ added,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,131,0x0019a220,,APawn_Hurt
 added,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,132,0x001a9400,,APawn_physicsRotation,,1868
 added,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,133,0x001139e0,,APawn_GetVehicleBase,,42
 class-slot,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,3,0x000de1e0,0x000ddff0,deleting_dtor_PhysicsVolume,deleting_dtor_Volume,33
-override,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,30,0x000d7d50,0x000cd640,PhysicsVolume_vt30,AActor_GetOptimizedRepList,952
+override,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,30,0x000d7d50,0x000cd640,APhysicsVolume_GetOptimizedRepList,AActor_GetOptimizedRepList,952
 override,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,55,0x000c69c0,0x000c62a0,PhysicsVolume_vt55,AActor_IsOverlapping,68
 override,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,73,0x00155a70,0x0015ae90,APhysicsVolume_SetZone,AActor_SetZone,240
 override,PhysicsVolume,Engine,0x004eeef8,125,Volume,0x004ee910,125,110,0x00128ef0,0x00128810,APhysicsVolume_CheckForErrors,ABrush_CheckForErrors,51
@@ -1015,7 +1015,7 @@ added,Player,Engine,0x004c9348,31,Object,0x004dd2a8,30,30,0x003e5501,,__purecall
 class-slot,PlayerChatManager,Engine,0x005210a8,123,Info,0x004ca238,123,3,0x0028fac0,0x00021bb0,deleting_dtor_PlayerChatManager,deleting_dtor_Info,33
 class-slot,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,3,0x00026840,0x000222c0,deleting_dtor_PlayerController,deleting_dtor_Controller,33
 override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,10,0x000d1450,0x000cbbd0,APlayerController_Destroy,AActor_Destroy,123
-override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,30,0x000d7a00,0x000d3990,PlayerController_vt30,AController_GetOptimizedRepList,842
+override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,30,0x000d7a00,0x000d3990,APlayerController_GetOptimizedRepList,AController_GetOptimizedRepList,842
 override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,35,0x001649d0,0x001645f0,PlayerController_vt35,AController_Tick,1277
 override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,42,0x000d7280,0x000d6230,APlayerController_PostNetReceive,AActor_PostNetReceive,231
 override,PlayerController,Engine,0x004d0738,134,Controller,0x004cb290,133,50,0x00111df0,0x000ea7f0,PlayerController_vt50,FUN_000ea7f0,3
@@ -1082,7 +1082,7 @@ added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,123,0x001ce660,,AProj
 added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,124,0x001cdf70,,Projector_vt124,,146
 added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,125,0x001ce010,,Projector_vt125,,63
 added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,126,0x001cc410,,Projector_vt126,,7004
-added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,127,0x001cc3b0,,Projector_vt127,,93
+added,Projector,Engine,0x00516be8,128,Actor,0x004c9c60,123,127,0x001cc3b0,,AProjector_UpdateParticleMaterial,,93
 class-slot,ProjectorMaterial,Engine,0x005169b0,46,RenderedMaterial,0x004c7a10,46,3,0x001cb660,0x00017270,deleting_dtor_ProjectorMaterial,deleting_dtor_RenderedMaterial,33
 class-slot,PropertyManagerBase,GUI,0x00536460,38,Object,0x004dd2a8,30,3,0x002eac80,0x00075990,deleting_dtor_PropertyManagerBase,deleting_dtor_Object,33
 added,PropertyManagerBase,GUI,0x00536460,38,Object,0x004dd2a8,30,30,0x00031e70,,FUN_00031e70,,3
