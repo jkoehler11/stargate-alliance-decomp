@@ -1,11 +1,11 @@
 table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c7800,21,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00027c10, FUN_0002a1b0); shared family - (0)"
 0x004c7854,2,3,ctor_ControlChannel|ctor_Player|ctor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 3; stores by 3 bodies (ctor_ControlChannel, ctor_Player, ctor_TextBuffer); shared family - (0)"
-0x004c7860,22,36,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 29; stores by 36 bodies (Core_UnClass, Core_UnClass, Core_UnClass, Core_UnObj); shared family - (0)"
+0x004c7860,22,36,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 29; stores by 36 bodies (Core_UnObj, Core_UnObjBas, Core_UnObjBas, FUN_00016f60); shared family - (0)"
 0x004c78b8,1,1,dtor_Subsystem,at-least-Subsystem,,at-least,ctor 1; stores by 1 bod (dtor_Subsystem); shared family - (0)
 0x004c8410,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018be0, FUN_0001a120); shared family - (0)"
 0x004c84d0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018da0, FUN_0001a340); shared family - (0)"
-0x004c85b0,25,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
+0x004c85b0,25,1,,,,plain-only,plain 1; stores by 1 bod (main); shared family - (0)
 0x004c8db8,25,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0001a3b0); shared family - (0)
 0x004c9038,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001b770, FUN_000379b0); shared family - (0)"
 0x004c9338,1,2,ctor_Player|dtor_Player,at-least-Player,,at-least,"ctor 2; stores by 2 bodies (ctor_Player, dtor_Player); shared family - (0)"
@@ -37,7 +37,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004d2ad4,1,2,ctor_XHVVoiceSubsystem|dtor_XHVVoiceSubsystem,at-least-XHVVoiceSubsystem,,at-least,"ctor 2; stores by 2 bodies (ctor_XHVVoiceSubsystem, dtor_XHVVoiceSubsystem); shared family - (0)"
 0x004d2e58,29,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00034060); shared family - (0)
 0x004d3118,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000345c0); shared family - (0)
-0x004d3248,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UExporter); shared family - (0)
+0x004d3248,22,1,,,,plain-only,plain 1; stores by 1 bod (UExporter_ExportToFile); shared family - (0)
 0x004d3ba0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00037aa0, FUN_0010d1e0); shared family - (0)"
 0x004d40d0,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00038b50); shared family - (0)
 0x004da720,22,3,FUN_00052870|ctor_LinkerLoad|dtor_LinkerLoad,at-least-LinkerLoad,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_00052870, ctor_LinkerLoad, dtor_LinkerLoad); shared family - (0)"

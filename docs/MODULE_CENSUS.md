@@ -79,18 +79,18 @@ Disagreements (`attributed` -> `its own .cpp`): Core->Engine 8, Core->IpDrv 2
 
 | address | name | attributed | its own `.cpp` | size |
 |---|---|---|---|---:|
-| `0x000ac170` | `Core_UnClass` | `Core` | `Engine` | 4607 |
-| `0x000f1ec0` | `Core_UnClass` | `Core` | `Engine` | 208 |
-| `0x000f25b0` | `Core_UnClass` | `Core` | `Engine` | 1484 |
-| `0x000f39b0` | `Core_UnClass` | `Core` | `Engine` | 271 |
+| `0x000ac170` | `KTriListQuery` | `Core` | `Engine` | 4607 |
+| `0x000f1ec0` | `UCacheManager_InitCacheManager` | `Core` | `Engine` | 208 |
+| `0x000f25b0` | `UCacheManager_SaveNewPackages` | `Core` | `Engine` | 1484 |
+| `0x000f39b0` | `UCacheManager_InitCache` | `Core` | `Engine` | 271 |
 | `0x0015e040` | `Core_UnClass` | `Core` | `Engine` | 384 |
 | `0x00166aa0` | `Core_UnClass` | `Core` | `Engine` | 620 |
 | `0x001d0de0` | `Core_UnClass` | `Core` | `Engine` | 4207 |
 | `0x001f6313` | `Core_UnTemplate` | `Core` | `Engine` | 766 |
-| `0x002c1bc0` | `Core_UnTemplate` | `Core` | `IpDrv` | 2674 |
+| `0x002c1bc0` | `UHTTPDownload_Tick` | `Core` | `IpDrv` | 2674 |
 | `0x002d4950` | `Core_UnClass` | `Core` | `IpDrv` | 300 |
 
-Names: `FUN_*` **1941**, module-prefixed **1321**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **2880** of 6206.
+Names: `FUN_*` **1940**, module-prefixed **764**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **3438** of 6206.
 <!-- /generated:module-census -->
 
 ## `Core` is not mostly library code by the evidence the bodies carry

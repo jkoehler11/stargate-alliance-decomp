@@ -1,14 +1,14 @@
 address,name,site,kind
 0x00020f10,AActor_Spawned,0x00020f16,forced
-0x0003bdc0,Core_UnClass,0x0003be7c,persistent only
-0x0003bdc0,Core_UnClass,0x0003c34a,persistent only
+0x0003bdc0,UStruct_SerializeTaggedProperties,0x0003be7c,persistent only
+0x0003bdc0,UStruct_SerializeTaggedProperties,0x0003c34a,persistent only
 0x00040820,UObject_execLetBool,0x0004089d,persistent
 0x00046c20,UObject_execMarkForSaveGame,0x00046c4b,forced
 0x000478c0,UObject_execLet,0x00047999,persistent
 0x00048e90,UObject_GotoState,0x000490b4,forced
 0x0004bf20,UObject_CallFunction,0x0004c1fc,persistent
-0x00063f70,Core_UnObj,0x00063f76,unmarked objects
-0x00066470,Core_UnObj,0x000665bb,forced
+0x00063f70,UObject_Serialize,0x00063f76,unmarked objects
+0x00066470,UObject_EndLoad,0x000665bb,forced
 0x00084e10,AxEmitter_Spawned,0x00084e1d,forced
 0x0008a7f0,AxProcMesh_Spawned,0x0008a7f9,forced
 0x0008c5e0,xWeatherEffect_vt40,0x0008c5f1,forced

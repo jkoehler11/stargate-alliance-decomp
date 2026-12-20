@@ -85,6 +85,15 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 727 functions still have only a label, so
+12,758 of 17,553 (72.7%) have a name of their own.
+
+## More builds do not help
+
+The Internet Archive also has builds 3229 (GCC 2.95.3, as 3204) and 3270 (GCC 3.2.3, as 3236). Their matches are those of the build with the
+same compiler: 2,152 of 2,152 functions matched with both 3204 and 3229 get the same name, and 2,323 of 2,323 matched with both 3236 and 3270.
+They say nothing a vote could use, so the tool reads two builds.
+
 ## Run it
 
 `make linux-names SG1_DUMP=... UT2004_LINUX=...`, with each patch unpacked as `lnx<build>/UT2004-Patch`. `APPLY=1` writes the names.

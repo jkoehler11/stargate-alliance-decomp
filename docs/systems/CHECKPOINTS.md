@@ -887,8 +887,8 @@ and the serializer `0x0006f4b0` three times; `main` itself reads it once, at `0x
 | store | at | in | fn size | rets | callers | kind | value | slot | builder | table | builder stores | builder globals | phase | slot refs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `image` | image | - | - | - | - | data-initializer | `0x005c1a0c` | - | - | 0x004d2fd0 | - | - | pre-main | - |
-| `0x0005a9b2` | 0x00012b7d call | Core_UnMisc | 3190 | 0x0005b605 | 0x00012b7d | incoming | `eax` | - | - | - | - | - | - | - |
-| `0x000169e3` | 0x000169e3 own body | Core_UnObjBas | 18384 | 0x00016cfe 0x00016def | 0x0033f2ff | frame | `ecx` | ebp-b0 | 0x000169d2 -> call 0x0006c750 | none | none | 0x006c218c 0x006c2188 | 0x169f1 Starting Engine | 0x00012927 write 0x000169d2 read |
+| `0x0005a9b2` | 0x00012b7d call | appInit | 3190 | 0x0005b605 | 0x00012b7d | incoming | `eax` | - | - | - | - | - | - | - |
+| `0x000169e3` | 0x000169e3 own body | main | 18384 | 0x00016cfe 0x00016def | 0x0033f2ff | frame | `ecx` | ebp-b0 | 0x000169d2 -> call 0x0006c750 | none | none | 0x006c218c 0x006c2188 | 0x169f1 Starting Engine | 0x00012927 write 0x000169d2 read |
 
 **What the columns decide.** A `frame` value means the object lives in the containing function's own frame, so whether it can be dispatched through depends on that frame outliving the reader: the `rets` column is the function's whole exit set, and a store that precedes every one of them leaves the frame alive only as long as the function does. The `callers` column says how that function is entered -- one site outside every mapped function is the CRT's call into `main`. `table` is `none` when the call the slot is handed to stores no immediate at `[this]`, which is the difference between an install and a pointer to scratch, and `builder stores` is the `[ecx]`-relative write census of the call the slot was handed to: a constructor writes its table there, a function that only walks a global array (`builder globals`) does not. A `-` in `rets` is a body whose decoded sweep has no `ret` at all -- it leaves through a jump, so its exit set is not this column's to state.
 <!-- /generated:fmgr-installs -->
@@ -1193,10 +1193,10 @@ registration, which does not filter the flags word its caller hands it.
 
 | at | body | boundary | class table | what the write stores | introduced |
 |---|---|---|---|---|---:|
-| `0x0003965b` | `Core_UnClass` | map | - | inherit-load (super's own word) | `0xe0f86ec` |
+| `0x0003965b` | `UClass_Register` | map | - | inherit-load (super's own word) | `0xe0f86ec` |
 | `0x0003af99` | `FUN_0003af60` | map | `0x004d4870` | argument (slot 0x14) | `0x12` |
 | `0x0003c49d` | unmapped | pad | `0x004d4870` | argument (slot 0x14) | `0x12` |
-| `0x0006ce62` | `Core_UnObj` | map | - | argument (slot 0xc) | `0x0` |
+| `0x0006ce62` | `UObject_StaticAllocateObject` | map | - | argument (slot 0xc) | `0x0` |
 | `0x000e69e7` | `BeamEmitter_vt33` | map | - | read-modify-write | `0x0` |
 | `0x001b721f` | `APawn_physFalling` | map | - | read-modify-write | `0x0` |
 | `0x002345b1` | `Core_UnObjBas` | map | - | immediate | `0x3` |
@@ -1469,7 +1469,7 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `FUN_00090cd0`, `Engine_UnActor`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `Engine_UnActor`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `FUN_00090cd0`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
@@ -1492,7 +1492,7 @@ asserts belong to where the map does.
 
 `FUN_00073660` (`0x00073660`)
 
-* calls (6): `thunk__wcslen`, `Core_UnObj`, `Core_UnObj`, `Cast_ULinkerLoadGame`, `ULinkerLoad_LoadAllObjects`, `Core_UnObj`
+* calls (6): `thunk__wcslen`, `UObject_BeginLoad`, `UObject_GetPackageLinker`, `Cast_ULinkerLoadGame`, `ULinkerLoad_LoadAllObjects`, `UObject_EndLoad`
 
 `UObject_FindFunctionChecked` (`0x00062ff0`)
 
@@ -2431,9 +2431,9 @@ diagnostic, not a refusal: both outcomes fall to the one epilogue.
 | `new-file-log` | `0x072f9e` | pushes `New File, Existing Package (%s, %s)` |
 | `collect` | `0x072fb4` | calls `UObject_ResetLoaders` |
 | `sandbox-log` | `0x072fe0` | pushes `Sandbox` |
-| `allocate-with-package` | `0x07305d` | calls `Core_UnObj` |
+| `allocate-with-package` | `0x07305d` | calls `UObject_StaticAllocateObject` |
 | `post-load-with-package` | `0x073077` | calls `FUN_000533b0` |
-| `allocate-without-package` | `0x0730bd` | calls `Core_UnObj` |
+| `allocate-without-package` | `0x0730bd` | calls `UObject_StaticAllocateObject` |
 | `post-load-without-package` | `0x0730d7` | calls `FUN_00052870` |
 | `package-version-log` | `0x07312c` | pushes `PackageVersion` |
 
@@ -2514,7 +2514,7 @@ separate the two answers on the guest.
 | `empty-name` | wrapper | `0x07368f` | reads `je 0x736eb` |
 | `name-fallback` | wrapper | `0x0736a5` | reads `[ebp+0x8]` |
 | `flags-or` | wrapper | `0x0736c8` | reads `0x1088` |
-| `resolver-call` | wrapper | `0x0736d4` | calls `Core_UnObj` |
+| `resolver-call` | wrapper | `0x0736d4` | calls `UObject_GetPackageLinker` |
 | `post-call` | wrapper | `0x0736dd` | calls `Cast_ULinkerLoadGame` |
 | `post-test` | wrapper | `0x0736e7` | reads `test esi,esi` |
 | `null-return` | wrapper | `0x0736eb` | reads `xor eax,eax` |
@@ -2931,7 +2931,7 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 | `0x00047999` | `UObject_execLet` | for a `persistent` property |
 | `0x000490b4` | `UObject_GotoState` | always |
 | `0x0004c1fc` | `UObject_CallFunction` | for a `persistent` property |
-| `0x000665bb` | `Core_UnObj` | always |
+| `0x000665bb` | `UObject_EndLoad` | always |
 | `0x00084e1d` | `AxEmitter_Spawned` | always |
 | `0x0008a7f9` | `AxProcMesh_Spawned` | always |
 | `0x0008c5f1` | `xWeatherEffect_vt40` | always |
@@ -2954,9 +2954,9 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 
 | site | function | a save-game archive leaves out |
 |---|---|---|
-| `0x0003be7c` | `Core_UnClass` | a property that is not `persistent` |
-| `0x0003c34a` | `Core_UnClass` | a property that is not `persistent` |
-| `0x00063f76` | `Core_UnObj` | an object without the mark |
+| `0x0003be7c` | `UStruct_SerializeTaggedProperties` | a property that is not `persistent` |
+| `0x0003c34a` | `UStruct_SerializeTaggedProperties` | a property that is not `persistent` |
+| `0x00063f76` | `UObject_Serialize` | an object without the mark |
 | `0x000a73f6` | `KMeshProps_vt11` | everything |
 | `0x000e1d75` | `UProceduralSound_Serialize` | everything |
 | `0x000e3da5` | `USound_Serialize` | everything |

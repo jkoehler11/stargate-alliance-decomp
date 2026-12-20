@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **75, in 57 bodies** |
-| … of those, an object-layer body | 13, in 8 bodies |
-| … of those, a statically linked library body | **62, in 49 bodies** |
+| … inside a named function | **75, in 59 bodies** |
+| … of those, an object-layer body | 7, in 6 bodies |
+| … of those, a statically linked library body | **68, in 53 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
