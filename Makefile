@@ -774,6 +774,7 @@ ci:
 	@$(PYTHON) tools/renderer-names.py --check-doc docs/systems/RENDERER.md
 	@$(PYTHON) tools/event-stub-names.py --check
 	@$(PYTHON) tools/event-stub-names.py --check-doc docs/NATIVE_NOTES.md
+	@$(PYTHON) tools/source_labels.py --check
 	@$(PYTHON) tools/linux-name-match.py --check
 	@$(PYTHON) tools/linux-name-match.py --check-doc
 	@$(PYTHON) tools/lineage-build-bracket.py --check

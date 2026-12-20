@@ -13,6 +13,8 @@ import os
 import re
 from collections import Counter, defaultdict
 
+import source_labels
+
 FUN = re.compile(r"^(FUN|sub|thunk_FUN|LAB)_([0-9a-fA-F]+)$")
 NATIVE_SLOT = re.compile(r"^Native_\d+$")
 # `<Class>_vt<slot>` is the name the gap census gives a body a class-table slot holds, and the class's
@@ -94,12 +96,13 @@ def main():
                 overrides[row["address"].lower()] = row
 
     packages = class_packages(args.classes)
-    rows = []
+    rows, labels = [], source_labels.load()
     with open(args.symbols, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             name = row["name"]
             unknown = bool(FUN.match(name))
-            prefix = name.split("_", 1)[0]
+            # A function that was named after its assert first and by its real name later still asserts there.
+            prefix = labels.get(int(row["address"], 16), name).split("_", 1)[0]
             module = prefix if (not unknown and prefix in KNOWN_MODULES) else ""
             how = "prefix" if module else ""
             if not module:

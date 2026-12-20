@@ -41,6 +41,8 @@ import os
 import struct
 import sys
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
@@ -271,7 +273,7 @@ def body(img, funcs, addr, size=None):
 
 def walk(img, funcs, addr, size=None, names=None, table=None):
     """One row per call, indirect call, named global and literal inside the body."""
-    names = names or {}
+    names, labels = names or {}, source_labels.load()
     name, span, buf = body(img, funcs, addr, size)
     rows = []
     off = 0
@@ -291,7 +293,7 @@ def walk(img, funcs, addr, size=None, names=None, table=None):
             tname, _tsize = funcs.get(target, ("FUN_%08x" % target, 0))
             rows.append({"body": "0x%08x" % addr, "body_name": name, "kind": "call",
                          "site": "0x%08x" % site, "target": "0x%08x" % target,
-                         "target_name": tname, "target_module": module_of(tname),
+                         "target_name": tname, "target_module": module_of(labels.get(target, tname)),
                          "detail": "intra" if addr <= target < addr + span else ""})
         elif kind in ("slot", "jmpind"):
             rows.append({"body": "0x%08x" % addr, "body_name": name, "kind": kind,
