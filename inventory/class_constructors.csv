@@ -215,8 +215,8 @@ function_va,function_name,class,table_va,object_size,form,stack_args,returns_thi
 0x00035890,ctor_StrProperty,StrProperty,0x004d32a0,108,ctor,0,yes,0x0007b0c0,0x00035898,0x00035890,class table installed after a call into the base constructor; the body returns this
 0x00036900,FUN_00036900,StrProperty,0x004d32a0,108,ctor,16,yes,0x0007b0f0,0x0003691b,0x00035890,class table installed after a call into the base constructor; the body returns this
 0x000358e0,dtor_StrProperty,StrProperty,0x004d32a0,108,dtor,0,no,,0x000358fd,0x00035890,class table installed before any call; the body does not return this
-0x0014e0e0,Core_UnClass,StrProperty,0x004d32a0,108,unclassified,0,no,0x0014d060,0x0014e210,0x00035890,shape signatures disagree; left unclassified
-0x0014e0e0,Core_UnClass,StrProperty,0x004d32a0,108,unclassified,0,no,0x0014d060,0x0014e3a6,0x00035890,shape signatures disagree; left unclassified
+0x0014e0e0,UInput_StaticInitInput,StrProperty,0x004d32a0,108,unclassified,0,no,0x0014d060,0x0014e210,0x00035890,shape signatures disagree; left unclassified
+0x0014e0e0,UInput_StaticInitInput,StrProperty,0x004d32a0,108,unclassified,0,no,0x0014d060,0x0014e3a6,0x00035890,shape signatures disagree; left unclassified
 0x00035930,FUN_00035930,ArrayProperty,0x004d3378,112,ctor,16,yes,0x0007b0f0,0x0003594b,0x0007dda0,class table installed after a call into the base constructor; the body returns this
 0x0007dda0,ctor_ArrayProperty,ArrayProperty,0x004d3378,112,ctor,0,yes,0x00038d70,0x0007ddc0,0x0007dda0,class table installed after a call into the base constructor; the body returns this
 0x00035990,dtor_ArrayProperty,ArrayProperty,0x004d3378,112,dtor,0,no,,0x000359ad,0x0007dda0,class table installed before any call; the body does not return this
@@ -289,14 +289,14 @@ function_va,function_name,class,table_va,object_size,form,stack_args,returns_thi
 0x0007dbf0,dtor_ClassProperty,ClassProperty,0x004e1270,116,dtor,0,no,,0x0007dc0d,0x0007db80,class table installed before any call; the body does not return this
 0x0007dc40,ctor_NameProperty,NameProperty,0x004e1348,108,ctor,0,yes,0x00038d70,0x0007dc60,0x0007dc40,class table installed after a call into the base constructor; the body returns this
 0x0007dca0,dtor_NameProperty,NameProperty,0x004e1348,108,dtor,0,no,,0x0007dcbd,0x0007dc40,class table installed before any call; the body does not return this
-0x0014e0e0,Core_UnClass,NameProperty,0x004e1348,108,unclassified,0,no,0x0014d060,0x0014e1de,0x0007dc40,shape signatures disagree; left unclassified
+0x0014e0e0,UInput_StaticInitInput,NameProperty,0x004e1348,108,unclassified,0,no,0x0014d060,0x0014e1de,0x0007dc40,shape signatures disagree; left unclassified
 0x0007dcf0,ctor_FixedArrayProperty,FixedArrayProperty,0x004e1420,116,ctor,0,yes,0x00038d70,0x0007dd10,0x0007dcf0,class table installed after a call into the base constructor; the body returns this
 0x0007dd50,dtor_FixedArrayProperty,FixedArrayProperty,0x004e1420,116,dtor,0,no,,0x0007dd6d,0x0007dcf0,class table installed before any call; the body does not return this
 0x0007ddd0,ctor_MapProperty,MapProperty,0x004e14f8,116,ctor,0,yes,0x00038d70,0x0007ddf0,0x0007ddd0,class table installed after a call into the base constructor; the body returns this
 0x0007de30,dtor_MapProperty,MapProperty,0x004e14f8,116,dtor,0,no,,0x0007de4d,0x0007ddd0,class table installed before any call; the body does not return this
 0x0007de80,ctor_StructProperty,StructProperty,0x004e15d0,112,ctor,0,yes,0x00038d70,0x0007dea0,0x0007de80,class table installed after a call into the base constructor; the body returns this
 0x0007dee0,dtor_StructProperty,StructProperty,0x004e15d0,112,dtor,0,no,,0x0007defd,0x0007de80,class table installed before any call; the body does not return this
-0x0014e0e0,Core_UnClass,StructProperty,0x004e15d0,112,unclassified,0,no,0x0014d060,0x0014e277,0x0007de80,shape signatures disagree; left unclassified
+0x0014e0e0,UInput_StaticInitInput,StructProperty,0x004e15d0,112,unclassified,0,no,0x0014d060,0x0014e277,0x0007de80,shape signatures disagree; left unclassified
 0x0024af30,UStaticMesh_StaticConstructor,StructProperty,0x004e15d0,112,unclassified,0,no,0x00055ed0,0x0024b215,0x0007de80,shape signatures disagree; left unclassified
 0x0007df30,ctor_DelegateProperty,DelegateProperty,0x004e16a8,112,ctor,0,yes,0x00038d70,0x0007df50,0x0007df30,class table installed after a call into the base constructor; the body returns this
 0x0007df90,dtor_DelegateProperty,DelegateProperty,0x004e16a8,112,dtor,0,no,,0x0007dfad,0x0007df30,class table installed before any call; the body does not return this

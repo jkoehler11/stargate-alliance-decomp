@@ -34,6 +34,8 @@ import struct
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -73,7 +75,7 @@ def load_symbols(path):
             names[int(row["address"], 16)] = row["name"]
         except (KeyError, ValueError):
             continue
-    return names
+    return source_labels.restore(names)
 
 
 def interface_rows(plain=None):

@@ -53,6 +53,8 @@ import subprocess
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -303,6 +305,7 @@ def measure(image, names, sizes, heads, modules):
     for va, (n, _) in heads.items():
         if n:
             extents.setdefault(va, n)
+    labels = source_labels.restore(names)
     bmap = Bodies(extents)
     gap = {va: n for va, (n, verdict) in heads.items() if verdict == "body"}
 
@@ -359,7 +362,7 @@ def measure(image, names, sizes, heads, modules):
         method_of[va] = (len(found), method)
         tokens = []
         for _, target in callee.get(va, []):
-            tok = name_token(names[target], modules)
+            tok = name_token(labels[target], modules)
             if tok and f"{tok[0]}_{tok[1]}" not in tokens:
                 tokens.append(f"{tok[0]}_{tok[1]}")
         head = " | ".join(t.replace("|", "/")[:MAX_HEAD] for t in strs[:2])
@@ -419,7 +422,7 @@ def measure(image, names, sizes, heads, modules):
     }
     pairs = agree = other = wrong = 0
     for va in map_bodies:
-        tok = name_token(names.get(va, ""), modules)
+        tok = name_token(labels.get(va, ""), modules)
         if not tok:
             continue
         got = {f for _, sva in hits.get((va, "assert"), [])

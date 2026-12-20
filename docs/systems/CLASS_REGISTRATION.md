@@ -832,18 +832,18 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
 | at-least | 37 | 36 | 0 | 13 | 1 | 0 |
-| plain-only | 205 | 197 | 16 | 35 | 8 | 0 |
+| plain-only | 205 | 196 | 7 | 35 | 8 | 1 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 168 are called only from bodies with no class symbol, 16 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 176 are called only from bodies with no class symbol, 7 are called from a body inside a map gap and 9 have no `E8` caller at all.**
 
 **10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
-**29 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 16 of them that is the only caller. The gap census names the enclosing body of 2 of those 16 (1 distinct heads: `0x002952d0`), and the other 14 sites land in gaps the pad-and-prologue rule leaves open.**
+**19 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 7 of them that is the only caller. The gap census names the enclosing body of 2 of those 7 (1 distinct heads: `0x002952d0`), and the other 5 sites land in gaps the pad-and-prologue rule leaves open.**
 
-**Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 35 are called only from bodies with no class symbol, 7 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
+**Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 41 are called only from bodies with no class symbol, 1 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
 <!-- /generated:class-installer-callers -->
 
 **The direct call is the rule, not the exception, and the control is the class's own lineage.** Of the
@@ -988,7 +988,7 @@ has a measured size. What none of the three is, is a class name: they say which 
 
 **A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **13 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 78 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 36 more.
 
-**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **14 of the 21 called, 9 of them only from a body inside a map gap, 7 with no `E8` and 0 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
+**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **13 of the 21 called, 7 of them only from a body inside a map gap, 7 with no `E8` and 1 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
 
 **1 stays unresolved** (0x0051b0cc): the instruction that defines the receiver is not a copy, an address, a load or a scaled add, and the artifact names its mnemonic.
 <!-- /generated:class-receiver-reads -->
@@ -3387,7 +3387,7 @@ The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=
 | `0x003b02c0` | 67 | `operand-in-row` | FUN_003ade10 | - |
 | `0x003e36f0` | 65 | `operand-in-row` | FUN_003e37a0 | - |
 | `0x000ad8c0` | 61 | `operand-in-row` | KInitGameKarma | - |
-| `0x000bdaf0` | 43 | `table-in-row` | Core_UnObjBas | - |
+| `0x000bdaf0` | 43 | `table-in-row` | main | - |
 | `0x000ad920` | 41 | `operand-in-row` | KInitGameKarma | - |
 | ... | | | 434 more | |
 
@@ -3523,94 +3523,94 @@ are **not** named: the table states no name for them and a role read off an argu
 <!-- generated:global-slot-stores -->
 | window | slots | stores | written | installer(s) | overrides | values the map names |
 |---|---|---|---|---|---|---|
-| `0x005ccadc` | 11 | 11 | 11 | `0x0008ded0` FUN_0008ded0 | 11 | 2 |
-| `0x00630e20` | 68 | 68 | 68 | `0x00012620` Core_UnObjBas | 0 | 67 |
+| `0x005ccadc` | 11 | 11 | 11 | `0x0008ded0` KInitGameKarma | 11 | 4 |
+| `0x00630e20` | 68 | 68 | 68 | `0x00012620` main | 0 | 67 |
 
 **79 stores fill 79 of the 91 slots the census read, from 2 installer body/bodies; 11 of them replace a default the image ships (12 slots have no store at all) and 309 other candidates in `.text` spelled a slot's address without being a store of it (spans 309).** The longest run of consecutive written slots is **68 entries at `0x00630e20`**, and the windows hold **5** run(s) of consecutive slots.
 
-**69 of the 79 stored values are bodies the map names and 67 are generated `<Class>_lookup` walkers** -- the split is the artifact's `value_name` column against `inventory/gap_walker_names.csv`, and it is what separates a table of library routines from the intrinsic-lookup array.
+**71 of the 79 stored values are bodies the map names and 67 are generated `<Class>_lookup` walkers** -- the split is the artifact's `value_name` column against `inventory/gap_walker_names.csv`, and it is what separates a table of library routines from the intrinsic-lookup array.
 
 | slot | site | installer | stored | name | ships |
 |---|---|---|---|---|---|
-| `0x005ccadc` | `0x0008e03b` | `FUN_0008ded0` | `0x000ad860` | - | `FUN_003d8d80` |
-| `0x005ccae0` | `0x0008e059` | `FUN_0008ded0` | `0x000ad8c0` | - | `FUN_003d8d90` |
-| `0x005ccae8` | `0x0008e045` | `FUN_0008ded0` | `0x000ad880` | - | `FUN_003d8db0` |
-| `0x005ccaf0` | `0x0008e04f` | `FUN_0008ded0` | `0x000ad890` | - | `FUN_003d8dc0` |
-| `0x005ccb1c` | `0x0008e063` | `FUN_0008ded0` | `0x000ad920` | - | `FUN_003d9290` |
-| `0x005ccb20` | `0x0008e06d` | `FUN_0008ded0` | `0x000ad950` | - | `FUN_003d9330` |
-| `0x005ccb24` | `0x0008e077` | `FUN_0008ded0` | `0x000ad900` | - | `0x003d9260` |
-| `0x005ccb28` | `0x0008e081` | `FUN_0008ded0` | `0x000ad970` | FUN_000ad970 | `FUN_003d9370` |
-| `0x005ccb2c` | `0x0008e08b` | `FUN_0008ded0` | `0x000ad9b0` | FUN_000ad9b0 | `FUN_003d9390` |
-| `0x005ccb30` | `0x0008e095` | `FUN_0008ded0` | `0x000ada00` | - | `FUN_003de510` |
-| `0x005ccb34` | `0x0008e09f` | `FUN_0008ded0` | `0x000ada10` | - | `0x003d93b0` |
-| `0x00630e20` | `0x0001363a` | `Core_UnObjBas` | `0x00120050` | Security_lookup | no file bytes |
-| `0x00630e24` | `0x00013663` | `Core_UnObjBas` | `0x001200a0` | ScriptedTexture_lookup | no file bytes |
-| `0x00630e28` | `0x000138d9` | `Core_UnObjBas` | `0x001200f0` | SceneManager_lookup | no file bytes |
-| `0x00630e2c` | `0x00013a57` | `Core_UnObjBas` | `0x00120140` | PlayInfo_lookup | no file bytes |
-| `0x00630e30` | `0x00013a80` | `Core_UnObjBas` | `0x00120190` | StatsWrite_lookup | no file bytes |
-| `0x00630e34` | `0x00013aa9` | `Core_UnObjBas` | `0x001201e0` | StatsQuery_lookup | no file bytes |
-| `0x00630e38` | `0x00013ad2` | `Core_UnObjBas` | `0x00120230` | PlayerStatCache_lookup | no file bytes |
-| `0x00630e3c` | `0x00013afb` | `Core_UnObjBas` | `0x00120280` | PlayerStats_lookup | no file bytes |
-| `0x00630e40` | `0x00013b24` | `Core_UnObjBas` | `0x001202d0` | PlayerProfile_lookup | no file bytes |
-| `0x00630e44` | `0x00013eb1` | `Core_UnObjBas` | `0x00120320` | Emitter_lookup | no file bytes |
-| `0x00630e48` | `0x00013ef9` | `Core_UnObjBas` | `0x00120370` | MovieTexture_lookup | no file bytes |
-| `0x00630e4c` | `0x00013f22` | `Core_UnObjBas` | `0x001203c0` | Movie_lookup | no file bytes |
-| `0x00630e50` | `0x0001432b` | `Core_UnObjBas` | `0x00120410` | InteractionMaster_lookup | no file bytes |
-| `0x00630e54` | `0x000144c8` | `Core_UnObjBas` | `0x00120460` | FluidSurfaceInfo_lookup | no file bytes |
-| `0x00630e58` | `0x00014627` | `Core_UnObjBas` | `0x001204b0` | Canvas_lookup | no file bytes |
-| `0x00630e5c` | `0x0001470a` | `Core_UnObjBas` | `0x00120500` | CacheManager_lookup | no file bytes |
-| `0x00630e60` | `0x0001482b` | `Core_UnObjBas` | `0x00120550` | Volume_lookup | no file bytes |
-| `0x00630e64` | `0x0001490e` | `Core_UnObjBas` | `0x001205a0` | NavigationPoint_lookup | no file bytes |
-| `0x00630e68` | `0x00014975` | `Core_UnObjBas` | `0x001205f0` | IMusicActor_lookup | no file bytes |
-| `0x00630e6c` | `0x00014ab5` | `Core_UnObjBas` | `0x00120640` | Pickup_lookup | no file bytes |
-| `0x00630e70` | `0x00014d2b` | `Core_UnObjBas` | `0x00120690` | PlayerController_lookup | no file bytes |
-| `0x00630e74` | `0x00014d54` | `Core_UnObjBas` | `0x001206e0` | Controller_lookup | no file bytes |
-| `0x00630e78` | `0x00014d7d` | `Core_UnObjBas` | `0x00120730` | AIController_lookup | no file bytes |
-| `0x00630e7c` | `0x00014edc` | `Core_UnObjBas` | `0x00120780` | PlayerReplicationInfo_lookup | no file bytes |
-| `0x00630e80` | `0x00014f62` | `Core_UnObjBas` | `0x001207d0` | HUD_lookup | no file bytes |
-| `0x00630e84` | `0x00015045` | `Core_UnObjBas` | `0x00120820` | WarpZoneInfo_lookup | no file bytes |
-| `0x00630e88` | `0x0001506e` | `Core_UnObjBas` | `0x00120870` | ZoneInfo_lookup | no file bytes |
-| `0x00630e8c` | `0x0001518f` | `Core_UnObjBas` | `0x001208c0` | GameInfo_lookup | no file bytes |
-| `0x00630e90` | `0x000151b8` | `Core_UnObjBas` | `0x00120910` | LevelInfo_lookup | no file bytes |
-| `0x00630e94` | `0x000152f8` | `Core_UnObjBas` | `0x00120960` | TextureEditable_lookup | no file bytes |
-| `0x00630e98` | `0x0001535f` | `Core_UnObjBas` | `0x001209b0` | KVehicle_lookup | no file bytes |
-| `0x00630e9c` | `0x00015404` | `Core_UnObjBas` | `0x00120a00` | KarmaParamsCollision_lookup | no file bytes |
-| `0x00630ea0` | `0x0001548a` | `Core_UnObjBas` | `0x00120a50` | KConstraint_lookup | no file bytes |
-| `0x00630ea4` | `0x0001552f` | `Core_UnObjBas` | `0x00120aa0` | xProcMesh_lookup | no file bytes |
-| `0x00630ea8` | `0x00015596` | `Core_UnObjBas` | `0x00120af0` | SceneSubtitles_lookup | no file bytes |
-| `0x00630eac` | `0x000155bf` | `Core_UnObjBas` | `0x00120b40` | GameStats_lookup | no file bytes |
-| `0x00630eb0` | `0x000155e8` | `Core_UnObjBas` | `0x00120b90` | FileLog_lookup | no file bytes |
-| `0x00630eb4` | `0x000156ac` | `Core_UnObjBas` | `0x002c7570` | UdpLink_lookup | no file bytes |
-| `0x00630eb8` | `0x000156d5` | `Core_UnObjBas` | `0x002c75c0` | InternetLink_lookup | no file bytes |
-| `0x00630ebc` | `0x0001577a` | `Core_UnObjBas` | `0x002c7610` | TcpLink_lookup | no file bytes |
-| `0x00630ec0` | `0x000157c2` | `Core_UnObjBas` | `0x002c7660` | MasterServerUplink_lookup | no file bytes |
-| `0x00630ec4` | `0x000157eb` | `Core_UnObjBas` | `0x002c76b0` | MasterServerLink_lookup | no file bytes |
-| `0x00630ec8` | `0x00015814` | `Core_UnObjBas` | `0x002c7700` | MasterServerClient_lookup | no file bytes |
-| `0x00630ecc` | `0x0001583d` | `Core_UnObjBas` | `0x002c7750` | ServerQueryClient_lookup | no file bytes |
-| `0x00630ed0` | `0x0001595e` | `Core_UnObjBas` | `0x002e97e0` | XboxLiveInterface_lookup | no file bytes |
-| `0x00630ed4` | `0x00015987` | `Core_UnObjBas` | `0x002e9830` | UIXInteraction_lookup | no file bytes |
-| `0x00630ed8` | `0x000159b0` | `Core_UnObjBas` | `0x002e9880` | GUIScrollText_lookup | no file bytes |
-| `0x00630edc` | `0x000159f8` | `Core_UnObjBas` | `0x002e98d0` | GUIListBase_lookup | no file bytes |
-| `0x00630ee0` | `0x00015a21` | `Core_UnObjBas` | `0x002e9920` | GUIComponent_lookup | no file bytes |
-| `0x00630ee4` | `0x00015a4a` | `Core_UnObjBas` | `0x002e9970` | GUI_lookup | no file bytes |
-| `0x00630ee8` | `0x00015a92` | `Core_UnObjBas` | `0x002e99c0` | GUIMultiColumnList_lookup | no file bytes |
-| `0x00630eec` | `0x00015b18` | `Core_UnObjBas` | `0x002e9a10` | GUIMultiComponent_lookup | no file bytes |
-| `0x00630ef0` | `0x00015b7f` | `Core_UnObjBas` | `0x002e9a60` | GUIController_lookup | no file bytes |
-| `0x00630ef4` | `0x00015ba8` | `Core_UnObjBas` | `0x002e9ab0` | StatsManager_lookup | no file bytes |
-| `0x00630ef8` | `0x00015bd1` | `Core_UnObjBas` | `0x002e9b00` | GUIScrollingPanel_lookup | no file bytes |
-| `0x00630efc` | `0x00015c76` | `Core_UnObjBas` | `0x002e9b50` | GUIMenuOption_lookup | no file bytes |
-| `0x00630f00` | `0x00015d59` | `Core_UnObjBas` | `0x002e9ba0` | GUIStyles_lookup | no file bytes |
-| `0x00630f04` | `0x00015f53` | `Core_UnObjBas` | `0x002e9bf0` | GUIFont_lookup | no file bytes |
-| `0x00630f08` | `0x00015f7c` | `Core_UnObjBas` | `0x002e9c40` | GUIPage_lookup | no file bytes |
-| `0x00630f0c` | `0x00016119` | `Core_UnObjBas` | `0x00011420` | ShadowManager_lookup | no file bytes |
-| `0x00630f10` | `0x0001619f` | `Core_UnObjBas` | `0x00011470` | FarClipChange_lookup | no file bytes |
-| `0x00630f14` | `0x000161c8` | `Core_UnObjBas` | `0x000114c0` | BotBase_lookup | no file bytes |
-| `0x00630f18` | `0x00016210` | `Core_UnObjBas` | `0x00011510` | Electrocutor_lookup | no file bytes |
-| `0x00630f1c` | `0x00016296` | `Core_UnObjBas` | `0x00011560` | SGOrder_lookup | no file bytes |
-| `0x00630f20` | `0x000162fd` | `Core_UnObjBas` | `0x000115b0` | BotEnemy_lookup | no file bytes |
-| `0x00630f24` | `0x00016326` | `Core_UnObjBas` | `0x00011600` | - | no file bytes |
-| `0x00630f28` | `0x0001638d` | `Core_UnObjBas` | `0x00011650` | SGFontInfo_lookup | no file bytes |
-| `0x00630f2c` | `0x00016432` | `Core_UnObjBas` | `0x000116a0` | SGScreenBloom_lookup | no file bytes |
+| `0x005ccadc` | `0x0008e03b` | `KInitGameKarma` | `0x000ad860` | - | `FUN_003d8d80` |
+| `0x005ccae0` | `0x0008e059` | `KInitGameKarma` | `0x000ad8c0` | - | `FUN_003d8d90` |
+| `0x005ccae8` | `0x0008e045` | `KInitGameKarma` | `0x000ad880` | - | `FUN_003d8db0` |
+| `0x005ccaf0` | `0x0008e04f` | `KInitGameKarma` | `0x000ad890` | - | `FUN_003d8dc0` |
+| `0x005ccb1c` | `0x0008e063` | `KInitGameKarma` | `0x000ad920` | - | `FUN_003d9290` |
+| `0x005ccb20` | `0x0008e06d` | `KInitGameKarma` | `0x000ad950` | MePoolMallocDestroy | `FUN_003d9330` |
+| `0x005ccb24` | `0x0008e077` | `KInitGameKarma` | `0x000ad900` | MePoolMallocReset | `0x003d9260` |
+| `0x005ccb28` | `0x0008e081` | `KInitGameKarma` | `0x000ad970` | FUN_000ad970 | `FUN_003d9370` |
+| `0x005ccb2c` | `0x0008e08b` | `KInitGameKarma` | `0x000ad9b0` | KPoolMallocPutStruct | `FUN_003d9390` |
+| `0x005ccb30` | `0x0008e095` | `KInitGameKarma` | `0x000ada00` | - | `FUN_003de510` |
+| `0x005ccb34` | `0x0008e09f` | `KInitGameKarma` | `0x000ada10` | - | `0x003d93b0` |
+| `0x00630e20` | `0x0001363a` | `main` | `0x00120050` | Security_lookup | no file bytes |
+| `0x00630e24` | `0x00013663` | `main` | `0x001200a0` | ScriptedTexture_lookup | no file bytes |
+| `0x00630e28` | `0x000138d9` | `main` | `0x001200f0` | SceneManager_lookup | no file bytes |
+| `0x00630e2c` | `0x00013a57` | `main` | `0x00120140` | PlayInfo_lookup | no file bytes |
+| `0x00630e30` | `0x00013a80` | `main` | `0x00120190` | StatsWrite_lookup | no file bytes |
+| `0x00630e34` | `0x00013aa9` | `main` | `0x001201e0` | StatsQuery_lookup | no file bytes |
+| `0x00630e38` | `0x00013ad2` | `main` | `0x00120230` | PlayerStatCache_lookup | no file bytes |
+| `0x00630e3c` | `0x00013afb` | `main` | `0x00120280` | PlayerStats_lookup | no file bytes |
+| `0x00630e40` | `0x00013b24` | `main` | `0x001202d0` | PlayerProfile_lookup | no file bytes |
+| `0x00630e44` | `0x00013eb1` | `main` | `0x00120320` | Emitter_lookup | no file bytes |
+| `0x00630e48` | `0x00013ef9` | `main` | `0x00120370` | MovieTexture_lookup | no file bytes |
+| `0x00630e4c` | `0x00013f22` | `main` | `0x001203c0` | Movie_lookup | no file bytes |
+| `0x00630e50` | `0x0001432b` | `main` | `0x00120410` | InteractionMaster_lookup | no file bytes |
+| `0x00630e54` | `0x000144c8` | `main` | `0x00120460` | FluidSurfaceInfo_lookup | no file bytes |
+| `0x00630e58` | `0x00014627` | `main` | `0x001204b0` | Canvas_lookup | no file bytes |
+| `0x00630e5c` | `0x0001470a` | `main` | `0x00120500` | CacheManager_lookup | no file bytes |
+| `0x00630e60` | `0x0001482b` | `main` | `0x00120550` | Volume_lookup | no file bytes |
+| `0x00630e64` | `0x0001490e` | `main` | `0x001205a0` | NavigationPoint_lookup | no file bytes |
+| `0x00630e68` | `0x00014975` | `main` | `0x001205f0` | IMusicActor_lookup | no file bytes |
+| `0x00630e6c` | `0x00014ab5` | `main` | `0x00120640` | Pickup_lookup | no file bytes |
+| `0x00630e70` | `0x00014d2b` | `main` | `0x00120690` | PlayerController_lookup | no file bytes |
+| `0x00630e74` | `0x00014d54` | `main` | `0x001206e0` | Controller_lookup | no file bytes |
+| `0x00630e78` | `0x00014d7d` | `main` | `0x00120730` | AIController_lookup | no file bytes |
+| `0x00630e7c` | `0x00014edc` | `main` | `0x00120780` | PlayerReplicationInfo_lookup | no file bytes |
+| `0x00630e80` | `0x00014f62` | `main` | `0x001207d0` | HUD_lookup | no file bytes |
+| `0x00630e84` | `0x00015045` | `main` | `0x00120820` | WarpZoneInfo_lookup | no file bytes |
+| `0x00630e88` | `0x0001506e` | `main` | `0x00120870` | ZoneInfo_lookup | no file bytes |
+| `0x00630e8c` | `0x0001518f` | `main` | `0x001208c0` | GameInfo_lookup | no file bytes |
+| `0x00630e90` | `0x000151b8` | `main` | `0x00120910` | LevelInfo_lookup | no file bytes |
+| `0x00630e94` | `0x000152f8` | `main` | `0x00120960` | TextureEditable_lookup | no file bytes |
+| `0x00630e98` | `0x0001535f` | `main` | `0x001209b0` | KVehicle_lookup | no file bytes |
+| `0x00630e9c` | `0x00015404` | `main` | `0x00120a00` | KarmaParamsCollision_lookup | no file bytes |
+| `0x00630ea0` | `0x0001548a` | `main` | `0x00120a50` | KConstraint_lookup | no file bytes |
+| `0x00630ea4` | `0x0001552f` | `main` | `0x00120aa0` | xProcMesh_lookup | no file bytes |
+| `0x00630ea8` | `0x00015596` | `main` | `0x00120af0` | SceneSubtitles_lookup | no file bytes |
+| `0x00630eac` | `0x000155bf` | `main` | `0x00120b40` | GameStats_lookup | no file bytes |
+| `0x00630eb0` | `0x000155e8` | `main` | `0x00120b90` | FileLog_lookup | no file bytes |
+| `0x00630eb4` | `0x000156ac` | `main` | `0x002c7570` | UdpLink_lookup | no file bytes |
+| `0x00630eb8` | `0x000156d5` | `main` | `0x002c75c0` | InternetLink_lookup | no file bytes |
+| `0x00630ebc` | `0x0001577a` | `main` | `0x002c7610` | TcpLink_lookup | no file bytes |
+| `0x00630ec0` | `0x000157c2` | `main` | `0x002c7660` | MasterServerUplink_lookup | no file bytes |
+| `0x00630ec4` | `0x000157eb` | `main` | `0x002c76b0` | MasterServerLink_lookup | no file bytes |
+| `0x00630ec8` | `0x00015814` | `main` | `0x002c7700` | MasterServerClient_lookup | no file bytes |
+| `0x00630ecc` | `0x0001583d` | `main` | `0x002c7750` | ServerQueryClient_lookup | no file bytes |
+| `0x00630ed0` | `0x0001595e` | `main` | `0x002e97e0` | XboxLiveInterface_lookup | no file bytes |
+| `0x00630ed4` | `0x00015987` | `main` | `0x002e9830` | UIXInteraction_lookup | no file bytes |
+| `0x00630ed8` | `0x000159b0` | `main` | `0x002e9880` | GUIScrollText_lookup | no file bytes |
+| `0x00630edc` | `0x000159f8` | `main` | `0x002e98d0` | GUIListBase_lookup | no file bytes |
+| `0x00630ee0` | `0x00015a21` | `main` | `0x002e9920` | GUIComponent_lookup | no file bytes |
+| `0x00630ee4` | `0x00015a4a` | `main` | `0x002e9970` | GUI_lookup | no file bytes |
+| `0x00630ee8` | `0x00015a92` | `main` | `0x002e99c0` | GUIMultiColumnList_lookup | no file bytes |
+| `0x00630eec` | `0x00015b18` | `main` | `0x002e9a10` | GUIMultiComponent_lookup | no file bytes |
+| `0x00630ef0` | `0x00015b7f` | `main` | `0x002e9a60` | GUIController_lookup | no file bytes |
+| `0x00630ef4` | `0x00015ba8` | `main` | `0x002e9ab0` | StatsManager_lookup | no file bytes |
+| `0x00630ef8` | `0x00015bd1` | `main` | `0x002e9b00` | GUIScrollingPanel_lookup | no file bytes |
+| `0x00630efc` | `0x00015c76` | `main` | `0x002e9b50` | GUIMenuOption_lookup | no file bytes |
+| `0x00630f00` | `0x00015d59` | `main` | `0x002e9ba0` | GUIStyles_lookup | no file bytes |
+| `0x00630f04` | `0x00015f53` | `main` | `0x002e9bf0` | GUIFont_lookup | no file bytes |
+| `0x00630f08` | `0x00015f7c` | `main` | `0x002e9c40` | GUIPage_lookup | no file bytes |
+| `0x00630f0c` | `0x00016119` | `main` | `0x00011420` | ShadowManager_lookup | no file bytes |
+| `0x00630f10` | `0x0001619f` | `main` | `0x00011470` | FarClipChange_lookup | no file bytes |
+| `0x00630f14` | `0x000161c8` | `main` | `0x000114c0` | BotBase_lookup | no file bytes |
+| `0x00630f18` | `0x00016210` | `main` | `0x00011510` | Electrocutor_lookup | no file bytes |
+| `0x00630f1c` | `0x00016296` | `main` | `0x00011560` | SGOrder_lookup | no file bytes |
+| `0x00630f20` | `0x000162fd` | `main` | `0x000115b0` | BotEnemy_lookup | no file bytes |
+| `0x00630f24` | `0x00016326` | `main` | `0x00011600` | - | no file bytes |
+| `0x00630f28` | `0x0001638d` | `main` | `0x00011650` | SGFontInfo_lookup | no file bytes |
+| `0x00630f2c` | `0x00016432` | `main` | `0x000116a0` | SGScreenBloom_lookup | no file bytes |
 
 <!-- /generated:global-slot-stores -->
 

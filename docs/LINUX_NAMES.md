@@ -34,42 +34,37 @@ both builds agree, or if one build has it by *order* and the other has no match.
 A name is a match and not a proof. In the control fewer than one in 100 of the pairs both builds agree on is wrong. A wrong one usually lands on
 a similar function of the same file. `symbols/xbe_overrides.csv` marks each of these names with the builds and rules behind it.
 
+A second check comes from the game itself. 355 functions are named `<Class>_GetPrivateStaticClass`, and each of them pushes the name of its
+class as a string. All 355 push the class of their name.
+
 Not applied:
 
 * a template, whose copies for other types look the same;
 * a name another function has, mostly because C++ allows several `Parse`;
 * a class only the Linux build has, such as `USDLClient`. The Xbox has its own class there;
-* a function with a source file label. The module attribution reads the label, so it stays, and the real name is in
-  `inventory/linux_names.csv`;
 * a name that differs from the map. Most are a missing class (`execNormal`) or the C library function a one-line `app` function calls.
 
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: both builds | 1037 |
-| source label: both builds | 556 |
+| named: both builds | 1592 |
 | refused: a template or several names | 298 |
-| refused: 3236 alone, global | 152 |
+| refused: 3236 alone, global | 178 |
+| refused: 3204 alone, global | 142 |
 | refused: the builds disagree | 123 |
-| refused: 3204 alone, global | 116 |
-| differs from the map: both builds | 88 |
-| refused: 3236 alone, local | 59 |
+| differs from the map: both builds | 89 |
+| refused: 3236 alone, local | 64 |
 | known before | 27 |
-| source label: 3204 alone, global | 26 |
-| source label: 3236 alone, global | 26 |
-| named: 3236 alone, order | 25 |
-| refused: 3204 alone, local | 23 |
+| named: 3236 alone, order | 27 |
+| refused: 3204 alone, local | 26 |
 | refused: the name is taken | 23 |
 | differs from the map: 3204 alone, global | 11 |
 | differs from the map: 3236 alone, global | 11 |
 | differs from the map: 3236 alone, local | 9 |
 | differs from the map: 3236 alone, order | 9 |
 | refused: a class of the Linux build | 8 |
-| source label: 3236 alone, local | 5 |
 | refused: the parameters of an event | 3 |
-| source label: 3204 alone, local | 3 |
 | named: 3204 alone, order | 2 |
-| source label: 3236 alone, order | 2 |
 | differs from the map: 3204 alone, local | 1 |
 
 | control: known pairs that were hidden | right | wrong |
@@ -83,6 +78,21 @@ Not applied:
 | both builds | 802 | 5 |
 | the builds disagree | 0 | 20 |
 <!-- /generated:linux-names -->
+
+## Source file labels
+
+A function that asserts was first named after the file of the assert, such as `Engine_UnChan`. That is no name, so these functions take a name
+from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
+renaming call such a function by its label; the address beside it finds the name.
+
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 727 functions still have only a label, so
+12,758 of 17,553 (72.7%) have a name of their own.
+
+## More builds do not help
+
+The Internet Archive also has builds 3229 (GCC 2.95.3, as 3204) and 3270 (GCC 3.2.3, as 3236). Their matches are those of the build with the
+same compiler: 2,152 of 2,152 functions matched with both 3204 and 3229 get the same name, and 2,323 of 2,323 matched with both 3236 and 3270.
+They say nothing a vote could use, so the tool reads two builds.
 
 ## Run it
 

@@ -9,7 +9,8 @@ into per-module projects is to hand a module's functions to an exporter instead 
     python3 tools/module-split.py --lists $WORK/export  # also writes <module>.txt for `ExportAt.java @<file>`
     python3 tools/module-split.py --check              # reconciles both artifacts (in `make ci`)
 
-Attribution is the same rule `tools/native-summary.py` uses for its counts -- a name's prefix when it is one of the twelve
+Attribution is the same rule `tools/native-summary.py` uses for its counts -- the prefix of a name, or of the source label
+the function had before it was named (`inventory/source_labels.csv`), when it is one of the twelve
 modules that assert in this binary, else the module an evidence override declares -- so the two artifacts cannot drift:
 `--check` recomputes the per-module counts and fails if they disagree with `inventory/xbe_functions_by_module.csv`.
 
@@ -29,6 +30,8 @@ import csv
 import os
 import re
 import sys
+
+import source_labels
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FUN = re.compile(r"^(FUN|sub|thunk_FUN|LAB)_([0-9a-fA-F]+)$")
@@ -95,13 +98,14 @@ def load(symbols, overrides, packages=None):
     if overrides and os.path.isfile(overrides):
         with open(overrides, newline="", encoding="utf-8") as fh:
             over = {r["address"].lower(): r for r in csv.DictReader(fh)}
-    rows = []
+    rows, labels = [], source_labels.load()
     with open(symbols, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             name = row["name"]
-            prefix = name.split("_", 1)[0]
+            label = labels.get(int(row["address"], 16), name)
+            prefix = label.split("_", 1)[0]
             unknown = bool(FUN.match(name))
-            module, how = (prefix, "name prefix") if (not unknown and prefix in KNOWN_MODULES) else ("", "")
+            module, how = (prefix, "name prefix" if label == name else "source label") if (not unknown and prefix in KNOWN_MODULES) else ("", "")
             if not module:
                 module = class_module(name, packages or {})
                 how = "class package" if module else ""

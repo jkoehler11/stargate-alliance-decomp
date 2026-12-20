@@ -10,10 +10,14 @@ member,Linker,144,140,1,ULinker_Serialize
 member,Linker,168,164,1,ULinker_QuickMD5
 member,Linker,169,165,1,ULinker_QuickMD5
 member,Linker,170,166,1,ULinker_QuickMD5
+member,LinkerLoad,136,132,1,ULinkerLoad_DetachExport
 member,LinkerLoad,1104,1100,1,ULinkerLoad_DetachLazyLoader
 member,LinkerSave,256,248,1,ULinkerSave_Destroy
-member,NetConnection,108,112,2,UActorChannel_Init UVoiceChannel_Serialize
+member,NetConnection,108,112,3,UActorChannel_Init UVoiceChannel_Serialize UVoiceChannel_ReceivedStatusPacket
+member,NetConnection,112,116,1,UNetConnection_AssertValid
 member,NetConnection,192,188,1,UDownload_ReceiveFile
+member,NetConnection,196,192,1,UNetConnection_AssertValid
+member,NetConnection,200,196,1,UNetConnection_PostSend
 member,NetConnection,216,212,4,UChannel_Init UActorChannel_Init UFileChannel_Init UVoiceChannel_Init
 member,NetConnection,20216,16092,1,UNetConnection_PurgeAcks
 member,NetConnection,20220,16096,1,UNetConnection_PurgeAcks
@@ -21,6 +25,7 @@ member,NetConnection,20224,16100,1,UNetConnection_PurgeAcks
 member,NetConnection,20228,16104,1,UNetConnection_ReceivedNak
 member,NetConnection,20232,16108,1,UNetConnection_ReceivedNak
 member,NetConnection,20252,16128,1,UActorChannel_SetClosingFlag
+member,NetConnection,20272,16148,1,UVoiceChannel_ReceivedStatusPacket
 member,NetConnection,20276,16152,1,UDownload_Destroy
 member,SkeletalMeshInstance,460,444,1,USkeletalMeshInstance_GetRootRotation
 member,StaticMesh,276,248,1,UStaticMesh_PostEditChange

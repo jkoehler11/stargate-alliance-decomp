@@ -43,6 +43,8 @@ import struct
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -169,7 +171,7 @@ def agree(slot_token, top_file):
 def harvest(rows, slots_of, shapes, tokens, heads, names, sizes, modules, disasm, literals, token,
             mangle):
     """One row per interface table, plus a `census` row. `disasm` and `literals` read the image."""
-    out = []
+    out, labels = [], source_labels.restore(names)
     seen_heads = collections.defaultdict(set)          # head -> {(table, slot index)}
     for r in rows:
         tva = int(r["table_va"], 16)
@@ -200,7 +202,7 @@ def harvest(rows, slots_of, shapes, tokens, heads, names, sizes, modules, disasm
             for tgt in body_calls(disasm, va, sizes[va]):
                 calls += 1
                 cname = names.get(tgt, "")
-                tok = token(cname)
+                tok = token(labels.get(tgt, ""))
                 if tok:
                     files[tok] += 1
                 cls = mangle(cname)

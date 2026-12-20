@@ -36,6 +36,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import source_labels  # noqa: E402
 
 
 def _load(name, filename):
@@ -60,7 +61,6 @@ BOTH = "both builds"
 TAG = "matched with the Linux client of UT2004"
 # Classes the Xbox build has its own counterpart of: the body pairs, the name does not fit.
 PLATFORM = re.compile(r"SDL|ALAudio|OpenGL|Pixo|Linux|X11")
-SOURCE_LABEL = re.compile(r"^(Core|Engine|D3DDrv|Fire|IpDrv|Gui|XboxDrv|XboxAudio)_\w+$")
 
 
 # -- names -------------------------------------------------------------------
@@ -392,7 +392,7 @@ def generate(args):
             if kind:
                 tally[kind, not got and "wrong" or ("right" if got == functions[va][0] else "wrong")] += 1
     control = [{"pairs": k, "right": tally[k, "right"], "wrong": tally[k, "wrong"]} for k in sorted({k for k, _v in tally})]
-    rows, a, b = [], done[-2], done[-1]
+    rows, a, b, labels = [], done[-2], done[-1], source_labels.load()
     for va in sorted(set(a) | set(b)):
         name, kind = combine(a.get(va), b.get(va))
         known_as = functions[va][0]
@@ -406,8 +406,8 @@ def generate(args):
             row["verdict"] = "refused: " + (kind if kind == "the builds disagree" else "a template or several names")
         elif name == known_as:
             row["verdict"] = SAME
-        elif not rn.PLACEHOLDER.match(known_as):
-            row["verdict"] = ("source label" if SOURCE_LABEL.match(known_as) else "differs from the map") + ": " + kind
+        elif not rn.PLACEHOLDER.match(known_as) and known_as != labels.get(va):
+            row["verdict"] = "differs from the map: " + kind
         else:
             row["verdict"] = "%s: %s" % (NAMED if kind == BOTH or kind.endswith("alone, order") else "refused", kind)
         rows.append(row)

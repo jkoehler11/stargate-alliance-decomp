@@ -55,6 +55,8 @@ import subprocess
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -279,6 +281,7 @@ def measure(image, names, sizes, head_rows, joined, modules):
     rows, fam_counts, fam_bytes, mod_counts = [], collections.Counter(), collections.Counter(), collections.Counter()
     walks = {}
     map_starts = sorted(names)
+    labels = source_labels.restore(names)
     order = [("operand", "row"), ("operand", "head"), ("operand", "gap"), ("table", "row"),
              ("table", "head"), ("table", "gap")]
     with_text = with_operand = with_table = 0
@@ -293,7 +296,7 @@ def measure(image, names, sizes, head_rows, joined, modules):
                 owner_name, owner_module = "", ""
             elif owner in map_rows:
                 kind = "row"
-                owner_name, owner_module = names.get(owner, ""), module_of(names.get(owner, ""), modules)
+                owner_name, owner_module = names.get(owner, ""), module_of(labels.get(owner, ""), modules)
             else:
                 kind = "head"
                 owner_name, owner_module = "", ""
@@ -332,7 +335,7 @@ def measure(image, names, sizes, head_rows, joined, modules):
             "table_key": walk[0],
             "table_va": "0x%08x" % walk[1] if walk[1] else "",
             "family": family,
-            "near_module": nearest_module(va, names, modules, map_starts),
+            "near_module": nearest_module(va, labels, modules, map_starts),
         })
 
     # The control: the same read over the map's own rows, which are rows because something names them.

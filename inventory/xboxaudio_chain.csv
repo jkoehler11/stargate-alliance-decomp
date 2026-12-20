@@ -292,15 +292,15 @@ stop,0x000574d0,FUN_000574d0,112,,"callee of 0x0002d3f0, 495 callers outside the
 stop,0x0007e120,FUN_0007e120,49,,"callee of 0x0002dff0, 21 callers outside the chain",,,,,,
 stop,0x0007e160,FUN_0007e160,25,,"callee of 0x0002dff0, 21 callers outside the chain",,,,,,
 stop,0x002530f0,FUN_002530f0,893,,"callee of 0x0002e900, 3 callers outside the chain",,,,,,
-slot31,0x00034f40,Core_UExporter,192,Core,.text,0x00034feb,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x000360b0,Core_UFactory,1617,Core,.text,0x000365d2,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
-slot31,0x00072b70,Core_UnObj,1529,Core,.text,0x000730f6,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00034f40,UExporter_ExportToArchive,192,Core,.text,0x00034feb,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x000360b0,UFactory_StaticImportObject,1617,Core,.text,0x000365d2,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00072b70,UObject_GetPackageLinker,1529,Core,.text,0x000730f6,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00078680,UObjectProperty_NetSerializeItem,30,Core,.text,0x00078697,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0007d670,UBoolProperty_Link,112,Core,.text,0x0007d689,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x0008b420,FUN_0008b420,1159,,.text,0x0008b87f,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0008b8b0,xWeatherEffect_vt35,1877,Engine,.text,0x0008bd5c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0008c5e0,xWeatherEffect_vt40,1016,Engine,.text,0x0008c97d,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x000a9840,Engine_KSkeletal,2667,Engine,.text,0x000aa05e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x000a9840,KInitSkeletonKarma,2667,Engine,.text,0x000aa05e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000c2670,Engine_UnActCol,947,Engine,.text,0x000c2831,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x000c2d06,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x000c32c2,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -317,7 +317,7 @@ slot31,0x000e1b80,Engine_UnAudio,50,Engine,.text,0x000e1b85,call [eax+0x7c],0x00
 slot31,0x000e1bc0,UProceduralSound_GetOriginalSize,31,Engine,.text,0x000e1bc5,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1be0,UProceduralSound_GetHandle,31,Engine,.text,0x000e1be5,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1c00,Engine_UnAudio,50,Engine,.text,0x000e1c05,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x000e1c40,Engine_UnAudio,50,Engine,.text,0x000e1c45,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x000e1c40,UProceduralSound_GetFlags,50,Engine,.text,0x000e1c45,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1c80,UProceduralSound_GetDuration,50,Engine,.text,0x000e1c85,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1cc0,UProceduralSound_GetRadius,35,Engine,.text,0x000e1cc5,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1cf0,UProceduralSound_GetVelocityScale,35,Engine,.text,0x000e1cf5,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -328,11 +328,11 @@ slot31,0x000e2df0,UProceduralSound_RenderSoundPlay,115,Engine,.text,0x000e2df6,c
 slot31,0x000e6800,UBeamEmitter_PostEditChange,75,Engine,.text,0x000e680c,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x000ea99a,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x000eaa3d,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00109b40,Engine_UnChan,519,Engine,.text,0x00109bb3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00109fa0,Engine_UnChan,831,Engine,.text,0x0010a2a9,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x0010e010,Engine_UnConn,302,Engine,.text,0x0010e134,call [edi+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00109b40,UActorChannel_Destroy,519,Engine,.text,0x00109bb3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00109fa0,UChannel_SendBunch,831,Engine,.text,0x0010a2a9,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x0010e010,UNetConnection_ReceiveFile,302,Engine,.text,0x0010e134,call [edi+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0010e330,Engine_UnConn,368,Engine,.text,0x0010e356,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x0010e4a0,Core_UnClass,1932,Core,.text,0x0010eae2,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x0010e4a0,UNetConnection_SendPackageMap,1932,Core,.text,0x0010eae2,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00116290,execMoveToward,3015,(dispatch: declared),.text,0x00116a62,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00121350,Engine_UnEngine_InitAudio,316,Engine,.text,0x001213c4,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x0012a753,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -342,8 +342,8 @@ slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x0013352e,call [edx+0x7c],
 slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x0013389e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x00133a31,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00136e60,Engine_UnGame,2410,Engine,.text,0x001375b5,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00139030,Engine_UnGame,3348,Engine,.text,0x00139174,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
-slot31,0x00139030,Engine_UnGame,3348,Engine,.text,0x00139b3c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00139030,UGameEngine_Init,3348,Engine,.text,0x00139174,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00139030,UGameEngine_Init,3348,Engine,.text,0x00139b3c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x0013bffb,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x0013c59f,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x0013c8f0,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
@@ -353,10 +353,10 @@ slot31,0x00156ee0,Engine_UnLevAct,5603,Engine,.text,0x001583ce,call [edx+0x7c],0
 slot31,0x001584d0,Engine_UnLevAct,2428,Engine,.text,0x00158720,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001584d0,Engine_UnLevAct,2428,Engine,.text,0x00158da3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0015a660,ULevel_MultiLineCheck,2095,Engine,.text,0x0015a913,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x0015df40,Engine_UnLevel,245,Engine,.text,0x0015dfa5,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00160190,Engine_UnLevel,5695,Engine,.text,0x00160b82,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00160190,Engine_UnLevel,5695,Engine,.text,0x00160d1c,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00160190,Engine_UnLevel,5695,Engine,.text,0x00161263,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x0015df40,ULevel_NotifyAcceptedConnection,245,Engine,.text,0x0015dfa5,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00160190,ULevel_NotifyReceivedText,5695,Engine,.text,0x00160b82,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00160190,ULevel_NotifyReceivedText,5695,Engine,.text,0x00160d1c,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00160190,ULevel_NotifyReceivedText,5695,Engine,.text,0x00161263,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00165c30,Engine_UnLevTic,3648,Engine,.text,0x00166267,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00173360,UMeshEmitter_PostEditChange,31,Engine,.text,0x0017336c,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00182c80,UNetDriver_Destroy,79,Engine,.text,0x00182cb3,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -379,8 +379,8 @@ slot31,0x00216500,APlayerController_execGetPlayerNetworkAddress,256,Engine,.text
 slot31,0x00216600,APlayerController_execGetServerNetworkAddress,180,Engine,.text,0x0021665f,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00231a10,Core_UnObjBas,21713,Core,.text,0x00232be1,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,"also dispatches +0x88,+0xc8"
 slot31,0x00231a10,Core_UnObjBas,21713,Core,.text,0x00233690,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,"also dispatches +0x88,+0xc8"
-slot31,0x0023dbe0,Engine_UnSkeletalMeshCollision,1828,Engine,.text,0x0023dcbd,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x0023dbe0,Engine_UnSkeletalMeshCollision,1828,Engine,.text,0x0023df80,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x0023dbe0,USkeletalMesh_LineCheck,1828,Engine,.text,0x0023dcbd,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x0023dbe0,USkeletalMesh_LineCheck,1828,Engine,.text,0x0023df80,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00244c20,USparkEmitter_PostEditChange,31,Engine,.text,0x00244c2c,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002459e0,USpriteEmitter_PostEditChange,31,Engine,.text,0x002459ec,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00251f90,UStaticMesh_LineCheck,2900,Engine,.text,0x002520b1,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,

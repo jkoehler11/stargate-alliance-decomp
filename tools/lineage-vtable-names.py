@@ -40,6 +40,8 @@ import subprocess
 import sys
 import tempfile
 
+import source_labels
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -605,11 +607,11 @@ def apply_names(rows, functions, overrides, evidence=None):
                 added += 1
     with open(functions, newline="") as fh:
         lines = fh.readlines()
-    renamed = 0
+    renamed, labels = 0, source_labels.load()  # a source label is a file, not a name
     for k, line in enumerate(lines):
         a, _, rest = line.partition(",")
         hit = named.get(a.lower())
-        if hit and rest.startswith(PLACEHOLDERS):
+        if hit and (rest.startswith(PLACEHOLDERS) or rest.partition(",")[0] == labels.get(int(a, 16))):
             lines[k] = "%s,%s,%s" % (a, hit["name"], rest.partition(",")[2])
             renamed += 1
     with open(functions, "w", newline="") as fh:

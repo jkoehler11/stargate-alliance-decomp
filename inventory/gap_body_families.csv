@@ -195,7 +195,7 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x000ba4f0,33,getter-disp8,ret-imm,,0,,,,,,,,,silent,LIPSincInitGame,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bd860,589,arg-load,ret,,0,,,,,,,,,silent,FUN_000bd720,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bdab0,52,arg-load,ret,,0,,,,,,,,,silent,FUN_000bd720,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-0x000bdaf0,43,arg-load,ret,,1,table,row,0x00012620,Core_UnObjBas,Core,,,,table-in-row,FUN_000bd720,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0x000bdaf0,43,arg-load,ret,,1,table,row,0x00012620,main,Core,,,,table-in-row,FUN_000bd720,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bdf60,15,arg-load,ret,,0,,,,,,,,,silent,FUN_000bdb20,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bf740,982,arg-load,ret,,0,,,,,,,,,silent,FUN_000bef90,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000c1c30,90,sse-load,ret-imm,,0,,,,,,,,,silent,GNewCollisionHash,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

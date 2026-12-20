@@ -1,9 +1,9 @@
 kind,at,fn,detail,evidence
-site,0x00039648,Core_UnClass,"load over `mov eax,DWORD PTR [eax+0x498]`",boundary=map
-site,0x0003964e,Core_UnClass,"load over `mov ecx,DWORD PTR [esi+0x498]`",boundary=map
-site,0x0003965b,Core_UnClass,"store over `mov DWORD PTR [esi+0x498],ecx`",boundary=map
-site,0x0003a850,Core_UnClass,"address over `lea eax,[esi+0x498]`",boundary=map
-site,0x0003aaba,Core_UnClass,"reader over `test DWORD PTR [esi+0x498],0x1000000`",boundary=map
+site,0x00039648,UClass_Register,"load over `mov eax,DWORD PTR [eax+0x498]`",boundary=map
+site,0x0003964e,UClass_Register,"load over `mov ecx,DWORD PTR [esi+0x498]`",boundary=map
+site,0x0003965b,UClass_Register,"store over `mov DWORD PTR [esi+0x498],ecx`",boundary=map
+site,0x0003a850,UClass_Serialize,"address over `lea eax,[esi+0x498]`",boundary=map
+site,0x0003aaba,UClass_Serialize,"reader over `test DWORD PTR [esi+0x498],0x1000000`",boundary=map
 site,0x0003af99,FUN_0003af60,"store over `mov DWORD PTR [esi+0x498],ecx`",boundary=map
 site,0x0003c49d,-,"store over `mov DWORD PTR [esi+0x498],eax`",boundary=pad
 site,0x0003cbb6,FUN_0003cb90,"reader over `test DWORD PTR [ecx+0x498],edi`",boundary=map
@@ -21,25 +21,25 @@ site,0x0006482c,UObject_ScriptConsoleExec,"reader over `test DWORD PTR [ecx+0x49
 site,0x00064f04,UObject_LoadLocalized,"reader over `test BYTE PTR [esi+0x498],0x20`",boundary=map
 site,0x00067641,FUN_00067450,"reader over `test DWORD PTR [eax+0x498],0x8000`",boundary=map
 site,0x0006a293,FUN_0006a260,"reader over `test BYTE PTR [eax+0x498],0x4`",boundary=map
-site,0x0006a2dd,Core_UnObj,"reader over `test BYTE PTR [esi+0x498],0x4`",boundary=map
-site,0x0006aab0,Core_UnObj,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
-site,0x0006bab8,Core_UnClass,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
+site,0x0006a2dd,UObject_LoadConfig,"reader over `test BYTE PTR [esi+0x498],0x4`",boundary=map
+site,0x0006aab0,UObject_LoadConfig,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
+site,0x0006bab8,UObject_SaveConfig,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x0006c132,UObject_ClearConfig,"load over `mov eax,DWORD PTR [edi+0x498]`",boundary=map
 site,0x0006c803,UObject_ResetLoaders,"load over `mov cl,BYTE PTR [eax+0x498]`",boundary=map
-site,0x0006c96b,Core_UnObj,"reader over `test BYTE PTR [edi+0x498],0x1`",boundary=map
-site,0x0006ca8b,Core_UnObj,"reader over `test DWORD PTR [edi+0x498],0x4000000`",boundary=map
-site,0x0006ccdb,Core_UnObj,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x0006cd5f,Core_UnObj,"reader over `test BYTE PTR [edi+0x498],0x8`",boundary=map
-site,0x0006ce14,Core_UnObj,"reader over `test DWORD PTR [edi+0x498],0x8000000`",boundary=map
-site,0x0006ce27,Core_UnObj,"load over `mov eax,DWORD PTR [edi+0x498]`",boundary=map
-site,0x0006ce52,Core_UnObj,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x0006ce62,Core_UnObj,"store over `mov DWORD PTR [ebp+0x498],eax`",boundary=map
-site,0x0006cf8e,Core_UnClass,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x0006c96b,UObject_StaticAllocateObject,"reader over `test BYTE PTR [edi+0x498],0x1`",boundary=map
+site,0x0006ca8b,UObject_StaticAllocateObject,"reader over `test DWORD PTR [edi+0x498],0x4000000`",boundary=map
+site,0x0006ccdb,UObject_StaticAllocateObject,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x0006cd5f,UObject_StaticAllocateObject,"reader over `test BYTE PTR [edi+0x498],0x8`",boundary=map
+site,0x0006ce14,UObject_StaticAllocateObject,"reader over `test DWORD PTR [edi+0x498],0x8000000`",boundary=map
+site,0x0006ce27,UObject_StaticAllocateObject,"load over `mov eax,DWORD PTR [edi+0x498]`",boundary=map
+site,0x0006ce52,UObject_StaticAllocateObject,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x0006ce62,UObject_StaticAllocateObject,"store over `mov DWORD PTR [ebp+0x498],eax`",boundary=map
+site,0x0006cf8e,UObject_ResetConfig,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00073d3a,FUN_00073cf0,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
 site,0x00076660,FUN_000765c0,"reader over `test DWORD PTR [edi+0x498],0x4000000`",boundary=map
 site,0x000786b2,UObjectProperty_Serialize,"reader over `test DWORD PTR [eax+0x498],0x200000`",boundary=map
 site,0x00078742,Core_UnProp,"reader over `test DWORD PTR [eax+0x498],0x200000`",boundary=map
-site,0x000c6add,Core_UnTemplate,"reader over `test BYTE PTR [eax+0x498],0x20`",boundary=map
+site,0x000c6add,AActor_PostLoad,"reader over `test BYTE PTR [eax+0x498],0x20`",boundary=map
 site,0x000cd689,AActor_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000cf6e0,APawn_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000cfa44,APawn_GetOptimizedRepList,"load over `mov eax,DWORD PTR [edx+0x498]`",boundary=map
@@ -75,12 +75,12 @@ site,0x000ee073,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundar
 site,0x000ee0f2,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000ee171,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
 site,0x001042c8,Core_UnClass,"load over `mov edi,DWORD PTR [edi+0x498]`",boundary=map
-site,0x0010a5ef,Engine_UnChan,"reader over `test DWORD PTR [ecx+0x498],0x20000`",boundary=map
-site,0x0010aa0e,Engine_UnChan,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
-site,0x0010ac92,Engine_UnChan,"reader over `test DWORD PTR [eax+0x498],0x80000`",boundary=map
-site,0x0010ae4b,Engine_UnChan,"reader over `test DWORD PTR [ecx+0x498],0x20000`",boundary=map
-site,0x0010b553,Engine_UnChan,"reader over `test DWORD PTR [eax+0x498],0x10000`",boundary=map
-site,0x00128381,Core_UnClass,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
+site,0x0010a5ef,UActorChannel_SetChannelActor,"reader over `test DWORD PTR [ecx+0x498],0x20000`",boundary=map
+site,0x0010aa0e,UActorChannel_ReceivedBunch,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
+site,0x0010ac92,UActorChannel_ReceivedBunch,"reader over `test DWORD PTR [eax+0x498],0x80000`",boundary=map
+site,0x0010ae4b,UActorChannel_ReceivedBunch,"reader over `test DWORD PTR [ecx+0x498],0x20000`",boundary=map
+site,0x0010b553,UActorChannel_ReplicateActor,"reader over `test DWORD PTR [eax+0x498],0x10000`",boundary=map
+site,0x00128381,AActor_CheckForErrors,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x00136f91,Engine_UnGame,"address over `lea ecx,[esp+0x498]`",boundary=map
 site,0x0013713e,Engine_UnGame,"address over `lea ecx,[esp+0x498]`",boundary=map
 site,0x00137157,Engine_UnGame,"address over `lea ecx,[esp+0x498]`",boundary=map
@@ -137,10 +137,10 @@ site,0x0029c92e,Core_UnClass,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundar
 site,0x002a131d,Core_UnClass,"load over `mov esi,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x002a163d,FUN_002a1460,"load over `mov eax,DWORD PTR [ebx+0x498]`",boundary=map
 site,0x002a1e90,FUN_002a1b70,"load over `mov eax,DWORD PTR [ebx+0x498]`",boundary=map
-store,0x0003965b,Core_UnClass,"writes `mov DWORD PTR [esi+0x498],ecx`; source=inherit-load imm=0xe0f86ec",boundary=map; introduced=0xe0f86ec; table=-
+store,0x0003965b,UClass_Register,"writes `mov DWORD PTR [esi+0x498],ecx`; source=inherit-load imm=0xe0f86ec",boundary=map; introduced=0xe0f86ec; table=-
 store,0x0003af99,FUN_0003af60,"writes `mov DWORD PTR [esi+0x498],ecx`; source=argument imm=0x12 slot=0x14",boundary=map; introduced=0x12; table=0x004d4870
 store,0x0003c49d,-,"writes `mov DWORD PTR [esi+0x498],eax`; source=argument imm=0x12 slot=0x14",boundary=pad; introduced=0x12; table=0x004d4870
-store,0x0006ce62,Core_UnObj,"writes `mov DWORD PTR [ebp+0x498],eax`; source=argument slot=0xc",boundary=map; introduced=0x0; table=-
+store,0x0006ce62,UObject_StaticAllocateObject,"writes `mov DWORD PTR [ebp+0x498],eax`; source=argument slot=0xc",boundary=map; introduced=0x0; table=-
 store,0x000e69e7,BeamEmitter_vt33,"writes `movss DWORD PTR [esi+0x498],xmm1`; source=read-modify-write",boundary=map; introduced=0x0; table=-
 store,0x001b721f,APawn_physFalling,writes `fsub DWORD PTR [esi+0x498]`; source=read-modify-write,boundary=map; introduced=0x0; table=-
 store,0x002345b1,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x3`; source=immediate imm=0x3",boundary=map; introduced=0x3; table=-
@@ -150,10 +150,10 @@ store,0x0023694a,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xc`; source=im
 store,0x00236adb,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xd`; source=immediate imm=0xd",boundary=map; introduced=0xd; table=-
 store,0x00236c4f,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xf`; source=immediate imm=0xf",boundary=map; introduced=0xf; table=-
 store,0x00236e24,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x10`; source=immediate imm=0x10",boundary=map; introduced=0x10; table=-
-reach,0x00039520,Core_UnClass,"0 direct call site(s), 1 dword reference(s)",boundary=map
+reach,0x00039520,UClass_Register,"0 direct call site(s), 1 dword reference(s)",boundary=map
 reach,0x0003af60,FUN_0003af60,"493 direct call site(s), 0 dword reference(s)",boundary=map
 reach,0x0003c430,-,"0 direct call site(s), 0 dword reference(s)",boundary=pad
-reach,0x0006c8a0,Core_UnObj,"52 direct call site(s), 0 dword reference(s)",boundary=map
+reach,0x0006c8a0,UObject_StaticAllocateObject,"52 direct call site(s), 0 dword reference(s)",boundary=map
 reach,0x000e6940,BeamEmitter_vt33,"0 direct call site(s), 1 dword reference(s)",boundary=map
 reach,0x001b6f90,APawn_physFalling,"0 direct call site(s), 13 dword reference(s)",boundary=map
 reach,0x00231a10,Core_UnObjBas,"0 direct call site(s), 1 dword reference(s)",boundary=map

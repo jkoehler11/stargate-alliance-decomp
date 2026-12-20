@@ -26090,3 +26090,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Also found.** 618 functions that have only a source file label now have a real name in `inventory/linux_names.csv`. The module attribution reads
   the labels, so it must change before the names can go into the map.
 - **Measured.** **13,484 of 17,553 (76.82%)** named.
+
+### Execution notes (2026-12-19, real names for functions with a source file label)
+
+- **Task.** Give the functions that were named after the file of an assert their real names.
+- **The change.** `inventory/source_labels.csv` keeps all 1,284 labels, and the tools that read a module or a file from a label take it from there
+  (`tools/source_labels.py`). 557 of the functions now have the name the two Linux clients agree on. No function changed its module.
+- **Control.** 355 functions are now `<Class>_GetPrivateStaticClass`. Each pushes its class name as a string, and all 355 fit.
+- **Corrected.** The entry above said 618. 60 of those rest on one build alone, which is wrong too often, and keep their label. One more already had
+  a name.
+- **No gain.** Builds 3229 and 3270 match the same functions as 3204 and 3236, so a vote of four is a vote of two.
+- **Measured.** **13,485 of 17,553 (76.82%)** named. That counts the 727 remaining labels; without them it is 12,758 (72.7%).

@@ -51,6 +51,8 @@ import subprocess
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMBOLS = os.path.join(ROOT, "symbols", "xbox_functions.csv")
 FAMILIES = os.path.join(ROOT, "inventory", "gap_body_families.csv")
@@ -253,6 +255,7 @@ def module_of(name):
 
 def measure(image, families, names, sizes, head_rows, joined):
     pop = [r for r in families if (r.get("family") or "") == "silent"]
+    labels = source_labels.restore(names)
     ext = extents(names, sizes, head_rows)
     starts = sorted(ext)
     text = None
@@ -308,7 +311,7 @@ def measure(image, families, names, sizes, head_rows, joined):
         if b and size >= MIN_COPY:
             copies = [c for c in byhash.get((size, hashlib.sha1(b).hexdigest()), []) if c != va]
         group = tuple(sorted([va] + copies))
-        modules = sorted(set(m for m in (module_of(names.get(c, "")) for c in group) if m))
+        modules = sorted(set(m for m in (module_of(labels.get(c, "")) for c in group) if m))
         if copies:
             groups.add(group)
         callees, callee_names = 0, []
