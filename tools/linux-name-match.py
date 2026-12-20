@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Names from the Linux clients of UT2004, matched across compilers (docs/LINUX_NAMES.md, PLAN 4.8).
+"""Names from the Linux and Mac clients of UT2004, matched across compilers (docs/LINUX_NAMES.md, PLAN 4.8).
 
 Epic's Linux patches say they are stripped, but the client exports its symbols: about 12,000 functions with address and size, Karma and
 the ordinary methods among them. The code is GCC's, so bytes cannot be compared with the game's. What both compilers keep is compared:
@@ -14,10 +14,13 @@ Pairs start from names both sides have once. Three rules then add pairs, in turn
 * `order`   the same number of functions lies between two paired neighbours on both sides;
 * `local`   the best partner among the few functions between two paired neighbours.
 
-Each build is matched alone: 3236 is from GCC 3.2.3, 3204 from GCC 2.95.3. A name is applied if both agree, or
-if one build has it by `order` and the other has no match. The control hides a quarter of the known pairs, four times over.
+Each client is matched alone: 3236 is from GCC 3.2.3, 3204 from GCC 2.95.3, and the Mac's 3236 is PowerPC code whose symbol table also has the
+private functions. A name is applied if the clients that have a match agree, and they are all three or a pair the control shows to be reliable
+(TRUSTED), or one of them has it by `order`. The control hides a quarter of the known pairs, four times over.
+CORRECTED holds names that were wrong in the map or disputed, each read in the code.
 
-    linux-name-match.py --xbe DUMP/default.xbe --client 3236=ut2004-bin --client 3204=ut2004-bin --write-doc [--apply]
+    linux-name-match.py --xbe DUMP/default.xbe --client 3236=ut2004-bin --client 3204=ut2004-bin --client mac=ut2004-bin \
+                        --write-doc [--apply]
     linux-name-match.py --check | --check-doc             # committed artifact, no dump
 """
 import argparse
@@ -52,13 +55,32 @@ INVENTORY = os.path.join(lv.ROOT, "inventory")
 OUT, CONTROL = os.path.join(INVENTORY, "linux_names.csv"), os.path.join(INVENTORY, "linux_names_control.csv")
 DOC = os.path.join(lv.ROOT, "docs", "LINUX_NAMES.md")
 MARK = ("<!-- generated:linux-names -->", "<!-- /generated:linux-names -->")
-COLUMNS = ["address", "size", "known_as", "name", "by_3236", "by_3204", "verdict"]
+COLUMNS = ["address", "size", "known_as", "name", "by_3236", "by_3204", "by_mac", "verdict"]
 CONTROL_COLUMNS = ["pairs", "right", "wrong"]
-BUILDS = ("3236", "3204")
+BUILDS = ("3236", "3204", "mac")
 FOLDS = 4
-NAMED, SAME = "named", "known before"
-BOTH = "both builds"
-TAG = "matched with the Linux client of UT2004"
+NAMED, SAME, FIXED = "named", "known before", "read in the code"
+ALL = "all three clients"
+TRUSTED = (ALL, "3236 and 3204", "3204 and mac")  # 3236 and mac alone are wrong in one of twenty
+WRAPPER = "a jump to the C library function; the engine's own name for it"
+PRIVATE = "the engine's private copy: it takes arguments in registers and lies in the engine, not in the library"
+CORRECTED = {
+    0x340C0: ("FMallocError_Malloc", "the Malloc of the allocator that only complains, beside its Realloc, Free and Init"),
+    0x36BD0: ("appMemcmp", "28 bytes among the engine's app functions; the C++ library has an equal one"),
+    0x36C20: ("appMemmove", WRAPPER), 0x36CC0: ("appStrstr", WRAPPER), 0x36CD0: ("appStrchr", WRAPPER), 0x36CE0: ("appStrcat", WRAPPER),
+    0x36CF0: ("appStrcmp", WRAPPER), 0x36D00: ("appStricmp", WRAPPER), 0x36D30: ("appAtoi", WRAPPER), 0x36D90: ("appAtof", WRAPPER),
+    0x36DA0: ("appStrtoi", WRAPPER), 0x36DB0: ("appStrncmp", WRAPPER), 0x36DC0: ("appStrnicmp", WRAPPER), 0x36E20: ("appQsort", WRAPPER),
+    0x40470: ("UObject_ExecutingBadStateCode", "it takes one argument, and a script function takes two"),
+    0x8DC90: ("KBatchContextCreate", PRIVATE), 0x8DD70: ("KBridgeCreate", PRIVATE), 0x98D70: ("KBuildPartitions", PRIVATE),
+    0x9C160: ("KAggregateGenericIntersect", PRIVATE), 0xA93B0: ("KAssetInstanceCreate", PRIVATE),
+    0xAD900: ("KPoolMallocReset", "the engine's copy, beside its other Karma helpers"),
+    0xAD950: ("KPoolMallocDestroy", "the engine's copy, beside its other Karma helpers"),
+    0x121350: ("UEngine_InitAudio", "the module is no part of the name"),
+    0x32C220: ("UXboxClient_NewViewport", "makes a UXboxViewport; USDLClient::NewViewport in the clients"),
+    0x397E10: ("McdGeometryInstanceGetTransformPtr", "between the other functions of McdGeometryInstance; MeFModel is elsewhere"),
+    0x32C2F0: ("UXboxClient_ShutdownAfterError", "logs its own name"),
+}
+TAG = "matched with the Linux and Mac clients of UT2004"
 # Classes the Xbox build has its own counterpart of: the body pairs, the name does not fit.
 PLATFORM = re.compile(r"SDL|ALAudio|OpenGL|Pixo|Linux|X11")
 
@@ -143,6 +165,117 @@ def features(insns, read, constant, address, starts):
             for value in re.findall(r",0x([0-9a-f]{2,4})$", args):
                 out["number", int(value, 16)] += 1
     return Function(out, tuple(calls), len(insns))
+
+
+def powerpc(insns, read, constant, address, starts):
+    """The same features from PowerPC code. `insns`: [(address, op, args)]. An address is built in two steps, so the upper half a
+    register holds is followed; after a branch it may be stale, which the test for a known address mostly catches."""
+    out, calls, known, here = collections.Counter(), [], {}, 0
+
+    def refer(value, op):
+        if not address(value):
+            if value >= 0x10000:
+                out["number", value & 0xFFFFFFFF] += 1
+            return
+        blob = read(value, 800)
+        if op[:2] == "lf":
+            if constant(value) and len(blob) >= 8:
+                number = struct.unpack(">d" if op[2] == "d" else ">f", blob[:8 if op[2] == "d" else 4])[0]
+                out["float", float("%.5g" % number) if number == number else 0] += 1
+        elif op in ("addi", "ori"):
+            text = text_of(blob[1:]) if blob[:1] == b"\0" else text_of(blob)  # a wide character has its zero byte first here
+            if text:
+                out["text", text] += 1
+    for va, op, args in insns:
+        a = [x.strip() for x in args.split(",")]
+        if op in ("bl", "b") and a[0].startswith("0x"):
+            if int(a[0], 16) in starts:
+                calls.append(int(a[0], 16))
+            if op == "bl":
+                known = {r: v for r, v in known.items() if int(r) > 12}
+            continue
+        if op == "bcl":
+            here = va + 4
+            continue
+        if op[0] == "b":
+            continue
+        memory = re.fullmatch(r"(-?\d+)\((\d+)\)", a[-1])
+        if memory:
+            offset, base = int(memory[1]), memory[2]
+            if base in known:
+                refer(known[base] + offset, op)
+            elif base not in ("1", "0") and offset > 0:
+                out["offset", offset] += 1
+        elif op in ("addi", "ori") and len(a) == 3 and re.fullmatch(r"-?\d+", a[2]):
+            value = int(a[2])
+            if a[1] in known:
+                total = known[a[1]] + value if op == "addi" else known[a[1]] | value
+                refer(total, op)
+                known[a[0]] = total
+                continue
+            if op == "addi" and a[1] != "1" and value > 3:
+                out["offset", value] += 1
+        elif op in ("li", "cmpwi", "cmplwi", "andi.", "mulli") and re.fullmatch(r"-?\d+", a[-1]):
+            if int(a[-1]) >= 16:
+                out["number", int(a[-1])] += 1
+        if op == "lis":
+            known[a[0]] = (int(a[1]) << 16) & 0xFFFFFFFF
+        elif op == "addis" and a[1] in known:
+            known[a[0]] = (known[a[1]] + (int(a[2]) << 16)) & 0xFFFFFFFF
+        elif op == "mflr" and here:
+            known[a[0]], here = here, 0
+        elif op == "mr" and a[1] in known:
+            known[a[0]] = known[a[1]]
+        elif not op.startswith(("st", "cmp", "lf", "mt", "f")):
+            known.pop(a[0], None)
+    return Function(out, tuple(calls), len(insns))
+
+
+def mac_client(path):
+    """What `client` returns, of the PowerPC client for the Mac: a Mach-O file whose symbol table is complete."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data[:4] != b"\xfe\xed\xfa\xce":
+        sys.exit("%s is no 32-bit PowerPC Mach-O file" % path)
+    sections, at = [], 28
+    for _ in range(struct.unpack_from(">I", data, 16)[0]):
+        command, size = struct.unpack_from(">II", data, at)
+        if command == 1:
+            for i in range(struct.unpack_from(">I", data, at + 48)[0]):
+                s = at + 56 + 68 * i
+                va, n, off, _align, _r, _n, flags = struct.unpack_from(">7I", data, s + 32)
+                sections.append((data[s:s + 16].rstrip(b"\0").decode(), va, va + n, 0 if flags & 0xFF == 1 else off))
+        at += size
+
+    def read(va, n):
+        return next((data[off + va - a:off + min(va + n, z) - a] for _s, a, z, off in sections if off and a <= va < z), b"")
+    low, high = min(s[1] for s in sections), max(s[2] for s in sections)
+    code = [s for s in sections if s[0] in ("__text", "__textcoal_nt")]
+    constants = [(a, z) for s, a, z, _off in sections if s in ("__literal4", "__literal8", "__const")]
+    symbols = collections.defaultdict(list)
+    for line in subprocess.run(["llvm-nm", path], capture_output=True, text=True, check=True).stdout.splitlines():
+        p = line.split(" ")
+        if len(p) == 3 and p[1] in "TtSs" and not p[2].endswith(".eh") and any(a <= int(p[0], 16) < z for _s, a, z, _o in code):
+            symbols[int(p[0], 16)].append(p[2].removeprefix("_"))
+    flat = sorted({s for v in symbols.values() for s in v})
+    texts = subprocess.run(["c++filt"], input="\n".join(flat), capture_output=True, text=True, check=True).stdout.splitlines()
+    spelled = {s: t and short_name(t) for s, t in zip(flat, texts)}
+    for s in flat:
+        if re.search(r"D0Ev$", s) and spelled[s]:
+            spelled[s] = "deleting_" + spelled[s]
+    names = {va: {"main" if spelled[s] == "SDL_main" else spelled[s] for s in v} - {None} for va, v in symbols.items()}
+    starts, body = sorted(symbols), collections.defaultdict(list)
+    for section in ("__text", "__textcoal_nt"):
+        dump = subprocess.Popen(["llvm-objdump", "-D", "--no-show-raw-insn", "--section=" + section, path], stdout=subprocess.PIPE, text=True)
+        for line in dump.stdout:
+            m = re.match(r"\s*([0-9a-f]+):\s+(\S+)\s*(.*)", line)
+            if m:
+                i = bisect.bisect_right(starts, int(m[1], 16)) - 1
+                if i >= 0:
+                    body[starts[i]].append((int(m[1], 16), m[2], re.sub(r"\s*<.*", "", m[3])))
+    ends = {va: 4 * len(b) for va, b in body.items()}
+    return {va: powerpc(b, read, lambda v: any(a <= v < z for a, z in constants), lambda v: low <= v < high, symbols)
+            for va, b in body.items()}, names, ends
 
 
 def game(path, functions):
@@ -356,18 +489,23 @@ def job(args):
 
 
 # -- verdicts --------------------------------------------------------------------
-def combine(a, b):
-    """How two builds' answers read together: (name or '', class of evidence)."""
-    one, two = (a or ("", ""))[0], (b or ("", ""))[0]
-    common = set(one.split("|")) & set(two.split("|")) - {"", "?"}
-    if common:
-        return (next(iter(common)) if len(common) == 1 else ""), BOTH
-    if one and two:
-        return "", "the builds disagree"
-    if not one and not two:
+def combine(answers):
+    """How the clients' answers read together: (name or '', class of evidence). An answer is (names, rule) or None."""
+    given = [(b, a[0].split("|"), a[1]) for b, a in zip(BUILDS, answers) if a]
+    if not given:
         return "", ""
-    name, rule = a or b
-    return ("" if name == "?" or "|" in name else name), "%s alone, %s" % (BUILDS[0] if a else BUILDS[1], rule)
+    common = set.intersection(*(set(n) for _b, n, _r in given)) - {"", "?"}
+    if len(given) == 1:
+        build, names, rule = given[0]
+        return (names[0] if len(names) == 1 and common else ""), "%s alone, %s" % (build, rule)
+    if not common:
+        return "", "the clients disagree"
+    return (next(iter(common)) if len(common) == 1 else ""), (ALL if len(given) == 3 else " and ".join(b for b, _n, _r in given)
+                                                                + (", order" if any(r == "order" for _b, _n, r in given) else ""))
+
+
+def read_client(build, path):
+    return (mac_client if build == "mac" else client)(path)
 
 
 def generate(args):
@@ -376,40 +514,42 @@ def generate(args):
     # What this tool named is no seed for it.
     functions = {va: (before.get("0x%08x" % va, n), s) if n and before.get("0x%08x" % va) else (n, s) for va, (n, s) in functions.items()}
     left = game(args.xbe, functions)
-    clients = {label: client(path) for label, path in (c.split("=", 1) for c in args.client)}
+    clients = {label: read_client(label, path) for label, path in (c.split("=", 1) for c in args.client)}
     if set(clients) != set(BUILDS):
-        sys.exit("--client 3236=... and --client 3204=... are both needed")
+        sys.exit("--client 3236=..., --client 3204=... and --client mac=... are all needed")
     seeds = {label: seeds_of(functions, clients[label][1], left) for label in BUILDS}
-    known = sorted(set(seeds[BUILDS[0]]) | set(seeds[BUILDS[1]]))
+    known = sorted(set().union(*seeds.values()))
     random.Random(1).shuffle(known)
     folds = [set(known[i::FOLDS]) for i in range(FOLDS)] + [set()]
     with concurrent.futures.ProcessPoolExecutor() as pool:
         done = list(pool.map(job, [(left, clients[label], seeds[label], hidden) for hidden in folds for label in BUILDS]))
-    tally = collections.Counter()
+    tally, n = collections.Counter(), len(BUILDS)
     for i, hidden in enumerate(folds[:-1]):
         for va in hidden:
-            got, kind = combine(done[2 * i].get(va), done[2 * i + 1].get(va))
+            got, kind = combine([d.get(va) for d in done[n * i:n * i + n]])
             if kind:
                 tally[kind, not got and "wrong" or ("right" if got == functions[va][0] else "wrong")] += 1
     control = [{"pairs": k, "right": tally[k, "right"], "wrong": tally[k, "wrong"]} for k in sorted({k for k, _v in tally})]
-    rows, a, b, labels = [], done[-2], done[-1], source_labels.load()
-    for va in sorted(set(a) | set(b)):
-        name, kind = combine(a.get(va), b.get(va))
+    rows, last, labels = [], done[-n:], source_labels.load()
+    for va in sorted(set(CORRECTED).union(*last)):
+        name, kind = combine([d.get(va) for d in last])
         known_as = functions[va][0]
         row = {"address": "0x%08x" % va, "size": functions[va][1], "known_as": known_as, "name": name}
-        row.update({"by_" + label: "%s (%s)" % x[va] if va in x else "" for label, x in zip(BUILDS, (a, b))})
-        if PLATFORM.search(name):
+        row.update({"by_" + label: "%s (%s)" % x[va] if va in x else "" for label, x in zip(BUILDS, last)})
+        if va in CORRECTED:
+            row.update(name=CORRECTED[va][0], verdict=FIXED)
+        elif PLATFORM.search(name):
             row["verdict"] = "refused: a class of the Linux build"
         elif name.endswith("_Parms"):
             row["verdict"] = "refused: the parameters of an event"
         elif not name:
-            row["verdict"] = "refused: " + (kind if kind == "the builds disagree" else "a template or several names")
+            row["verdict"] = "refused: " + (kind if kind == "the clients disagree" else "a template or several names")
         elif name == known_as:
             row["verdict"] = SAME
         elif not rn.PLACEHOLDER.match(known_as) and known_as != labels.get(va):
             row["verdict"] = "differs from the map: " + kind
         else:
-            row["verdict"] = "%s: %s" % (NAMED if kind == BOTH or kind.endswith("alone, order") else "refused", kind)
+            row["verdict"] = "%s: %s" % (NAMED if kind in TRUSTED or kind.endswith(", order") else "refused", kind)
         rows.append(row)
     taken = collections.Counter(n for n, _s in functions.values()) + collections.Counter(r["name"] for r in rows if r["verdict"].startswith(NAMED))
     for r in rows:
@@ -419,12 +559,41 @@ def generate(args):
 
 
 def evidence(r):
-    return "%s: 3236 %s; 3204 %s; see tools/linux-name-match.py" % (TAG, r["by_3236"] or "no match", r["by_3204"] or "no match")
+    return "%s: %s; see tools/linux-name-match.py" % (TAG, "; ".join("%s %s" % (b, r["by_" + b] or "no match") for b in BUILDS))
 
 
 def apply(rows, args):
     """`_vtN` placeholders are renamed in the repair row that made them, or by a rename row; see renderer-names.py."""
     rn.apply([dict(r, verdict=rn.NAMED) for r in rows if r["verdict"].startswith(NAMED)], {}, args, evidence)
+    names = lv.function_names(args.functions)
+    fixed = {"0x%08x" % va: (names[va][0], new, why) for va, (new, why) in CORRECTED.items() if names[va][0] != new}
+
+    def swap(cells):
+        old, new, _why = fixed.get(cells[0].lower(), ("", "", ""))
+        return ",".join([cells[0], new] + cells[2:]) if new and cells[1] == old else None
+
+    def boundary(cells):
+        old, new, _why = fixed.get(cells[0].lower(), ("", "", ""))
+        return ",".join(cells[:2] + [new] + cells[3:]) if new and cells[2] == old else None
+
+    def override(cells):
+        old, new, why = fixed.get(cells[0].lower(), ("", "", ""))
+        if not new or cells[1] != old:
+            return None
+        rest, said = ",".join(cells[2:]), "corrected from %s: %s" % (old, why)
+        if rest.startswith('"'):
+            return '%s,%s,"%s; %s' % (cells[0], new, said, rest[1:])
+        before, _, tail = rest.partition(",")
+        return '%s,%s,"%s; %s",%s' % (cells[0], new, said, before, tail)
+    rn.edit_rows(args.functions, swap)
+    rn.edit_rows(lm.BOUNDARIES, boundary)
+    rn.edit_rows(args.overrides, override)
+    have = {r["address"].lower() for r in lv.read_csv(args.overrides)}
+    with open(args.overrides, "a", newline="") as fh:
+        for a, (old, new, why) in sorted(fixed.items()):
+            if a not in have:
+                csv.writer(fh, lineterminator="\r\n").writerow([a, new, "corrected from %s: %s" % (old, why)] + [""] * 7)
+    print("corrected: %d" % len(fixed))
 
 
 def report(rows, control):
@@ -436,7 +605,7 @@ def report(rows, control):
 
 def check(args):
     rows, names = lv.read_csv(args.out), lv.function_names(args.functions)
-    bad = [r["address"] for r in rows if r["verdict"].startswith(NAMED) and names.get(int(r["address"], 16), ("",))[0] != r["name"]]
+    bad = [r["address"] for r in rows if r["verdict"].startswith((NAMED, FIXED)) and names.get(int(r["address"], 16), ("",))[0] != r["name"]]
     bad += [n for n, k in collections.Counter(r["name"] for r in rows if r["verdict"].startswith(NAMED)).items() if k > 1]
     for symbol, want in (("Trace__6AActorP6AActor", "AActor_Trace"), ("_._5UPawn", "dtor_Pawn"), ("__9FOutBunchP8UChannel", "ctor_FOutBunch"),
                          ("McdModelCreate", "McdModelCreate"), ("appSin__Fd", "appSin"), ("Empty__t6TArray1Z4FooBari", None)):

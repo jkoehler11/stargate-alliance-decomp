@@ -2,7 +2,7 @@
 """The audio subsystem's run-time half: the per-frame pump, the two bodies it drives, and the
 block of named counters the device registers when it is created (U34's remainder).
 
-`inventory/audio_engine_init.csv` closed the *creation* side: `Engine_UnEngine_InitAudio` reads
+`inventory/audio_engine_init.csv` closed the *creation* side: `UEngine_InitAudio` reads
 `ini:Engine.Engine.AudioDevice`, builds the subsystem into `Engine.Audio` (`+0x34`) and dispatches
 slot 31 on it. This reads what that object then does every frame, and it is all one shape: a body
 whose work is gated by fields of the object it was handed.

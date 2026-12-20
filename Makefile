@@ -1509,7 +1509,8 @@ linux-names:
 	@test -d "$(SG1_DUMP)" || { echo "SG1_DUMP not found: $(SG1_DUMP)"; exit 2; }
 	@test -d "$(UT2004_LINUX)/lnx3236" || { echo "no Linux patches under $(UT2004_LINUX) -- pass UT2004_LINUX=<folder of lnx<build>/UT2004-Patch>"; exit 2; }
 	@$(PYTHON) tools/linux-name-match.py --xbe "$(GAME_DIR)/default.xbe" --client 3236="$(UT2004_LINUX)/lnx3236/UT2004-Patch/System/ut2004-bin" \
-		--client 3204="$(UT2004_LINUX)/lnx3204/UT2004-Patch/System/ut2004-bin" --write-doc $(if $(APPLY),--apply)
+		--client 3204="$(UT2004_LINUX)/lnx3204/UT2004-Patch/System/ut2004-bin" \
+		--client mac="$(UT2004_LINUX)/mac3236/ut2004patch/new/System/ut2004-bin" --write-doc $(if $(APPLY),--apply)
 
 # The functions that call a script event, named by the event.
 event-stub-names:
