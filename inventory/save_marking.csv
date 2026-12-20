@@ -12,7 +12,7 @@ address,name,site,kind
 0x00084e10,AxEmitter_Spawned,0x00084e1d,forced
 0x0008a7f0,AxProcMesh_Spawned,0x0008a7f9,forced
 0x0008c5e0,xWeatherEffect_vt40,0x0008c5f1,forced
-0x00090cd0,FUN_00090cd0,0x00090d41,forced
+0x00090cd0,KInitActorKarma,0x00090d41,forced
 0x000a73f0,KMeshProps_vt11,0x000a73f6,whole class
 0x000e1d70,UProceduralSound_Serialize,0x000e1d75,whole class
 0x000e3da0,USound_Serialize,0x000e3da5,whole class

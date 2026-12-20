@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-3,286 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+3,327 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 1,066 hold something to compare. 168 differ in a string or a float, 9 are emptied (they only return here and
-  have a body in 3236), 889 agree.
-* **Fields.** Of the 2,220 without a constant, 486 use the same object fields and 92 do not.
-* **Logic.** 1,821 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,344 of the 1,642 that neither constants nor
+* **Constants.** 1,076 hold something to compare. 169 differ in a string or a float, 9 are emptied (they only return here and
+  have a body in 3236), 898 agree.
+* **Fields.** Of the 2,251 without a constant, 487 use the same object fields and 94 do not.
+* **Logic.** 1,825 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,348 of the 1,670 that neither constants nor
   fields could decide.
 
-**298 stay open.** They have no constants, no fields and no proof.
+**322 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 889 |
-| differs | 168 |
+| agrees | 898 |
+| differs | 169 |
 | emptied | 9 |
 | filled | 0 |
-| no evidence | 2220 |
-| **paired** | **3286** |
+| no evidence | 2251 |
+| **paired** | **3327** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 885 | 170 | 9 | 0 | 2217 |
-| the game against 3236 | 887 | 167 | 9 | 0 | 2218 |
-| the game against 3270 | 884 | 172 | 9 | 0 | 2216 |
-| the game against 3323 | 880 | 175 | 9 | 0 | 2217 |
-| the game against 3339 | 876 | 178 | 9 | 0 | 2218 |
-| the game against 3355 | 875 | 179 | 9 | 0 | 2218 |
-| the game against 3369 | 871 | 183 | 9 | 0 | 2218 |
-| the game against 3236, the function next in size | 15 | 1313 | 9 | 1 | 1947 |
+| the game against 3204 | 894 | 171 | 9 | 0 | 2248 |
+| the game against 3236 | 896 | 168 | 9 | 0 | 2249 |
+| the game against 3270 | 893 | 173 | 9 | 0 | 2247 |
+| the game against 3323 | 889 | 176 | 9 | 0 | 2248 |
+| the game against 3339 | 885 | 179 | 9 | 0 | 2249 |
+| the game against 3355 | 884 | 180 | 9 | 0 | 2249 |
+| the game against 3369 | 880 | 184 | 9 | 0 | 2249 |
+| the game against 3236, the function next in size | 15 | 1327 | 9 | 1 | 1974 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 29 | 66 | 30 |
+| string | 29 | 67 | 30 |
 | float | 23 | 22 | 10 |
 
 | floats in 3236 | floats here | functions |
@@ -167,19 +167,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 308 | 67 | 124 |
+| agrees | 309 | 67 | 124 |
 | differs | 34 | 41 | 29 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 486 | 92 | 1026 |
-| **all** | **828** | **204** | **1180** |
+| no evidence | 487 | 94 | 1027 |
+| **all** | **830** | **206** | **1181** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 826 | 358 | 206 | 1177 |
-| the game against 3236 | 828 | 358 | 204 | 1177 |
-| the game against 3270 | 826 | 357 | 206 | 1177 |
-| the game against 3369 | 823 | 353 | 209 | 1177 |
-| the game against 3236, the next function of the class | 202 | 27 | 864 | 890 |
+| the game against 3204 | 828 | 360 | 208 | 1178 |
+| the game against 3236 | 830 | 360 | 206 | 1178 |
+| the game against 3270 | 828 | 359 | 208 | 1178 |
+| the game against 3369 | 825 | 355 | 211 | 1178 |
+| the game against 3236, the next function of the class | 202 | 27 | 868 | 891 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -289,36 +289,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 144 | 31 | 10 | 704 |
-| constants differ | 2 | 0 | 0 | 175 |
-| no constants, fields agree | 231 | 51 | 5 | 199 |
-| no constants, fields differ | 1 | 1 | 1 | 89 |
-| neither | 1241 | 71 | 32 | 298 |
-| **all** | 1619 | 154 | 48 | 1465 |
+| constants agree | 144 | 31 | 10 | 713 |
+| constants differ | 2 | 0 | 0 | 176 |
+| no constants, fields agree | 231 | 51 | 5 | 200 |
+| no constants, fields differ | 1 | 1 | 1 | 91 |
+| neither | 1242 | 74 | 32 | 322 |
+| **all** | 1620 | 157 | 48 | 1502 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 794 |
-| too many paths | 353 |
-| stack not followed | 218 |
-| instruction not modelled | 64 |
-| switch | 36 |
+| unequal | 816 |
+| too many paths | 364 |
+| stack not followed | 220 |
+| instruction not modelled | 65 |
+| switch | 37 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 90 | 0 |  |
+| links with the known partners hidden | 95 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 47 | 2622 |
+| the next function of the class, three steps or fewer |  | 47 | 2640 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 170 |
+| pairs whose constants differ |  | 1 | 171 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
 | functions linked by a call from a proven body | 628 |
 |---|---:|
 | named | 487 |
-| no stock name | 125 |
+| no stock name | 126 |
 | refused: name taken | 9 |
-| keeps its label | 7 |
+| keeps its label | 6 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|
@@ -386,7 +386,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 298 pairs have no constants, no fields and no proof. 231 came out unequal. Many are string functions, where one compiler has the
+* 322 pairs have no constants, no fields and no proof. 247 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

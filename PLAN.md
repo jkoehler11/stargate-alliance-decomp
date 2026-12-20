@@ -26101,3 +26101,16 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   a name.
 - **No gain.** Builds 3229 and 3270 match the same functions as 3204 and 3236, so a vote of four is a vote of two.
 - **Measured.** **13,485 of 17,553 (76.82%)** named. That counts the 727 remaining labels; without them it is 12,758 (72.7%).
+
+### Execution notes (2026-12-19, the Mac client as a third witness)
+
+- **Task.** Settle matches on which the two Linux clients disagree or only one has an answer.
+- **The change.** `tools/linux-name-match.py` also reads the PowerPC client of build 3236 for the Mac. Its symbol table has the private functions
+  too. 81 functions got a name: 49 had none, 14 a source file label, 18 a slot placeholder.
+- **Corrected.** 25 names in the map were wrong, each read in the code (`CORRECTED` in the tool). Five came from the Linux clients two entries up:
+  the engine's private copies of Karma functions had the names of the library's.
+- **Control.** All three clients agree: 735 right, 4 wrong. 3204 and the Mac: 73 and 0. 3236 and the Mac without a match by order: 111 and 7, so
+  those are refused. All 364 `GetPrivateStaticClass` functions push the class of their name.
+- **Also fixed.** `tools/native-class-packages.py` forgot a class once its last `_vt<slot>` name was replaced. With that repaired, 187 more functions
+  have a module and none lost one.
+- **Measured.** **13,534 of 17,553 (77.10%)** named, 713 of them by a source file label only.

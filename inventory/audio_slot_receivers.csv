@@ -41,7 +41,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0010e356,31,eax,Engine_UnConn,0x0010e330,0x0010e34d,8b 06,"mov eax,[esi]",object-head,esi,,,,0,14,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x0010eae2,31,edx,UNetConnection_SendPackageMap,0x0010e4a0,0x0010ead4,8b 17,"mov edx,[edi]",object-head,edi,,,,0,484,yes,agree,call   DWORD PTR [edx+0x7c],stack,0x0010eac2,edi
 0x00116a62,31,edx,execMoveToward,0x00116290,0x00116a5d,8b 10,"mov edx,[eax]",object-head,eax,,,,0,536,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00116a2a,eax
-0x001213c4,31,edx,Engine_UnEngine_InitAudio,0x00121350,0x001213bd,8b 10,"mov edx,[eax]",object-head,eax,,,,0,37,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x001213b5,eax
+0x001213c4,31,edx,UEngine_InitAudio,0x00121350,0x001213bd,8b 10,"mov edx,[eax]",object-head,eax,,,,0,37,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x001213b5,eax
 0x0012a753,31,edx,,0x00000000,,68 f3 0f 11 44 24 5c f3 0f 11 44 24 60 f3 0f 11 44 24 64 8b 10 51 8b c8,,not-a-boundary,,,,,0,0,no,none,,,,
 0x0013243b,31,edx,UGameEngine_PaintProgress,0x001323c0,0x0013242b,8b 16,"mov edx,[esi]",object-head,esi,,,,0,33,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001323df,esi
 0x0013244b,31,eax,UGameEngine_PaintProgress,0x001323c0,0x00132449,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,38,yes,agree,call   DWORD PTR [eax+0x7c],field,0x00132446,ecx
@@ -67,15 +67,15 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x00166267,31,eax,Engine_UnLevTic,0x00165c30,0x00166264,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,396,yes,agree,call   DWORD PTR [eax+0x7c],field,0x00166233,ecx
 0x0017336c,31,eax,UMeshEmitter_PostEditChange,0x00173360,0x00173368,8b 06,"mov eax,[esi]",object-head,esi,,,,0,5,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x00182cb3,31,eax,UNetDriver_Destroy,0x00182c80,0x00182caf,8b 06,"mov eax,[esi]",object-head,esi,,,,0,23,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
-0x001843b6,31,edx,FUN_00184270,0x00184270,0x0018439b,8b 10,"mov edx,[eax]",object-head,eax,,,,0,93,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00184392,eax
-0x00184a32,31,edx,FUN_001848e0,0x001848e0,0x00184a17,8b 10,"mov edx,[eax]",object-head,eax,,,,0,92,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00184a0e,eax
+0x001843b6,31,edx,FOctreeNode_ActorZeroExtentLineCheck,0x00184270,0x0018439b,8b 10,"mov edx,[eax]",object-head,eax,,,,0,93,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00184392,eax
+0x00184a32,31,edx,FOctreeNode_ActorNonZeroExtentLineCheck,0x001848e0,0x00184a17,8b 10,"mov edx,[eax]",object-head,eax,,,,0,92,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00184a0e,eax
 0x00184c10,31,eax,FUN_00184bd0,0x00184bd0,0x00184c0b,8b 06,"mov eax,[esi]",object-head,esi,,,,0,23,yes,agree,call   DWORD PTR [eax+0x7c],field,0x00184bf6,esi
 0x00187cc5,31,eax,UParticleEmitter_Destroy,0x00187cc0,0x00187cc3,8b 06,"mov eax,[esi]",object-head,esi,,,,0,3,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x0018816e,31,edx,UParticleEmitter_PostEditChange,0x00188150,0x0018816a,8b 16,"mov edx,[esi]",object-head,esi,,,,0,11,yes,agree,call   DWORD PTR [edx+0x7c],this,,esi<-ecx
 0x0018f3ef,31,edx,,0x00000000,0x0018f3ea,8b 10,"mov edx,[eax]",object-head,eax,,,,0,0,no,none,,,,
 0x001a7799,31,edx,FUN_001a7660,0x001a7660,0x001a7791,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,69,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001a778b,ecx
-0x001dafa8,31,edx,Engine_UnRender,0x001daed0,0x001dafa6,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,74,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001dafa3,ecx
-0x001db1f8,31,eax,Engine_UnRender,0x001daed0,0x001db1f4,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,249,yes,agree,call   DWORD PTR [eax+0x7c],field,0x001db1e7,ecx
+0x001dafa8,31,edx,FPlayerSceneNode_Render,0x001daed0,0x001dafa6,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,74,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001dafa3,ecx
+0x001db1f8,31,eax,FPlayerSceneNode_Render,0x001daed0,0x001db1f4,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,249,yes,agree,call   DWORD PTR [eax+0x7c],field,0x001db1e7,ecx
 0x001df27c,31,edx,FProjectorRenderBatch_Render,0x001df140,0x001df276,8b 16,"mov edx,[esi]",object-head,esi,,,,0,94,yes,agree,call   DWORD PTR [edx+0x7c],stack,0x001df1ed,esi
 0x001f001e,31,eax,Core_UnTemplate,0x001ee690,0x001f0018,8b 03,"mov eax,[ebx]",object-head,ebx,,,,0,1906,yes,agree,call   DWORD PTR [eax+0x7c],unknown,0x001efbba,ebx
 0x001f029f,31,edx,Core_UnTemplate,0x001ee690,0x001f0299,8b 13,"mov edx,[ebx]",object-head,ebx,,,,0,2082,yes,agree,call   DWORD PTR [edx+0x7c],unknown,0x001efbba,ebx

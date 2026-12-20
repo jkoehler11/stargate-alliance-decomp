@@ -47,7 +47,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00035d00,,??0UObjectExporterT3D@@QAE@XZ,ctor_ObjectExporterT3D,UObjectExporterT3D_InternalConstructor,same,named
 0x00036710,,??0UFactory@@QAE@XZ,ctor_Factory,ctor_TextBufferFactory,same,named
 0x00036b80,,?appSRand@@YAMXZ,appSRand,UProceduralSound_RenderSoundPlay,same,named
-0x00036bd0,?compare@?$char_traits@D@std@@SAHPBD0I@Z,?appMemcmp@@YAHPBX0H@Z,appMemcmp,UObject_execSwitch,not shown,keeps its label
 0x00036c30,,?appMemset@@YAXPAXHH@Z,appMemset,FPoly_Init,not shown,named
 0x00036c90,,?appSprintf@@YAHPAGPBGZZ,appSprintf,FMemCache_Status,same,named
 0x00037040,,??6@YAAAVFArchive@@AAV0@AAE@Z,,UByteProperty_SerializeItem,same,no stock name
@@ -290,6 +289,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000f1780,,Engine+0xe38e0,,UCacheManager_Close,not shown,no stock name
 0x000f18c0,,Engine+0xe4110,,UCacheManager_Close,not shown,no stock name
 0x000f1ca0,,?Close@UCacheManager@@IAEXXZ,UCacheManager_Close,UCacheManager_Destroy,same,named
+0x000f68c0,Core_UnTemplate,Engine+0xde170,,FCacheFileManager_RemoveCacheEntry,"same, two rounds",no stock name
 0x000f81c0,,Engine+0x406a0,,UCacheManager_Close,"same, two rounds",no stock name
 0x000f8320,,Engine+0x40780,,UCacheManager_Close,"same, two rounds",no stock name
 0x000f8480,,Engine+0x40860,,UCacheManager_Close,"same, two rounds",no stock name
@@ -343,8 +343,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0014fac0,,??0UBaseGUIController@@QAE@XZ,ctor_BaseGUIController,UBaseGUIController_InternalConstructor,same,named
 0x0014fb90,,??0UConsole@@IAE@XZ,ctor_Console,UConsole_InternalConstructor,not shown,named
 0x001507a0,,??0UInteractionMaster@@QAE@XZ,ctor_InteractionMaster,UInteractionMaster_InternalConstructor,same,named
-0x00150ec0,,Engine+0x134dd0,,0x00152640,not shown,no stock name
-0x00152640,,Engine+0x135160,,UStaticMesh_PointCheck,same,no stock name
+0x00150ec0,ctor_FkDOPLineCollisionCheck,Engine+0x134dd0,,0x00152640,not shown,no stock name
+0x00152640,ctor_FkDOPBoxCollisionCheck,Engine+0x135160,,UStaticMesh_PointCheck,same,no stock name
 0x00153f30,Core_UnClass,Engine+0x136630,,FkDOPTree_PointCheck,not shown,no stock name
 0x00155380,,?eventZoneChange@AActor@@QAEXPAVAZoneInfo@@@Z,AActor_eventZoneChange,APhysicsVolume_SetZone,same,named
 0x001553d0,,?eventActorLeaving@AZoneInfo@@QAEXPAVAActor@@@Z,AZoneInfo_eventActorLeaving,APhysicsVolume_SetZone,same,named

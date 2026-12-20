@@ -53,7 +53,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x0006f57d,.text,20,0x50,esi,0x0006f4b0,Core_UnObjBas
 0x000c33b7,.text,20,0x50,ecx,0x000c2670,Engine_UnActCol+0xd47
 0x001d6f3c,.text,20,0x50,edx,0x001d6e00,FCoronaRender_RenderCoronas
-0x001da536,.text,20,0x50,edx,0x001d9fa0,FUN_001d9fa0
+0x001da536,.text,20,0x50,edx,0x001d9fa0,FLevelSceneNode_Render
 0x001eff39,.text,20,0x50,ebx,0x001ee690,Core_UnTemplate
 0x001f1f93,.text,20,0x50,edx,0x001f1f50,FUN_001f1f50
 0x001f473a,.text,20,0x50,edx,0x001f4700,FCanvasUtil_Flush

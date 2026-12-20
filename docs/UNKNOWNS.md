@@ -935,7 +935,7 @@ literal the decompiler would print (below).
 | address | name | evidence |
 |---|---|---|
 | `0x00058a30` | `appAssertFailed` | 67 bytes. Wide literal `"Assertion failed: %s [File:%s] [Line: %i]"` (`0x004dafb0`) is the format it logs; **2,432 direct call sites**, every one passing `(expression, __FILE__, line)`. |
-| `0x000340c0` | `appMallocBeforeInit` | 29 bytes. Logs the wide literal `"Called %s before memory init"` (`0x004d2ecc`) with `"appMalloc"` (`0x004d2f08`) and returns 0; **961 call sites, all `call [reg]`**, i.e. reached through a pointer, which is what an allocation entry point looks like before `GMalloc` exists. |
+| `0x000340c0` | `FMallocError_Malloc` | 29 bytes. Logs the wide literal `"Called %s before memory init"` (`0x004d2ecc`) with `"appMalloc"` (`0x004d2f08`) and returns 0; **961 call sites, all `call [reg]`**, i.e. reached through a pointer, which is what an allocation entry point looks like before `GMalloc` exists. |
 
 What the assert helper does is now measured rather than assumed: it converts the expression and the file
 name to wide strings through `0x00058740` (a scratch converter with a `0x400` cap that bumps a 256-slot
@@ -6080,7 +6080,7 @@ the body it reaches is the fork's and not `UEngine`'s.
 
 **What is left, answered 2026-11-20.** The field's byte offset is in neither the property stream nor the class
 text, but it does not need a guest pass: `audio_engine_init.csv` reads it off the body that *writes* it —
-`Engine_UnEngine_InitAudio` stores the new subsystem at **`+0x34`** of the engine (`0x001213ba`) and
+`UEngine_InitAudio` stores the new subsystem at **`+0x34`** of the engine (`0x001213ba`) and
 dispatches slot 31 on that object immediately (`0x001213c4`) — and the slot census then answers the negative:
 **none** of the 115 `call [reg+0x7c]` sites loads its receiver from a field at `+0x34`. So the device is
 created once, on the object the init already holds, and is never reached again through `Engine.Audio`; the 31

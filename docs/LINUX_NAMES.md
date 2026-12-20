@@ -1,4 +1,4 @@
-# Names from the Linux clients of UT2004
+# Names from the Linux and Mac clients of UT2004
 
 The Linux patches of UT2004 contain a client that says it is stripped, but still exports its symbols: 12,178 functions in build 3236, with
 name, address and size. That includes what the Windows DLLs never export: Karma with its copy of qhull, zlib, and the ordinary methods of the
@@ -10,8 +10,13 @@ engine. Build 3236 is also the build the game's engine was cut from (`docs/ENGIN
 | its `System/ut2004-bin` | 3236 | GCC 3.2.3 | `abb6f679778f8ef667ad1aaa6b8397548fade29de6dd03f7472d9ef0b44722a6` |
 | `ut2004-lnxpatch3204.tar.bz2` | 3204 | | `b58a732301565824d423005914dbb3927d943b437a3e0c07057515e6af6da9b9` |
 | its `System/ut2004-bin` | 3204 | GCC 2.95.3 | `4c901720fcfc63f4f9d4dbeed7c3c21594d9a45b15397c697ea3b17117395eb6` |
+| `ut2004-mac-3236-noinstaller.tar.bz2` | 3236 | | `27bb6cbbc49a2aece34a20f6d207b29a49e7ce33ae9ff901c9c6e1c0601e8bf8` |
+| its `System/ut2004-bin` | 3236 | Apple GCC, PowerPC | `f740a79900c1a6ad7c24f2afab16e6bfa9ff71eaf05b1f822815a3d63d4d0b40` |
 
-Both were free downloads on `0day.icculus.org/ut2004/` and are gone there. The Internet Archive has them. No file of either patch is in this
+The Mac client is PowerPC code and its symbol table is complete: 13,112 functions, the private ones of each file included, which the Linux
+clients do not export.
+
+All were free downloads on `0day.icculus.org/ut2004/` and are gone there. The Internet Archive has them. No file of any of them is in this
 repository. The programs are read, never run.
 
 ## How a function is matched
@@ -24,18 +29,25 @@ adds pairs by three rules:
 * **order**: the same number of functions lies between two paired neighbours on both sides, and nothing speaks against pairing them in turn;
 * **local**: each is the other's best partner among the few functions between two paired neighbours.
 
-The two builds are matched separately. They come from different compilers, so a wrong pair in one is rarely repeated in the other.
+The three clients are matched separately. They come from different compilers, and one is for another processor, so a wrong pair in one is rarely
+repeated in another.
 
 ## How far to trust it
 
 The control hides a quarter of the known pairs, four times over, so that each is hidden once, and asks the tool for them. A name is applied if
-both builds agree, or if one build has it by *order* and the other has no match. The other matches of a single build are wrong too often.
+no client disagrees and one of these holds:
 
-A name is a match and not a proof. In the control fewer than one in 100 of the pairs both builds agree on is wrong. A wrong one usually lands on
-a similar function of the same file. `symbols/xbe_overrides.csv` marks each of these names with the builds and rules behind it.
+* all three clients have it;
+* both Linux clients have it, or 3204 and the Mac;
+* at least one client has it by *order*. No such pair was wrong in the control.
 
-A second check comes from the game itself. 355 functions are named `<Class>_GetPrivateStaticClass`, and each of them pushes the name of its
-class as a string. All 355 push the class of their name.
+3236 and the Mac without 3204 are not enough: 7 of 118 were wrong. Nor is any single client by the other rules.
+
+A name is a match and not a proof. In the control fewer than one in 100 of the accepted pairs is wrong, and a wrong one usually lands on a
+similar function of the same file. `symbols/xbe_overrides.csv` marks each of these names with the clients and rules behind it.
+
+A second check comes from the game itself. 364 functions are named `<Class>_GetPrivateStaticClass`, and each of them pushes the name of its
+class as a string. All 364 push the class of their name.
 
 Not applied:
 
@@ -47,37 +59,74 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: both builds | 1592 |
-| refused: a template or several names | 298 |
-| refused: 3236 alone, global | 178 |
-| refused: 3204 alone, global | 142 |
-| refused: the builds disagree | 123 |
-| differs from the map: both builds | 89 |
-| refused: 3236 alone, local | 64 |
-| known before | 27 |
-| named: 3236 alone, order | 27 |
-| refused: 3204 alone, local | 26 |
-| refused: the name is taken | 23 |
-| differs from the map: 3204 alone, global | 11 |
-| differs from the map: 3236 alone, global | 11 |
-| differs from the map: 3236 alone, local | 9 |
-| differs from the map: 3236 alone, order | 9 |
-| refused: a class of the Linux build | 8 |
+| named: all three clients | 1492 |
+| refused: the clients disagree | 300 |
+| refused: a template or several names | 199 |
+| refused: mac alone, global | 160 |
+| refused: 3236 and mac | 139 |
+| named: 3236 and 3204 | 91 |
+| named: 3204 and mac | 71 |
+| refused: 3236 alone, global | 67 |
+| refused: 3204 alone, global | 63 |
+| known before | 62 |
+| differs from the map: all three clients | 59 |
+| refused: 3236 alone, local | 31 |
+| refused: the name is taken | 31 |
+| read in the code | 26 |
+| refused: mac alone, local | 25 |
+| refused: 3204 alone, local | 19 |
+| named: 3236 and mac, order | 18 |
+| differs from the map: mac alone, global | 14 |
+| refused: a class of the Linux build | 13 |
+| differs from the map: 3236 and 3204 | 12 |
+| named: 3236 alone, order | 10 |
+| differs from the map: 3204 alone, global | 9 |
+| differs from the map: 3236 and mac | 8 |
+| differs from the map: 3236 and mac, order | 8 |
+| named: mac alone, order | 8 |
+| differs from the map: 3236 alone, global | 6 |
+| differs from the map: 3236 alone, local | 5 |
+| named: 3236 and 3204, order | 3 |
 | refused: the parameters of an event | 3 |
-| named: 3204 alone, order | 2 |
+| differs from the map: 3236 alone, order | 2 |
+| differs from the map: 3236 and 3204, order | 2 |
+| named: 3204 and mac, order | 2 |
 | differs from the map: 3204 alone, local | 1 |
+| differs from the map: 3204 and mac | 1 |
+| differs from the map: mac alone, local | 1 |
+| differs from the map: mac alone, order | 1 |
+| named: 3204 alone, order | 1 |
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 185 | 8 |
-| 3204 alone, local | 78 | 4 |
-| 3204 alone, order | 36 | 0 |
-| 3236 alone, global | 118 | 17 |
-| 3236 alone, local | 72 | 11 |
-| 3236 alone, order | 60 | 1 |
-| both builds | 802 | 5 |
-| the builds disagree | 0 | 20 |
+| 3204 alone, global | 113 | 5 |
+| 3204 alone, local | 74 | 3 |
+| 3204 alone, order | 38 | 0 |
+| 3204 and mac | 71 | 0 |
+| 3204 and mac, order | 2 | 0 |
+| 3236 alone, global | 24 | 11 |
+| 3236 alone, local | 35 | 10 |
+| 3236 alone, order | 34 | 0 |
+| 3236 and 3204 | 49 | 1 |
+| 3236 and 3204, order | 26 | 0 |
+| 3236 and mac | 111 | 7 |
+| 3236 and mac, order | 16 | 0 |
+| all three clients | 735 | 4 |
+| mac alone, global | 74 | 11 |
+| mac alone, local | 15 | 0 |
+| mac alone, order | 21 | 0 |
+| the clients disagree | 0 | 82 |
 <!-- /generated:linux-names -->
+
+## Names that were wrong
+
+Where the clients agree and the map said something else, the code was read. `CORRECTED` in the tool holds the result with a reason for each:
+
+* Five names from the Linux clients themselves. The engine has private copies of some Karma functions, such as `KBridgeCreate`. The Linux clients
+  do not export them, so the library's `MstBridgeCreate` was the best match. The Mac client has both. The game's copies take arguments in
+  registers, which the compiler only does for a private function.
+* Twelve one-line `app` functions had the name of the C library function they jump to, so the name was in the map twice.
+* `UObject_ExecutingBadStateCode` was `UObject_execUndefined`, but it takes one argument and a script function takes two.
 
 ## Source file labels
 
@@ -85,15 +134,15 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 727 functions still have only a label, so
-12,758 of 17,553 (72.7%) have a name of their own.
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 713 functions still have only a label, so
+12,821 of 17,553 (73.0%) have a name of their own.
 
 ## More builds do not help
 
 The Internet Archive also has builds 3229 (GCC 2.95.3, as 3204) and 3270 (GCC 3.2.3, as 3236). Their matches are those of the build with the
 same compiler: 2,152 of 2,152 functions matched with both 3204 and 3229 get the same name, and 2,323 of 2,323 matched with both 3236 and 3270.
-They say nothing a vote could use, so the tool reads two builds.
+They say nothing a vote could use, so the tool reads one of each.
 
 ## Run it
 
-`make linux-names SG1_DUMP=... UT2004_LINUX=...`, with each patch unpacked as `lnx<build>/UT2004-Patch`. `APPLY=1` writes the names.
+`make linux-names SG1_DUMP=... UT2004_LINUX=...`, with each Linux patch unpacked as `lnx<build>/UT2004-Patch` and the Mac's as `mac3236/ut2004patch`. `APPLY=1` writes the names.

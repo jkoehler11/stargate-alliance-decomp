@@ -351,7 +351,7 @@ Three things this settles for the audio work:
    `inventory/xboxaudio_chain.csv`.
 
 What is *not* measured: no method in this stack carries a string (0 of 345), so none is confirmed by its own
-message. The device virtual does have a dispatcher, and it is engine code: `Engine_UnEngine_InitAudio`
+message. The device virtual does have a dispatcher, and it is engine code: `UEngine_InitAudio`
 dispatches slot 31 on the object it has just built and stored (below), and **no** `call [reg+0x7c]` site in the
 image loads its receiver from that field. The callers of the three entry points themselves are counted: 11
 sites, in `inventory/xdk_entry_callers.csv`, and every one of them is either a voice mode or a virtual of
@@ -399,7 +399,7 @@ stream nor the class text carries one.
 ## The engine's own audio init, and the field it fills (2026-11-20)
 
 `XBoxAudioSubsystem` is the run-time class; the body that *creates* it is the engine's.
-`Engine_UnEngine_InitAudio` (`0x00121350`, 316 B, no class table installs it, so it is a plain member
+`UEngine_InitAudio` (`0x00121350`, 316 B, no class table installs it, so it is a plain member
 function reached by `call`) is the whole path from a config key to a live device:
 
 | what | where |

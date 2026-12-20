@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **75, in 59 bodies** |
+| … inside a named function | **76, in 60 bodies** |
 | … of those, an object-layer body | 7, in 6 bodies |
-| … of those, a statically linked library body | **68, in 53 bodies** |
+| … of those, a statically linked library body | **69, in 54 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
@@ -549,17 +549,17 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 `D3DDrv` 1. `inventory/function_modules.csv` now names a module for all 538 `<Class>_vt<slot>` rows.
 
 <!-- generated:native-class-packages -->
-| the 68 native classes' package | classes | `<Class>_vt<slot>` rows |
+| the native classes' package | classes | functions named after them |
 | --- | --- | --- |
-| `Engine` | 48 | 159 |
-| `Core` | 26 | 86 |
-| `IpDrv` | 5 | 11 |
-| `XboxAudio` | 2 | 9 |
-| `XboxDrv` | 2 | 24 |
-| `D3DDrv` | 1 | 1 |
-| **total** | **84** | **290** |
+| `Engine` | 63 | 842 |
+| `Core` | 36 | 482 |
+| `IpDrv` | 7 | 69 |
+| `XboxAudio` | 2 | 22 |
+| `XboxDrv` | 2 | 36 |
+| `D3DDrv` | 1 | 27 |
+| **total** | **111** | **1478** |
 
-84 class(es) resolve, 0 conflict, 0 land in no attributed body, 27 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
+111 class(es) resolve, 0 conflict, 0 land in no attributed body, 27 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->
 
 ## Status

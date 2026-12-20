@@ -37,9 +37,9 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004c93d0,named,ctor-and-dtor,56,Viewport,2,3,3,0,,0/2,XboxViewport,ctor+dtor,XboxViewport,0x004c9618,,descendant,control-descendant,"1 caller class(es), dca XboxViewport"
 0x004c94b0,plain-only,ctor-and-dtor,43,Client,2,3,3,0,,0/2,XboxClient,ctor+dtor,XboxClient,0x004c9560,,descendant,control-descendant,"1 caller class(es), dca XboxClient"
 0x004c9560,named,ctor-and-dtor,43,XboxClient,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers XboxClient_vt3
-0x004c960c,at-least,ctor-and-dtor,1,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers XboxClient_vt38, XboxViewport_vt3"
-0x004c9610,at-least,ctor-and-dtor,2,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers XboxClient_vt38, XboxViewport_vt3"
-0x004c9618,named,ctor-and-dtor,57,XboxViewport,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers XboxClient_vt38, XboxViewport_vt3"
+0x004c960c,at-least,ctor-and-dtor,1,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers UXboxClient_NewViewport, XboxViewport_vt3"
+0x004c9610,at-least,ctor-and-dtor,2,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers UXboxClient_NewViewport, XboxViewport_vt3"
+0x004c9618,named,ctor-and-dtor,57,XboxViewport,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers UXboxClient_NewViewport, XboxViewport_vt3"
 0x004c96fc,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,Viewport,ctor,Viewport,0x004c93d0,,,second-table,"its only caller class is Viewport, whose own table is 0x004c93d0"
 0x004c9738,plain-only,installed-by-ctor,22,,3,15,16,0,,0/3,NetConnection,ctor,NetConnection,0x004d03c8,,,second-table,"its only caller class is NetConnection, whose own table is 0x004d03c8"
 0x004c9858,plain-only,ctor-and-dtor,22,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers FUN_0001dd30
@@ -139,7 +139,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d2e58,plain-only,dtor-only,29,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0040ca65, every one inside a body the symbol map does not cover"
 0x004d3118,plain-only,dtor-only,22,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers UExporter_ExportToFile
 0x004d3248,plain-only,installed-by-ctor,22,,0,0,0,0,,0/0,,,,,,,no-installer,no installer body resolves through the symbol map
-0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,18,33,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FUN_001e0840"
+0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,18,33,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FBspLightDrawList_Render"
 0x004d3378,named,ctor-and-dtor,53,ArrayProperty,4,5,9,0,,0/4,,,,,,,callers-unnamed,"callers UExporter_StaticConstructor, UFactory_StaticConstructor, UNetDriver_StaticConstructor"
 0x004d34d8,plain-only,ctor-and-dtor,32,Exporter,2,2,2,0,,1/2,ObjectExporterT3D,dtor,ObjectExporterT3D,0x004d3828,,descendant,control-descendant,"1 caller class(es), dca ObjectExporterT3D"
 0x004d3828,named,ctor-and-dtor,32,ObjectExporterT3D,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ObjectExporterT3D
@@ -150,7 +150,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d44c8,named,ctor-and-dtor,42,Function,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Function
 0x004d4570,named,ctor-and-dtor,42,State,3,3,3,0,,0/3,Class,dtor,Class,0x004d4870,,descendant,control-descendant,"1 caller class(es), dca Class"
 0x004d4618,named,ctor-and-dtor,35,Const,3,1,1,0,,1/3,,,,,,,callers-unnamed,callers deleting_dtor_Const
-0x004d4870,named,ctor-and-dtor,42,Class,4,429,494,0,,1/4,,,,,,,callers-unnamed,"callers AAIController_GetPrivateStaticClass, AAIMarker_GetPrivateStaticClass, AAIScript_GetPrivateStaticClass"
+0x004d4870,named,ctor-and-dtor,42,Class,4,432,494,0,,1/4,,,,,,,callers-unnamed,"callers AAIController_GetPrivateStaticClass, AAIMarker_GetPrivateStaticClass, AAIScript_GetPrivateStaticClass"
 0x004d9238,named,ctor-and-dtor,40,PackageMap,2,5,5,0,,0/2,NetConnection|NetDriver|PackageMapLevel,ctor+dtor,Object,0x004dd2a8,,ancestor,control-ancestor,"3 caller class(es), dca Object"
 0x004da500,named,ctor-and-dtor,31,Linker,3,7,7,0,,0/3,LinkerLoad|LinkerSave,ctor+dtor,Linker,0x004da500,,class,control-class,"2 caller class(es), dca Linker"
 0x004da720,at-least,ctor-and-dtor,22,,3,5,5,0,,0/3,LinkerLoadGame,ctor+dtor,LinkerLoadGame,0x004daaa0,,,second-table,"its only caller class is LinkerLoadGame, whose own table is 0x004daaa0"
@@ -182,10 +182,10 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004e10c0,named,ctor-and-dtor,53,ByteProperty,3,2,8,0,,0/3,,,,,,,callers-unnamed,"callers UClient_StaticConstructor, deleting_dtor_ByteProperty"
 0x004e1198,named,ctor-and-dtor,53,PointerProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_PointerProperty
 0x004e1270,named,ctor-and-dtor,53,ClassProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ClassProperty
-0x004e1348,named,ctor-and-dtor,53,NameProperty,3,12,15,0,,0/3,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FUN_001e0840"
+0x004e1348,named,ctor-and-dtor,53,NameProperty,3,12,15,0,,0/3,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FBspLightDrawList_Render"
 0x004e1420,named,ctor-and-dtor,53,FixedArrayProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FixedArrayProperty
 0x004e14f8,named,ctor-and-dtor,53,MapProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MapProperty
-0x004e15d0,named,ctor-and-dtor,53,StructProperty,4,11,14,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FUN_001e0840"
+0x004e15d0,named,ctor-and-dtor,53,StructProperty,4,11,14,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, FBspLightDrawList_Render"
 0x004e16a8,named,ctor-and-dtor,53,DelegateProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_DelegateProperty
 0x004e1ce8,named,ctor-and-dtor,31,new,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers appPlatformInit, deleting_dtor_new"
 0x004e24a8,named,ctor-and-dtor,123,FileLog,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FileLog
@@ -349,7 +349,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00507da0,named,ctor-and-dtor,123,FluidSurfaceOscillator,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FluidSurfaceOscillator
 0x00507f90,named,ctor-and-dtor,123,FluidSurfaceInfo,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FluidSurfaceInfo
 0x005081d8,named,ctor-and-dtor,30,Font,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Font
-0x005085d8,named,ctor-and-dtor,30,Polys,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers Core_UnTemplate, deleting_dtor_Polys"
+0x005085d8,named,ctor-and-dtor,30,Polys,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers UModel_EmptyModel, deleting_dtor_Polys"
 0x00509010,named,ctor-and-dtor,123,MaplistManagerBase,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MaplistManagerBase
 0x00509200,named,ctor-and-dtor,123,PrecacheHack,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_PrecacheHack
 0x00509438,named,ctor-and-dtor,66,GameEngine,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_GameEngine
@@ -449,14 +449,14 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00516ac8,named,ctor-and-dtor,39,ProjectorPrimitive,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ProjectorPrimitive
 0x00516be8,named,ctor-and-dtor,128,Projector,2,2,2,0,,0/2,ShadowProjector,dtor,ShadowProjector,0x0051ab38,,descendant,control-descendant,"1 caller class(es), dca ShadowProjector"
 0x00516fa8,plain-only,ctor-and-dtor,10,,5,16,19,0,,0/5,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_001d48b0"
-0x00516fd4,plain-only,installed-by-ctor,14,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001d5050, FUN_001d50d0, FUN_001d6b60"
+0x00516fd4,plain-only,installed-by-ctor,14,,1,3,3,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001d5050, FUN_001d50d0, FUN_001d6b60"
 0x0051700c,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
 0x00517044,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
 0x0051707c,plain-only,dtor-only,9,,2,5,7,0,,0/2,,,,,,,callers-unnamed,"callers Core_UnClass, Emitter_vt70, FUN_001d94f0"
 0x005170a8,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
-0x005170f4,plain-only,installed-by-ctor,15,,1,7,7,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001dae70, FUN_001dbed0, FUN_0021aa80"
-0x00517134,plain-only,installed-by-ctor,15,,1,1,4,0,,0/1,,,,,,,callers-unnamed,callers UGameEngine_Draw
-0x005171b4,plain-only,installed-by-ctor,15,,1,5,5,0,,0/1,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_0021ee40"
+0x005170f4,plain-only,installed-by-ctor,15,,0,0,0,0,,0/0,,,,,,,no-installer,no installer body resolves through the symbol map
+0x00517134,plain-only,installed-by-ctor,15,,0,0,0,0,,0/0,,,,,,,no-installer,no installer body resolves through the symbol map
+0x005171b4,plain-only,installed-by-ctor,15,,0,0,0,0,,0/0,,,,,,,no-installer,no installer body resolves through the symbol map
 0x00517214,plain-only,unclassified,9,,1,1,3,0,,0/1,,,,,,,callers-unnamed,callers RenderLevel
 0x00517238,plain-only,unclassified,5,,1,1,3,0,,0/1,,,,,,,callers-unnamed,callers RenderLevel
 0x0051724c,plain-only,installed-by-ctor,5,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers ULevel_BuildRenderData
@@ -464,13 +464,13 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005172ec,no-store,no-body,5,,0,0,0,0,,0/0,,,,,,,no-installer,no installer body resolves through the symbol map
 0x00517428,plain-only,unclassified,2,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel"
 0x00517430,plain-only,installed-by-ctor,5,,2,2,3,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001e0df0, RenderLevel"
-0x00517444,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001e0840
+0x00517444,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FBspLightDrawList_Render
 0x00517468,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001e04e0
 0x0051748c,plain-only,unclassified,2,,4,6,6,0,,1/4,,,,,,,callers-unnamed,"callers FUN_0004f090, FUN_000599e0, FUN_001fc630"
 0x005174a0,plain-only,unclassified,2,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel"
-0x005174a8,plain-only,dtor-only,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
-0x00517588,plain-only,unclassified,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
-0x00517778,plain-only,ctor-and-dtor,9,,4,6,6,0,,0/4,,,,,,,callers-unnamed,"callers Engine_UnRender, FUN_001da840, FUN_001eab90"
+0x005174a8,plain-only,dtor-only,18,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FBspDrawList_Render
+0x00517588,plain-only,unclassified,18,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FBspDrawList_Render
+0x00517778,plain-only,ctor-and-dtor,9,,3,4,4,0,,0/3,,,,,,,callers-unnamed,"callers FUN_001eab90, FUN_00418e70, GetVertexPool"
 0x00517860,plain-only,dtor-only,30,RenderResource,1,4,4,0,,0/1,IndexBuffer|SkinVertexBuffer|VertexStreamBase,dtor,RenderResource,0x00517860,,class,control-class,"3 caller class(es), dca RenderResource"
 0x005178d8,plain-only,dtor-only,32,VertexStreamBase,1,6,6,0,,0/1,VertexBuffer|VertexStreamCOLOR|VertexStreamPosNormTex|VertexStreamUV|VertexStreamVECTOR,dtor,VertexStreamBase,0x005178d8,,class,control-class,"5 caller class(es), dca VertexStreamBase"
 0x00517a18,named,ctor-and-dtor,30,IndexBuffer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_IndexBuffer
@@ -482,11 +482,11 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00517d10,named,ctor-and-dtor,30,SkinVertexBuffer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_SkinVertexBuffer
 0x00517e88,plain-only,dtor-only,5,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers Core_UnTemplate, FUN_0004f090, FUN_000599e0"
 0x00517ff0,plain-only,ctor-and-dtor,9,,5,5,16,1,,0/5,,,,,,,callers-unnamed,"callers Engine_UnRenderUtil, SGScreenBloom_vt31, SGScreenMotionBlur_vt31"
-0x00518080,plain-only,installed-by-ctor,18,,1,16,17,0,,0/1,,,,,,,callers-unnamed,"callers Core_UnObjBas, Core_UnTemplate, Engine_UnRender"
+0x00518080,plain-only,installed-by-ctor,18,,1,16,17,0,,0/1,,,,,,,callers-unnamed,"callers Core_UnObjBas, Core_UnTemplate, FBspDrawList_Render"
 0x005180c8,plain-only,ctor-and-dtor,15,,2,9,12,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001ebb90, SGScreenMotionBlur_vt30, ShadowBitmapMaterial_vt47"
 0x00518104,plain-only,installed-by-ctor,7,,1,11,14,0,,0/1,StaticMesh|TerrainSector,ctor,Object,0x004dd2a8,,,base-of-group,"2 caller classes (StaticMesh, TerrainSector), deepest common ancestor Object"
 0x00518120,plain-only,installed-by-ctor,5,,1,0,0,0,,1/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
-0x00518160,plain-only,ctor-and-dtor,9,,3,30,80,0,,0/3,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AActor_RenderEditorSelected, AHUD_execDraw3DArrow"
+0x00518160,plain-only,ctor-and-dtor,9,,2,29,79,0,,0/2,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AActor_RenderEditorSelected, AHUD_execDraw3DArrow"
 0x00518184,plain-only,ctor-and-dtor,9,,2,23,64,0,,0/2,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AHUD_execDrawCanvasLine, CameraOverlay_vt31"
 0x005181a8,plain-only,installed-by-ctor,9,,1,4,5,0,,0/1,StaticMesh|StaticMeshInstance,ctor,Object,0x004dd2a8,,,base-of-group,"2 caller classes (StaticMesh, StaticMeshInstance), deepest common ancestor Object"
 0x005181d0,plain-only,dtor-only,3,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_002007a0
