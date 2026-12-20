@@ -46,6 +46,8 @@ import subprocess
 import sys
 import tempfile
 
+import source_labels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMBOLS = os.path.join(ROOT, "symbols", "xbox_functions.csv")
 OUT = os.path.join(ROOT, "inventory", "global_slot_stores.csv")
@@ -329,7 +331,7 @@ def splice_doc(path, block, marks):
 def name_state(names_path=None):
     """The recorded names against the map: present / missing / misfiled."""
     have, sizes = load_symbols()
-    present, missing, misfiled = 0, [], []
+    present, missing, misfiled, replaced = 0, [], [], source_labels.corrected()
     for r in read_csv(names_path or NAMES):
         try:
             va = int(r["body_va"], 16)
@@ -340,7 +342,7 @@ def name_state(names_path=None):
             continue
         if va not in have:
             missing.append(r)
-        elif have[va] == name and sizes.get(va) == int(r.get("size") or 0):
+        elif name in (have[va], replaced.get("0x%08x" % va)) and sizes.get(va) == int(r.get("size") or 0):
             present += 1
         else:
             misfiled.append(r)

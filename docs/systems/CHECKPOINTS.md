@@ -815,16 +815,16 @@ next read.
 
 | global | object | gap | vtable | names | table .text | table other | sites | reads | writes | value | source | slot | origin |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `0x005bf500` | `0x005c1a14` | 4 | `0x004d2e3c` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor | 0 | 1 | 0x0001136d 0x000113a3 0x00011d80 0x00012410 0x00012420 0x00012431 | 1518 | 1 | `0x0005aa58 ecx` | `0x0005aa58 incoming` | - | 0x0005aa58 arg4 0x005bf3ec in Core_UnMisc @0x00012b7d |
-| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor GUIPage_vt55 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in Core_UnMisc @0x00012b7d |
+| `0x005bf500` | `0x005c1a14` | 4 | `0x004d2e3c` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor | 0 | 1 | 0x0001136d 0x000113a3 0x00011d80 0x00012410 0x00012420 0x00012431 | 1518 | 1 | `0x0005aa58 ecx` | `0x0005aa58 incoming` | - | 0x0005aa58 arg4 0x005bf3ec in appInit @0x00012b7d |
+| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor GUIPage_vt55 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in appInit @0x00012b7d |
 | `0x005bf508` | `0x005c1a1c` | - | `0x004d2e4c` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor FUN_000357a0 | 0 | 1 | 0x000121ca 0x000167c8 0x0001c012 0x0001c056 0x000275cf 0x0003bea9 | 60 | 0 | - | - | - | - |
 | `0x005bf50c` | `0x005c1a18` | 4 | `0x004d2e44` | UNullRenderDevice_StaticConstructor FUN_000ea7f0 FUN_000357a0 | 0 | 1 | 0x0005327f | 1 | 0 | - | - | - | - |
-| `0x005bf510` | `0x005c1a08` | 4 | `0x004d2eb0` | FMallocError_Malloc FMallocError_Realloc FMallocError_Free | 0 | 1 | 0x00012746 0x00016d85 0x00016dca 0x00016e80 0x00016ea0 0x00016fd0 | 2445 | 2 | `0x00012746 0x59ed68 ; 0x0005aa70 ecx` | `0x00012746 immediate ; 0x0005aa70 incoming` | - | 0x0005aa70 arg3 0x0059ed68 in Core_UnMisc @0x00012b7d |
-| `0x005bf514` | `0x005c1a0c` | 4 | `0x004d2fd0` | FUN_00031e70 FFileManagerError_CreateFileReader FFileManagerError_CreateFileWriter | 0 | 1 | 0x000121cf 0x000167cd 0x000169e3 0x0001c009 0x0001c04d 0x000284f5 | 194 | 2 | `0x000169e3 ecx ; 0x0005a9b2 eax` | `0x000169e3 frame ebp-b0 ; 0x0005a9b2 incoming` | 0x000169e3: 0x00012927 write 0x000169d2 read | 0x0005a9b2 arg7 [ebp-0x954] in Core_UnMisc @0x00012b7d |
+| `0x005bf510` | `0x005c1a08` | 4 | `0x004d2eb0` | FMallocError_Malloc FMallocError_Realloc FMallocError_Free | 0 | 1 | 0x00012746 0x00016d85 0x00016dca 0x00016e80 0x00016ea0 0x00016fd0 | 2445 | 2 | `0x00012746 0x59ed68 ; 0x0005aa70 ecx` | `0x00012746 immediate ; 0x0005aa70 incoming` | - | 0x0005aa70 arg3 0x0059ed68 in appInit @0x00012b7d |
+| `0x005bf514` | `0x005c1a0c` | 4 | `0x004d2fd0` | FUN_00031e70 FFileManagerError_CreateFileReader FFileManagerError_CreateFileWriter | 0 | 1 | 0x000121cf 0x000167cd 0x000169e3 0x0001c009 0x0001c04d 0x000284f5 | 194 | 2 | `0x000169e3 ecx ; 0x0005a9b2 eax` | `0x000169e3 frame ebp-b0 ; 0x0005a9b2 incoming` | 0x000169e3: 0x00012927 write 0x000169d2 read | 0x0005a9b2 arg7 [ebp-0x954] in appInit @0x00012b7d |
 
 **The access census.** `[0x005bf514]` is named by 194 read(s) and 2 write(s) in the image: `0x000169e3 frame ebp-b0`; `0x0005a9b2 incoming`. A value whose last writer is a frame slot is followed into that slot's own references inside the containing function -- `0x000169e3: 0x00012927 write 0x000169d2 read` -- because a slot that is never given a table cannot answer a dispatch, and then the write installs no second file manager.
 
-**The value is followed out of the callee, and it is the caller's own frame.** `origin` takes the `incoming` source one step further: the slot `[esp+N]` the callee reads is argument `N/4` less every push and `sub esp` made since its entry, and each `E8` site that calls the callee is decoded back to its push run, so the argument is named by the value the caller actually hands over. `0x0005a9b2 arg7 [ebp-0x954] in Core_UnMisc @0x00012b7d` -- a pointer into a caller frame, pushed there and stored before the callee does anything else, so the global is live from that instruction on and answers a dispatch as an object.
+**The value is followed out of the callee, and it is the caller's own frame.** `origin` takes the `incoming` source one step further: the slot `[esp+N]` the callee reads is argument `N/4` less every push and `sub esp` made since its entry, and each `E8` site that calls the callee is decoded back to its push run, so the argument is named by the value the caller actually hands over. `0x0005a9b2 arg7 [ebp-0x954] in appInit @0x00012b7d` -- a pointer into a caller frame, pushed there and stored before the callee does anything else, so the global is live from that instruction on and answers a dispatch as an object.
 
 <!-- /generated:fmgr-live-object -->
 
@@ -1610,7 +1610,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x0007604c` | ctor_Linker | Core | store | 4 | - | `mov [esi+0xa0],edi` |
 | `0x000c6bfd` | AActor_ScriptInit | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x000f9548` | Engine_UnCamera | Engine | store | 4 | - | `inc [esi+0xa0]` |
-| `0x00109acc` | ctor_ActorChannel | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00109acc` | ctor_ActorChannel | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00127933` | FUN_001278a0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
 | `0x00159a1b` | Engine_UnLevAct | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
 | `0x0016929b` | ctor_LodMesh | Engine | store | 4 | - | `mov [esi+0xa0],eax` |

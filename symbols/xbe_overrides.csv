@@ -11900,5 +11900,5 @@ address,name,evidence,class,outer,object_size,assert_line,module,source_file,fun
 0x00036db0,appStrncmp,corrected from _wcsncmp: a jump to the C library function; the engine's own name for it,,,,,,,
 0x00036dc0,appStrnicmp,corrected from __wcsnicmp: a jump to the C library function; the engine's own name for it,,,,,,,
 0x00036e20,appQsort,corrected from _qsort: a jump to the C library function; the engine's own name for it,,,,,,,
-0x000ad900,KPoolMallocReset,"corrected from MePoolMallocReset: the engine's copy, beside its other Karma helpers",,,,,,,
-0x000ad950,KPoolMallocDestroy,"corrected from MePoolMallocDestroy: the engine's copy, beside its other Karma helpers",,,,,,,
+0x000ad900,KPoolMallocReset,"corrected from MePoolMallocReset: KInitGameKarma puts it in place of the library's own; the engine's copy",,,,,,,
+0x000ad950,KPoolMallocDestroy,"corrected from MePoolMallocDestroy: KInitGameKarma puts it in place of the library's own; the engine's copy",,,,,,,

@@ -134,7 +134,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. @@N@@ have a name of their own.
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 713 functions still have only a label, so
+12,821 of 17,553 (73.0%) have a name of their own.
 
 ## More builds do not help
 
