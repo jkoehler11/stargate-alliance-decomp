@@ -8724,6 +8724,9 @@ def apply_import_renames(pkg, rows, st):
         flags = entry[1] if isinstance(entry, (tuple, list)) and len(entry) > 1 else NAME_FLAGS
         pkg.names[k] = (new, flags)
         st["names_renamed"] = st.get("names_renamed", 0) + 1
+    for row in rows or ():
+        if len(row) > 1 and row[0] and row[1]:
+            st.setdefault("renamed_classes", {})[row[0]] = row[1]
     return probs
 
 
@@ -8843,6 +8846,7 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
                                     for im in pkg.imports or [])
     new_idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == cn[0].lower()), None)
     old_entry = pkg.names[old_idx]
+    old_name = pkg.name(old_idx)
     flags = old_entry[1] if isinstance(old_entry, (tuple, list)) and len(old_entry) > 1 else NAME_FLAGS
     pay = blobs[hit["index"]]
     try:
@@ -8880,6 +8884,7 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
     # records), and the tree texts are keyed that way too: body and text lookups use the shipped name.
     st.setdefault("class_name_alias", {})[cn[0].lower()] = cls
     st.setdefault("renamed_exports", set()).add(hit["index"])
+    st.setdefault("renamed_classes", {})[old_name] = cn[0]
     if not inplace:
         if shared_old:
             # Another export/import in the owner package shares the class's old name entry: the class takes
@@ -12610,7 +12615,31 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     return problems
 
 
-def verify_identity(written_path, shipped_path, gone, remaps=None, added=0, changed=None):
+def _undo_renames(names, renames):
+    """Rewrite a written name table back to the shipped spelling for a name-level identity check.
+
+    A class rename is part of the same run as a declaration drop, so the written table carries the new
+    spelling while the shipped one carries the old. Both identity checks compare what every record names,
+    and a name is the only handle they compare on, so the written table is read back through the run's own
+    `{old: new}` map in reverse; a spelling the map does not name stays as the file wrote it, so a wrong
+    name is still a mismatch.
+    """
+    back = {}
+    for old_n, new_n in (renames or {}).items():
+        back.setdefault(new_n, old_n)
+    if not back or not names:
+        return
+    for i, ent in enumerate(names):
+        nm = ent[0] if isinstance(ent, (tuple, list)) else ent
+        if nm in back:
+            if isinstance(ent, (tuple, list)):
+                names[i] = (back[nm],) + tuple(ent[1:])
+            else:
+                names[i] = back[nm]
+
+
+def verify_identity(written_path, shipped_path, gone, remaps=None, added=0, changed=None,
+                    renames=None):
     """The middle drop's own test: every surviving record names the same object it named before.
 
     Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
@@ -12624,13 +12653,18 @@ def verify_identity(written_path, shipped_path, gone, remaps=None, added=0, chan
     children past the table's end, so a `--drop` and an `--add` in one invocation leaves `added` rows at the tail
     and the surviving prefix must match the shipped list minus `gone` exactly. Reading the two lengths without
     it refused every combined run (`1808 records read back, 1806 survived the drop`, measured 2026-12-15).
+
+    `renames` is `{old: new}` for a class rename in the same run: the written table is read through
+    `_undo_renames` first, so a row the rename touched still has to name the same object it named before.
     """
     def resolve(pkg, v):
         return _resolve_ref(pkg, v)
 
-    def rows(path):
+    def rows(path, renames=None):
         pkg = Package(path)
         pkg.read_names()
+        if renames:
+            _undo_renames(pkg.names, renames)
         pkg.read_imports()
         pkg.read_exports()
         out = []
@@ -12640,7 +12674,7 @@ def verify_identity(written_path, shipped_path, gone, remaps=None, added=0, chan
         return out
 
     before = rows(shipped_path)
-    after = rows(written_path)
+    after = rows(written_path, renames)
     return identity_mismatch(before, after, gone, remaps, added, changed)
 
 
@@ -12671,7 +12705,7 @@ def identity_mismatch(before, after, gone, remaps=None, added=0, changed=None):
 
 
 def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=False, edited_funcs=None,
-                        changed_exports=None):
+                        changed_exports=None, renames=None):
     """The middle drop's payload half: every surviving body's object-reference operand names the same object.
 
     `verify_identity` checks the two *tables* at name level; this checks the `ObjectConst`/`InstanceVariable`/
@@ -12679,11 +12713,15 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
     property record's front). Both are resolved through the package's own tables on each side, so a reference
     that moved with the cut but now lands on a neighbouring record is a named failure rather than a silent stale
     index -- the defect this check was written for: a body's bytes were untouched while the table shifted, and the
-    written package read back cleanly naming the wrong property at every later record.
+    written package read back cleanly naming the wrong property at every later record. `renames` is the
+    same `{old: new}` map a class rename in the run hands `verify_identity`; the written table is read back
+    through `_undo_renames` at load, so every name-level target compares against the shipped spelling.
     """
-    def load(path):
+    def load(path, renames=None):
         pkg = Package(path)
         pkg.read_names()
+        if renames:
+            _undo_renames(pkg.names, renames)
         pkg.read_imports()
         pkg.read_exports()
         kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
@@ -12706,7 +12744,7 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
 
     table = sd.Table()
     p0, k0, n0 = load(shipped_path)
-    p1, k1, n1 = load(written_path)
+    p1, k1, n1 = load(written_path, renames)
     gones = {gone} if isinstance(gone, int) else set(gone)
     problems = []
 
@@ -13102,12 +13140,14 @@ def run(args):
         if st.get("dropped_set"):
             problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"),
                                                  added=st.get("add_rows", 0),
-                                                 changed=st.get("sig_edited_exports"))
+                                                 changed=st.get("sig_edited_exports"),
+                                                 renames=st.get("renamed_classes"))
             if not st.get("relax_gone"):
                 ref_problems, ref_counts = verify_ref_identity(
                     target, path, st["dropped_set"],
                     edited_funcs=(st.get("sig_edited_funcs") or set()) | (st.get("body_edited_funcs") or set()),
-                    changed_exports=st.get("sig_edited_exports"))
+                    changed_exports=st.get("sig_edited_exports"),
+                    renames=st.get("renamed_classes"))
                 problems = problems + ref_problems
                 st["ref_identity"] = ref_counts
         if problems:
@@ -13875,6 +13915,27 @@ def check(_args):
             print("FAIL uscript-package: a changed record named by the run was still refused: %r"
                   % identity_mismatch(rows0, [("WRONG",) + rows1[0][1:]] + rows1[1:], {2}, added=2, changed={1}))
             return 1
+        # a class rename in the same run: the written name table is read back through the run's own
+        # {old: new} map so a row the rename touched still names what it named; a spelling the map does
+        # not name stays as the file wrote it (flags carried).
+        tnames = [("New", 0x70010), ("Kid", 0x70010)]
+        _undo_renames(tnames, {"Old": "New"})
+        if tnames != [("Old", 0x70010), ("Kid", 0x70010)]:
+            print("FAIL uscript-package: the rename undo did not restore the shipped spelling: %r" % (tnames,))
+            return 1
+        tnames = [("Other", 0x70010)]
+        _undo_renames(tnames, {"Old": "New"})
+        if tnames != [("Other", 0x70010)]:
+            print("FAIL uscript-package: the rename undo touched a spelling its map does not name")
+            return 1
+        rrows = [("Old", "-", "E:Base", "-"), ("Kid", "-", "E:Old", "-")]
+        if identity_mismatch(rrows, [("Old", "-", "E:Base", "-"), ("Kid", "-", "E:Old", "-")], set()):
+            print("FAIL uscript-package: a table that names the shipped spelling was refused")
+            return 1
+        if not identity_mismatch(rrows, [("Wrong", "-", "E:Base", "-"), ("Kid", "-", "E:Old", "-")], set()):
+            print("FAIL uscript-package: a wrong surviving name was accepted after the rename undo")
+            return 1
+        print("ok   uscript-package: a class rename is undone on the written name table for the identity checks")
         print("ok   uscript-package: a drop plus an add reads back by its surviving prefix and the added tail")
 
         # The `ScriptText` encoder, dump-free: re-encoding a payload's own text is the payload, and a longer text
