@@ -5321,4 +5321,56 @@ have no shipped instance; the writer refuses each by name.
 **What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A
 mid-table name's round trip is not byte-identical (the name-table rotation above); a descendant mention that
 is a parameter/local or struct-member dimension refuses; a cascade composed with a rename or a second edit in
-one run is not measured here (one edit, one cascade package).
+one run is not measured here (one edit, one cascade package). *(Corrected in the closing section: nine
+builds compose the cascade with a rename and with a second edit, and three writer defects are fixed.)*
+
+## A const cascade composes with a rename and a second edit in one run (measured 2026-12-21)
+
+The const-cascade section above left one question open: a cascade composed with a rename or with a second
+edit in one run, measured on one edit at a time. Nine builds through `tools/build.sh --target hybrid --emit`
+(every stage PASS, nothing boots; `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` is the cascade edit unless
+the row names its own) answer it, and three writer defects the compositions exposed are fixed.
+
+| composition | flags | manifest | result |
+|---|---|---|---|
+| two const edits, one cascading | `--edit Engine/Projectile` (`MAX_SPAWN_SOUNDS 3 -> 4`) + `--edit Stargateeffects/RingTransportEmitter` (`DEFAULT_HEIGHT 5000.0 -> 25000.0`) | 3 expected / 15 identical | `Engine.u` 3,090,635 `93043c5f`, `StargateContent.u` 1,743,988 `c2b5db85`, `Stargateeffects.u` 131,484 `ea02f50a` -- each the single-edit build's own sha |
+| two const edits in one class | `--edit Engine/Projectile` with `MAX_SPAWN_SOUNDS = 4` and `MAX_IMPACT_SOUNDS = 4` | 2 expected / 16 identical | `Engine.u` 3,090,635 `124edbdc`, `StargateContent.u` 1,743,988 `c2b5db85`; one cascade row (`max_spawn_sounds`, `var_dim`) |
+| cascade + rename of the const's own class | `Engine/Projectile` -> `ProjectileX` and `MAX_SPAWN_SOUNDS = 4` | 5 expected / 13 identical | `Engine.u` 3,090,663 `98eb3c7d`, `GamePlay.u` 334,725 `eb81b4de`, `StargateContent.u` 1,743,994 `9350a7e7`, `StargateGame.u` 3,031,692 `2c7605ea`, `StargateVehicles.u` 498,892 `89fe0dc8`; 5 rename rows (owner + 4 importers), 1 const-cascade row |
+| cascade + rename cascade | `Sharpeffects/SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX` + the const edit | 3 expected / 15 identical | `Engine.u` `93043c5f`, `Sharpeffects.u` 365,843 `0f258a27`, `StargateContent.u` 1,743,989 `d0e1b54d` |
+| cascade + rename of the mentioner class | `StargateContent/StaffWeaponProjectile` -> `StaffWeaponProjectileX` + the const edit | 2 expected / 16 identical | first refused (`the const cascade names class staffweaponprojectile, the package declares none`); after the fix `Engine.u` `93043c5f`, `StargateContent.u` 1,743,994 `3d52ad91` (4 texts resized) |
+| cascade + `--default-edit` + `--drop` on the edited class | `--default-edit StargateContent/StaffWeaponProjectile.MaxDamage=150.0 --drop Engine/Projectile.var:TossZ` | 2 expected / 16 identical | first refused (`the tree's text and the derived text differ; a drop cuts exactly one declaration`); after the fix `Engine.u` 3,090,579 `9f058544` (export 13768 cut, text 12,623 -> 12,604, exports 17,980 -> 17,979), `StargateContent.u` 1,743,988 `a85586a3` |
+| cascade + `--add` var | edit file also carries `var int ProbeCounter;` + `--add Engine/Projectile.var:ProbeCounter=decl_probe.uc` | 2 expected / 16 identical | `Engine.u` 3,090,708 `a58d3aee` (`ProbeCounter` `IntProperty` payload written, text +23, 1 payload resized), `StargateContent.u` `c2b5db85` |
+| two drops on one class | `--drop Engine/Projectile.var:TossZ --drop Engine/Projectile.var:ZeroCollider` | 1 expected / 17 identical | first refused (`the text declares no var TossZ`); after the fix `Engine.u` 3,090,520 `c4d3bdaf`, exports 17,980 -> 17,978, text 12,623 -> 12,576 |
+| drop + add on one class | `--drop Engine/Projectile.var:TossZ --add Engine/Projectile.var:ProbeCounter=decl_probe.uc` | 1 expected / 17 identical | first refused (`17980 exports after the rebuild, wrote 17979`); after the fix `Engine.u` 3,090,652 `8e8327c0`, exports 17,980 -> 17,980, `ProbeCounter` written, `TossZ` cut |
+
+**The three fixes.**
+
+- **A cascade row names the shipped class spelling.** `--flag-cascade`, `--group-cascade` and
+  `--const-cascade` are planned from the shipped texts, so their `class` column is the shipped spelling; a run
+  that also renames that class has already written the new name index, and `apply_class_name_edits` records
+  `st["class_name_alias"][new.lower()] = old`. `cascade_class_export(pkg, cc, st)` matches either spelling and
+  the three cascade lookups go through it (the const path is the one measured; the flag and group paths are
+  covered by the `--check` fixture only).
+- **A declaration drop cuts the tree's own text.** `tools/build.sh` skips `--tree-drop` for any class an
+  `--edit` names, and applies **every** drop on a class to the tree in one pass, while the writer derived each
+  drop from the shipped text -- so an edit+drop or a two-drop run refused. `tree_derived(old_text, tree_text,
+  derive)` picks the source: no tree, or a tree equal to the shipped text, derives from the shipped text; a
+  tree equal to the derivation from the shipped text is a drop-only run's pre-cut tree; a tree that still
+  carries the declaration (the `--edit` text, or the once-cut text) derives from the tree; a tree that already
+  lacks it (every drop applied in the tree half) is the final text beside the cut the shipped text derives.
+  The six drop paths (`var`, `delegate`, `enum`, `struct`, `const`, `function`) use it.
+- **`exports_after` is the table's count after every table edit.** The drop recorded the interim count
+  mid-run and the later `!= export_count0` test skipped the update when an add brought the count back to the
+  shipped number, so `verify` compared the read-back file to the interim count; it is now re-recorded whenever
+  a table edit (`dropped or added`) ran.
+
+**Control.** The plain builds reproduce byte for byte under the final tool: the two-const build gives
+`Engine.u` `93043c5f` / `StargateContent.u` `c2b5db85` / `Stargateeffects.u` `ea02f50a` and the rename build
+`93043c5f` / `3d52ad91`, the same shas as their first runs.
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A flag or
+group cascade through a same-run rename has no build (synthetic fixture only); a rename that appends a shared
+name entry as the cascade row's own class is not measured; expression-valued consts (0 of 368), struct-member
+and parameter/local dimension cascade rows (0) and a `--drop` of the const's own declaration beside its value
+edit are not measured. `--add ...=DECLFILE` reads the file (a literal `decl` is opened as a path, measured as
+`FileNotFoundError: 'decl'`).
