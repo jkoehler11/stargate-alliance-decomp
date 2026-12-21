@@ -26254,3 +26254,35 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `pkg-script-text --print`'s trailing newline. A `within`/`dependsOn(...)` edit on a census-less class is
   wired but not built separately.
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the three builds and `--base-groups`.
+
+
+### Execution notes (2026-12-21, a closing-group removal returns the base bytes and within/dependsOn build on a census-less class)
+
+- **Task.** The previous note's three `Not in this PR` items: the two names the closing-group round trip left
+  unreferenced, the `within`/`dependsOn(...)` edits on a census-less class, and the `ScriptText` +1 from
+  `--print`.
+- **Found.** `pop_names_removed`'s token rule only reaches entries at or above this run's `name_count0`, and
+  on a rebuilt base the two entries sit below it; `prune_names` also skipped all of `Engine.u` because
+  `collect_name_sites` locates a class group by the shipped census and `Engine/PathNodeX` has no row
+  (`class-group` unread), so StargateContent's entries were dropped and Engine's were not. A declaration that
+  dropped `dependsOn(...)` was a no-op: the writer only appended a target's package to the chain, and the
+  record's extra package would fail the chain-rule validation once the early return is removed.
+- **The change.** `tools/uscript-package.py`: `_release_group_names` (`apply_class_group_edits`,
+  `apply_group_cascade`) records the name indices a rewritten group stops carrying as `name_cand_idx`;
+  `class_group_spans` records the located span (front-shifted) and `collect_name_sites` falls back to it, then
+  to the base System's own declaration rule, for a census-absent class; `apply_class_group_edits` computes
+  `old_deps` (chain + the old declaration's `dependsOn` packages) for the locate/validate rule and rebuilds the
+  dependency array from the new chain plus the new targets, so a dropped target drops its package. `--check`
+  drives the reverse closing-group edit and a `dependsOn(GUIPage)` add/drop pair on the fixture.
+- **Measured.** On the 2026-12-20 rebuilt base (every stage PASS, nothing boots): the closing-group removal on
+  the 3,090,735 output gives `Engine.u` **3,090,640** sha `00176954...` and `StargateContent.u` **1,743,988**
+  sha `e0cb6bc4...`, the base byte for byte (names 10,408 -> 10,406, 6,972 -> 6,970); `within Actor` on
+  `Engine/PathNodeX` gives `Engine.u` 3,090,655 (`a410e737...`) with 4 cascade rows; `dependsOn(GUIPage)`
+  gives 3,090,673 (`ac71e8a9...`, `gui` appended, PathNodeX Class 112 -> 115); both reverses return the base
+  bytes. The edit files are the base's own 327-byte text -- `pkg-script-text --print` minus the newline it adds.
+- **Docs.** `docs/COMPILE.md` (closing section + pointer on the superseded paragraph), `docs/L1_READINESS.md`
+  (closing section + pointer), `docs/UNKNOWNS.md` U78 addendum, this note.
+- **Not in this PR.** Nothing boots; the `within` and `dependsOn` round trips are one class each; a class
+  renamed and closing-group edited in the same run still goes through the rename's `class_group_alias` path,
+  not the recorded span.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the six builds.

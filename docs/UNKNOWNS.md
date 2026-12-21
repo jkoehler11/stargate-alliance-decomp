@@ -9491,7 +9491,12 @@ of 2,319 on the 2026-12-20 rebuilt base (census 2,317 agree, 0 differ, 2 census-
 `config(ProbeCfg)` + `hidecategories(ProbeCat)` builds every stage PASS (manifest 16 identical + 2 expected;
 `Engine.u` 3,090,640 -> 3,090,735, `StargateContent.u` 1,743,988 -> 1,744,019), `extends Actor` builds
 (3,090,615 / 1,743,980), and removing the words on the first output as the base returns the groups and every
-non-text payload to the base bytes (`docs/COMPILE.md`). Still open: a closing-group edit does not mark the
-ConfigName/category entries its group stops naming as `prune_names` candidates (the round trip leaves
-`probecfg`/`probecat` unreferenced, +28/+29 bytes), and a `within`/`dependsOn(...)` change on a census-less
-class is wired but not built separately.
+non-text payload to the base bytes (`docs/COMPILE.md`). **2026-12-21 (later): those three residuals are closed.** A rewritten closing group records the name
+entries it stops carrying as `prune_names` candidates (`_release_group_names`), the writer records the group
+span it located for a class the census does not name (`class_group_spans`; `collect_name_sites` falls back to
+it and then to the base System's declaration rule), and the old dependency array is the chain plus the old
+declaration's `dependsOn` packages, so dropping the word drops the package. The removal round trip returns
+`Engine.u` **3,090,640** (`00176954...`) and `StargateContent.u` **1,743,988** (`e0cb6bc4...`) -- the 2026-12-20
+base byte for byte, names 10,408 -> 10,406 / 6,972 -> 6,970. `within Actor` on `Engine/PathNodeX` builds
+(`Engine.u` 3,090,655, 4 cascade rows) and `dependsOn(GUIPage)` builds (`Engine.u` 3,090,673, `gui`
+appended to the dependency array); each reverse returns the base bytes (`docs/COMPILE.md`).
