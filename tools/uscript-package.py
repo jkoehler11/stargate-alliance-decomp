@@ -3110,14 +3110,90 @@ def _system_class_words(system, pkg, cls):
     return base_class_words(pk, cls)
 
 
+def _resolve_base_sup(index, bases, by_name):
+    """`{key: (pkg_lower, base_lower)}` for every base class, from the base System's own declarations.
+
+    The base package wins when it declares the base class itself; otherwise the one package of the base
+    System that declares it (two packages carrying the name is refused as an empty base, the same rule
+    `class_base_key` applies over `inventory/classes.csv`).
+    """
+    sup = {}
+    for key, base in bases.items():
+        low = (base or "").strip().rsplit(".", 1)[-1].lower()
+        if not low:
+            sup[key] = ("", "")
+        elif (key[0], low) in index:
+            sup[key] = (key[0], low)
+        else:
+            cands = by_name.get(low) or []
+            sup[key] = (cands[0], low) if len(cands) == 1 else ("", "")
+    return sup
+
+
+_BASE_STATE = None
+
+
+def _system_class_state(system):
+    """`(words, withins, sup, canon)` read from the base System's own class texts, or None.
+
+    The planning diff's old state is the tree being edited, not the shipped census: on the shipped dump
+    the two agree on all 2,319 classes (words, within and super), but a rebuilt base carries classes the
+    census does not name -- a class a previous edit renamed, `Engine.PathNodeX` -- and its descendants'
+    `Super` names that class. The census chain then walks the shipped spelling instead of the class being
+    edited, so a modifier-word change on the renamed class plans no descendant cascade and the writer
+    refuses its own `ClassFlags` dword as unlocated.
+    """
+    global _BASE_STATE
+    if not system or not os.path.isdir(system):
+        return None
+    apath = os.path.abspath(system)
+    if _BASE_STATE is not None and _BASE_STATE[0] == apath:
+        return _BASE_STATE[1]
+    words, withins, bases, canon = {}, {}, {}, {}
+    index, by_name = set(), collections.defaultdict(list)
+    for f in sorted(os.listdir(system)):
+        if not f.lower().endswith(".u"):
+            continue
+        pn = f[:-2]
+        try:
+            pk = Package(os.path.join(system, f))
+            pk.read_names()
+            pk.read_imports()
+            pk.read_exports()
+            texts = _pkg_class_texts(pk)
+        except (OSError, ValueError, IndexError, struct.error):
+            return None
+        canon[pn.lower()] = pn
+        for c, v in texts.items():
+            tx = v[0] if isinstance(v, (tuple, list)) else v
+            key = (pn.lower(), c.lower())
+            index.add(key)
+            by_name[c.lower()].append(pn.lower())
+            try:
+                cd = class_declaration(tx) if tx else None
+            except ValueError:
+                cd = None
+            if cd is None:
+                continue
+            words[key] = tuple(sorted(cd[3]))
+            withins[key] = (cd[2] or "").strip()
+            bases[key] = (cd[1] or "").strip()
+    if not words:
+        return None
+    state = (words, withins, _resolve_base_sup(index, bases, by_name), canon)
+    _BASE_STATE = (apath, state)
+    return state
+
+
 def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None, system=None, base_words=None):
     """`(over_sup, words_v, withins_v, keys, super_rows)` for `[PACKAGE/CLASS=FILE]` edit specs.
 
     An edited class the shipped census does not name (`inventory/class_decl_words.csv`) is read from
     the base System's own package text (`base_class_words`) when `system` is given, so a rename back
     on a rebuilt tree plans like a rename of a shipped class; `base_words` injects the same tuple for
-    `--check`. The descendant cascade still walks the shipped chain, so a rename that moves no
-    modifier word plans no cascade rows.
+    `--check`. When the plan is given a `--dump` System the old state is that System's own class
+    texts (`_system_class_state`), so a rebuilt base's renamed classes are in the descendant chain;
+    on the shipped dump it equals the census.
     """
     words = class_flag_tables()[0] if words is None else words
     withins = class_withins() if withins is None else withins
@@ -3175,6 +3251,11 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
     own edit), and a base change is one more override in the same walk. `pkgs` names every package to emit
     and write -- the flag cascade's, the closing-group cascade's, unioned once.
     """
+    base_canon = None
+    if system and words is None and withins is None and sup is None:
+        base_state = _system_class_state(system)
+        if base_state is not None:
+            words, withins, sup, base_canon = base_state
     words = class_flag_tables()[0] if words is None else words
     withins = class_withins() if withins is None else withins
     sup = class_super_map() if sup is None else sup
@@ -3203,7 +3284,8 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
         nb = class_flag_expected(words_full.get(k, ()), new_w) & CLASS_FLAG_MASK
         if ob != nb:
             flag_rows.append((k[0], k[1], ob, nb))
-            p = canon.get(k, k[0])
+            p = (canon.get(k) or (base_canon.get(k[0]) if base_canon else None)
+                 or package_canon(k[0]))
             if p not in pkgs:
                 pkgs.append(p)
         old_g = class_group_expect_v(k, words=words, withins=withins, sup=sup)
@@ -3212,7 +3294,8 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
             if old_g[field] != new_g[field]:
                 val = "|".join(new_g[field]) if isinstance(new_g[field], list) else new_g[field]
                 group_rows.append((k[0], k[1], field, val))
-                p = canon.get(k, k[0])
+                p = (canon.get(k) or (base_canon.get(k[0]) if base_canon else None)
+                 or package_canon(k[0]))
                 if p not in pkgs:
                     pkgs.append(p)
     return {"pkgs": pkgs, "flag_rows": flag_rows, "group_rows": group_rows,
@@ -8626,11 +8709,17 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     key = (pname, cls.lower())
     words, posmap = class_flag_tables()
-    pos = posmap.get(key)
-    if pos is None:
-        return ["%s: the class record carries no located ClassFlags dword (inventory/class_decl_words.csv)" % cls]
-    pos += st.get("_front_delta", 0)
     sup = class_super_map()
+    if key not in words:
+        # A class the shipped census does not name -- a rebuilt base's renamed class: its own and its
+        # ancestors' words are the base System's own texts (`_system_class_state`), so the chain the
+        # declaration edit is scored against is the base's, not the shipped spelling's.
+        base_state = _system_class_state(os.path.dirname(getattr(pkg, "path", "") or ""))
+        if base_state is not None and key in base_state[0]:
+            words, sup = base_state[0], base_state[2]
+    pos = posmap.get(key)
+    if pos is not None:
+        pos += st.get("_front_delta", 0)
     anc = class_ancestor_words(key[0], key[1], words=words, sup=sup)
     anc_new = anc
     if base_changed:
@@ -8640,6 +8729,18 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
         anc_new = [words.get(a, ()) for a in ancestor_keys_v(key, sup, {key: bk})]
     old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
     new_bits = class_flag_expected(cn[3], anc_new) & CLASS_FLAG_MASK
+    if pos is None:
+        # The same sixteen-zero witness the census uses for the 115 unlocated classes.
+        pay0 = blobs.get(hit["index"]) or b""
+        cands = [p for p in range(0, max(0, len(pay0) - 19))
+                 if pay0[p + 4:p + 20] == b"\x00" * 16
+                 and (struct.unpack_from("<I", pay0, p)[0] & CLASS_FLAG_MASK) == old_bits]
+        if len(cands) == 1:
+            pos = cands[0]
+        else:
+            return ["%s: the class record carries no located ClassFlags dword "
+                    "(inventory/class_decl_words.csv; the sixteen-zero witness found %d candidate(s))"
+                    % (cls, len(cands))]
     moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=sup,
                                      old_anc=anc, new_anc=anc_new)
     if moved:
@@ -14844,6 +14945,31 @@ def check(_args):
                                 base_words={("engine", "pathnodex"): (("native",), "", "Root")})
         if _bp2["super_rows"] != [("engine", "pathnodex", "p", "base")]:
             print("FAIL uscript-package: a census-less base change planned %r" % (_bp2["super_rows"],))
+            return 1
+    # The plan's old state is the base System's own class texts (`_system_class_state`), so a rebuilt
+    # base's renamed class (`PathNodeX` for `PathNode`) is in the descendant chain: `_resolve_base_sup`
+    # links the base's own declarations, and a modifier-word change on the renamed class plans the
+    # descendants' ClassFlags rows the census chain could not reach.
+    _rs_sup = _resolve_base_sup(
+        {("p", "pathnodex"), ("p", "kid"), ("q", "far"), ("s", "kid2")},
+        {("p", "pathnodex"): "NavigationPoint", ("p", "kid"): "PathNodeX",
+         ("q", "far"): "PathNodeX", ("s", "kid2"): "Dup"},
+        {"navigationpoint": ["p"], "pathnodex": ["p"], "dup": ["q", "r"]})
+    if _rs_sup[("p", "kid")] != ("p", "pathnodex") or _rs_sup[("q", "far")] != ("p", "pathnodex")             or _rs_sup[("p", "pathnodex")] != ("p", "navigationpoint")             or _rs_sup[("s", "kid2")] != ("", ""):
+        print("FAIL uscript-package: _resolve_base_sup read %r" % (_rs_sup,))
+        return 1
+    _rw = {("p", "pathnodex"): ("native", "placeable"), ("p", "kid"): ("native",),
+           ("q", "far"): ("native",), ("p", "navigationpoint"): ("native",)}
+    with tempfile.TemporaryDirectory() as _rsd:
+        _rse = os.path.join(_rsd, "PathNodeX.uc")
+        with open(_rse, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class PathNodeX extends NavigationPoint native;\r\n")
+        _rsp = plan_class_edits(["p/PathNodeX=" + _rse], words=_rw, withins={}, sup=_rs_sup,
+                                pkgs_map={"pathnodex": ["p"], "navigationpoint": ["p"]})
+        if sorted((p, c, ob, nb) for p, c, ob, nb in _rsp["flag_rows"]) != \
+                [("p", "kid", 0x212, 0x12), ("q", "far", 0x212, 0x12)] or sorted(_rsp["pkgs"]) != ["p", "q"]:
+            print("FAIL uscript-package: a census-less modifier change planned %r / %r"
+                  % (_rsp["flag_rows"], _rsp["pkgs"]))
             return 1
     _nspecs = [{"num": None, "inner": None,
                 "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
