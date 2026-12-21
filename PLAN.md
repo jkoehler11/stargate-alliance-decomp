@@ -26159,3 +26159,29 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   back was measured for `Fire`/`Editor` only, not for the `Engine`/`StargateGame`/`StargateVehicles` side.
 - **Gates.** `make ci` green, `tools/uscript-package.py --check`, the two measured builds (repeat shas), the
   round trip.
+
+
+### Execution notes (2026-12-21, a rename back compiles through the pipeline and the widest rename builds end to end)
+
+- **Task.** PLAN 6.1's rename-back residual (`docs/COMPILE.md`'s 2026-12-20 section measured it for `Fire`/`Editor`
+  only) and the end-to-end build count of the rename census (14 of 473 writable targets).
+- **Found.** A rename back through `tools/build.sh` refused at the plan (`Engine/PathNodeX` names no shipped class in
+  `inventory/class_decl_words.csv`), and with the plan fixed the emitter still refused two importer bodies
+  (`SGFormation.GetViewPointFor`, `GoauldDroneBot.NearestPathNode`) because `PathNodeX` has no `classes.csv` row so
+  the receiver's ancestor walk stopped at the class; a second call to `_chain()` inside `_all_class_names()` then
+  dropped the supplement from `_CLASS_PKG`.
+- **The change.** `tools/uscript-package.py`'s `_edited_chain` reads the edited class's old declaration from the base
+  System's own text (`base_class_words`, `_system_class_words`, `base_words` for `--check`), sorting `words_v`.
+  `tools/uscript-emit.py`'s `_supplement_rows`/`_chain_supplement` add a `chain` row for a `Class` export the
+  census does not name from the record's own `super` (0 rows on the shipped dump), merged in `_chain()` via
+  `_CHAIN_EXTRA`. Both `--check`s drive the new rules synthetically.
+- **Measured.** Reverse build on the 2026-12-20 base: every stage PASS, 7,222 bodies walked, 0 not modelled, 0
+  refused, manifest 13 identical + 5 expected, **18 of 18 `.u` byte-identical to the shipped dump** (`Engine.u`
+  3,090,635 `05de7706...`, `StargateGame.u` 3,031,678 `89d9f93c...`, `StargateVehicles.u` 498,874 `e7a9540e...`,
+  `Fire.u` 15,474 `df7a73d4...`, `Editor.u` 457,514 `b2c2608b...`). `Core/Object` -> `ObjectX` through
+  `tools/build.sh --target hybrid --emit --edit`: every stage PASS, 18 expected edits, 12,472 payloads (11,689
+  emitted, 0 refused), **12,657,346 -> 12,657,677 bytes**, equal to the apply sweep's row totals.
+- **Docs.** `docs/COMPILE.md` (two new closing sections), `docs/L1_READINESS.md` (two), `docs/UNKNOWNS.md` U77
+  addendum; nothing boots (the disc experiment is the runtime stream's instrument).
+- **Not in this PR.** A census-less class whose *modifier words* change (not its name) still plans no descendant
+  cascade; the other 472 census targets remain writer runs, not build runs.

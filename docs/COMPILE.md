@@ -4838,3 +4838,65 @@ now renames in place, so the column bears only on a shared or reused entry whose
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. The rename
 back was measured for the `Fire`/`Editor` pair only, not for the `Engine`/`StargateGame`/`StargateVehicles`
 side of the same run.
+
+
+## A rename back compiles through the pipeline, and the emitter reads a rebuilt base's class chain (measured 2026-12-21)
+
+The last section of the 2026-12-20 work measured a rename back for `Fire`/`Editor` only, through the writer's own
+`--text-dir` path, and left two gaps: `tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=...` refused the
+edit at the plan step, and the two bodies that name the renamed class in the *importers* could not compile on a
+rebuilt base. Both are closed and the whole reverse round trip now runs through the pipeline.
+
+* **The plan reads an edited class the shipped census does not name.** `inventory/class_decl_words.csv` and
+  `inventory/classes.csv` are keyed by the shipped class names, so `Engine/PathNodeX` (the class the 2026-12-20
+  build wrote) had no row and `--flag-cascade-plan` refused with `names no shipped class in
+  inventory/class_decl_words.csv`. `_edited_chain` now takes the edited class's old declaration from the base
+  System's own `Class` export text (`base_class_words`, `_system_class_words`; `--check` injects `base_words`), so a
+  rename back plans like a rename of a shipped class; `words_v` is sorted so the plan no longer depends on the hash
+  seed. A rebuilt base with a modifier change on such a class still plans no descendant cascade (the census cannot
+  name it).
+* **The emitter supplements its class chain from the dumped packages.** On a rebuilt base the importer texts spell
+  `PathNodeX`, which no `classes.csv` row carries, so `_class_of(P)`'s member lookup walked no ancestors and two
+  bodies refused: `StargateGame.u -- no emitted body for SGFormation.GetViewPointFor` (`P.Location` resolved to a
+  `StructProperty` with no friendly type) and `StargateVehicles.u -- no emitted body for GoauldDroneBot.NearestPathNode`
+  (`vector - struct`). `_supplement_rows` / `_chain_supplement` add a `chain` row for every `Class` export of the
+  dump whose `(package, class)` `classes.csv` does not name, reading the export record's own `super` (a positive index
+  is the same package's `Class` export, a negative one an import kept as `("", name)` for `_CLASS_PKG` to re-home).
+  On the shipped dump it adds **0** rows. `_chain()` now re-merges the supplement (`_CHAIN_EXTRA`) because
+  `_all_class_names()` calls `_chain()` a second time and rebuilt `_CLASS_PKG` without it -- measured: the first
+  attempt still refused both bodies with the supplement visible in `class_names` (2,320 names) and gone from
+  `_CLASS_PKG`.
+
+| measurement (`tools/build.sh --target hybrid --emit` on the 2026-12-20 output as the base) | result |
+|---|---|
+| before the emitter fix (plan fix only) | plan admits both edits, `Engine`/`Fire`/`Editor` write; stage 6 fails `StargateGame.u` / `StargateVehicles.u` with the two bodies above, 2 refused of 7,701 |
+| after the emitter fix | every stage PASS; compile `7222` bodies walked, `7222` identical, `0 not modelled`, `0` residue rows; stage 6 `7222` written from the emitter, `838` ScriptText payloads (7 changed), `0 refused` |
+| manifest against the base | **13 identical + 5 expected edits** (`Engine.u` 3,090,640 -> **3,090,635**, `StargateGame.u` 3,031,681 -> **3,031,678**, `StargateVehicles.u` 498,892 -> **498,874**, `Fire.u` 15,476 -> **15,474**, `Editor.u` 457,515 -> **457,514**) |
+| output against the shipped dump | **18 of 18 `.u` byte-identical** (`Engine.u` sha `05de77060e7a6e8d...`, `StargateGame.u` `89d9f93c37717648...`, `StargateVehicles.u` `e7a9540e6fa33e46...`, `Fire.u` `df7a73d4857dd21e...`, `Editor.u` `b2c2608b5ab47f65...`) |
+| rename cascade rows | `Engine` owner 3 texts, `StargateGame` inplace 1, `StargateVehicles` append 1, `Editor` for `Fire/WetTextureX` inplace 0 text |
+
+The round trip now closes for all five packages the 2026-12-20 edit moved, not only the `Fire`/`Editor` pair.
+`tools/uscript-package.py --check` and `tools/uscript-emit.py --check` drive the new rules synthetically (a
+census-less class refused without a base, admitted with one, a derived base change moving the chain; the supplement
+rows for a same-package, an imported and an orphan `super`). **What it does not prove.** Nothing boots: the rebuilt
+packages are the disc experiment's input, and a census-less class whose declaration changes a modifier word (not just
+its name) still plans no descendant cascade.
+
+## The widest rename builds end to end: `Core/Object` writes all 18 packages through the pipeline (measured 2026-12-21)
+
+`inventory/rename_cascade_apply.csv` applied all 473 writable targets through the writer, and 14 of them had been
+built through `tools/build.sh` (the page's own count). `Core/Object` is the widest target the census carries (owner
+plus 17 importers) and is now the control over the whole corpus:
+`tools/build.sh --target hybrid --emit --edit Core/Object=FILE` (`class Object` -> `class ObjectX`) every stage PASS,
+**18 expected edits, 0 identical** against the shipped dump, `boot` SKIP.
+
+| measurement | result |
+|---|---|
+| packages written | 18 of 18, **12,657,346 -> 12,657,677** bytes (+331) -- the same two totals the apply sweep records for its `Core/Object` row |
+| function payloads | 12,472; 11,689 written from the emitter (2 operator bodies), 783 relay, 0 carried, **0 refused** |
+| class texts | 2,319 written, 131 changed, 132 payloads resized, 211 pairs shifted (`Core.u`) |
+| per package (bytes) | `Core.u` 79,165 -> **79,186** (+21), `Engine.u` 3,090,635 -> **3,090,746** (+111), `StargateGame.u` 3,031,678 -> **3,031,720** (+42), `GUI.u` +37, `Editor.u` +21, `UnrealEd.u` +21, `GamePlay.u` +18, `Fire.u` +15, `StargateContent.u` +15, `StargateVehicles.u` +14, `UWindow.u` +5, `IpDrv.u` +4, `StargateMenus.u` +2, `AmbientCreatures.u`/`Sharpeffects.u`/`Stargateeffects.u`/`UDebugMenu.u`/`UPreview.u` +1 each |
+| sha256 (`Core.u` / `Engine.u`) | `4ad7202c2bc950e8...` / `997fd9f75da475f1...` (run under `$WORK/coreobj/rebuild`, nothing committed) |
+
+**What it does not prove.** Nothing boots; the written tree is the disc experiment's input. The apply sweep's other
+472 targets remain writer runs, not build runs.

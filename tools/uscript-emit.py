@@ -70,6 +70,7 @@ _spec2.loader.exec_module(decls)
 
 SKIP = {"space", "comment", "high"}
 _CLASS_PKG = {}          # {class: package} for a name only one package declares (see `_chain`)
+_CHAIN_EXTRA = {}        # {class: package} a rebuilt base adds for a class no census row names
 _SUPER_EDITS = []          # [(package, class, base_package, base_class)] from --super-edits CSV
 
 
@@ -6744,7 +6745,76 @@ def _chain():
     for _pk, _cl, _bp, _bc in _SUPER_EDITS:
         chain[(_pk, _cl)] = (_bp, _bc)
     _CLASS_PKG = {c: next(iter(ps)) for c, ps in pkgs.items() if len(ps) == 1}
+    # a class `_chain_supplement` added for a rebuilt base keeps its package when this is called again
+    # (`_all_class_names` calls it again, and a plain rebuild of the map would drop the supplement)
+    for _c, _pk in _CHAIN_EXTRA.items():
+        _CLASS_PKG.setdefault(_c, _pk)
     return chain
+
+
+def _supplement_rows(pkgname, chain, kinds, names, exports, imports, name_of):
+    """`[(package, cls, (super_package, super_class))]` for `Class` exports `chain` does not name.
+
+    `classes.csv` is the shipped census: a rebuilt System's renamed class (`Engine.PathNode` ->
+    `PathNodeX`) is a `Class` export no row of it carries, so the ancestor walk lost the class and every
+    body that names it refused (`SGFormation.GetViewPointFor`, `GoauldDroneBot.NearestPathNode` on the
+    rename back). The record still carries its own `super`: a positive index is this package's own `Class`
+    export, a negative one an import row kept as `("", name)` so `_ancestors` re-homes it through
+    `_CLASS_PKG`. `kinds`/`names` are the one-based export maps `run()` builds and `name_of` reads the
+    package's name table. On the shipped dump every `Class` export has a census row and this is empty.
+    """
+    rows = []
+    for i, e in enumerate(exports):
+        if kinds.get(i + 1) != "Class":
+            continue
+        cls = (names.get(i + 1) or "").lower()
+        if not cls or (pkgname, cls) in chain:
+            continue
+        sup = e.get("super") or 0
+        sup = sup - 2 ** 32 if sup > 2 ** 31 else sup
+        if sup > 0 and kinds.get(sup) == "Class":
+            row = (pkgname, (names.get(sup) or "").lower())
+        elif sup < 0 and -sup <= len(imports or ()):
+            row = ("", str(name_of(imports[-sup - 1]["name"])).lower())
+        else:
+            row = ("", "")
+        rows.append((pkgname, cls, row))
+    return rows
+
+
+def _chain_supplement(chain, dump):
+    """Fold `_supplement_rows` over every package in `dump` into `chain` and `_CLASS_PKG`; names added.
+
+    The walk must not depend on which packages `--only` picks, so every `.u` of the directory is read (a
+    missing or unreadable package is skipped rather than failing the run). A name another package already
+    owns keeps its `_CLASS_PKG` entry (`_chain`'s uniqueness rule).
+    """
+    from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
+    global _CLASS_PKG, _CHAIN_EXTRA
+    added = []
+    try:
+        fns = [fn for fn in sorted(os.listdir(dump)) if fn.endswith(".u")]
+    except OSError:
+        return added
+    for fn in fns:
+        pkgname = os.path.splitext(fn)[0].lower()
+        try:
+            pkg = Package(os.path.join(dump, fn))
+            pkg.read_names()
+            pkg.read_imports()
+            pkg.read_exports()
+        except OSError:
+            continue
+        kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
+        names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
+        for pk, cls, row in _supplement_rows(pkgname, chain, kinds, names, pkg.exports,
+                                             pkg.imports, pkg.name):
+            chain[(pk, cls)] = row
+            if cls not in _CLASS_PKG:
+                _CLASS_PKG[cls] = pk
+            _CHAIN_EXTRA.setdefault(cls, pk)
+            added.append((pk, cls))
+    return added
 
 
 def _natives():
@@ -7734,6 +7804,7 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     # compiler wrote is this package's, but "is this a function at all" is the corpus's answer.
     corpus_funcs = {key[2] for key in index}
     chain, natives = _chain(), _natives()
+    _chain_supplement(chain, dump)
     class_names = {c for (_p, c) in chain}
     final_of = {}
     for key, value in index.items():
@@ -8816,6 +8887,20 @@ def check(args):
         if back != value:
             print("FAIL uscript-emit: the reader answers %d for a written %d" % (back, value))
             return 1
+    # A `Class` export no `classes.csv` row names (a rebuilt System's renamed class) takes its `super` from
+    # its own record: a positive index is this package's `Class` export, a negative one an import re-homed by
+    # `_CLASS_PKG`, and a row that is already in the chain is left alone.
+    _sup_chain = {("p", "base"): ("", "")}
+    _sup_rows = _supplement_rows(
+        "p", _sup_chain, {1: "Class", 2: "Class", 3: "Class", 4: "Function", 5: "Class"},
+        {1: "Base", 2: "Kid", 3: "Orphan", 4: "Act", 5: "Far"},
+        [{"super": 0, "name": 1}, {"super": 1, "name": 2}, {"super": 0, "name": 3},
+         {"super": 1, "name": 4}, {"super": -1, "name": 5}],
+        [{"name": 1}], lambda i: {1: "Outside", 2: "Kid"}[i])
+    if _sup_rows != [("p", "kid", ("p", "base")), ("p", "orphan", ("", "")),
+                     ("p", "far", ("", "outside"))]:
+        print("FAIL uscript-emit: the class-chain supplement read %r" % (_sup_rows,))
+        return 1
     env = dict(ENV)
     env["names"] = names
     # A delegate is assigned by the **name** index, and `_by_name_index` wants a declaration behind the name:
