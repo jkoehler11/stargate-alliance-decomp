@@ -70,6 +70,7 @@ _spec2.loader.exec_module(decls)
 
 SKIP = {"space", "comment", "high"}
 _CLASS_PKG = {}          # {class: package} for a name only one package declares (see `_chain`)
+_CHAIN_EXTRA = {}        # {class: package} a rebuilt base adds for a class no census row names
 _SUPER_EDITS = []          # [(package, class, base_package, base_class)] from --super-edits CSV
 
 
@@ -6744,6 +6745,10 @@ def _chain():
     for _pk, _cl, _bp, _bc in _SUPER_EDITS:
         chain[(_pk, _cl)] = (_bp, _bc)
     _CLASS_PKG = {c: next(iter(ps)) for c, ps in pkgs.items() if len(ps) == 1}
+    # a class `_chain_supplement` added for a rebuilt base keeps its package when this is called again
+    # (`_all_class_names` calls it again, and a plain rebuild of the map would drop the supplement)
+    for _c, _pk in _CHAIN_EXTRA.items():
+        _CLASS_PKG.setdefault(_c, _pk)
     return chain
 
 
@@ -6785,7 +6790,7 @@ def _chain_supplement(chain, dump):
     owns keeps its `_CLASS_PKG` entry (`_chain`'s uniqueness rule).
     """
     from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
-    global _CLASS_PKG
+    global _CLASS_PKG, _CHAIN_EXTRA
     added = []
     try:
         fns = [fn for fn in sorted(os.listdir(dump)) if fn.endswith(".u")]
@@ -6807,6 +6812,7 @@ def _chain_supplement(chain, dump):
             chain[(pk, cls)] = row
             if cls not in _CLASS_PKG:
                 _CLASS_PKG[cls] = pk
+            _CHAIN_EXTRA.setdefault(cls, pk)
             added.append((pk, cls))
     return added
 
