@@ -10460,6 +10460,12 @@ def tree_derived(old_text, tree_text, derive):
     try:
         edited, extra = derive(tree_text)
     except ValueError as exc:
+        if derived_old is not None:
+            # The tree already carries this cut: a drop-only run's `--tree-drop` applies every drop spec on
+            # the class in one pass, so the second spec's declaration is gone from the tree, and an `--edit`
+            # that cut it itself leaves the same text. The tree is the final text; the cut the shipped text
+            # derives is the declaration's own span.
+            return tree_text, extra_old, None
         return None, None, str(exc)
     return edited, extra, None
 
