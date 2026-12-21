@@ -5153,3 +5153,48 @@ identifier tokens from the class texts, so it names every dependent that spells 
 **superset** of the bodies the emitter refuses (`ClientBeaconReceiver` calls `IpAddrToString` in code and was not
 one of the five refused bodies) -- and a name that arrives only through a macro or an import's re-spelling is
 left to the emitter's residue. One base change per run.
+
+## A `const` declaration's value is a payload the writer compiles, and the bodies that substitute it move (measured 2026-12-21)
+
+A class text's `const NAME = RHS;` is not only source: the owning class's `Const` export carries the value
+as `[0][0][Next][compact length][raw right-hand side][NUL]`, and the compiler substitutes that value at
+every use, so a value edit moves function bodies too. The change loop refused such an edit as text outside
+any function/event body and had no record rule; both halves are measured now.
+
+`tools/uscript-consts.py` (`make const-exports`, `inventory/const_exports.csv`, `--check` in `make ci`)
+reads the declarations from the compiler's text (comments and inactive `#ifdef` arms blanked) and scores
+every `Const` export: **368 exports, 368 active declarations, 368 agree** (`verdict=agree`, `rule=exact`).
+The payload's string is the declaration's right-hand side **verbatim** between `=` and `;`, so
+`const QBTN_Ok=1;` carries `1` and `const RF_Public       = 0x00000004;` carries ` 0x00000004` (a leading
+space). Nine other `const` lines in the texts are not declarations: eight inside a comment
+(`GUI.MenuItemOverlay`) and `Engine.PlayerInput`'s `MAX_BUTTONBINDINGS` inside an `#ifdefPC` arm.
+
+`tools/uscript-package.py`:
+
+* `uc.const_edit_problem` admits a value change only to a literal the emitter substitutes (a number, a
+  quoted string or a `vect`/`rot` constructor; `uscript-emit.py`'s `_consts_of` reads no other), and masks
+  the declaration span out of `uncompiled_edit_problem`'s outside-a-body check. Adding or removing a
+  `const` declaration is refused by name (a record-set edit, `--add`/`--drop`'s job).
+* `apply_const_edits` rewrites the `Const` export's string after checking `Next` and the old text against
+  the payload, resizing and re-laying when the value's length changes (`--keep-payload-sizes` refuses a
+  resize). `apply_var_edits` now triggers on a **resolved dimension** change as well as a spelled one, so
+  a class-level `var ... [NAME]` has its `ArrayDim` rewritten by the new const value.
+* `_const_admissible` admits the edit only when the const is self-contained: no other class in the package
+  and no other package's class text spells the name (a class declaring its own same-named const is
+  skipped), and every `[...]` use lies inside a class-level `var` declaration. **212 of the 368** consts
+  pass (160 referenced in their own class, 52 unreferenced there); **156** refuse by name -- **127**
+  spelled in another class (a textual scan, conservative) and **29** used as a dimension outside a
+  class-level `var` (a parameter/local/struct-member or a body bracket), which this writer does not rewrite.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/MasterServerUplink`: `const MSUPROPNUM = 2;` -> `300` (a class-level `var` dimension) | `IpDrv.u` 83,120 -> **83,124** (`76343ae7...`), manifest **17 identical + 1 expected**, 34 s. **12** exports differ: `Const MSUPROPNUM` payload 8 -> **10** (`00 00 5b 02 05 " 300" 00`), `StrProperty MSUPropDesc`/`MSUPropText` `ArrayDim` 2 -> **300** (13 bytes each), `ScriptText` 4,313 -> 4,315, and the 8 `Function` payloads after it keep their size but move their `TextPos` pair +2 (e.g. `Reconnect` `e8 05` -> `ea 05`) |
+| reverse on that output as the base (`300` -> `2`) | every stage PASS 34 s; `IpDrv.u` 83,124 -> **83,120** sha `669c831bcdc0b4dd35a489709dc8b4dfba46515912c81bf4a044d4aa40cf5595`, the shipped file byte for byte (17 identical + the expected edit) |
+| `Stargateeffects/RingTransportEmitter`: `const DEFAULT_HEIGHT = 5000.0;` -> `25000.0` (used in bodies) | `Stargateeffects.u` 131,482 -> **131,484** (`ea02f50a...`), manifest **17 identical + 1 expected**, 35 s. **4** exports differ: `ScriptText` 1,231 -> 1,232, `Const DEFAULT_HEIGHT` payload 12 -> **13** (`00 00 00 09 " 25000.0" 00`), `Function Initiate` (296 -> 296) and `Function Timer` (65 -> 65) recompiled with the new float constant |
+| reverse on that output (`25000.0` -> `5000.0`) | every stage PASS; `Stargateeffects.u` **131,482** sha `d7dad2fa45f0360da092b0d795e0672cf3f276228044ebdab113740b15ad6ca5`, the shipped file byte for byte |
+| `GamePlay/PuzzleTrigger`: `MAX_CORRECT_MOVER = 5;` -> `6` (a bracketed use in a body) | repack FAIL in 37 s: `GamePlay.u: PuzzleTrigger.max_correct_mover: the edit changes a const used as a dimension outside a class-level var (a parameter, local or struct member record is not rewritten here)` |
+| `StargateMenus/InGameScoreboard`: `NumRows = 10;` -> `11` (spelled in `Engine.u:xWeatherEffect`) | repack FAIL in 37 s: `... const numrows is also spelled in Engine.u:xWeatherEffect (1 class(es) in other packages); only a const no other package names compiles here` |
+
+`docs/UNKNOWNS.md` U79 carries the rule and its boundary; nothing boots.

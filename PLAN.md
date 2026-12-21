@@ -26387,3 +26387,42 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   (`Fire`+`Editor`).
 - **Gates.** `make ci` green (rc 0, 290 s in the container), `tools/uscript-package.py --check`, `sh -n
   tools/build.sh`, the IpDrv control twice and the two refusals.
+
+
+### Execution notes (2026-12-21, a const value edit compiles the Const export payload, the bodies that substitute it and a class-level var dimension)
+
+- **Task.** The compile thread's next uncompiled class-text shape: a `const NAME = RHS;` declaration. Its
+  owning class carries a `Const` export with the value as a string payload, the emitter substitutes the
+  value at every use, and the change loop refused editing one as text outside any function/event body.
+- **Found.** 368 `Const` exports over the 18 packages, 368 active declarations (`compiler_text` blanks the
+  comments and inactive arms; nine other const lines are eight commented in `GUI.MenuItemOverlay` and
+  `Engine.PlayerInput`'s inside `#ifdefPC`). The payload is `[0][0][Next][compact length][raw RHS][NUL]`
+  and the string equals the raw declaration right-hand side on 368 of 368, leading whitespace included.
+  `apply_var_edits` skipped a `var` whose spelled dimension did not change even when the const it resolved
+  through did, so `MSUPROPNUM = 2 -> 300` would have left two `ArrayDim` records at 2.
+- **The change.** `tools/uscript-consts.py` (new: parse, `const_payload`, `const_edit_problem`, census,
+  `--check`), `inventory/const_exports.csv` (368 rows), `make const-exports`. `tools/uscript-package.py`:
+  `uc.const_edit_problem` + const spans masked out of `uncompiled_edit_problem`, `apply_const_edits`,
+  `_const_admissible` (self-contained const only), `_const_other_mentions`, `apply_var_edits` triggered by
+  a resolved-dimension change, and `--check` fixtures for the rule, the payload rewrite and the
+  keep-size refusal.
+- **Measured** (nothing boots; every run `tools/build.sh --target hybrid --emit --edit`, every stage PASS):
+  `IpDrv/MasterServerUplink` `MSUPROPNUM = 2 -> 300` gives `IpDrv.u` 83,120 -> 83,124 sha `76343ae7...`
+  (12 exports differ: `Const` payload 8 -> 10, two `StrProperty` `ArrayDim` 2 -> 300, `ScriptText` +2,
+  8 `Function` `TextPos` pairs +2), and the reverse on that output gives 83,120 sha `669c831b...`, the
+  shipped file byte for byte. `Stargateeffects/RingTransportEmitter` `DEFAULT_HEIGHT = 5000.0 -> 25000.0`
+  gives `Stargateeffects.u` 131,482 -> 131,484 sha `ea02f50a...` (4 exports: `Const` 12 -> 13, `ScriptText`
+  +1, `Initiate` and `Timer` bodies recompiled with the float), and the reverse gives 131,482 sha
+  `d7dad2fa...`, the shipped file byte for byte. `212 of 368` consts are admitted (160 referenced in their
+  own class, 52 unreferenced there); 156 refuse (127 spelled in another class, 29 a dimension outside a
+  class-level `var`): `GamePlay/PuzzleTrigger` `MAX_CORRECT_MOVER = 5 -> 6` fails repack naming the
+  dimension, and `StargateMenus/InGameScoreboard` `NumRows = 10 -> 11` fails repack naming
+  `Engine.u:xWeatherEffect`.
+- **Docs.** `docs/COMPILE.md` closing section with the rule and the build table, `docs/L1_READINESS.md`
+  closing section, `docs/UNKNOWNS.md` U79 and U41's stale still-open sentence corrected in place,
+  `docs/ARTIFACTS.md` + `inventory/artifact_hashes.csv` (new artifact), `Makefile` target/help, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a const
+  spelled in another class has no cascade (refused by name); a parameter/local/struct-member dimension is
+  not rewritten (refused); adding or removing a const declaration and an expression-valued const refuse.
+- **Gates.** `make ci`, `tools/uscript-consts.py --check`, `tools/uscript-package.py --check`, the two
+  builds with their reverses and the two refusals.

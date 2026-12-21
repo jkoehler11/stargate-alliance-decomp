@@ -133,6 +133,7 @@ cc = _module("class_chain", "class-chain.py")
 sp = _module("uscript_pad", "uscript-pad.py")
 uv = _module("uscript_vars", "uscript-vars.py")
 ue = _module("uscript_enums", "uscript-enums.py")
+uc = _module("uscript_consts", "uscript-consts.py")
 ust = _module("uscript_structs", "uscript-structs.py")
 urep = _module("uscript_replication", "uscript-replication.py")
 ulx = _module("uscript_lex", "uscript-lex.py")
@@ -4690,8 +4691,11 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book
         te_ = None if se_ else uv.type_edit(a, b)
         de_ = None if (se_ or te_) else uv.delegate_type_edit(a, b)
         ae_ = None if (se_ or te_ or de_) else uv.array_type_edit(a, b)
+        old_dim_val = resolve_dim(a.get("dim"), old, anc) if a.get("dim") is not None else 1
+        new_dim_val = resolve_dim(b.get("dim"), new, anc) if b.get("dim") is not None else 1
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
                 and (old_cat is None) == (want_cat is None) and dim_old == dim_new \
+                and old_dim_val == new_dim_val \
                 and not se_ and not te_ and not de_ and not ae_:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
@@ -4869,6 +4873,174 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
             st["resized"] += 1
     return problems
 
+
+_CONST_OTHER_CACHE = {}
+
+
+def _const_word_re(name):
+    return re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(name), re.I)
+
+
+def _const_other_mentions(system_dir, name, skip_path):
+    """`[(file, class)]` for the other packages' class texts that spell `name`.
+
+    A class that declares its own `const <name>` is skipped: its references resolve to its own value, not
+    the edited one. The scan is the class's compiler text (inactive `#ifdef` arms and comments blanked)
+    and is textual, so a same-named property or local in another package counts as a mention -- a missed
+    cross-package reference would be a stale body in a package this edit never recompiled.
+    """
+    key = (os.path.abspath(system_dir), name.lower())
+    if key in _CONST_OTHER_CACHE:
+        return _CONST_OTHER_CACHE[key]
+    from ue2pkg import Package
+    pat = _const_word_re(name)
+    out = []
+    try:
+        fns = sorted(f for f in os.listdir(system_dir) if f.endswith(".u"))
+    except OSError:
+        fns = []
+    skip_abs = os.path.abspath(skip_path) if skip_path else ""
+    for fn in fns:
+        path = os.path.join(system_dir, fn)
+        if skip_abs and os.path.abspath(path) == skip_abs:
+            continue
+        try:
+            pk = Package(path)
+            pk.read_names()
+            pk.read_imports()
+            pk.read_exports()
+        except (OSError, ValueError):
+            continue
+        for e in pk.exports:
+            if pk.class_name_of(e) != "Class":
+                continue
+            try:
+                text = pk.script_text(e)
+            except ValueError:
+                continue
+            if not text:
+                continue
+            ct = hr.compiler_text(text)
+            if not pat.search(ct):
+                continue
+            if name.lower() in {d["name"].lower() for d in uc.parse_const_decls(ct)}:
+                continue
+            out.append((fn, pk.name(e["name"])))
+    _CONST_OTHER_CACHE[key] = out
+    return out
+
+
+def _const_admissible(pkg, hit, old, new, names, system_dir):
+    """`problems` when a changed const is referenced beyond what this edit rewrites.
+
+    The emitter recompiles the edited package's bodies from the tree, and `apply_var_edits` rewrites a
+    class-level `var`'s `ArrayDim` when its declared const resolves to a new value. Anything else that
+    reads the const -- another class in this package or another package, or a dimension outside a
+    class-level `var` (a parameter, local or struct member record) -- is not rewritten here, so the edit
+    is refused by name instead of leaving a stale record or body.
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    others = class_texts(pkg)
+    n_vars = uv.parse_class_vars(new, masked=active_arms(new))[0]
+    var_spans = [d.get("span") for d in n_vars if d.get("span")]
+    for nm in names:
+        pat = _const_word_re(nm)
+        for c2, tv in sorted(others.items()):
+            if c2.lower() == cls.lower():
+                continue
+            t2 = tv[0] if isinstance(tv, tuple) else tv
+            ct2 = hr.compiler_text(t2)
+            if not pat.search(ct2):
+                continue
+            if nm.lower() in {d["name"].lower() for d in uc.parse_const_decls(ct2)}:
+                continue
+            problems.append("%s.%s: const %s is also spelled in %s; the change loop rewrites only this class"
+                            % (cls, nm, nm, c2))
+        if nm.lower() in {d["name"].lower() for d in uc.parse_const_decls(new)}:
+            ct = hr.compiler_text(new)
+            for bm in re.finditer(r"\[([^\[\]]*)\]", ct):
+                if not pat.search(bm.group(1)):
+                    continue
+                if any(s0 <= bm.start() and bm.end() <= e0 for s0, e0 in var_spans):
+                    continue
+                problems.append("%s.%s: the edit changes a const used as a dimension outside a class-level "
+                                "`var` (a parameter, local or struct member record is not rewritten here)"
+                                % (cls, nm))
+                break
+        if system_dir:
+            hits = _const_other_mentions(system_dir, nm, getattr(pkg, "path", ""))
+            if hits:
+                f0, c0 = hits[0]
+                problems.append("%s.%s: const %s is also spelled in %s:%s (%d class(es) in other packages); "
+                                "only a const no other package names compiles here"
+                                % (cls, nm, nm, f0, c0, len(hits)))
+    return problems
+
+
+def apply_const_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: rewrite the `Const` export payload of every const whose declared value changed.
+
+    The payload is `[0][0][Next][compact length][raw right-hand side][NUL]` (`tools/uscript-consts.py`:
+    368 of 368 exports agree with the declaration's right-hand side). `Next` and the old value are checked
+    against the payload before rewriting; a value at a new length resizes the payload and re-lays the file
+    like any other edit, and `--keep-payload-sizes` refuses it instead. The edit is admitted only when the
+    const is self-contained (`_const_admissible`), because the edited package's bodies are recompiled from
+    the tree but no other package's are; a class-level `var` whose dimension names the const has its
+    `ArrayDim` rewritten by `apply_var_edits` in the same pass.
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    o_map = {d["name"].lower(): d for d in uc.parse_const_decls(old)}
+    n_map = {d["name"].lower(): d for d in uc.parse_const_decls(new)}
+    changed = [nm for nm in sorted(set(o_map) & set(n_map))
+               if o_map[nm]["value"] != n_map[nm]["value"]]
+    if not changed:
+        return problems
+    system_dir = os.path.dirname(getattr(pkg, "path", "") or "")
+    refprobs = _const_admissible(pkg, hit, old, new, changed, system_dir)
+    if refprobs:
+        return refprobs
+    for nm in changed:
+        a, b = o_map[nm], n_map[nm]
+        rec = None
+        for e in pkg.exports:
+            if kinds.get(e["index"] + 1) != "Const" or pkg.name(e["name"]).lower() != nm:
+                continue
+            owner = ue.class_owner(pkg, e)
+            if owner is not None and owner["index"] == hit["index"]:
+                rec = e
+                break
+        if rec is None:
+            problems.append("%s.%s: the text declares `const %s` but the package carries no Const export "
+                            "for it" % (cls, b["name"], b["name"]))
+            continue
+        pay = blobs[rec["index"]]
+        nxt = None
+        try:
+            if len(pay) < 5 or pay[0] != 0 or pay[1] != 0:
+                raise ValueError("the front is not [0][0]")
+            nxt, off = ue2pkg.read_compact(pay, 2)
+            ln, off2 = ue2pkg.read_compact(pay, off)
+            if ln < 1 or off2 + ln != len(pay) or pay[-1] != 0:
+                raise ValueError("the string does not end on the payload's last byte")
+            got = pay[off2:off2 + ln - 1].decode("latin1")
+            if got != a["value"]:
+                raise ValueError("the payload text does not follow the declaration's old value")
+        except (IndexError, ValueError) as exc:
+            problems.append("%s.%s: the Const export payload does not read (%s)" % (cls, b["name"], exc))
+            continue
+        new_pay = uc.const_payload(nxt, b["value"])
+        if keep_sizes and len(new_pay) != len(pay):
+            problems.append("%s.%s: the edited Const payload changes %d -> %d bytes; --keep-payload-sizes "
+                            "holds every payload's size (docs/L1_READINESS.md)"
+                            % (cls, b["name"], len(pay), len(new_pay)))
+            continue
+        blobs[rec["index"]] = new_pay
+        st["const_records"] = st.get("const_records", 0) + 1
+        if len(new_pay) != len(pay):
+            st["resized"] += 1
+    return problems
 
 def _struct_decl_in_span(text, iname, span):
     """`(sd, None)` for the inline `struct` declaration named `iname` inside `span`, else `(None, why)`."""
@@ -6274,6 +6446,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
+    cwhy = uc.const_edit_problem(old, new)
+    if cwhy:
+        return cwhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
     if rwhy and not (script_ok and ("changes replication condition" in rwhy
                                     or "adds or removes a replication condition" in rwhy)):
@@ -6294,11 +6469,13 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     n_del = [(s, e) for n_d, s, e in _delegate_spans(new) if n_d.lower() in allow_del]
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ())
                + [d["span"] for d in o_vars]
-               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del
+               + ue.enum_spans(old) + uc.const_spans(old) + ust.struct_spans(old)
+               + _replication_regions(o_mask) + o_del
                + ([c_old[4]] if c_extra else []))
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ())
                + [d["span"] for d in n_vars]
-               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del
+               + ue.enum_spans(new) + uc.const_spans(new) + ust.struct_spans(new)
+               + _replication_regions(n_mask) + n_del
                + ([c_new[4]] if c_extra else []))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
@@ -9865,6 +10042,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, book=book, names=names)
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
+                        continue
+                    ckprobs = apply_const_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if ckprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in ckprobs)
                         continue
                     allowed_enums = {enum_spec(spec[2]).lower() for spec in (adds or [])
                                      if spec[0].lower() == cls_name.lower() and enum_spec(spec[2])}
@@ -15728,6 +15909,43 @@ def check(_args):
     if uncompiled_edit_problem(base, var_mod) is not None:
         print("FAIL uscript-package: a `var` modifier edit was refused: %r"
               % uncompiled_edit_problem(base, var_mod))
+        return 1
+    const_base = ("class Probe extends Actor;\r\n"
+                  "const LIMIT = 4;\r\n"
+                  "var int Count[LIMIT];\r\n"
+                  "function int GetCount()\r\n"
+                  "{\r\n"
+                  "\treturn LIMIT;\r\n"
+                  "}\r\n")
+    const_edit = const_base.replace("const LIMIT = 4;", "const LIMIT = 300;")
+    if uncompiled_edit_problem(const_base, const_edit) is not None:
+        print("FAIL uscript-package: a const value edit was refused: %r"
+              % uncompiled_edit_problem(const_base, const_edit))
+        return 1
+    if uncompiled_edit_problem(const_base, const_base.replace("const LIMIT = 4;", "const LIMIT = Foo;")) is None:
+        print("FAIL uscript-package: a non-literal const value edit was allowed")
+        return 1
+    _ccnames = ["None", "Probe", "LIMIT"]
+    _cpkg = types.SimpleNamespace(
+        exports=[{"index": 0, "outer": 0, "name": 1}, {"index": 1, "outer": 1, "name": 2}],
+        name=lambda i: _ccnames[i] if i < len(_ccnames) else "",
+        class_name_of=lambda e: "Class" if e["index"] == 0 else "Const",
+        script_text=lambda e: const_base if e["index"] == 0 else None,
+        path="")
+    _cblobs = {1: uc.const_payload(0, " 4")}
+    _cst = Stats()
+    _cprobs = apply_const_edits(_cpkg, {1: "Class", 2: "Const"}, _cpkg.exports[0], const_base, const_edit,
+                                _cblobs, _cst)
+    if (_cprobs or _cblobs[1] != uc.const_payload(0, " 300") or _cst.get("const_records") != 1
+            or _cst.get("resized") != 1):
+        print("FAIL uscript-package: apply_const_edits wrote %r / %r / %r"
+              % (_cblobs.get(1), _cst, _cprobs))
+        return 1
+    _cblobs_k = {1: uc.const_payload(0, " 4")}
+    _ckprobs = apply_const_edits(_cpkg, {1: "Class", 2: "Const"}, _cpkg.exports[0], const_base, const_edit,
+                                 _cblobs_k, Stats(), keep_sizes=True)
+    if not _ckprobs or "keep-payload-sizes" not in _ckprobs[0] or _cblobs_k[1] != uc.const_payload(0, " 4"):
+        print("FAIL uscript-package: --keep-payload-sizes did not refuse a resized Const payload: %r" % _ckprobs)
         return 1
     var_add = base.replace("var int Count;", "var int Count;\r\nvar int Extra;", 1)
     why = uncompiled_edit_problem(base, var_add)

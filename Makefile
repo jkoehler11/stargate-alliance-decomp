@@ -86,6 +86,7 @@ help:
 	@echo "  property-record  6.1: every function-owned property record in the corpus, joined to the declaration the class text spells (needs the dump)"
 	@echo "  class-var-records  the `var` line -> PropertyFlags/Category/ArrayDim rule, 11,416 of 11,496 matched and dim_ok 11,416 of 11,416 (needs the dump)"
 	@echo "  enum-exports    the `Enum` export payload [0][0][Next][count][entries] against the class text declaration, 222 of 222 (needs the dump)"
+	@echo "  const-exports   the Const export payload [0][0][Next][len]text[NUL] against the class text declaration, 368 of 368 (needs the dump)"
 	@echo "  struct-exports  the `Struct` export: six-value front, StructFlags (native/export/init), one property record per member, 178 of 178, dimensions 854 of 854 (needs the dump)"
 	@echo "  struct-type-words  the StructProperty type word: 0x400000 iff the struct's closure holds a string or array, 1,006 of 1,006 (no dump)"
 	@echo "  class-flags class-group     a class declaration's modifier words -> the ClassFlags dword (own and inherited bits, nearest declaration wins), 2,319 of 2,319, flags position on every class (the chain locates all 2,319; no dump for --check)"
@@ -2292,6 +2293,16 @@ class-var-records:
 enum-exports:
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@$(PYTHON) tools/uscript-enums.py --census "$(SYSTEM_DIR)" -o inventory
+
+
+# A class text's `const NAME = RHS;` declaration compiles into the owning class's `Const` export payload:
+# `[0][0][Next][len]` then the declaration's raw right-hand side and a NUL, 368 of 368 over the 18 packages
+# (`--check` in `make ci` answers without the dump). The writer compiles a value edit whose value is a
+# literal the front end substitutes (`docs/COMPILE.md`).
+.PHONY: const-exports
+const-exports:
+	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
+	@$(PYTHON) tools/uscript-consts.py --census "$(SYSTEM_DIR)" -o inventory
 
 # A class text's `struct NAME { var ...; }` block is a `Struct` export whose payload is a six-value front
 # `[0][Super][Next][0][Children][FriendlyName]` then a 16-byte tail: the `StructFlags` dword (`native` 0x1,

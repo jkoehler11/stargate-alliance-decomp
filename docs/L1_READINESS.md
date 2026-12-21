@@ -2871,3 +2871,29 @@ when no ancestor of the dependent's new chain declares it. `emit_residue_reasons
 | `Engine/PlayerInput` without `within PlayerController` | compile PASS, repack FAIL naming the 5 missing bodies' reasons (`a member that is not a property of the receiver's class (Outer -> object, object)` ...) |
 
 `docs/COMPILE.md` carries the tables and the `--check` fixtures; nothing boots.
+
+## A const value edit compiles its `Const` payload, the bodies that substitute it and a class-level var's dimension (measured 2026-12-21)
+
+A `const NAME = RHS;` declaration is a compiled record: its owning class's `Const` export payload is
+`[0][0][Next][compact length][raw right-hand side][NUL]`, and the compiler substitutes the value at every
+use, so a value edit moves function bodies too (`tools/uscript-consts.py`, `inventory/const_exports.csv`:
+**368 exports, 368 declarations, 368 agree**, the right-hand side verbatim including its leading space).
+The change loop refused such an edit as text outside any function/event body; it compiles it now when the
+const is self-contained -- no other class in the package or another package spells the name, and its only
+`[...]` uses are class-level `var` dimensions (**212 of 368** admitted; 127 refused for another class's
+spelling, 29 for a parameter/local/struct-member or body bracket). A changed value rewrites the `Const`
+payload (resizing and re-laying when its length moves), `apply_var_edits` writes a class-level `var`'s new
+`ArrayDim`, and the emitter recompiles the package's bodies from the tree.
+
+| build (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `IpDrv/MasterServerUplink` `MSUPROPNUM = 2` -> `300` | `IpDrv.u` 83,120 -> **83,124**, 12 exports differ (`Const` payload 8 -> 10, two `StrProperty` `ArrayDim` 2 -> 300, `ScriptText` +2, 8 `Function` pairs +2), manifest 17 identical + 1 expected |
+| reverse on that output (`300` -> `2`) | **83,120**, sha `669c831b...`, the shipped file byte for byte |
+| `Stargateeffects/RingTransportEmitter` `DEFAULT_HEIGHT = 5000.0` -> `25000.0` | `Stargateeffects.u` 131,482 -> **131,484**, 4 exports differ (`Const` 12 -> 13, `ScriptText` +1, `Initiate`/`Timer` bodies recompiled), manifest 17 identical + 1 expected |
+| reverse on that output (`25000.0` -> `5000.0`) | **131,482**, sha `d7dad2fa...`, the shipped file byte for byte |
+| `GamePlay/PuzzleTrigger` `MAX_CORRECT_MOVER = 5` -> `6` | refused at repack: the const is used as a dimension outside a class-level `var` |
+| `StargateMenus/InGameScoreboard` `NumRows = 10` -> `11` | refused at repack: the const is also spelled in `Engine.u:xWeatherEffect` |
+
+**What it does not prove.** Nothing boots -- the edited packages are the disc experiment's input. A const
+spelled in another class (same or another package), a parameter/local/struct-member dimension, a const
+declaration added or removed, and an expression-valued const all refuse by name rather than compile.
