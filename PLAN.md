@@ -26284,5 +26284,38 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   (closing section + pointer), `docs/UNKNOWNS.md` U78 addendum, this note.
 - **Not in this PR.** Nothing boots; the `within` and `dependsOn` round trips are one class each; a class
   renamed and closing-group edited in the same run still goes through the rename's `class_group_alias` path,
-  not the recorded span.
+  not the recorded span. *(Measured in the next note: the rename+closing-group edit builds and its removal on
+  the rebuilt base returns the rename-only bytes; the emitter alias fix follows.)*
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the six builds.
+
+
+### Execution notes (2026-12-21, a rename composes with a closing-group, modifier and body edit; a rebuilt base's declarations read through the shipped name)
+
+- **Task.** The previous note's residual: a class renamed and closing-group edited in the same run. Also
+  whether a rename composes with a modifier-word drop and a body edit, and the emitter's behaviour on a tree
+  from a rebuilt base's renamed class.
+- **Found.** On `IpDrv` (`tools/build.sh --target hybrid --emit --edit`, one package, ~37 s): rename +
+  `config(SGProbeCfg)` PASS (`IpDrv.u` 83,120 -> 83,189, 4 group rows), rename + drop `native` PASS
+  (83,136, 0 flag rows: `InternetLink` re-supplies `native`), `UdpBeacon` rename + body edit PASS (83,159,
+  pairs 99 exact / 0 differ / 12 shifted), rename + `extends Actor` refused at stage 5 for 5 descendant
+  bodies calling the `InternetLink` native the new base drops. Removing the config word on the 83,189 output
+  as the base first failed stage 5 (`no emitted body for UdpGamespyUplink.Resolved; ClientBeaconReceiver.
+  BeginPlay`): the tree from a rebuilt base names `UdpLinkX.uc`, `_source_index` keys declarations by file
+  stem (`udplinkx`), the census chain walks `udplink`, and the inherited native `BindPort` lost its return
+  type.
+- **The change.** `tools/uscript-emit.py`: `_rename_alias_rows` derives current -> shipped aliases from the
+  base packages' export records (a descendant whose census super has no `Class` export while the record's
+  does); `_chain_supplement` fills `_RENAME_ALIAS`; `_alias_source_rows` copies every text-index row under
+  the shipped spelling; `_scope`/`_import_owner_pick` match owner fields, native keys and final picks
+  through the alias. Empty on the shipped dump. `--check` drives the alias rule (alias / no alias when the
+  census super is still exported) and the row copy.
+- **Measured.** Round trip on the rebuilt base after the fix: `IpDrv.u` 83,189 -> **83,145** sha
+  `3bd8e224...`, byte for byte the rename-only control (83,145, same sha), `sgprobecfg` pruned, 83 of 83
+  bodies emitted, 0 refused; repeat the same sha. `--check` ok (136 synthetic bodies, artifact 11,689 rows);
+  repeats of the rename+config build give the same sha `1cc9d812...`.
+- **Docs.** `docs/COMPILE.md` (closing section), `docs/L1_READINESS.md` (closing section),
+  `docs/UNKNOWNS.md` U78 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the
+  compositions are one package family (`IpDrv`); a rename composed with `extends` to a base that drops a
+  used ancestor stays refused at stage 5 (by name).
+- **Gates.** `make ci`, `tools/uscript-emit.py --check`, the five builds and the rename-only control.

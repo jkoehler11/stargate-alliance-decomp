@@ -5044,3 +5044,38 @@ that newline, not the writer.
 `dependsOn` target resolves to its package, not to a class record (the dependency array carries package
 names); `within` and `dependsOn` are each measured in both directions on one class, and the `dependsOn`
 addition names one target.
+
+
+## A rename composes with a closing-group, modifier and body edit in one run, and a rebuilt base's declarations read through the shipped name (measured 2026-12-21)
+
+The closing-group sections above left one composition open: a class renamed and closing-group edited in the
+same run. The measured edits are all in `IpDrv`: all of `UdpLink`'s descendants are in the same package, so
+each build walks one package and runs in ~37 s. Every stage PASS, nothing boots; `tools/build.sh --target
+hybrid --emit --edit ...`, each repeated with the same sha256.
+
+| edit (one file, one run) | cascade rows | result |
+|---|---|---|
+| `IpDrv/UdpLink` -> `UdpLinkX` + `config(SGProbeCfg)` | rename `IpDrv,IpDrv,UdpLink,UdpLinkX,4,owner`; 4 `cfg=sgprobecfg` group rows (`clientbeaconreceiver`, `udpbeacon`, `udpgamespyquery`, `udpgamespyuplink`); 0 flag rows | `IpDrv.u` 83,120 -> **83,189** sha `1cc9d812...`; 14 texts written (5 changed), 10 payloads changed length; repeat the same sha |
+| `IpDrv/UdpLink` -> `UdpLinkX` + drop `native` | rename row as above; **0** flag rows (`InternetLink` also declares `native`, so the descendants keep bit 0x12) | 83,120 -> **83,136** sha `1191fed8...`; 6 payloads changed length |
+| `IpDrv/UdpBeacon` -> `UdpBeaconX` + a longer log string in `BeginPlay` | rename `IpDrv,IpDrv,UdpBeacon,UdpBeaconX,1,owner` | 83,120 -> **83,159** sha `0f694e81...`; 4 payloads changed length; pairs **99 exact / 0 differ / 0 absent**, 12 shifted (11 by the text's length, 1 otherwise), 111 derived |
+| `IpDrv/UdpLink` -> `UdpLinkX` + `extends Actor` | `super-edits` `ipdrv,udplink,engine,actor`; 4 `cats` group rows | **refused at stage 5**: 5 descendant bodies (`UdpGamespyUplink.ParseQuery/Resolved/PreBeginPlay`, `UdpGamespyQuery.GetBasic/ParseQuery`) call `InternetLink.GameSpyGameName()`, which the new base drops -- the edit removes an ancestor its descendants use |
+| on the first row's output as the base: `IpDrv/UdpLinkX` -> the rename-only text (config removed) | 4 `cfg=System` group rows | 83,189 -> **83,145** sha `3bd8e224...`, byte for byte the rename-only control built on the shipped dump (83,145, same sha); the `sgprobecfg` entry is pruned |
+
+The last row first failed at stage 5 (`no emitted body for UdpGamespyUplink.Resolved;
+ClientBeaconReceiver.BeginPlay`): a tree extracted from a rebuilt base carries the renamed spelling
+(`UdpLinkX.uc`), `_source_index` keys a class's declarations by the source file's stem (`udplinkx`), and the
+census chain still walks the shipped spelling (`udplink`). `BindPort`, inherited from the renamed class, lost
+its declared return type and the operator refused as `(an unknown type == int)` / `(an unknown type > int)`.
+`tools/uscript-emit.py` now derives current -> shipped aliases from the base package's own export records
+(`_rename_alias_rows`: a descendant whose census super has no `Class` export in the base package and whose
+record's super does), copies every text-index row under the shipped spelling (`_alias_source_rows`: params,
+rets, rets_state, localtypes, localtypes_fn, proptypes, proptypes_mod, dims, consts, classrefs,
+classrefs_fn, enums, stateparents, withins, voids, `final_of`), and matches package owner fields, native keys
+and final picks through the same alias in `_scope` and `_import_owner_pick`. The alias map is **empty on the
+shipped dump** (0 rows copied, no plan or artifact moves). With it the rebuild-base round trip writes **83 of
+83** bodies from the emitter, 0 refused; `--check` drives the alias rule (one alias, and no alias when the
+census super is still exported) and the row copy.
+
+**What it does not prove.** Nothing boots; the compositions are one package family (`IpDrv`), and the alias
+covers a class renamed in a rebuilt base whose own text file carries the current spelling (the tree the
+change loop builds).

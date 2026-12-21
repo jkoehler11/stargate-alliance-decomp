@@ -2810,3 +2810,21 @@ the old declaration's `dependsOn` packages so dropping the word drops the packag
 | `dependsOn(GUIPage)` on `Engine/PathNodeX` | `Engine.u` 3,090,640 -> **3,090,673** (`ac71e8a9...`); `gui` appended (names 10,407), `PathNodeX` Class 112 -> 115, dependency array `Engine, Core, gui`; reverse returns **3,090,640** and names 10,406 |
 
 `docs/COMPILE.md` carries the tables and the `--check` fixtures; nothing boots.
+
+
+## A rename composes with other class edits in one run, and a rebuilt base's declarations read through the shipped name (measured 2026-12-21)
+
+On `IpDrv` (one small package), `tools/build.sh --target hybrid --emit --edit` passes every stage for a class
+rename in the same edit as a closing-group word (`UdpLink` -> `UdpLinkX` + `config(SGProbeCfg)`: `IpDrv.u`
+83,120 -> **83,189** `1cc9d812...`, 4 group-cascade rows), a modifier drop (`native`: **83,136**
+`1191fed8...`, 0 flag rows because `InternetLink` re-supplies it) and a body edit (`UdpBeacon.BeginPlay`,
+**83,159** `0f694e81...`, pairs 99 exact / 0 differ / 12 shifted); `extends Actor` on the same class is refused
+at stage 5, by name, for five descendant bodies that call the `InternetLink` native the new base drops.
+
+Removing the config word on that output as the base returns the rename-only file byte for byte (**83,145**
+`3bd8e224...`, equal to the shipped-dump rename-only control), `sgprobecfg` pruned. That round trip first
+refused two descendant bodies: a tree from a rebuilt base names the class `UdpLinkX.uc`, the emitter's text
+index keyed declarations by the file stem while the census chain walks the shipped `udplink`, so an inherited
+native (`BindPort`) lost its return type. The emitter now aliases current -> shipped from the base's export
+records (`_rename_alias_rows`, `_alias_source_rows`, `_scope` owner matching), empty on the shipped dump;
+`docs/COMPILE.md` carries the tables and the `--check` fixtures, and nothing boots.
