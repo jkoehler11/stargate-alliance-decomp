@@ -9480,3 +9480,18 @@ reproduces byte-identically (`503 targets, 473 admitted, 503 agree`).
 **What stays open.** A closing-group edit (`config(...)`, `hidecategories`, `within`, `extends`) on a
 census-less class still refuses: `class_group_rule.csv` start/stop are census-keyed and no base-side group
 locator exists yet (`docs/COMPILE.md` closing section).
+
+**2026-12-21 addendum: the closing group is located on the base payload and the two builds run.** The
+refusal above is answered. `tools/uscript-package.py` parses the closing group forward (self-delimiting),
+locates it on a payload by the declaration rule (`locate_class_group_decl`), and reads the old state from the
+base System's own class texts (`_system_class_state`) in the plan, `apply_class_group_edits` and
+`apply_group_cascade`; `--base-groups SYSTEM` scores it: **2,319 of 2,319** classes located uniquely on the
+shipped dump with their span equal to `inventory/class_group_rule.csv` (0 ambiguous, 0 unlocated), and 2,319
+of 2,319 on the 2026-12-20 rebuilt base (census 2,317 agree, 0 differ, 2 census-absent). `PathNodeX`
+`config(ProbeCfg)` + `hidecategories(ProbeCat)` builds every stage PASS (manifest 16 identical + 2 expected;
+`Engine.u` 3,090,640 -> 3,090,735, `StargateContent.u` 1,743,988 -> 1,744,019), `extends Actor` builds
+(3,090,615 / 1,743,980), and removing the words on the first output as the base returns the groups and every
+non-text payload to the base bytes (`docs/COMPILE.md`). Still open: a closing-group edit does not mark the
+ConfigName/category entries its group stops naming as `prune_names` candidates (the round trip leaves
+`probecfg`/`probecat` unreferenced, +28/+29 bytes), and a `within`/`dependsOn(...)` change on a census-less
+class is wired but not built separately.

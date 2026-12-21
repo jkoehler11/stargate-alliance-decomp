@@ -4944,3 +4944,55 @@ census-less modifier change that must plan two descendant rows.
 census-keyed, so `apply_class_group_edits` has no located group for `PathNodeX` -- an `extends` change on it
 plans rows (`engine.flyingpathnode`/`replicatorpathnode`/`roadpathnode` and
 `stargatecontent.pterolandingpoint` `cats`) and would need that locator before it builds.
+
+## A closing-group edit on a class the census does not name compiles (measured 2026-12-21)
+
+The previous closing section left a closing-group edit (`config(...)`, `hidecategories`, `within`,
+`extends`) on a class the census does not name refused: `inventory/class_group_rule.csv`'s start/stop are
+census-keyed, and `apply_group_cascade` validated a descendant's record fields against the shipped census
+rather than the base its payload came from.
+
+**The locator.** `tools/uscript-package.py`: `class_group_at` parses the closing group forward from
+its own start (the group is self-delimiting: a counted names array, one reference, one `ConfigName` index, a
+counted categories array), and `locate_class_group_decl` scans every start in a payload for the group whose
+dependency packages, `ConfigName`, categories and `Within` reference equal the declaration rule
+(`class_group_expect_v`), returning the unique span and refusing two matches. `--base-groups SYSTEM` runs it
+over a System's own 2,319 `Class` exports against `_system_class_state` and reports the census comparison:
+
+| `--base-groups` | result |
+|---|---|
+| shipped dump | 2,319 classes: **2,319 located**, 0 unlocated, 0 ambiguous; tail 1,981 defaults streams + 338 `00` terminators; census **2,319 agree**, 0 differ, 0 not in census |
+| 2026-12-20 rebuilt base | 2,319 classes: **2,319 located**, 0 unlocated, 0 ambiguous; same tail split; census **2,317 agree**, 0 differ, **2 not in census** (`PathNodeX`, `WetTextureX`) |
+
+`class_group_pos` tries the recorded census span (`+ _front_delta`) first and accepts it only when the
+group parses there and its fields equal the base's rule; a stale span (a rebuilt base's moved payload) or an
+absent row falls through to the declaration-rule scan. `apply_class_group_edits`, `apply_group_cascade` and
+the plan all take the old state from `_system_class_state` (the base System's own class texts), so the
+planner and writer read the same declaration on the shipped dump and on a rebuilt base.
+
+**A cascade that changes a payload's length must run before the defaults splice.** On the `PathNodeX`
+closing-group edit below the four descendant groups grow by 5 bytes each; `apply_group_cascade` used to run
+after the class-defaults splice, so the spliced stream's recorded start was the pre-cascade offset and the
+read-back refused `Engine.u -- export 17716 does not carry the defaults stream at 101; export 17751 ... 99;
+export 17754 ... 101`. The cascade now runs before the class defaults loop, whose tail rule
+(`len(payload) - slen`) then derives each stream's start from the final payload; the same build passes.
+
+| measurement (`tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=FILE` on the 2026-12-20 rebuilt base; every stage PASS, nothing boots) | edit | result |
+|---|---|---|
+| closing-group word | `config(ProbeCfg)` + `hidecategories(ProbeCat)` added to the base text | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,735** (`2b150afc71b44043...`), `StargateContent.u` 1,743,988 -> **1,744,019** (`a6227b5f025d8258...`) |
+| payloads | the same edit | Engine 5 differ: `PathNodeX` Class 112 -> **117**, its `ScriptText` 339 -> **386**, `ReplicatorPathNode` 122 -> **127**, `FlyingPathNode` 119 -> **124**, `RoadPathNode` 126 -> **131**; `PteroLandingPoint` 103 -> **106**; 2 name entries appended per package (`probecfg`, `probecat`), Engine names 10,406 -> **10,408**, StargateContent 6,970 -> **6,972** |
+| group cascade | the same edit | 8 rows: `flyingpathnode`/`replicatorpathnode`/`roadpathnode`/`pterolandingpoint` each `cfg=probecfg`, `cats` = lighting, lightcolor, karma, force, probecat; flag and rename cascades empty |
+| repack log | the same edit | 2 packages, 5,676 Function payloads (5,232 emitted, 444 relay, 0 carried), 6 payloads changed length, 934 text payloads written (1 changed), **0 refused** |
+| `extends` change | `class PathNodeX extends Actor` on the base text | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,615** (`5d84891b6739a731...`), `StargateContent.u` 1,743,988 -> **1,743,980** (`cfd376bfc95bca97...`); `super-edits.csv` row `engine,pathnodex,engine,actor`; group cascade 4 `cats` rows (empty list); `PathNodeX` record `super` 36 -> **2**, Class 112 -> **108**, descendants 122/119/126 -> **118/115/122**, `ScriptText` 339 -> 330, `PteroLandingPoint` 103 -> **95**; names unchanged; 0 refused |
+| round trip on the closing-group output as the base | remove `config(ProbeCfg)`/`hidecategories(ProbeCat)` (the base text as the edit) | every stage PASS, manifest **16 identical + 2 expected**; `Engine.u` 3,090,735 -> **3,090,669** (`ae6cc8f9d2c08d8f...`), `StargateContent.u` 1,744,019 -> **1,744,016** (`23b4ce0b87a42221...`); every group and every non-text payload returns to the 2026-12-20 base bytes |
+
+**What it does not prove.** Nothing boots. The round trip restores the groups and every payload except the
+`ScriptText`, which reads 340 bytes against the base's 339: the edit file came from `pkg-script-text --print`,
+whose output carries one trailing newline beyond the stored text. The two names the first round appended
+(`probecfg`, `probecat`) stay in the table as unreferenced entries (+28 bytes on `Engine.u`, +29 on
+`StargateContent.u`): a closing-group edit does not yet record the entries its group stops naming as
+`prune_names` candidates, so the table does not return to 10,406 / 6,970. A `within` change and a
+`dependsOn(...)` addition on a census-less class are wired through the same base state but not built separately
+here; the class-group `--check` fixture drives the `config`/`hidecategories` branch and the declaration-rule
+locator (unique, ambiguous and wrong-`ConfigName` cases), and the two recorded failures above are what the
+base-state old fields and the moved cascade fix.

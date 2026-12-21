@@ -26217,3 +26217,40 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   census-keyed; an `extends` change on `PathNodeX` plans rows but would need that locator).
 - **Gates.** `make ci` green, `tools/uscript-package.py --check`, both measured builds, the plan artifact
   reproduction.
+
+
+### Execution notes (2026-12-21, a closing-group edit on a census-less class locates its group and builds)
+
+- **Task.** U78's `What stays open`: `config(...)`/`hidecategories`/`within`/`extends` on a class the census
+  does not name (`Engine/PathNodeX` on the 2026-12-20 rebuilt base) and the `extends` cascade that was planned
+  but could not be written.
+- **The change.** `tools/uscript-package.py`: `class_group_at` (the self-delimiting forward parse of the
+  group), `locate_class_group_decl` (declaration-rule scan, unique or ambiguous), `group_fields_match`,
+  `class_group_pos` (census span + `_front_delta` when it parses to the base's fields, else the scan),
+  `_base_name_packages`, `--base-groups SYSTEM` (`base_groups_report`); `apply_class_group_edits` and
+  `apply_group_cascade` read the old state from `_system_class_state` when a base System is readable;
+  `apply_group_cascade` now runs before the class-defaults splice so a length-changing descendant group moves
+  the stream the splice records. `--check` drives the locator (unique, ambiguous, wrong ConfigName) and a
+  census-less closing-group write synthetically.
+- **Found.** Two refusals, both measured: the first closing-group build (`config`+`hidecategories`, minimal
+  text) FAILED repack after `apply_group_cascade` ran post-splice (`export 17716/17751/17754 does not carry
+  the defaults stream at 101/99/101`); and the first round-trip build FAILED repack on the rebuilt base
+  (`engine: flyingpathnode: the class record's closing group at 89..99 does not parse`) because the cascade
+  validated record fields against the shipped census and its spans; both fixed by the base-side state and the
+  locator above.
+- **Measured.** `--base-groups`: shipped dump 2,319 classes, 2,319 located, 0 ambiguous, 2,319 census agree;
+  2026-12-20 rebuilt base 2,319 located, 2,317 census agree, 2 census-absent (`PathNodeX`, `WetTextureX`).
+  Builds on that base (every stage PASS, nothing boots): `config(ProbeCfg)` + `hidecategories(ProbeCat)` ->
+  manifest 16 identical + 2 expected, `Engine.u` 3,090,640 -> 3,090,735 (`2b150afc...`), `StargateContent.u`
+  1,743,988 -> 1,744,019 (`a6227b5f...`), 6 payloads differ, 8 group-cascade rows; `extends Actor` -> 16 + 2,
+  `Engine.u` 3,090,615 (`5d84891b...`), `StargateContent.u` 1,743,980 (`cfd376bf...`), record `super` 36 -> 2,
+  4 `cats` rows; removal round trip on the first output -> every stage PASS, groups and non-text payloads
+  back to the base bytes (`Engine.u` 3,090,735 -> 3,090,669, `ae6cc8f9...`).
+- **Docs.** `docs/COMPILE.md` (closing section), `docs/L1_READINESS.md` (closing section), `docs/UNKNOWNS.md`
+  U78 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument). The round trip
+  leaves `probecfg`/`probecat` unreferenced in the name table (a closing-group edit does not yet record
+  released entries as `prune_names` candidates; +28/+29 bytes) and its `ScriptText` is +1 byte from
+  `pkg-script-text --print`'s trailing newline. A `within`/`dependsOn(...)` edit on a census-less class is
+  wired but not built separately.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the three builds and `--base-groups`.
