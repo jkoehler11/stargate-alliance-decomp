@@ -9515,3 +9515,21 @@ file stem while the census chain walked `udplink`, so `BindPort` (declared in th
 return type. `tools/uscript-emit.py`'s `_rename_alias_rows` derives current -> shipped aliases from the base's
 export records and `_alias_source_rows`/`_scope` apply them (0 rows on the shipped dump); the round trip then
 writes 83 of 83 bodies, 0 refused. `docs/COMPILE.md` carries the tables.
+
+
+**2026-12-21 (later): a second rename on a rebuilt base and a rename composed with every change-loop
+flag.** The rename-back build above was one round of renames through the pipeline; the change loop's next
+round is measured too. On the rename-only `IpDrv.u` (83,145, sha `3bd8e224...`) as the base,
+`--edit IpDrv/UdpLinkX=UdpLinkY` gives `IpDrv.u` 83,145 sha `5f8b085f...` every stage PASS (14 ScriptText
+payloads written, 5 changed, 0 payloads resized, pairs 64 exact / 0 differ), and renaming `UdpLinkX` back
+to the shipped `UdpLink` returns **83,120** sha `669c831b...`, the shipped `IpDrv.u` byte for byte. A
+rename also composes in one run with the three other change-loop flags: `--default-edit`
+(`IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'` -> 83,147 `fed11f8e...`), `--add`
+(`IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` -> 83,217 `bba129bd...`) and `--drop`
+(`IpDrv/TcpLink.var:SendFIFO` -> 83,039 `2c7c5d0d...`), and across packages (`Fire/WetTexture` ->
+`WetTextureX` with an `Editor` default edit -> `Fire.u` 15,476, `Editor.u` 457,508; with
+`--drop Editor/BrushBuilder.var:ToolTip` -> `Editor.u` 457,428). The drop composition first failed the
+drop's identity checks on the rename's own rows and then on the body map key (`body udplink.class.bindport
+did not survive the drop`); `tools/uscript-package.py` records the run's `renamed_classes` map and reads
+the written name table back through `_undo_renames` in `verify_identity` and `verify_ref_identity`, with a
+`--check` fixture. `docs/COMPILE.md` carries the tables.
