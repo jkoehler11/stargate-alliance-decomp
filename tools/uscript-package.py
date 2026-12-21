@@ -7559,7 +7559,7 @@ def collect_name_sites(pkg, kinds, blobs, st=None):
     return payload_sites, table_sites, groups, unread
 
 
-def prune_names(pkg, kinds, blobs, st, protected=()):
+def prune_names(pkg, kinds, blobs, st, protected=(), keep_widths=False):
     """Remove the name-table entries this run released, wherever they sit, renumbering every name index.
 
     The name table is a position like every other index, so a removed entry moves every later name index:
@@ -7568,9 +7568,12 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
     `ConfigName` / category names, a defaults block's tag and struct names and `Name` array elements, a
     state's `GotoLabel` operand and label-table entries, and the name operands of any stored script. The
     candidates are the names this run cut or removed from a class text; an entry any surviving site still
-    names stays. A candidate whose removal would change any site's compact encoding width is **kept** (the
-    entry stays unreferenced; `name_prune_kept_width`) rather than rewriting a payload's lengths. When the
-    walk cannot account for a payload the prune is skipped and the reason is recorded (`name_unread`)."""
+    names stays. A candidate whose removal would narrow a site's compact index across a 6-bit boundary
+    (64, 8192, ...) drops the entry and re-encodes that site one byte shorter, so the payload carrying it
+    shrinks and the whole file is re-laid (`name_prune_width_shrunk` counts the sites); with `keep_widths`
+    (the `--keep-payload-sizes` mode) such a candidate is **kept** instead (the entry stays unreferenced,
+    `name_prune_kept_width`) so no payload's size moves. When the walk cannot account for a payload the
+    prune is skipped and the reason is recorded (`name_unread`)."""
     problems = []
     names = pkg.names or []
     if not names:
@@ -7605,9 +7608,10 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
     if not removable:
         return problems
     # A removal shifts every later name index down by one, and a compact index's encoding changes width at
-    # its 6-bit boundaries (63/64, 8191/8192): an entry whose removal would change any site's width stays
-    # in the table (unreferenced) and only the removable ones go, since a width change would resize the
-    # payload that carries the site.
+    # its 6-bit boundaries (64, 8192, ...): a site that crosses one is re-encoded one byte shorter, the
+    # payload carrying it shrinks with it, and `relayout_blobs` re-lays the file. Only narrowing can happen
+    # on a removal. With `keep_widths` (`--keep-payload-sizes`) a candidate that would cross a boundary is
+    # kept in the table unreferenced instead, so no payload's size moves.
     _sv = [rec[field] for rec, field in table_sites if rec and rec[field]]
     for _lst in sites.values():
         _sv.extend(v for _o, v, _k in _lst if v)
@@ -7616,8 +7620,8 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
     _accepted, _kept = [], []
     for _c in removable:
         _trial = _accepted + [_c]
-        if any(len(sd.write_index(_v - sum(1 for _r in _trial if _r < _v))) != len(sd.write_index(_v))
-               for _v in _sv):
+        if keep_widths and any(len(sd.write_index(_v - sum(1 for _r in _trial if _r < _v))) != len(sd.write_index(_v))
+                               for _v in _sv):
             _kept.append(_c)
             continue
         _accepted.append(_c)
@@ -7634,6 +7638,8 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
         return v - sum(1 for r in removed if r < v)
 
     new_payloads = {}
+    delta_at = {}                                  # export index -> [(pre-prune offset, byte delta)]
+    width_shrunk = 0
     for idx, lst in sites.items():
         pay = blobs.get(idx)
         if pay is None:
@@ -7642,6 +7648,7 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
                        key=lambda t: t[0], reverse=True)
         buf = bytearray(pay)
         last = len(buf) + 1
+        deltas = []
         for o, v, k in edits:
             if o >= last:
                 problems.append("%s: overlapping name-index sites at %d (%s)"
@@ -7651,26 +7658,41 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
             last = o
             if nval == v:
                 continue
+            old = sd.write_index(v)
             enc = sd.write_index(nval)
-            if len(enc) != len(sd.write_index(v)):
-                problems.append("%s: name index %d -> %d at %s changes its compact width"
+            if len(enc) > len(old):
+                problems.append("%s: name index %d -> %d at %s widens a compact index"
                                 % (os.path.basename(getattr(pkg, "path", "") or "?"), v, nval, k))
                 return problems
-            buf[o:o + len(enc)] = enc
+            if len(enc) != len(old):
+                width_shrunk += 1
+                deltas.append((o, len(enc) - len(old)))
+            buf[o:o + len(old)] = enc
         new_payloads[idx] = bytes(buf)
+        delta_at[idx] = deltas
+    if width_shrunk:
+        st["name_prune_width_shrunk"] = st.get("name_prune_width_shrunk", 0) + width_shrunk
     for idx, (start, stop, g) in groups.items():
         pay = new_payloads.get(idx, blobs.get(idx))
         if pay is None:
             continue
         if not any(nv(v) != v for v in list(g["names"]) + list(g["list"]) + [g["cfg"]]):
             continue
-        ng = class_group_bytes([nv(v) for v in g["names"]], g["ref"], nv(g["cfg"]),
-                               [nv(v) for v in g["list"]])
-        if len(ng) != stop - start:
-            problems.append("%s: the class closing group changes width under a name shift"
+        deltas = delta_at.get(idx) or []
+        if any(start <= o < stop for o, _d in deltas):
+            problems.append("%s: a name-index site lies inside the class closing group"
                             % os.path.basename(getattr(pkg, "path", "") or "?"))
             return problems
-        new_payloads[idx] = pay[:start] + ng + pay[stop:]
+        shift = sum(d for o, d in deltas if o < start)
+        s, t = start + shift, stop + shift
+        if not (0 <= s <= t <= len(pay)):
+            problems.append("%s: the class closing group is outside the payload after a shift"
+                            % os.path.basename(getattr(pkg, "path", "") or "?"))
+            return problems
+        ng = class_group_bytes([nv(v) for v in g["names"]], g["ref"], nv(g["cfg"]),
+                               [nv(v) for v in g["list"]])
+        new_payloads[idx] = pay[:s] + ng + pay[t:]
+        delta_at.setdefault(idx, []).append((start, len(ng) - (stop - start)))
     for rec, field in table_sites:
         v = rec[field]
         if v in removed:
@@ -7703,7 +7725,11 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
                     ws[idx] = script
             if dws is not None and idx in dws:
                 start, stream = dws[idx]
-                dws[idx] = (start, pay[start:start + len(stream)])
+                deltas = delta_at.get(idx) or []
+                shift = sum(d for o, d in deltas if o < start)
+                inside = sum(d for o, d in deltas if start <= o < start + len(stream))
+                s = start + shift
+                dws[idx] = (s, pay[s:s + len(stream) + inside])
     pkg.names[:] = [n for i, n in enumerate(names) if i not in removed]
     st["names_removed"] = st.get("names_removed", 0) + len(removed)
     return problems
@@ -11889,7 +11915,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["written"] = written
         st["defaults_written"] = defaults_written
         problems.extend(prune_names(pkg, {e["index"] + 1: kinds.get(e["index"] + 1) for e in pkg.exports},
-                                     blobs, st, protected=[r[2] for r in (pending or ())]))
+                                     blobs, st, protected=[r[2] for r in (pending or ())],
+                                     keep_widths=keep_sizes))
     if problems:
         st["problems"] = problems[:6]
         return None, st
@@ -13437,11 +13464,24 @@ def check(_args):
         st_t = Stats()
         st_t["name_count0"] = 5
         fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 64])
+        _n64 = len(fblobs[0])
         pop_name_tail(fake, {"c": "class C;"}, 2, None, st_t)
         _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if (_pr or [n[0] for n in fake.names] != ["None", "Kept", "Count", "Tag"]
+                or fake.exports[0]["name"] != 63 or len(fblobs[0]) != _n64 - 1
+                or sd.read_index(fblobs[0], 5)[0] != 63
+                or st_t.get("name_prune_width_shrunk") != 1):
+            print("FAIL uscript-package: prune_names across a compact width: %r / %r / %r"
+                  % (_pr, fake.names, fblobs[0].hex()))
+            return 1
+        st_t = Stats()
+        st_t["name_count0"] = 5
+        fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 64])
+        pop_name_tail(fake, {"c": "class C;"}, 2, None, st_t)
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t, keep_widths=True)
         if (_pr or len(fake.names) != 5 or st_t.get("name_prune_kept_width") != 1
                 or sd.read_index(fblobs[0], 5)[0] != 64):
-            print("FAIL uscript-package: prune_names crossed a compact width: %r / %r / %s"
+            print("FAIL uscript-package: prune_names keep_widths kept a width-crossing entry: %r / %r / %s"
                   % (_pr, fake.names, st_t.get("name_prune_kept_width")))
             return 1
 
