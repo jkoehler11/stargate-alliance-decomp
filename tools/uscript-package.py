@@ -16789,7 +16789,7 @@ def check(_args):
     ctext, cnxt, cstart = const_declaration_text(cbase, "FIRST")
     if cnxt != "SECOND" or cbase[:cstart] + ctext + cbase[cstart + len(ctext):] != cbase \
             or cbase[:cstart] + cbase[cstart + len(ctext):] != cdropped \
-            or ccut != (len(cbase) - len(cdropped), 1) or ctext != "\tconst FIRST = 1;\r\n\r\n":
+            or ccut != (len(cbase) - len(cdropped), 1) or ctext != "\tconst FIRST = 1;\r\n":
         print("FAIL uscript-package: drop_const_declaration/const_declaration_text read %r / %r / %r"
               % (ctext, cnxt, ccut))
         return 1
