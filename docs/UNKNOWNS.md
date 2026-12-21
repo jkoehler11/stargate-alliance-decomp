@@ -9500,3 +9500,18 @@ declaration's `dependsOn` packages, so dropping the word drops the package. The 
 base byte for byte, names 10,408 -> 10,406 / 6,972 -> 6,970. `within Actor` on `Engine/PathNodeX` builds
 (`Engine.u` 3,090,655, 4 cascade rows) and `dependsOn(GUIPage)` builds (`Engine.u` 3,090,673, `gui`
 appended to the dependency array); each reverse returns the base bytes (`docs/COMPILE.md`).
+
+**2026-12-21 (later): a rename composes with a closing-group, modifier and body edit in one run, and a
+rebuilt base's renamed class is read through its shipped spelling.** On `IpDrv` (`tools/build.sh --target
+hybrid --emit --edit`, every stage PASS, nothing boots): `UdpLink` -> `UdpLinkX` + `config(SGProbeCfg)` gives
+`IpDrv.u` 83,120 -> **83,189** (`1cc9d812...`, 4 `cfg=sgprobecfg` cascade rows), + drop `native` gives
+**83,136** (`1191fed8...`, 0 flag rows -- `InternetLink` re-supplies the word), and `UdpBeacon` -> `UdpBeaconX`
++ a longer log string in `BeginPlay` gives **83,159** (`0f694e81...`, pairs 99 exact / 0 differ / 12
+shifted). `extends Actor` on `UdpLink` is refused at stage 5 for five descendant bodies that call the
+`InternetLink` native the new base drops. Removing the config word on the 83,189 output as the base returns
+the rename-only control byte for byte (**83,145** `3bd8e224...`), `sgprobecfg` pruned. That removal first
+refused two descendant bodies: the tree carries `UdpLinkX.uc`, the emitter keyed text declarations by the
+file stem while the census chain walked `udplink`, so `BindPort` (declared in the renamed class) lost its
+return type. `tools/uscript-emit.py`'s `_rename_alias_rows` derives current -> shipped aliases from the base's
+export records and `_alias_source_rows`/`_scope` apply them (0 rows on the shipped dump); the round trip then
+writes 83 of 83 bodies, 0 refused. `docs/COMPILE.md` carries the tables.
