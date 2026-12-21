@@ -4995,4 +4995,52 @@ whose output carries one trailing newline beyond the stored text. The two names 
 `dependsOn(...)` addition on a census-less class are wired through the same base state but not built separately
 here; the class-group `--check` fixture drives the `config`/`hidecategories` branch and the declaration-rule
 locator (unique, ambiguous and wrong-`ConfigName` cases), and the two recorded failures above are what the
-base-state old fields and the moved cascade fix.
+base-state old fields and the moved cascade fix. *(Measured later the same day: the removal round trip now
+returns the base bytes and both edits build and reverse -- see the closing section.)*
+
+
+## A closing-group removal returns the base bytes, and within/dependsOn build on a census-less class (measured 2026-12-21)
+
+The 2026-12-21 closing-group section left three things open: the removal round trip kept `probecfg`/`probecat`
+as unreferenced entries (+28/+29 bytes) and a `ScriptText` one byte long from `pkg-script-text --print`'s
+trailing newline, and a `within`/`dependsOn(...)` change on a census-less class was wired but not built. All
+three are measured here.
+
+**Why the names survived.** Two causes. `pop_names_removed`'s token rule only reaches entries at or above this
+run's `name_count0`, and on a rebuilt base the two entries are already in the table below it; and `prune_names`
+locates a class group by the shipped census (`inventory/class_group_rule.csv`, keyed by shipped class names),
+so `collect_name_sites` reported `class-group` unread for `Engine/PathNodeX` and skipped all of `Engine.u`
+while StargateContent's two names were dropped.
+
+**The change** (`tools/uscript-package.py`):
+* `_release_group_names(st, g, cfg_idx, list_idx, names_idx)` records every name index a rewritten closing
+  group no longer carries as a `name_cand_idx` candidate (called from `apply_class_group_edits` and
+  `apply_group_cascade`). `prune_names` still drops a candidate only when no surviving site names it.
+* The writer records the span it located (`class_group_spans`, front-shifted by `_front_delta`) and
+  `collect_name_sites` falls back to it for a class the census does not name, then to the base System's own
+  declaration rule (`_system_class_state` + `locate_class_group_decl`) for a census-absent class it did not
+  edit.
+* `apply_class_group_edits` builds the old dependency array from the chain plus the old declaration's
+  `dependsOn` packages (`old_deps`), so it validates the record it actually reads, and a declaration that
+  drops `dependsOn(...)` drops that package from the array again (`dep_new != dep_old` no longer
+  early-returns as a no-op).
+* `--check` drives the reverse closing-group edit (the two names become candidates, the group returns to its
+  shipped bytes) and a `dependsOn(GUIPage)` add/drop pair on the fixture.
+
+| measurement (`tools/build.sh --target hybrid --emit`; every stage PASS, nothing boots) | result |
+|---|---|
+| closing-group add on the 2026-12-20 rebuilt base (previous section) | `Engine.u` 3,090,640 -> 3,090,735 (`2b150afc...`), `StargateContent.u` 1,743,988 -> 1,744,019 (`a6227b5f...`) |
+| remove those words on that output (this change) | manifest **16 identical + 2 expected**; `Engine.u` 3,090,735 -> **3,090,640** sha `00176954ede2c53b...`, `StargateContent.u` 1,744,019 -> **1,743,988** sha `e0cb6bc4726f5c75...` -- both the 2026-12-20 base byte for byte; names 10,408 -> **10,406** and 6,972 -> **6,970**; 6 payloads changed length, 0 refused |
+| `within Actor` on `Engine/PathNodeX` (base = the 2026-12-20 rebuilt base) | `Engine.u` 3,090,640 -> **3,090,655** (`a410e737...`), `StargateContent.u` 1,743,988 -> 1,743,988 (`6f52dbac...`); names unchanged (10,406 / 6,970); only `ScriptText` 339 -> 354 resizes; group cascade 4 rows (`FlyingPathNode`, `ReplicatorPathNode`, `RoadPathNode`, `PteroLandingPoint`: within -> `Actor`) |
+| reverse of that (`within` dropped, the base text as the edit) | every stage PASS; `Engine.u` -> **3,090,640** `00176954...`, `StargateContent.u` -> **1,743,988** `e0cb6bc4...` (the base bytes) |
+| `dependsOn(GUIPage)` on `Engine/PathNodeX` | `Engine.u` 3,090,640 -> **3,090,673** (`ac71e8a9...`), `StargateContent.u` identical; one package (no cascade); names 10,406 -> **10,407** (`gui` appended); `PathNodeX` Class 112 -> **115** (dependency array `Engine, Core, gui`), `ScriptText` 339 -> 360; 0 refused |
+| reverse of that (`dependsOn` dropped, the base text as the edit) | every stage PASS; `Engine.u` -> **3,090,640** `00176954...`; names back to 10,406; 0 payloads resized |
+
+The edit files are the base's own text: 327 bytes, which is `pkg-script-text --print`'s output minus the one
+newline `print()` adds (the stored `ScriptText` ends `\r\n\r\n`); the +1 byte the previous section measured was
+that newline, not the writer.
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A
+`dependsOn` target resolves to its package, not to a class record (the dependency array carries package
+names); `within` and `dependsOn` are each measured in both directions on one class, and the `dependsOn`
+addition names one target.

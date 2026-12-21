@@ -2787,8 +2787,26 @@ Measured through `tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=
 |---|---|
 | `config(ProbeCfg)` + `hidecategories(ProbeCat)` added | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,735**, `StargateContent.u` 1,743,988 -> **1,744,019** (`ProbeCfg`/`ProbeCat` appended as `probecfg`/`probecat` names; 6 payloads differ; 8 group-cascade rows) |
 | `class PathNodeX extends Actor` | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,615**, `StargateContent.u` 1,743,988 -> **1,743,980**; `PathNodeX` record `super` 36 -> 2, 4 `cats` cascade rows, 6 payloads differ |
-| remove the closing-group words on the first output as the base | every stage PASS; groups and every non-text payload return to the 2026-12-20 base bytes (`Engine.u` 3,090,735 -> 3,090,669, +1 byte of `ScriptText` from the edit file, and the two appended names stay unreferenced, +28/+29) |
+| remove the closing-group words on the first output as the base | every stage PASS; groups and every non-text payload return to the 2026-12-20 base bytes (`Engine.u` 3,090,735 -> 3,090,669, +1 byte of `ScriptText` from the edit file, and the two appended names stay unreferenced, +28/+29) *(superseded by the closing section: the removal now returns the base bytes exactly)* |
 
 The cascade now runs before the defaults splice: a descendant group that changes length shifts the stream its
 payload carries, and after the splice the read-back refused three `Engine.u` exports by name. `docs/COMPILE.md`
 carries the tables and `--check` fixtures; nothing boots.
+
+
+## A closing-group removal returns the base bytes, and within/dependsOn build on a census-less class (measured 2026-12-21)
+
+The closing-group section above left the removal round trip 28/29 bytes short of the base (the two appended
+names stayed in the table) and `within`/`dependsOn(...)` only wired. `tools/uscript-package.py` now records
+every name index a rewritten closing group stops carrying as a prune candidate (`_release_group_names`), the
+span it located for a class the census does not name (`class_group_spans`, which `collect_name_sites` falls
+back to, then to the base System's declaration rule), and builds the old dependency array from the chain plus
+the old declaration's `dependsOn` packages so dropping the word drops the package.
+
+| measurement (base = the 2026-12-20 rebuilt base; every stage PASS, nothing boots) | result |
+|---|---|
+| remove `config(ProbeCfg)`/`hidecategories(ProbeCat)` on the closing-group output | `Engine.u` 3,090,735 -> **3,090,640** sha `00176954...`, `StargateContent.u` 1,744,019 -> **1,743,988** sha `e0cb6bc4...`; names 10,408 -> 10,406 / 6,972 -> 6,970; both the 2026-12-20 base byte for byte |
+| `within Actor` on `Engine/PathNodeX` | `Engine.u` 3,090,640 -> **3,090,655** (`a410e737...`), `StargateContent.u` -> 1,743,988 (`6f52dbac...`); `ScriptText` 339 -> 354, nothing else resizes; within -> `Actor` on the class and 4 cascade rows (3 `Engine` descendants and `PteroLandingPoint`); reverse returns the base bytes |
+| `dependsOn(GUIPage)` on `Engine/PathNodeX` | `Engine.u` 3,090,640 -> **3,090,673** (`ac71e8a9...`); `gui` appended (names 10,407), `PathNodeX` Class 112 -> 115, dependency array `Engine, Core, gui`; reverse returns **3,090,640** and names 10,406 |
+
+`docs/COMPILE.md` carries the tables and the `--check` fixtures; nothing boots.

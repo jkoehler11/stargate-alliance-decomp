@@ -9091,38 +9091,56 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
             return ["%s: the base %r resolves to no class package" % (cls, cn[1])]
     over = {key: bk} if bk is not None else None
     deps_new = class_dependencies_v(key, sup, over) if bk is not None else list(deps)
-    if dep_new != dep_old:
-        pkgs_map = dict(class_name_packages())
-        if base_state is not None:
-            for _c, _ps in _base_name_packages(base_state).items():
-                pkgs_map.setdefault(_c, [])
-                for _p in _ps:
-                    if _p not in pkgs_map[_c]:
-                        pkgs_map[_c].append(_p)
-        for tgt in dep_new:
+    # A `dependsOn(Target)` adds the target's package to the record's dependency array on top of the chain;
+    # the old declaration's targets are what the record carries before this edit, so the old array is the
+    # chain plus those packages (`old_deps`). Dropping the word drops the package again.
+    pkgs_map = None
+
+    def _dep_packages(tgts, chain):
+        nonlocal pkgs_map
+        if pkgs_map is None:
+            pkgs_map = dict(class_name_packages())
+            if base_state is not None:
+                for _c, _ps in _base_name_packages(base_state).items():
+                    pkgs_map.setdefault(_c, [])
+                    for _p in _ps:
+                        if _p not in pkgs_map[_c]:
+                            pkgs_map[_c].append(_p)
+        out = []
+        for tgt in tgts:
             tp = list(pkgs_map.get(tgt.lower()) or [])
             if not tp:
-                return ["%s: dependsOn(%s) names no class inventory/classes.csv declares" % (cls, tgt)]
+                raise ValueError("dependsOn(%s) names no class inventory/classes.csv declares" % tgt)
             pick = None
             if len(tp) == 1:
                 pick = tp[0]
             else:
-                in_chain = [p for p in tp if p.lower() in [x.lower() for x in deps_new]]
+                in_chain = [p for p in tp if p.lower() in [x.lower() for x in chain]]
                 if len(in_chain) == 1:
                     pick = in_chain[0]
             if pick is None:
-                return ["%s: dependsOn(%s) names package(s) %s; cannot tell which package the target is in"
-                        % (cls, tgt, ", ".join(tp))]
-            if pick.lower() not in [x.lower() for x in deps_new]:
-                deps_new.append(package_canon(pick))
+                raise ValueError("dependsOn(%s) names package(s) %s; cannot tell which package the target is in"
+                                 % (tgt, ", ".join(tp)))
+            if pick.lower() not in [x.lower() for x in chain] and pick.lower() not in [x.lower() for x in out]:
+                out.append(package_canon(pick))
+        return out
+
+    try:
+        old_extra = _dep_packages(dep_old, deps) if dep_old else []
+        deps_new.extend(_dep_packages(dep_new, deps_new) if dep_new else [])
+    except ValueError as exc:
+        return ["%s: %s" % (cls, exc)]
+    old_deps = list(deps) + old_extra
     if (not base_changed and (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower()
-            and [x.lower() for x in deps_new] == [x.lower() for x in deps]):
+            and dep_new == dep_old
+            and [x.lower() for x in deps_new] == [x.lower() for x in old_deps]):
         st["class_groups"] = st.get("class_groups", 0) + 1
         return []
     pay = blobs[hit["index"]]
     _cout = collections.Counter()
-    pos, _by = class_group_pos(pkg, key, pay,
-                               class_group_expect_v(key, words=words, withins=withins, sup=sup),
+    _exp_old = dict(class_group_expect_v(key, words=words, withins=withins, sup=sup))
+    _exp_old["deps"] = list(old_deps)
+    pos, _by = class_group_pos(pkg, key, pay, _exp_old,
                                delta=st.get("_front_delta", 0), out=_cout)
     if pos is None:
         return ["%s: the class record's closing group is not located (%s; %d ambiguous declaration-rule "
@@ -9135,9 +9153,9 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if g is None:
         return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
     rec_names = [pkg.name(v).lower() for v in g["names"]]
-    if rec_names != deps:
+    if rec_names != [x.lower() for x in old_deps]:
         return ["%s: the record's dependency packages %s do not match the class chain rule (%s)"
-                % (cls, [pkg.name(v) for v in g["names"]], deps)]
+                % (cls, [pkg.name(v) for v in g["names"]], old_deps)]
     exp_old_cfg = class_config_expected(co[3], anc)
     if pkg.name(g["cfg"]).lower() != exp_old_cfg.lower():
         return ["%s: the record's ConfigName %r does not match the declaration rule (%s)"
@@ -9165,7 +9183,7 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
             or base_changed):
         list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc_new)]
     names_idx = list(g["names"])
-    if [x.lower() for x in deps_new] != [x.lower() for x in deps]:
+    if dep_new != dep_old or [x.lower() for x in deps_new] != [x.lower() for x in old_deps]:
         by_name = {}
         for v in g["names"]:
             by_name.setdefault(pkg.name(v).lower(), v)
@@ -15170,6 +15188,46 @@ def check(_args):
             or sorted(_bpkg.name(i) for i in (_bst_r.get("name_cand_idx") or ())) != ["NewCfg", "ProbeCat"]):
         print("FAIL uscript-package: the closing-group reverse edit left %r (%r, cand %r)"
               % (_rprobs, _bblobs_r.get(0), _bst_r.get("name_cand_idx")))
+        return 1
+
+    # A `dependsOn(GUIPage)` names a package outside the chain: the record's dependency array gains it
+    # (`GUI` at the fake table's index 8), and a declaration that drops the word drops the package again,
+    # recording the entry as a prune candidate.
+    class _BPD(_BP):
+        def __init__(self):
+            super().__init__()
+            self.names = list(_bnames) + ["GUI", "GUIPage"]
+
+    _doms = _bstate[0][("probe", "pathnodex")]
+    _dstate_fwd = ({**_bstate[0], ("gui", "guipage"): ("native",)}, _bstate[1],
+                   {**_bstate[2], ("gui", "guipage"): ("core", "object")}, _bstate[3])
+    _dstate_bk = ({**_dstate_fwd[0], ("probe", "pathnodex"): tuple(sorted(set(_doms) | {"dependson(guipage)"}))},
+                  _bstate[1], _dstate_fwd[2], _bstate[3])
+    _dwith = "class PathNodeX extends NavigationPoint native dependsOn(GUIPage);\r\n"
+    _dpk = _BPD()
+    _dblobs = {0: _bpay0}
+    _dst = Stats()
+    _dstate = _dstate_fwd
+    globals()["_system_class_state"] = lambda system: _dstate
+    try:
+        _dprobs = apply_class_group_edits(_dpk, {}, _bhit, _bold, _dwith, _dblobs, _dst)
+    finally:
+        globals()["_system_class_state"] = _orig_scs
+    _dg = class_group_at(_dblobs[0], 2, len(_dpk.names))
+    _dpk2 = _BPD()
+    _dblobs2 = dict(_dblobs)
+    _dst2 = Stats()
+    _dstate = _dstate_bk
+    globals()["_system_class_state"] = lambda system: _dstate
+    try:
+        _dprobs2 = apply_class_group_edits(_dpk2, {}, _bhit, _dwith, _bold, _dblobs2, _dst2)
+    finally:
+        globals()["_system_class_state"] = _orig_scs
+    if (_dprobs or _dg is None or [_dpk.name(v) for v in _dg["names"]] != ["Probe", "Core", "GUI"]
+            or _dprobs2 or _dblobs2.get(0) != _bpay0
+            or sorted(_dpk2.name(i) for i in (_dst2.get("name_cand_idx") or ())) != ["GUI"]):
+        print("FAIL uscript-package: the dependsOn add/drop wrote %r / %r / %r (%r, cand %r)"
+              % (_dprobs, _dg, _dprobs2, _dblobs2.get(0), _dst2.get("name_cand_idx")))
         return 1
 
     _fpay = bytearray(b"\xaa" * 80)
