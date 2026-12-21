@@ -13672,7 +13672,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if expect_all or pay != pkg.data[e["offset"]:e["offset"] + e["size"]]:
             expected[e["index"]] = pay
     st["expected"] = expected
-    if st.get("sig_cut") or len(pkg.exports) != export_count0:
+    # A drop and an add in one run leave the count where it shipped: the drop recorded the interim count and
+    # this test then skipped the update, so the read-back compared the file (net unchanged) to the interim
+    # number. Any table edit has to re-record it.
+    if st.get("sig_cut") or dropped or added or len(pkg.exports) != export_count0:
         st["exports_after"] = len(pkg.exports)
     built, info = pw.relayout_blobs(pkg, blobs,
                                    counts=({"exports": len(pkg.exports)}
@@ -15707,6 +15710,46 @@ def check(_args):
             print("FAIL uscript-package: --tree-add did not append the declaration with its newlines")
             return 1
         print("ok   uscript-package: --tree-drop/--tree-add edit the tree file with the writer's own rule")
+
+        # A declaration drop applies to the tree's own text when the same run names the class in `--edit`:
+        # `tools/build.sh` skips `--tree-drop` for an edited class, so the tree still carries the declaration.
+        # A drop-only tree already cut for every drop on the class is the final text beside the shipped cut.
+        _base = ("class Gate extends Actor;\r\n\r\nfunction int Opener()\r\n{\r\n\treturn 1;\r\n}\r\n\r\n"
+                 "function int Door()\r\n{\r\n\treturn 2;\r\n}\r\n\r\n")
+        _ed, _cut, _err = tree_derived(_base, None, lambda t: drop_declaration(t, "Opener"))
+        if _err or _ed is None or "Opener" in _ed or "Door" not in _ed:
+            print("FAIL uscript-package: tree_derived with no tree did not cut the shipped text")
+            return 1
+        _pre = drop_declaration(_base, "Opener")[0]
+        _ed, _cut, _err = tree_derived(_base, _pre, lambda t: drop_declaration(t, "Opener"))
+        if _err or _ed != _pre:
+            print("FAIL uscript-package: tree_derived did not take a tree that already carries the cut")
+            return 1
+        _edited_tree = _base.replace("class Gate extends Actor;", "class Gate extends Actor config(Engine);", 1)
+        _ed, _cut, _err = tree_derived(_base, _edited_tree, lambda t: drop_declaration(t, "Opener"))
+        if _err or _ed != drop_declaration(_edited_tree, "Opener")[0] or "config(Engine)" not in _ed:
+            print("FAIL uscript-package: tree_derived did not cut the --edit's own text")
+            return 1
+        _both = drop_declaration(drop_declaration(_base, "Opener")[0], "Door")[0]
+        _ed, _cut, _err = tree_derived(_base, _both, lambda t: drop_declaration(t, "Opener"))
+        if _err or _ed != _both or _cut != drop_declaration(_base, "Opener")[1]:
+            print("FAIL uscript-package: tree_derived did not take a tree already cut for two drops")
+            return 1
+        # A cascade CSV names the shipped class spelling; a same-run rename writes the new name index and
+        # `apply_class_name_edits` records `class_name_alias[new] = old`, so the lookup matches either.
+        _cspkg = types.SimpleNamespace(
+            name=lambda i: ["None", "ProbeNew", "ProbeOld", "Function"][i],
+            class_name_of=lambda e: "Class" if e["index"] == 0 else "Function",
+            exports=[{"index": 0, "outer": 0, "name": 1, "super": 0},
+                     {"index": 1, "outer": 1, "name": 3, "super": 0}])
+        _cst = {"class_name_alias": {"probenew": "ProbeOld"}}
+        if cascade_class_export(_cspkg, "probeold", _cst) is not _cspkg.exports[0] \
+                or cascade_class_export(_cspkg, "probenew", _cst) is not _cspkg.exports[0] \
+                or cascade_class_export(_cspkg, "probenew", {}) is not _cspkg.exports[0] \
+                or cascade_class_export(_cspkg, "other", _cst) is not None:
+            print("FAIL uscript-package: cascade_class_export does not read the rename alias")
+            return 1
+        print("ok   uscript-package: tree_derived cuts the edited tree text and cascade_class_export reads the rename alias")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
