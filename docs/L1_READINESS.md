@@ -2626,7 +2626,9 @@ manifest **5 identical + 13 expected**, nothing boots, a repeat the same eightee
 packages written (3,842 functions and 1,023 exact pairs on `Engine.u`, 2,819 shifted), 449 texts rewritten
 (129 owner + 320 importer: 7 inplace and 5 append importers), 852 class tokens; `Fire/WetTexture` -> `WetTextureX` builds with the old name entry **kept** (`Fire.u` 15,474 ->
 15,495, names 173 -> 174, old index 22 stays; `Editor.u` 457,514 -> 457,515) where `width_cross` is 1, and
-`UWindow/UWindowListBox` (`width_cross` 0) pruned its old entry (names 1388 -> 1388). Nothing boots; the
+`UWindow/UWindowListBox` (`width_cross` 0) pruned its old entry (names 1388 -> 1388). *(Superseded
+2026-12-20: the `Fire/WetTexture` keep was a missing class-group row and it now renames in place --
+`Fire.u` 15,474 -> 15,476, names 173 -> 173; see the closing section.)* Nothing boots; the
 edited packages are the disc experiment's input.
 
 
@@ -2704,3 +2706,25 @@ written and every one re-parsed with the shipped export count, the owner's `Clas
 importer's `Class` row named `OldX`; the 30 `refused:no-export` targets raise at the plan step (the raise
 `inventory/rename_cascade_plan.csv` records). Nothing boots: the written packages are the disc experiment's input
 (`docs/COMPILE.md`'s closing section carries the table).
+
+
+## An unshared class name renames in place and a rename back is the shipped file (measured 2026-12-20)
+
+`tools/uscript-package.py`'s `apply_class_name_edits` now records the Class front's width delta when a
+rename grows it, so `collect_name_sites` reaches the renamed class's closing group instead of skipping the
+package's prune with `name_prune_unread: class-group 1`, and `prune_names` re-encodes a site that narrows
+across a compact-index boundary (64, 8192, ...) one byte shorter, re-laying the payload and defaults stream
+(`name_prune_width_shrunk`; `--keep-payload-sizes` still keeps the entry, `name_prune_kept_width`). An old
+name entry that nothing else in the package names is renamed **in place** -- same index, same front, no
+renumber and no text-independent payload resize -- while a shared or already-present spelling still appends
+and releases the old entry. This supersedes the `Fire/WetTexture` 15,495 line earlier on this page.
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, nothing boots, manifest **13
+identical + 5 expected**): `Fire/WetTexture` -> `WetTextureX` gives `Fire.u` 15,474 -> **15,476** (names
+173 -> 173, `WetTextureX` at 22, only `ScriptText` resized 500 -> 501) and `Editor.u` 457,514 -> 457,515;
+`Engine/PathNode` -> `PathNodeX` gives `Engine.u` 3,090,635 -> **3,090,640** (names 10,406 -> 10,406,
+`PathNodeX` at 5,215, four owner texts +1 each), `StargateGame.u` 3,031,678 -> **3,031,681** and
+`StargateVehicles.u` 498,874 -> **498,892**. Renaming `Fire/WetTextureX` back against the built packages
+returns `Fire.u` **15,474** sha256 `df7a73d4857dd21e...` and `Editor.u` **457,514** sha256
+`b2c2608b5ab47f65...`, the shipped files byte for byte. Nothing boots: the edited packages are the disc
+experiment's input.

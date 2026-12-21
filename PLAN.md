@@ -26114,3 +26114,48 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Also fixed.** `tools/native-class-packages.py` forgot a class once its last `_vt<slot>` name was replaced. With that repaired, 187 more functions
   have a module and none lost one.
 - **Measured.** **13,534 of 17,553 (77.10%)** named, 713 of them by a source file label only.
+
+
+### Execution notes (2026-12-20, an unshared class name renames in place and a prune crossing a compact width re-encodes the narrowed site)
+
+- **Task.** PLAN 6.1 / U77: `apply_class_name_edits` appended the new spelling and delegated the old name
+  entry to `prune_names`, and a prune whose removal narrowed a compact name index (64, 8192) kept the entry
+  (`name_prune_kept_width`). Driving `Fire/WetTexture` showed the prune was in fact not running at all:
+  because the rename grew the Class payload front by one byte and `apply_class_name_edits` did not record
+  `_front_delta`, `collect_name_sites` could not locate the renamed class's closing group and skipped the
+  package with `name_prune_unread: class-group 1`.
+- **The change.** `tools/uscript-package.py`:
+  * `prune_names` re-encodes a name-index site that narrows across a 6-bit boundary one byte shorter, shifts
+    the class closing group and recorded defaults stream with it and re-lays the file
+    (`name_prune_width_shrunk`); `keep_widths` (`--keep-payload-sizes`) keeps the entry instead
+    (`name_prune_kept_width`).
+  * `apply_class_name_edits` records `_front_delta` when the Class front resizes, and renames the old entry
+    **in place** when nothing else in the package names it (`_old_name_unshared`: table rows, payload sites,
+    defaults tags, stored-script names and class closing-group values; a renamed class's closing group is
+    located by scanning its package's rows when the table row is keyed by the shipped class name), keeping
+    the index and front unchanged; a shared or already-present spelling still appends/reuses one and
+    releases the old via `prune_names`.
+  * `--check` fixtures: prune across 64 (`name_prune_width_shrunk` == 1, read-back 63, payload one byte
+    shorter), `keep_widths` keeps the entry, an unshared class rename leaves index/front unchanged
+    (`names_renamed`), a shared rename appends and records the old index as a candidate.
+  * `tools/rename-cascade-census.py` docstring states what `width_cross` now means (a narrowing site; the
+    columns and artifact are unchanged).
+- **Measured** (`tools/build.sh --target hybrid --emit --edit Fire/WetTexture=... --edit Engine/PathNode=...`,
+  every stage PASS, nothing boots, manifest **13 identical + 5 expected**): `Fire.u` 15,474 -> **15,476**
+  (names 173 -> 173, `WetTextureX` at 22, only `ScriptText` 500 -> 501 resizes, Class payload stays 93),
+  `Editor.u` 457,514 -> **457,515**; `Engine.u` 3,090,635 -> **3,090,640** (names 10,406 -> 10,406,
+  `PathNodeX` at 5,215, four owner texts +1 each, Class payload stays 112), `StargateGame.u` 3,031,678 ->
+  **3,031,681**, `StargateVehicles.u` 498,874 -> **498,892**. A repeat of the command wrote the same five
+  sha256s (`c99951f9...` Fire, `00176954...` Engine, `edcfbcbf...` Editor, `10bab21d...` StargateGame,
+  `15551ba9...` StargateVehicles).
+- **Round trip.** Renaming `Fire/WetTextureX` back to `WetTexture` against the built packages as the base
+  returns `Fire.u` **15,474** sha256 `df7a73d4857dd21e...` and `Editor.u` **457,514** sha256
+  `b2c2608b5ab47f65...` -- both the shipped files byte for byte.
+- **Docs.** `docs/COMPILE.md` (new closing section + pointers on the superseded width-kept lines),
+  `docs/L1_READINESS.md` (new closing section + pointer), `docs/REBUILD.md` (width-kept paragraph updated),
+  `docs/UNKNOWNS.md` U77 (forward numbers corrected, in-place and width rules recorded), this note.
+  `Makefile` and artifacts unchanged.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the rename
+  back was measured for `Fire`/`Editor` only, not for the `Engine`/`StargateGame`/`StargateVehicles` side.
+- **Gates.** `make ci` green, `tools/uscript-package.py --check`, the two measured builds (repeat shas), the
+  round trip.

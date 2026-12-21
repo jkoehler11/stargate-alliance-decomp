@@ -9422,3 +9422,25 @@ apply nothing. Byte totals over the 1,300 package writes: 1,928,554,056 -> 1,928
 end-to-end builds were re-derived from the sweep's own inputs and reproduce the same sha256s. Nothing boots; the
 written packages are the disc experiment's input, and the sweep is a writer run per target, not a
 `tools/build.sh` run (`docs/COMPILE.md` closing section).
+
+
+**2026-12-20: an unshared class name renames in place, and a prune crossing a compact width narrows the
+site.** The `Fire/IceTexture` row above (`15,474 -> 15,495`, names `173 -> 174`, Class payload `92 -> 93`)
+and the `Fire/WetTexture` 15,495 line in `docs/COMPILE.md` were produced while `collect_name_sites` could not
+locate the renamed class's closing group (`name_prune_unread: class-group 1`): the rename had grown the Class
+payload front by one byte and `apply_class_name_edits` did not record `_front_delta`, so `prune_names` skipped
+the package and the old entry stayed -- the earlier text attributed the keep to the width rule. Corrected:
+`apply_class_name_edits` records the front delta, `prune_names` re-encodes a site that narrows across a 6-bit
+boundary (64, 8192, ...) one byte shorter and re-lays the payload/defaults (`name_prune_width_shrunk`;
+`--keep-payload-sizes` keeps the entry, `name_prune_kept_width`), and a class rename whose old entry nothing
+else in the package names renames that entry **in place** (same index, same front, `names_renamed`) rather
+than appending and pruning. Measured (`tools/build.sh --target hybrid --emit`, two edits, manifest 13
+identical + 5 expected, repeat same sha256s): `Fire/WetTexture -> WetTextureX` gives `Fire.u` 15,474 ->
+**15,476** (names 173 -> 173, `WetTextureX` at 22, only `ScriptText` resized 500 -> 501) and `Editor.u`
+457,514 -> **457,515**; `Engine/PathNode -> PathNodeX` gives `Engine.u` 3,090,635 -> **3,090,640** (names
+10,406 -> 10,406, `PathNodeX` at 5,215, four owner texts +1), `StargateGame.u` 3,031,678 -> **3,031,681**
+and `StargateVehicles.u` 498,874 -> **498,892**. The round trip is still byte-identical: renaming
+`Fire/WetTextureX` back against the built packages returns `Fire.u` **15,474** sha256 `df7a73d4857dd21e...`
+and `Editor.u` **457,514** sha256 `b2c2608b5ab47f65...`, the shipped files. A shared or already-present
+spelling still appends and releases the old entry; the census's `width_cross` now means the 171 targets whose
+old entry sits where removal narrows a site.

@@ -789,7 +789,10 @@ append, 41 mixed), 30 refused `no-export`** -- those 30 name a `Class` the owner
 `width_cross` (171 targets' old entry crosses a compact width, 124 of them with no other site naming it;
 corrected below: owner_shared counts every owner name site, so 122 are shared and 49 clean);
 `Engine/Actor` builds through the cascade (5 identical + 13 expected, every stage PASS) and so does the
-width-kept `Fire/WetTexture` (`docs/COMPILE.md`).
+width-kept `Fire/WetTexture` (`docs/COMPILE.md`). **Updated 2026-12-20:** the width-keep was a missing
+class-group row in the prune and is now closed -- an unshared class name renames in place
+(`Fire/WetTexture`: `Fire.u` 15,474 -> 15,476, names 173 -> 173, rename back the shipped bytes) and
+`prune_names` re-encodes a narrowing compact index one byte shorter (`docs/COMPILE.md` closing section).
 
 
 **2026-12-18 (later): three more rename cells build, and owner_shared counts every owner name site.**
