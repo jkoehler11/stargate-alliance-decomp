@@ -26551,3 +26551,52 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   expression-valued consts and struct-member/parameter-local dimension cascade rows stay refused (0 in the corpus).
 - **Gates.** `make ci`, `tools/uscript-package.py --check` (both fixtures), the nine builds with the control
   re-runs reproducing `93043c5f` / `c2b5db85` / `ea02f50a` and `93043c5f` / `3d52ad91`.
+
+
+### Execution notes (2026-12-21, a cascade row on a class the same run renames writes at its shifted position, and a const drops beside its value edit)
+
+- **Task.** The previous note left a flag or group cascade through a same-run rename without a build, a
+  rename appending a shared name entry as the cascade row's own class unmeasured, and a `--drop` of a const's
+  own declaration beside its value edit unmeasured.
+- **Found (pre-fix).** `tools/uscript-package.py`'s `plan_class_edits` skipped every `k in edited` for its
+  cascade rows. Dropping `noteditinlinenew` from `Engine/TexModifier` with `Engine/TexMatrix` renamed to
+  `TexMatrixX` refused at repack (`the inherited-word cascade is not written`, `flag-cascade.csv` header-only);
+  adding `config(SGProbeCfg)` `hidecategories(SGProbeCat)` to `Engine/Armor` with `Engine/Shield` renamed
+  `ShieldX` passed with Shield's closing group stale (`cfg='System'`, `cats=[]`, payload 149, sha
+  `92551b76...`) while its eight descendants got `sgprobecfg` -- a silent miss. A first flag attempt adding
+  `native` to `Armor` cascaded to nothing (`Core.Object` declares `native`).
+- **The change.** `cascade_rows_for` keeps the row for an edited class whose own declaration fields (words,
+  `Within`, base) are unchanged and emits none for one whose declaration moves (own writer path);
+  `st["class_front_delta"]` records the payload-front delta each edited Class leaves; `cascade_flags_pos`
+  advances the census `flags_pos` and `apply_group_cascade` passes that delta to `class_group_pos` (was 0);
+  `--check` fixtures for both.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots; repeats equal):
+  - flag, ancestor renamed (`Engine/TexModifier` -> `TexModifierX`, drop `noteditinlinenew`): row
+    `engine,texmatrix 0x2012 -> 0x3012`; manifest 16 identical + 2 expected; `Engine.u` 3,090,635 -> 3,090,645
+    `dec1490d...`, `StargateGame.u` 3,031,678 -> 3,031,679 `16cfe16d...`.
+  - flag, edited descendant renamed in place (same drop + `Engine/TexMatrix` -> `TexMatrixX`): `Engine.u`
+    3,090,635 -> 3,090,620 `1a911033...`, names 10,406 unchanged, pairs 3,842/3,842 exact, repeated equal;
+    17 identical + 1 expected.
+  - flag, shared-name append as the row's class (`Engine/Armor` + `safereplace`, `Engine/Shield` -> `ShieldX`):
+    8 rows (`engine,shield 0x4000012 -> 0x4000052`), 15 identical + 3 expected; `Engine.u` 3,090,635 ->
+    3,090,670 `9476b36a...` (names 10,406 -> 10,407, `ShieldX` at 10,406, payload 149 unchanged, ClassFlags
+    `0x6000036 -> 0x6000076` at 49 + delta 1), `StargateContent.u` -> 1,744,003 `dc497908...`, `StargateGame.u`
+    -> 3,031,701 `ff3cb496...`.
+  - group, ancestor renamed (`Engine/TexModifier` -> `TexModifierX` + config/hidecategories): 20 rows (10
+    descendants x cfg/cats), 16 identical + 2 expected; `Engine.u` 3,090,635 -> 3,090,782 `6f0cc5a0...`,
+    `StargateGame.u` 3,031,679 `16cfe16d...`.
+  - group, append row (`Engine/Armor` + config/hidecategories, `Engine/Shield` -> `ShieldX`): 10 rows (the
+    pre-fix build missed `engine,shield`), 15 identical + 3 expected; `Engine.u` 3,090,635 -> 3,090,748
+    `3e95a994...` (names 10,406 -> 10,409, ShieldX payload 149 -> 154 `cfg=sgprobecfg` `cats=sgprobecat`),
+    `StargateContent.u` -> 1,744,021 `c718885f...`, `StargateGame.u` -> 3,031,746 `ad735738...`.
+  - const drop beside its value edit (`StargateVehicles/AlkeshBomber` `ALKESH_NUMSUBPARTS = 10 -> 12` +
+    `--drop StargateVehicles/AlkeshBomber.const:ALKESH_NUMSUBPARTS`): `StargateVehicles.u` 498,874 -> 498,792
+    `a4834e59...`, equal to the drop-only control; repeated equal; 17 identical + 1 expected.
+- **Docs.** `docs/COMPILE.md` closing section and in-place correction, `docs/L1_READINESS.md` closing section
+  and pointer, `docs/UNKNOWNS.md` U80 addendum, this note. `docs/REBUILD.md` and `docs/PATH.md` already name
+  the front end as the compiler (no `ucc`), so no edit there.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a class both a
+  cascade row and changing its own declaration fields has no build; expression-valued consts and
+  struct-member/dimension cascade rows stay refused (0 in the corpus).
+- **Gates.** `make ci`, `tools/uscript-package.py --check` (the two new fixtures), the six builds and their
+  repeats.

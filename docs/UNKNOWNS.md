@@ -9681,3 +9681,26 @@ cascade through a same-run rename has no build (synthetic fixture only); a renam
 entry as the cascade row's own class is not measured; a `--drop` of the const's own declaration beside its
 value edit is not measured; expression-valued consts (0 of 368), struct-member and parameter/local dimension
 cascade rows (0) stay refused by name.
+
+
+**2026-12-21 (later): a cascade row on a class the run renames, a shared-name append, and a const drop beside
+its value edit.** `plan_class_edits` skipped every `k in edited` when making cascade rows, so a descendant the
+same run renames with its declaration unchanged got none. Pre-fix, dropping `noteditinlinenew` from
+`Engine/TexModifier` while renaming `Engine/TexMatrix` refused at repack ("the inherited-word cascade is not
+written"), and adding `config(SGProbeCfg)` `hidecategories(SGProbeCat)` to `Engine/Armor` while renaming
+`Engine/Shield` passed with Shield's closing group stale (`cfg='System'`, payload 149, sha `92551b76...`) while
+its eight descendants got `sgprobecfg`. `cascade_rows_for` now keeps the row for an edited class whose own
+declaration fields (words, `Within`, base) are unchanged and emits none for one whose declaration moves
+(own writer path). A shared-name append rename grows the Class payload front (Engine names 10,406 -> 10,407,
+`ShieldX` at 10,406; `ClassFlags` at 49 + 1 = 50): `class_front_delta` records the delta and the cascade loops
+use it (`cascade_flags_pos`; `class_group_pos(..., delta=)`), where they passed 0. Builds (`tools/build.sh
+--target hybrid --emit`, every stage PASS, nothing boots): flag ancestor-renamed `Engine.u` 3,090,645
+`dec1490d...`, `StargateGame.u` 3,031,679 `16cfe16d...`; flag edited-descendant renamed in place `Engine.u`
+3,090,620 `1a911033...` (repeated); flag append `Engine.u` 3,090,670 `9476b36a...` (flags `0x6000036 ->
+0x6000076`), `StargateContent.u` 1,744,003 `dc497908...`, `StargateGame.u` 3,031,701 `ff3cb496...`; group
+ancestor-renamed `Engine.u` 3,090,782 `6f0cc5a0...`; group append `Engine.u` 3,090,748 `3e95a994...`
+(ShieldX payload 149 -> 154, `cfg=sgprobecfg` `cats=sgprobecat`), `StargateContent.u` 1,744,021 `c718885f...`,
+`StargateGame.u` 3,031,746 `ad735738...`. Const: `ALKESH_NUMSUBPARTS = 10 -> 12` with `--drop ...const:ALKESH_NUMSUBPARTS`
+gives `StargateVehicles.u` 498,792 `a4834e59...`, equal to the drop-only control. Adding `native` to `Engine/Armor`
+moves no descendant (`Core.Object` declares it). **Still open:** a class both a cascade row and changing its
+own declaration fields; expression-valued consts and struct-member/dimension rows (0 in corpus); nothing boots.

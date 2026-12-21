@@ -5373,4 +5373,58 @@ group cascade through a same-run rename has no build (synthetic fixture only); a
 name entry as the cascade row's own class is not measured; expression-valued consts (0 of 368), struct-member
 and parameter/local dimension cascade rows (0) and a `--drop` of the const's own declaration beside its value
 edit are not measured. `--add ...=DECLFILE` reads the file (a literal `decl` is opened as a path, measured as
-`FileNotFoundError: 'decl'`).
+`FileNotFoundError: 'decl'`). *(Corrected in the closing section: the flag and group cascades through a same-run rename, a shared-name append rename as the cascade row's own class, and a `--drop` of the const's own declaration beside its value edit are all measured.)*
+
+
+## A cascade row on a class the same run renames, and a const drop beside its value edit (measured 2026-12-21)
+
+The section above left three residuals: a flag or group cascade through a same-run rename (synthetic fixture
+only), a rename appending a shared name entry as the cascade row's own class, and a `--drop` of a const's own
+declaration beside its value edit. All three are measured, and the first two exposed two writer defects.
+
+**The plan dropped every class the run also edited.** `plan_class_edits` skipped each `k in edited` when it
+made cascade rows, on the assumption the class's own edit writes its own fields, so a descendant the same run
+renames (its declaration unchanged) got no row at all:
+
+- pre-fix, dropping `noteditinlinenew` from `Engine/TexModifier` while renaming `Engine/TexMatrix` to
+  `TexMatrixX` failed at repack: `FAIL uscript-package: Engine.u -- Engine.u: TexModifier: the edit moves the
+  ClassFlags of 1 descendant class(es) (engine.texmatrix) in engine; the inherited-word cascade is not
+  written`, its `flag-cascade.csv` header-only;
+- pre-fix, adding `config(SGProbeCfg)` `hidecategories(SGProbeCat)` to `Engine/Armor` while renaming
+  `Engine/Shield` to `ShieldX` passed the manifest with Shield's record left at its shipped closing group
+  (`cfg='System'`, `cats=[]`, payload 149, sha `92551b76...`) while the plan's own rows gave the eight
+  descendants below it `sgprobecfg` -- a silent stale field rather than a refusal.
+
+**The change** (`tools/uscript-package.py`). `cascade_rows_for(k, edited, over_sup, words, words_v, withins,
+withins_v, sup)` computes one key's flag and group rows: an edited class whose own declaration fields (its
+words, `Within`, base) are unchanged keeps its cascade row (its own edit leaves the payload as shipped, so
+the ancestor edits' delta is the row), while a class whose own declaration moved still gets no row (its own
+writer path, as before). `st["class_front_delta"][export index]` records the payload-front delta each edited
+Class's own edit chain leaves; a rename that appends a shared name entry grows the front (a wider compact name
+index), so the cascade loops write at the shifted position: `cascade_flags_pos` advances the census
+`flags_pos` for the `--flag-cascade` loop and `apply_group_cascade` passes the same delta to
+`class_group_pos(..., delta=...)` (it passed `0`). `--check` drives `cascade_rows_for` (a renamed descendant
+gets the ancestor's row; one whose declaration moves gets none) and `cascade_flags_pos`.
+
+**Measured** -- `tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots; the repeated runs
+on the final tool reproduce their shas:
+
+| build | edits / cascade rows | manifest | result |
+|---|---|---|---|
+| flag, ancestor renamed | `Engine/TexModifier` -> `TexModifierX`, `noteditinlinenew` dropped; row `engine,texmatrix 0x2012 -> 0x3012` | 16 identical + 2 expected | `Engine.u` 3,090,635 -> 3,090,645 sha `dec1490d...` (10 payloads resized, 9 texts changed); `StargateGame.u` 3,031,678 -> 3,031,679 `16cfe16d...` (the rename's import row) |
+| flag, edited descendant renamed in place | same drop plus `Engine/TexMatrix` -> `TexMatrixX`; row `engine,texmatrix 0x2012 -> 0x3012` (pre-fix refused) | 17 identical + 1 expected | `Engine.u` 3,090,635 -> 3,090,620 sha `1a911033...`; names 10,406 unchanged; pairs 3,842 of 3,842 exact; repeated `1a911033...` |
+| flag, shared-name append row | `Engine/Armor` gains `safereplace` plus `Engine/Shield` -> `ShieldX`; 8 rows, `engine,shield 0x4000012 -> 0x4000052` | 15 identical + 3 expected | `Engine.u` 3,090,635 -> 3,090,670 sha `9476b36a...`, names 10,406 -> 10,407 (`ShieldX` appended at 10,406), ShieldX payload 149 unchanged, `ClassFlags` `0x6000036 -> 0x6000076` at 50 (census 49 + front delta 1); `StargateContent.u` 1,743,988 -> 1,744,003 `dc497908...`; `StargateGame.u` 3,031,678 -> 3,031,701 `ff3cb496...` |
+| group, ancestor renamed | `Engine/TexModifier` -> `TexModifierX` + `config(SGProbeCfg)` `hidecategories(SGProbeCat)`; 10 descendants x (cfg, cats) = 20 rows | 16 identical + 2 expected | `Engine.u` 3,090,635 -> 3,090,782 sha `6f0cc5a0...`; `StargateGame.u` 3,031,679 `16cfe16d...` |
+| group, shared-name append row | `Engine/Armor` + `config(SGProbeCfg)` `hidecategories(SGProbeCat)` plus `Engine/Shield` -> `ShieldX`; 10 rows (the pre-fix build missed `engine,shield`'s two) | 15 identical + 3 expected | `Engine.u` 3,090,635 -> 3,090,748 sha `3e95a994...`, names 10,406 -> 10,409 (`sgprobecfg`, `sgprobecat`, `ShieldX` appended), ShieldX payload 149 -> 154 carrying `cfg=sgprobecfg` `cats=sgprobecat` (pre-fix 149 and stale `cfg='System'`, sha `92551b76...`); `StargateContent.u` -> 1,744,021 `c718885f...`; `StargateGame.u` -> 3,031,746 `ad735738...` |
+| const drop beside its value edit | `StargateVehicles/AlkeshBomber` `ALKESH_NUMSUBPARTS = 10 -> 12` and `--drop StargateVehicles/AlkeshBomber.const:ALKESH_NUMSUBPARTS` | 17 identical + 1 expected | `StargateVehicles.u` 498,874 -> 498,792 sha `a4834e59...`, identical to the drop-only control (498,792, `a4834e59...`); 1 export dropped, 18 pairs shifted; repeated `a4834e59...` |
+
+**A cascade test needs a word the chain does not already carry.** The first flag attempt added `native` to
+`Engine/Armor`; the build passed with a header-only `flag-cascade.csv`, because `Core.Object` declares `native`
+so no descendant's expectation moved. `safereplace` (not on the chain) is what moves Shield and its eight
+descendants.
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A class
+that is both a cascade row and changes its own declaration fields (words, `Within`, base) still gets no
+cascade row -- its own writer path, an unmeasured composition; expression-valued consts (0 of 368),
+struct-member and parameter/local dimension cascade rows (0) stay refused by name; a mid-table name's round
+trip still differs by the name-table rotation.
