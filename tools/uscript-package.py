@@ -3074,8 +3074,51 @@ def _edit_declaration(fname):
     return cd
 
 
-def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None):
-    """`(over_sup, words_v, withins_v, keys, super_rows)` for `[PACKAGE/CLASS=FILE]` edit specs."""
+def base_class_words(pk, cls):
+    """`(mods, within, base)` for the class's own text in a loaded package, or None.
+
+    The shipped census (`inventory/class_decl_words.csv`) is keyed by the shipped class names, so a
+    class a rebuilt System carries under another name -- a class the last edit renamed
+    (`Engine.PathNode` -> `PathNodeX`) -- has no census row. Its old declaration is in the base
+    package's own `ScriptText`, and reading it there is the same `class_declaration` rule the census
+    applies to the shipped packages.
+    """
+    for c, v in _pkg_class_texts(pk).items():
+        if c.lower() != cls.lower():
+            continue
+        tx = v[0] if isinstance(v, (tuple, list)) else v
+        cd = class_declaration(tx) if tx else None
+        if cd is None:
+            return None
+        return tuple(sorted(cd[3])), (cd[2] or "").strip(), (cd[1] or "").strip()
+    return None
+
+
+def _system_class_words(system, pkg, cls):
+    """`base_class_words` for the base System directory's own `pkg.u`, or None when it is absent."""
+    try:
+        own = next((f for f in sorted(os.listdir(system))
+                    if f.lower().endswith(".u") and f[:-2].lower() == pkg.lower()), None)
+    except OSError:
+        return None
+    if own is None:
+        return None
+    pk = Package(os.path.join(system, own))
+    pk.read_names()
+    pk.read_imports()
+    pk.read_exports()
+    return base_class_words(pk, cls)
+
+
+def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None, system=None, base_words=None):
+    """`(over_sup, words_v, withins_v, keys, super_rows)` for `[PACKAGE/CLASS=FILE]` edit specs.
+
+    An edited class the shipped census does not name (`inventory/class_decl_words.csv`) is read from
+    the base System's own package text (`base_class_words`) when `system` is given, so a rename back
+    on a rebuilt tree plans like a rename of a shipped class; `base_words` injects the same tuple for
+    `--check`. The descendant cascade still walks the shipped chain, so a rename that moves no
+    modifier word plans no cascade rows.
+    """
     words = class_flag_tables()[0] if words is None else words
     withins = class_withins() if withins is None else withins
     sup = class_super_map() if sup is None else sup
@@ -3088,10 +3131,28 @@ def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None):
         pkg, cls = dest.split("/", 1)
         key = (pkg.lower(), cls.lower())
         if key not in words:
-            raise ValueError("%s names no shipped class in inventory/class_decl_words.csv" % dest)
+            derived = (base_words or {}).get(key)
+            if derived is None and system:
+                derived = _system_class_words(system, pkg, cls)
+            if derived is None:
+                raise ValueError("%s names no shipped class in inventory/class_decl_words.csv" % dest)
+            words = dict(words)
+            words[key] = tuple(sorted(derived[0] or ()))
+            withins = dict(withins)
+            withins[key] = (derived[1] or "").strip()
+            sup = dict(sup)
+            base_old = (derived[2] or "").strip()
+            if base_old:
+                bk0 = class_base_key(pkg, base_old, sup=sup, pkgs_map=pkgs_map)
+                if bk0 is None:
+                    raise ValueError("%s: the base class %r of the class the census does not name "
+                                     "resolves to no class package" % (dest, base_old))
+                sup[key] = bk0
+            else:
+                sup[key] = ("", "")
         cd = _edit_declaration(fname)
         keys[key] = cd
-        words_v[key] = tuple(cd[3])
+        words_v[key] = tuple(sorted(cd[3]))
         withins_v[key] = (cd[2] or "").strip()
         base_new = (cd[1] or "").strip()
         shipped_base = (sup.get(key) or ("", ""))[1]
@@ -3104,7 +3165,8 @@ def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None):
     return over_sup, words_v, withins_v, keys, super_rows
 
 
-def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None):
+def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
+                     system=None, base_words=None):
     """`{pkgs, flag_rows, group_rows, super_rows}` for a declaration edit set.
 
     One diff of `class_group_expect_v` and `class_flag_expected` between the shipped chain and the chain with
@@ -3118,7 +3180,8 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None):
     sup = class_super_map() if sup is None else sup
     pkgs_map = class_name_packages() if pkgs_map is None else pkgs_map
     over_sup, words_v, withins_v, keys, super_rows = _edited_chain(
-        specs, words=words, withins=withins, sup=sup, pkgs_map=pkgs_map)
+        specs, words=words, withins=withins, sup=sup, pkgs_map=pkgs_map,
+        system=system, base_words=base_words)
     edited = set(keys)
     canon = {}
     cpath = os.path.join(ROOT, "inventory", "classes.csv")
@@ -3174,7 +3237,7 @@ def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
 def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out=None, system=None):
     """Print the cascade's packages and write its rows to the CSVs; 0 on success."""
     try:
-        plan = plan_class_edits(specs)
+        plan = plan_class_edits(specs, system=system)
     except (ValueError, OSError) as exc:
         print("FAIL uscript-package: %s" % exc)
         return 2
@@ -14744,6 +14807,43 @@ def check(_args):
                 or _gl.get(("p", "kid"), {}).get("cfg") != "ocfg" \
                 or _gl.get(("q", "far"), {}).get("cats") != []:
             print("FAIL uscript-package: load_group_cascade did not round-trip the plan CSV: %r" % (_gl,))
+            return 1
+    # An edited class the shipped census does not name is read from the base System's own text: a rename
+    # back (`Engine/PathNodeX` -> `class PathNode`, on the packages that rename wrote) is one, and reading
+    # its old declaration there is the same rule the census applies to the shipped packages.
+    _bw_pk = types.SimpleNamespace(_class_texts_cache={
+        "PathNodeX": ("// banner\r\nclass PathNodeX extends NavigationPoint native placeable;\r\n", None)})
+    if base_class_words(_bw_pk, "pathnodex") != (("native", "placeable"), "", "NavigationPoint") \
+            or base_class_words(_bw_pk, "Missing") is not None:
+        print("FAIL uscript-package: base_class_words read %r" % (base_class_words(_bw_pk, "pathnodex"),))
+        return 1
+    with tempfile.TemporaryDirectory() as _btd:
+        _be = os.path.join(_btd, "PathNode.uc")
+        with open(_be, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class PathNode extends Root native;\r\n")
+        try:
+            plan_class_edits(["Engine/PathNodeX=" + _be], words=_gwords, sup=_gsup, withins=_gwith,
+                             pkgs_map=_gpkgs)
+            print("FAIL uscript-package: plan_class_edits admitted a class the census does not name")
+            return 1
+        except ValueError as _exc:
+            if "names no shipped class" not in str(_exc):
+                print("FAIL uscript-package: plan_class_edits refused %r" % (str(_exc),))
+                return 1
+        _bp = plan_class_edits(["Engine/PathNodeX=" + _be], words=_gwords, sup=_gsup, withins=_gwith,
+                               pkgs_map=_gpkgs,
+                               base_words={("engine", "pathnodex"): (("native",), "", "Root")})
+        if _bp["flag_rows"] or _bp["group_rows"] or _bp["super_rows"] or _bp["pkgs"]:
+            print("FAIL uscript-package: a census-less rename planned rows %r" % (_bp,))
+            return 1
+        # A derived old base that differs from the edit's moves the chain like any other declaration.
+        with open(_be, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class PathNode extends Base native;\r\n")
+        _bp2 = plan_class_edits(["Engine/PathNodeX=" + _be], words=_gwords, sup=_gsup, withins=_gwith,
+                                pkgs_map=_gpkgs,
+                                base_words={("engine", "pathnodex"): (("native",), "", "Root")})
+        if _bp2["super_rows"] != [("engine", "pathnodex", "p", "base")]:
+            print("FAIL uscript-package: a census-less base change planned %r" % (_bp2["super_rows"],))
             return 1
     _nspecs = [{"num": None, "inner": None,
                 "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
