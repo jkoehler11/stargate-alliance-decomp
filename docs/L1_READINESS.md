@@ -2897,3 +2897,29 @@ payload (resizing and re-laying when its length moves), `apply_var_edits` writes
 **What it does not prove.** Nothing boots -- the edited packages are the disc experiment's input. A const
 spelled in another class (same or another package), a parameter/local/struct-member dimension, a const
 declaration added or removed, and an expression-valued const all refuse by name rather than compile.
+
+*(Corrected in the closing section: the 212-of-368 boundary was the rule's conservatism. 287 of 368 are
+admitted now -- a parameter/local `ArrayDim` is rewritten, a body bracket is the emitter's, and a mention
+refuses only where its chain resolves the name to the edited class.)*
+
+## A const edit rewrites a parameter/local dimension, admits a body subscript and resolves a mention by nearest declarer (measured 2026-12-21)
+
+A parameter's or a local's `ArrayDim` is the declaration's `[...]` resolved through the class's and its
+ancestors' consts and the declaration text does not move, so `apply_signature_edits` never saw it;
+`apply_const_dim_edits` compares old/new `sig_child_specs` and rewrites the child record only where the dim
+moved (`_const_specs_dim_only`). A body subscript is the emitter's (whole package recompiled). A mention
+in another class refuses only when `_const_nearest_declarer`'s `Super` walk resolves the name to the
+edited class -- nearest declarer first, as the emitter's `cst` is built. `_const_admissible` over the 368
+`Const` exports: **212 -> 287 admitted**, 81 refused (every one a descendant mention; 41 consts carry a
+bracket outside a class-level `var`: 38 body subscripts, 3 parameter/local dims, 0 struct members).
+
+| build (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `StargateMenus/InGameScoreboard` `NumRows = 10` -> `11` (was refused by `Engine.u:xWeatherEffect`) | `StargateMenus.u` 285,884 -> **285,884** sha `de0ae1b4...`: `FillList` `2c 0a` -> `2c 0b`, `Const` `"10"` -> `"11"`, `ScriptText`; 17 identical + 1 expected; `Engine.u` identical; reverse returns the shipped `773c6f97...` |
+| `StargateMenus/VirtualKeyboardPanel` `kShift = 1` -> `2` | 4 exports: `KeyboardOnClick` 374 -> **375**, `ShiftKey` 42 -> **43**, `Const`, `ScriptText` (2 payloads resized) |
+| `StargateVehicles/AlkeshBomber` `ALKESH_NUMENGINES = 4` -> `5` | sha `d4903863...` twice: `Engines`, `EngineBone` and the local `EngineRelativeRotation` `ArrayDim` 4 -> 5, 3 bodies, `Const`, `ScriptText`; reverse returns the shipped `e7a9540e...` |
+| `Engine/XBoxPlayerInput` `MaxFilterEntries = 4` -> `5` | `Engine.u` 3,090,635 sha `355a2150...`: both parameter `filter` records `ArrayDim` 4 -> 5, 2 vars, `FilterOutput` body, `Const`, `ScriptText`; 3,842 payloads, 0 refused, 17 identical + 1 expected |
+
+**What it does not prove.** Nothing boots. A descendant mention (81 exports) still refuses -- the cascade is
+not written; a `const` declaration added or removed is a record-set edit (`--add`/`--drop`); an
+expression-valued const has no byte oracle; no struct-member dimension exists to exercise that refusal.

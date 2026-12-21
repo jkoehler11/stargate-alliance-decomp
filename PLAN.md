@@ -26426,3 +26426,49 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   not rewritten (refused); adding or removing a const declaration and an expression-valued const refuse.
 - **Gates.** `make ci`, `tools/uscript-consts.py --check`, `tools/uscript-package.py --check`, the two
   builds with their reverses and the two refusals.
+
+### Execution notes (2026-12-21, a const edit rewrites a parameter/local dim, admits a body subscript and resolves mentions by nearest declarer)
+
+- **Task.** The const note above left 156 of 368 consts refused: 127 for a mention of the name in another
+  class and 29 (41 with overlaps) for a `[...]` outside a class-level `var`.
+- **Measured.** Over the 368 `Const` exports, **41** carry a `[...]` use outside a class-level `var`: **36**
+  only in a body expression, **2** in a body and a `var`, **3** in a function signature and a `var`
+  (`Engine.XBoxPlayerInput.MaxFilterEntries`, `StargateGame.TeamDeathMatch.NUMTEAMS`,
+  `StargateVehicles.AlkeshBomber.ALKESH_NUMENGINES`), **0** in a struct-member declaration. Of the 127
+  mentioned consts, **81** have a mentioner whose `Super` chain resolves the name to the edited class and
+  **46** resolve to another class's same-named const or to no const at all (an enum constant or a property).
+- **The change.** `tools/uscript-package.py`: `_const_sig_spans` (parameter lists and `local ...;` spans),
+  `apply_const_dim_edits` (old/new `sig_child_specs` differ only in `ArrayDim` by `_const_specs_dim_only`;
+  the child record's dword is rewritten only when the shipped one equals the old resolution),
+  `_const_nearest_index` / `_const_nearest_declarer` / `_const_sys_index` (a `Super` walk across packages
+  with `ffr._parent`, nearest declarer first as the emitter's `cst` is built), `_const_admissible` rewritten
+  (a body bracket is the emitter's, a struct-member dim refuses, a mention refuses only when its chain
+  resolves to this class), `_const_other_mentions` on the shared index; `--check` fixtures for the spans,
+  the dim-only rule and the nearest index.
+- **Admissibility.** 212 of 368 -> **287 of 368**; the **81** refusals are every one a mention whose chain
+  resolves the name to the edited class (the descendant cascade is not written here).
+- **Measured builds** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots):
+  - `StargateMenus/InGameScoreboard` `NumRows = 10 -> 11` (previously refused by `Engine.u:xWeatherEffect`):
+    `StargateMenus.u` 285,884 -> **285,884** sha `de0ae1b4...`, 3 exports differ (`FillList` body 119 with
+    `2c 0a` -> `2c 0b`, `Const` payload 9 `"10"` -> `"11"`, `ScriptText` 4,191), manifest 17 identical + 1
+    expected, `Engine.u` byte-identical; reverse `11 -> 10` on that output returns `773c6f97...`, the
+    shipped file.
+  - `StargateMenus/VirtualKeyboardPanel` `kShift = 1 -> 2` (body subscripts only): 4 exports differ,
+    `KeyboardOnClick` 374 -> **375**, `ShiftKey` 42 -> **43** (`1` is one-byte `26`, `2` is `2c 02`),
+    `Const` 8, `ScriptText` 16,596.
+  - `StargateVehicles/AlkeshBomber` `ALKESH_NUMENGINES = 4 -> 5`: sha `d4903863...`, 8 exports differ --
+    `Engines` 14 and `EngineBone` 12 (`ArrayDim` 4 -> 5), the local `EngineRelativeRotation` 13
+    (`000008 04000000` -> `000008 05000000`), 3 bodies, `Const`, `ScriptText`; the same sha on a rerun;
+    reverse `5 -> 4` on that output returns the shipped `e7a9540e...`.
+  - `Engine/XBoxPlayerInput` `MaxFilterEntries = 4 -> 5`: `Engine.u` 3,090,635 -> **3,090,635** sha
+    `355a2150...`, 7 exports differ -- parameter `filter` on `FilterOutput` and `GetComponentAccel` 13
+    each, `StrafeFilter` 14 and `ForwardFilter` 13, `FilterOutput` body 124, `Const`, `ScriptText`; 3,842
+    Function payloads (3,398 emitted, 444 relay), 0 refused, 17 identical + 1 expected.
+- **Docs.** `docs/COMPILE.md` closing section + pointer on the 212 sentence, `docs/L1_READINESS.md` closing
+  section + pointer, `docs/UNKNOWNS.md` U79 addendum and pointers, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a descendant
+  mention (81 exports) still refuses -- the cascade is not written; adding or removing a `const` declaration
+  is a record-set edit (`--add`/`--drop`); an expression-valued const has no byte oracle; the struct-member
+  dimension refusal has no shipped instance to exercise it.
+- **Gates.** `make ci` rc 0, `tools/uscript-package.py --check`, the four builds (one repeated, two
+  reversed) and the reverse shas.
