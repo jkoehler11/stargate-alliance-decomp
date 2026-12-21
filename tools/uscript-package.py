@@ -334,6 +334,9 @@ EPILOGUE = b"\x04\x0b\x47"
 # package names the engine seeds, `inventory/name_flags.csv`). Every word shares the low bits, so a name appended for
 # a declaration takes the modal one; `--name-flags` is the input when a caller needs another.
 NAME_FLAGS = 0x70010
+# A `Const` export record's `Flags` field: 0x70000 on all 368 of them, while every `Enum`/`Struct`/
+# `Function`/`State` record carries 0x70004 (`export_flags` reads the Function word).
+CONST_EXPORT_FLAGS = 0x70000
 
 
 FRONT_LEN = {"Class": 5, "Function": 6, "State": 6, "Struct": 6}
@@ -2982,6 +2985,8 @@ def class_declaration(text):
 
 _FLAG_CASCADE = None                 # {(pkg_lower, class_lower): (old_bits, new_bits)} from --flag-cascade CSV
 _RENAME_CASCADE = None               # {pkg_lower: [(old, new), ...]} from --rename-cascade CSV
+_CONST_CASCADE = None                # {(pkg_lower, class_lower, const_lower, kind): (old, new)} from
+                                     # --const-cascade CSV: a changed const's descendant mentions
 
 
 def load_flag_cascade(path):
@@ -3085,6 +3090,140 @@ def _pkg_name_sites(pkg):
         cached = collect_name_sites(pkg, kinds, blobs)
         pkg._name_sites_cache = cached
     return cached
+
+
+def load_const_cascade(path):
+    """`{(package_lower, class_lower, const_lower, kind): (old_value, new_value)}` from a const-cascade CSV."""
+    out = {}
+    if not path:
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            key = ((r.get("package") or "").strip().lower(), (r.get("class") or "").strip().lower(),
+                   (r.get("const") or "").strip().lower(), (r.get("kind") or "").strip().lower())
+            if key[0] and key[1] and key[2]:
+                out[key] = (r.get("old_value") or "", r.get("new_value") or "")
+    return out
+
+
+def _const_mention_spans(text):
+    """`(var_spans, sig_spans, mem_spans, const_spans)` of a mentioner class text's declarations."""
+    try:
+        v = [d.get("span") for d in uv.parse_class_vars(text, masked=uv.active_arms(text))[0] if d.get("span")]
+    except (ValueError, IndexError):
+        v = []
+    s_ = _const_sig_spans(text)
+    try:
+        m = [mm["span"] for sd_ in ust.parse_struct_decls(text)
+             for mm in sd_.get("members", ()) if mm.get("span")]
+    except (ValueError, IndexError, AttributeError):
+        m = []
+    c = uc.const_spans(hr.compiler_text(text))
+    return v, s_, m, c
+
+
+def _const_mention_kinds(text, nm_lower):
+    """`Counter` of each mention site of `nm_lower` in `text`: `body`, `var_dim`, `sig_dim`, `struct_dim`."""
+    v, s_, m, c = _const_mention_spans(text)
+    pat = _const_word_re(nm_lower)
+    kinds = collections.Counter()
+    for mt in pat.finditer(text):
+        a, b = mt.start(), mt.end()
+        if any(s0 <= a and b <= e0 for s0, e0 in v):
+            kinds["var_dim"] += 1
+        elif any(s0 <= a and b <= e0 for s0, e0 in s_):
+            kinds["sig_dim"] += 1
+        elif any(s0 <= a and b <= e0 for s0, e0 in m):
+            kinds["struct_dim"] += 1
+        elif any(s0 <= a and b <= e0 for s0, e0 in c):
+            kinds["const_value"] += 1
+        else:
+            kinds["body"] += 1
+    return kinds
+
+
+CONST_CASCADE_COLUMNS = ["package", "class", "const", "kind", "old_value", "new_value"]
+
+
+def plan_const_cascade(specs, system=None, out=None):
+    """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits that change a class's `const` value.
+
+    The edited package's own bodies are recompiled from the tree, so its own uses follow the new value (its
+    class-level `var` and parameter/local dimensions are rewritten by `apply_const_edits`). A **descendant**
+    class -- in the edited package or another -- whose chain resolves the const to the edited class
+    (`_const_nearest_declarer`) still spells the old value in its own body: the packages those classes sit
+    in are the cascade, and `tools/build.sh` adds them to `--only` so stage 5 recompiles their bodies against
+    the edited tree and stage 6 writes them from the emitter's output (`--const-cascade` admits the mention in
+    `_const_admissible`). Each row is `(package, class, const, kind, old_value, new_value)` with `kind`
+    `body` (the emitter compiles it) or `var_dim` (a class-level `var`'s `[CONST]` dimension, rewritten by the
+    writer's `--const-cascade` pass); a `sig_dim`/`struct_dim`/`const_value` mention is `refused` and stays
+    refused by name. An edit that keeps the const's value, or gives it a non-literal, has no cascade.
+    """
+    rows, pkgs = [], []
+    edits = []
+    for spec in specs:
+        if "=" not in spec or "/" not in spec.split("=", 1)[0]:
+            continue
+        dest, fname = spec.split("=", 1)
+        pkg, cls = dest.split("/", 1)
+        edits.append((pkg, cls, fname))
+    if not edits:
+        if out:
+            os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+            with open(out, "w", newline="", encoding="utf-8") as fh:
+                csv.writer(fh, lineterminator="\n").writerow(CONST_CASCADE_COLUMNS)
+        return [], []
+    if not system or not os.path.isdir(system):
+        raise ValueError("a const cascade needs the System directory (--dump)")
+    idx = _const_sys_index(system)
+    for pkg, cls, fname in edits:
+        try:
+            ownf = next((f for f in sorted(idx["pkg"]) if f[:-2].lower() == pkg.lower()), None)
+            if ownf is None:
+                continue
+            with open(fname, "r", encoding="latin-1", newline="") as fh:
+                new_text = hr.compiler_text(fh.read())
+        except OSError:
+            continue
+        old_text = idx["texts"].get((ownf, cls.lower()))
+        if old_text is None:
+            continue
+        o_map = {d["name"].lower(): d for d in uc.parse_const_decls(old_text)}
+        n_map = {d["name"].lower(): d for d in uc.parse_const_decls(new_text)}
+        for nm in sorted(set(o_map) & set(n_map)):
+            a, b = o_map[nm], n_map[nm]
+            if a["value"] == b["value"] or uc.literal_kind(b["value"]) is None:
+                continue
+            cands = [(f0, c0.lower(), c0)
+                     for f0, c0 in _const_other_mentions(system, nm, os.path.join(system, ownf))]
+            for (f2, c2) in sorted(idx["texts"]):
+                if f2 == ownf and c2 != cls.lower() \
+                        and _const_word_re(nm).search(idx["texts"][(f2, c2)]) \
+                        and nm not in idx["decls"].get((f2, c2), ()):
+                    cands.append((f2, c2, idx["cnames"][(f2, c2)]))
+            for f0, cl, c0 in cands:
+                nd = _const_nearest_declarer(system, f0, cl, nm)
+                if nd is None or nd[0] != ownf or nd[1] != cls.lower():
+                    continue
+                kk = _const_mention_kinds(idx["texts"][(f0, cl)], nm)
+                if kk.get("struct_dim") or kk.get("sig_dim") or kk.get("const_value"):
+                    kind = "refused"
+                elif kk.get("var_dim"):
+                    kind = "var_dim"
+                else:
+                    kind = "body"
+                rows.append((f0, c0, nm, kind, a["value"], b["value"]))
+                stem = f0[:-2] if f0.lower().endswith(".u") else f0
+                if kind != "refused" and f0 != ownf and stem not in pkgs:
+                    pkgs.append(stem)
+    if out:
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        with open(out, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(CONST_CASCADE_COLUMNS)
+            for r in rows:
+                w.writerow(list(r))
+    return pkgs, rows
 
 
 def plan_rename_cascade(specs, system=None, out=None):
@@ -3716,7 +3855,8 @@ def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
     return plan["pkgs"], plan["flag_rows"]
 
 
-def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out=None, system=None):
+def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out=None, system=None,
+                          const_out=None):
     """Print the cascade's packages and write its rows to the CSVs; 0 on success."""
     try:
         plan = plan_class_edits(specs, system=system)
@@ -3771,6 +3911,15 @@ def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out
         for rp in rpkgs:
             if rp not in plan["pkgs"]:
                 plan["pkgs"].append(rp)
+    if const_out is not None:
+        try:
+            cpkgs, _crows = plan_const_cascade(specs, system, const_out)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: %s" % exc)
+            return 2
+        for cp in cpkgs:
+            if cp not in plan["pkgs"]:
+                plan["pkgs"].append(cp)
     if plan["pkgs"]:
         print(" ".join(plan["pkgs"]))
     return 0
@@ -5040,8 +5189,9 @@ def _const_admissible(pkg, hit, old, new, names, system_dir):
     subscript) follows the new value, and two record kinds are rewritten in the same pass: a class-level
     `var`'s `ArrayDim` (`apply_var_edits`) and a parameter's or a local's (`apply_const_dim_edits`). What
     stays refused by name: a `[...]` in a struct-member declaration (no record rewrite here) and a mention
-    in a class whose chain resolves the name to this class -- a descendant's bodies and records would move
-    and the descendant cascade is not written here. A mention that resolves to another class's same-named
+    in a class whose chain resolves the name to this class unless a `--const-cascade` plan row covers it
+    (`plan_const_cascade`: the cascade package's bodies are recompiled from the edited tree and a `var_dim`
+    row's `ArrayDim` is rewritten). A mention that resolves to another class's same-named
     const, or to no const at all (an enum constant or a property of the same name), is not a dependency of
     this edit and no longer refuses it.
     """
@@ -5084,9 +5234,14 @@ def _const_admissible(pkg, hit, old, new, names, system_dir):
                 continue
             nd = _const_nearest_declarer(system_dir, f0, cl, low)
             if nd is not None and nd[0] == pkg_file and nd[1] == cls.lower():
+                if _CONST_CASCADE and ((f0.lower(), cl, low, "body") in _CONST_CASCADE
+                                       or (f0.lower(), cl, low, "var_dim") in _CONST_CASCADE):
+                    # The cascade plan names this mentioner: its package is recompiled from the edited
+                    # tree (`tools/build.sh --only`) and a `var_dim` row is rewritten below.
+                    continue
                 problems.append("%s.%s: const %s is also spelled in %s:%s, whose chain resolves it to this "
-                                "class; a change would move that class's bodies and records, and the "
-                                "descendant cascade is not written here" % (cls, nm, nm, f0, c0))
+                                "class; a change would move that class's bodies and records, and no "
+                                "--const-cascade plan covers it" % (cls, nm, nm, f0, c0))
                 break
         if low in n_decl:
             for bm in re.finditer(r"\[([^\[\]]*)\]", ct_new):
@@ -6657,7 +6812,7 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
-    cwhy = uc.const_edit_problem(old, new)
+    cwhy = uc.const_edit_problem(old, new, allowed=allow)
     if cwhy:
         return cwhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
@@ -6916,6 +7071,19 @@ def struct_spec(fname):
     return None
 
 
+def const_spec(fname):
+    """`NAME` when a declaration spec names a class-level `const` (`PACKAGE/CLASS.const:NAME`), else None.
+
+    A `const NAME = VALUE;` declaration is a `Const` export of the class's member chain whose payload is
+    `[0][0][Next][length][raw right-hand side][NUL]` (`tools/uscript-consts.py`). The prefix keeps it apart
+    from a `var` (`var:`), an `enum` (`enum:`), a `struct` (`struct:`) and a `delegate` (`delegate:`): its
+    removal and re-addition are record-set edits the change loop's `--drop`/`--add` carry (`docs/COMPILE.md`).
+    """
+    if fname and fname.lower().startswith("const:"):
+        return fname.split(":", 1)[1]
+    return None
+
+
 def _delegate_spans(text):
     """`[(name, start, end)]` for every active `delegate` declaration in `text` (offsets in `text`'s chars)."""
     masked = hr.compiler_text(text or "")
@@ -7053,6 +7221,56 @@ def enum_declaration_text(text, ename):
     if text[line_start:start].strip() == "":
         start = line_start
     after = next((x for x in ue.parse_enum_decls(text) if x["start"] >= cut), None)
+    return text[start:cut], (after["name"] if after else None), start
+
+
+def drop_const_declaration(text, cname):
+    """`(new_text, (chars, lines))` with the `const NAME = VALUE;` declaration line cut out.
+
+    `tools/uscript-consts.py`'s declaration spans cover the line from its start through the `;`; the cut
+    takes that and the line ending(s) plus one blank line after it -- the shape `drop_delegate_declaration`
+    cuts. A name the text declares zero or twice is refused rather than guessed.
+    """
+    decls = [d for d in uc.parse_const_decls(text) if d["name"].lower() == cname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `const %s`" % cname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `const %s` %d times" % (cname, len(decls)))
+    d = decls[0]
+    start, cut = d["start"], d["end"]
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    new_text = text[:start] + text[cut:]
+    return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def const_declaration_text(text, cname):
+    """`(decl_text, next_name, start)` for the `const` declaration `drop_const_declaration` cuts.
+
+    The inverse of the drop: the slice is the line from its start through the line ending(s) the drop
+    consumes, and `start` is its offset, so inserting it back at `@start` restores the text character for
+    character. A name the text declares zero or twice is refused.
+    """
+    decls = [d for d in uc.parse_const_decls(text) if d["name"].lower() == cname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `const %s`" % cname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `const %s` %d times" % (cname, len(decls)))
+    d = decls[0]
+    start, cut = d["start"], d["end"]
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    after = next((x for x in uc.parse_const_decls(text) if x["start"] >= cut), None)
     return text[start:cut], (after["name"] if after else None), start
 
 
@@ -7560,10 +7778,98 @@ def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname
     return new_index, link_next
 
 
+def add_const_export(pkg, kinds, blobs, hit, cls_name, cname, cdecl, new_text, pname, st, problems,
+                     link=None, name_flags=None):
+    """Append the `Const` export a `const NAME = VALUE;` declaration compiles to and link it into the chain.
+
+    The payload is `[0][0][Next][length][raw right-hand side][NUL]` (`tools/uscript-consts.py`), the raw
+    right-hand side verbatim from the declaration; only a literal value (`literal_kind`) is written, because
+    the emitter substitutes only a literal at a const's sites (`docs/COMPILE.md`). The chain order is the
+    declaration's: the corpus chains a class's `Const`s in descending declaration order (62 of 62 classes
+    with two or more), so the new record goes in front of the first one declared before it. `link` is a
+    round trip's recorded drop link. Returns `(new_index, link_next)` or `(None, None)`.
+    """
+    if uc.literal_kind(cdecl["value"]) is None:
+        problems.append("%s.const %s: the value `%s` is not a literal the emitter substitutes"
+                        % (cls_name, cname, cdecl["value"].strip()[:40]))
+        return None, None
+    name_index = next((i for i in range(len(pkg.names or []))
+                       if pkg.name(i).lower() == cname.lower()), None)
+    if name_index is None:
+        name_index = len(pkg.names)
+        pkg.names.append((cname, NAME_FLAGS if name_flags is None else name_flags))
+        st["add_names"] += 1
+    ecls = record_class(pkg, "Const")
+    if ecls is None:
+        problems.append("%s: the imports name no Const record class" % pname)
+        return None, None
+    new_index = len(pkg.exports)
+    pred, forced_next = None, None
+    link_rec = None
+    lrecs = list(link or [])
+    tagged = [l for l in lrecs if len(l) > 4 and l[4].split(":", 1)[-1].lower() == cname.lower()]
+    if tagged:
+        lrecs = tagged
+    for lrec in lrecs:
+        owner_name, own_name, kind_want, slot_want = lrec[:4]
+        cand = next((c for c in pkg.exports
+                     if pkg.name(c["name"]).lower() == own_name.lower()
+                     and kinds.get(c["index"] + 1) == kind_want
+                     and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                             and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                             == owner_name.lower()))), None)
+        if cand is not None:
+            link_rec = (cand, slot_want)
+            break
+    if link_rec is not None:
+        pred = None if link_rec[1] == 3 else link_rec[0]
+    else:
+        chain = member_chain(pkg, kinds, blobs, hit)
+        decl_starts = {d["name"].lower(): d["start"] for d in uc.parse_const_decls(new_text)}
+        const_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Const"]
+        if const_pos:
+            target = None
+            for i in const_pos:
+                cn_start = decl_starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
+                if cn_start < cdecl["start"]:
+                    target = i
+                    break
+            if target is not None:
+                forced_next = chain[target][0]["index"] + 1
+                pred = chain[target - 1][0] if target > 0 else None
+            else:
+                last_i = const_pos[-1]
+                pred = chain[last_i][0]
+                forced_next = chain[last_i][2]
+        elif chain:
+            pred = chain[-1][0]
+            forced_next = chain[-1][2]
+    try:
+        link_next = link_member(pkg, blobs, hit, pred, new_index + 1, st, new_next=forced_next)
+    except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+        problems.append("%s.const %s: the chain does not link (%s)" % (cls_name, cname, exc))
+        return None, None
+    payload = uc.const_payload(link_next, cdecl["value"])
+    rec_flags = CONST_EXPORT_FLAGS
+    pkg.exports.append({"index": new_index, "class": ecls, "super": 0, "outer": hit["index"] + 1,
+                        "name": name_index, "flags": rec_flags, "size": len(payload),
+                        "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+    blobs[new_index] = payload
+    kinds[new_index + 1] = "Const"
+    st["add_rows"] = st.get("add_rows", 0) + 1
+    return new_index, link_next
+
+
 def enum_declaration_export(pkg, kinds, hit, ename):
     """The class's `Enum` export named `ename` (a standalone declaration's `Enum` is a member of the class)."""
     return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
             and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == ename.lower()]
+
+
+def const_declaration_export(pkg, kinds, hit, cname):
+    """The class's `Const` export named `cname` (a `const` declaration is a member of the class's chain)."""
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Const"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == cname.lower()]
 
 
 def delegate_declaration_export(pkg, kinds, hit, dname):
@@ -11112,6 +11418,155 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 after_s.update({k.lower(): v for k, v in new_texts.items()})
             pop_name_tail(pkg, after_s, exp["name"], name_floor, st)
             continue
+        cname_c = const_spec(fname)
+        if cname_c is not None:
+            # A class text's `const NAME = VALUE;` declaration is a `Const` export of the class's member
+            # chain whose payload is `[0][0][Next][length][raw right-hand side][NUL]`: removing the
+            # declaration removes that record, cuts the line and relinks the chain like a `var` drop
+            # (`docs/COMPILE.md`).
+            if state is not None:
+                problems.append("%s.const %s: a `const` is declared at class level, not in state %r"
+                                % (cls_name, cname_c, state))
+                continue
+            hite = const_declaration_export(pkg, kinds, hit, cname_c)
+            if not hite:
+                problems.append("%s carries no `Const` export for `const %s`" % (cls_name, cname_c))
+                continue
+            if len(hite) > 1:
+                problems.append("%s carries %d `Const` exports named %s" % (cls_name, len(hite), cname_c))
+                continue
+            exp = hite[0]
+            decl_owner = hit
+            cascade = {exp["index"] + 1}
+            frontier = [exp["index"] + 1]
+            while frontier:
+                head = frontier.pop()
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["outer"] != head:
+                        continue
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+            refs = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["class"] in cascade:
+                    refs.append("export %d's class" % (x["index"] + 1))
+                if x["outer"] in cascade:
+                    refs.append("export %d's outer" % (x["index"] + 1))
+                if x["super"] in cascade:
+                    refs.append("export %d's super" % (x["index"] + 1))
+            if refs:
+                problems.append("%s.const %s is named by %s; a record that names the const keeps it"
+                                % (cls_name, cname_c, ", ".join(refs[:3])))
+                continue
+            middle = any(g != len(pkg.exports) for g in cascade)
+            key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+            old_text = texts[key][0] if key else ""
+            try:
+                edited, cut = drop_const_declaration(old_text, cname_c)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != edited:
+                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
+                                "declaration" % cls_name)
+                continue
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = edited
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+                continue
+            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+            counted = kid["index"] in text_written
+            blobs[kid["index"]] = text_payload(raw, edited)
+            text_written[kid["index"]] = edited
+            if not counted:
+                st["texts"] += 1
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+            gone = exp["index"] + 1
+            st["dropped_at"] = gone
+            note_drop_cascade(st, book, cascade)
+            st["cascade_children"] = len(cascade) - 1
+            st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                         if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+            st["super_remaps"] = {}
+            st["override_keys"] = []
+            owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            _note_cut_names(pkg, cascade, st)
+            pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+            for g in cascade:
+                blobs.pop(g - 1, None)
+            members = [decl_owner] + [x for x in pkg.exports
+                                      if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
+                                      and kinds.get(x["index"] + 1) != "TextBuffer"]
+
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
+            for target in members:
+                pay = blobs.get(target["index"])
+                if not pay:
+                    continue
+                tk = kinds.get(target["index"] + 1)
+                if target is decl_owner:
+                    try:
+                        tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                        continue
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                                                       front_len(pkg, target))
+                    slot = 3
+                else:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
+                        continue
+                    new_next = survivor(nxt)
+                    if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
+                    else:
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
+                                                           front_len(pkg, target))
+                    slot = 2
+                st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
+                st["relinked"] += 1
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
+                                                       pkg.name(target["name"]), tk, slot))
+            if middle:
+                blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
+                if st.get("fronts_touched_pre"):
+                    moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                     for k in st["fronts_touched_pre"]}
+                    st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                    st["fronts_touched_pre"] = set()
+                text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v
+                                for k, v in text_written.items()}
+                if ren_problems:
+                    problems.extend(ren_problems)
+                    continue
+            dropped[exp["index"]] = (cls_name, "const:" + cname_c, cut, len(old_text), len(edited))
+            st["dropped"] += 1
+            st["relax_gone"] = 1 if relax_gone else 0
+            after_c = {}
+            for k, v in (texts or {}).items():
+                after_c[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after_c.update({k.lower(): v for k, v in new_texts.items()})
+            pop_name_tail(pkg, after_c, exp["name"], name_floor, st)
+            continue
         cands = declaration_export(pkg, kinds, hit, fname, state)
         if state is None and len(cands) > 1:
             # A name the text spells at class level and in a state has one record for each; without a state the
@@ -11697,6 +12152,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_index is None:
                 continue
             rec_flags = export_flags(pkg, kinds)
+            name_index = pkg.exports[new_index]["name"]
             st["enum_added"] = st.get("enum_added", 0) + 1
             if new_texts is None:
                 new_texts = {}
@@ -11783,6 +12239,72 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             text_written[kid["index"]] = new_text
             added[new_index] = (cls_name, "struct:" + sname, len(old), len(new_text), 0, sdecl_add["start"], 0,
                                 link_next, rec_flags, "struct", name_index, 0, "")
+            st["added"] += 1
+            continue
+        cname_c = const_spec(fname)
+        if cname_c is not None:
+            # A `const NAME = VALUE;` declaration is a `Const` export of the class's member chain: adding one
+            # inserts the declaration into the class text, appends the `Const` record and its
+            # `[0][0][Next][length][raw right-hand side][NUL]` payload, and links it into the chain by
+            # declaration position -- the inverse of `--drop ...const:NAME` (docs/COMPILE.md).
+            if state is not None:
+                problems.append("%s.const %s: a `const` is declared at class level, not in state %r"
+                                % (cls_name, cname_c, state))
+                continue
+            if const_declaration_export(pkg, kinds, hit, cname_c):
+                problems.append("%s already exports a const %r" % (cls_name, cname_c))
+                continue
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s carries no ScriptText to edit" % cls_name)
+                continue
+            raw = blobs[kid["index"]]
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+            src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
+            try:
+                if src is not None:
+                    new_text = src
+                elif decl is None:
+                    raise ValueError("--add needs the declaration (const:NAME=FILE) or a tree that carries it "
+                                     "(--text-dir)")
+                else:
+                    anchor = class_body_anchor(old) if before is None else before
+                    new_text, _at = insert_declaration(old, decl, anchor)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != new_text:
+                problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
+                                "declaration" % cls_name)
+                continue
+            new_decls = [d for d in uc.parse_const_decls(new_text) if d["name"].lower() == cname_c.lower()]
+            if len(new_decls) != 1:
+                problems.append("%s.const %s: the text declares %d such consts"
+                                % (cls_name, cname_c, len(new_decls)))
+                continue
+            cdecl_add = new_decls[0]
+            new_index, link_next = add_const_export(pkg, kinds, blobs, hit, cls_name, cname_c, cdecl_add,
+                                                    new_text, pname, st, problems, link=link,
+                                                    name_flags=name_flags)
+            if new_index is None:
+                continue
+            rec_flags = CONST_EXPORT_FLAGS
+            name_index = pkg.exports[new_index]["name"]
+            st["const_added"] = st.get("const_added", 0) + 1
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = new_text
+            if kid["index"] not in text_written:
+                st["texts"] += 1
+                if new_text != old:
+                    st["texts_changed"] += 1
+                    if len(text_payload(raw, new_text)) != len(raw):
+                        st["texts_resized"] += 1
+            blobs[kid["index"]] = text_payload(raw, new_text)
+            text_written[kid["index"]] = new_text
+            added[new_index] = (cls_name, "const:" + cname_c, len(old), len(new_text), 0, cdecl_add["start"], 0,
+                                link_next, rec_flags, "const", name_index, 0, "")
             st["added"] += 1
             continue
         dname = delegate_spec(fname)
@@ -13028,6 +13550,52 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 blobs[ce["index"]] = new_pay
             st["class_flags_cascade"] = st.get("class_flags_cascade", 0) + 1
 
+    # A changed const's descendant mention that is a class-level `var ...[CONST]` dimension (`--const-cascade`
+    # `var_dim` row): the mentioner's own text does not change, so its property record is rewritten here from
+    # the old resolution to the new one. The ancestor text declaring the const is patched to the new value for
+    # the second resolution; a `sig_dim`/`struct_dim` mention never reaches this pass (the plan marks it
+    # refused and `_const_admissible` keeps refusing it).
+    if _CONST_CASCADE:
+        pkey = os.path.splitext(pname)[0].lower()
+        for (cp, cc, cn, kind), (_oval, nval) in sorted(_CONST_CASCADE.items()):
+            if cp not in (pkey, pkey + ".u") or kind != "var_dim":
+                continue
+            ce = next((x for x in pkg.exports if pkg.class_name_of(x) == "Class"
+                       and pkg.name(x["name"]).lower() == cc), None)
+            if ce is None:
+                problems.append("%s: the const cascade names class %s, the package declares none" % (pname, cc))
+                continue
+            ctext = hr.compiler_text(pkg.script_text(ce) or "")
+            anc = ancestor_texts(pkg, ce, os.path.dirname(getattr(pkg, "path", "") or ""))
+            patched = [re.sub(r"(?i)\bconst\s+%s\s*=\s*[^;]*;" % re.escape(cn),
+                              "const %s = %s;" % (cn, nval), t or "", count=1) for t in anc]
+            for d in uv.parse_class_vars(ctext, masked=active_arms(ctext))[0]:
+                if not d.get("dim") or not _const_word_re(cn).search(str(d["dim"])):
+                    continue
+                od = resolve_dim(d["dim"], ctext, anc)
+                nd = resolve_dim(d["dim"], ctext, patched)
+                if od is None or nd is None or od == nd:
+                    problems.append("%s.%s.%s: the const cascade's dimension [%s] resolves %r -> %r"
+                                    % (pname, cc, d["name"], d["dim"], od, nd))
+                    continue
+                rec = next((e for e in pkg.exports
+                            if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
+                            and e["outer"] == ce["index"] + 1
+                            and pkg.name(e["name"]).lower() == d["name"].lower()), None)
+                if rec is None:
+                    problems.append("%s.%s: the text declares `var %s` but the package carries no property "
+                                    "record" % (pname, d["name"]))
+                    continue
+                pay = blobs.get(rec["index"])
+                fe = prop_front(pay)[1]
+                cur = struct.unpack_from("<i", pay, fe)[0]
+                if cur != od:
+                    problems.append("%s.%s.%s: the shipped ArrayDim %d does not follow the old resolution %d"
+                                    % (pname, cc, d["name"], cur, od))
+                    continue
+                blobs[rec["index"]] = pay[:fe] + struct.pack("<i", nd) + pay[fe + 4:]
+                st["const_cascade_dims"] = st.get("const_cascade_dims", 0) + 1
+
     if keep_sizes:
         for e in pkg.exports:
             idx = e["index"]
@@ -13136,7 +13704,12 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
         vname = var_spec(fname)
         sname = struct_spec(fname)
         ename = enum_spec(fname)
-        if vname is not None:
+        cname_v = const_spec(fname)
+        if cname_v is not None:
+            still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Const"
+                     and cls is not None and e["outer"] == cls["index"] + 1
+                     and b_names.get(e["index"] + 1, "").lower() == cname_v.lower()]
+        elif vname is not None:
             still = [e for e in back.exports
                      if (b_kinds.get(e["index"] + 1) in PROPERTY_KINDS
                          or b_kinds.get(e["index"] + 1) == "PointerProperty")
@@ -13538,10 +14111,11 @@ def run(args):
     _RESIDUE_REASONS = emit_residue_reasons(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
     class_scripts = emit_class_scripts(args.emit_dir)
-    global _FLAG_CASCADE, _GROUP_CASCADE, _RENAME_CASCADE
+    global _FLAG_CASCADE, _GROUP_CASCADE, _RENAME_CASCADE, _CONST_CASCADE
     _FLAG_CASCADE = load_flag_cascade(getattr(args, "flag_cascade", None)) or None
     _GROUP_CASCADE = load_group_cascade(getattr(args, "group_cascade", None)) or None
     _RENAME_CASCADE = load_rename_cascade(getattr(args, "rename_cascade", None)) or None
+    _CONST_CASCADE = load_const_cascade(getattr(args, "const_cascade", None)) or None
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -13633,6 +14207,7 @@ def run(args):
             missing = [sp for sp in add_specs
                        if var_spec(sp[2]) is None and enum_spec(sp[2]) is None
                        and delegate_spec(sp[2]) is None and struct_spec(sp[2]) is None
+                       and const_spec(sp[2]) is None
                        and (pname.lower(), sp[0].lower(), (sp[1] or "").lower(), sp[2].lower()) not in bodies]
             if missing:
                 placeholder, st_ph = rebuild_package(
@@ -14111,6 +14686,7 @@ def run_roundtrip(args, bodies, conflicts):
             ename = enum_spec(fname)
             dname = delegate_spec(fname)
             sname = struct_spec(fname)
+            cname_r = const_spec(fname)
             pexp = None
             if vname is not None and cls_export is not None:
                 vc = var_declaration_export(pkg0, kinds, cls_export, vname)
@@ -14124,6 +14700,10 @@ def run_roundtrip(args, bodies, conflicts):
                 sc = struct_declaration_export(pkg0, kinds, cls_export, sname)
                 if len(sc) == 1:
                     pexp = sc[0]
+            elif cname_r is not None and cls_export is not None:
+                cc = const_declaration_export(pkg0, kinds, cls_export, cname_r)
+                if len(cc) == 1:
+                    pexp = cc[0]
             try:
                 if vname is not None:
                     decl, nxt, cut_at = var_declaration_text(texts[key][0] if key else "", vname)
@@ -14133,6 +14713,8 @@ def run_roundtrip(args, bodies, conflicts):
                     decl, nxt, cut_at = delegate_declaration_text(texts[key][0] if key else "", dname)
                 elif sname is not None:
                     decl, nxt, cut_at = struct_declaration_text(texts[key][0] if key else "", sname)
+                elif cname_r is not None:
+                    decl, nxt, cut_at = const_declaration_text(texts[key][0] if key else "", cname_r)
                 else:
                     decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname, state=exp_state)
             except ValueError as exc:
@@ -14193,6 +14775,8 @@ def run_roundtrip(args, bodies, conflicts):
                 else:
                     at = None
             elif ename is not None:
+                at = [pexp["index"] + 1] if pexp is not None else None
+            elif cname_r is not None:
                 at = [pexp["index"] + 1] if pexp is not None else None
             elif sname is not None:
                 at = None
@@ -16185,6 +16769,59 @@ def check(_args):
             or _const_nearest_index("limit", [{"other"}, set()]) is not None:
         print("FAIL uscript-package: _const_nearest_index did not pick the nearest declarer")
         return 1
+    # A `const` declaration added or removed (`--drop`/`--add` `PACKAGE/CLASS.const:NAME`): the line cutter
+    # and its inverse, the spec, the mention-kind classifier and the cascade CSV reader.
+    cbase = ("class Probe extends Actor;\r\n"
+             "\r\n"
+             "\tconst FIRST = 1;\r\n"
+             "\tconst SECOND = 2;\r\n"
+             "\r\n"
+             "function Foo()\r\n"
+             "{\r\n"
+             "\treturn;\r\n"
+             "}\r\n")
+    if const_spec("const:SECOND") != "SECOND" or const_spec("var:X") is not None \
+            or const_spec("enum:Y") is not None:
+        print("FAIL uscript-package: const_spec reads %r / %r"
+              % (const_spec("const:SECOND"), const_spec("var:X")))
+        return 1
+    cdropped, ccut = drop_const_declaration(cbase, "FIRST")
+    ctext, cnxt, cstart = const_declaration_text(cbase, "FIRST")
+    if cnxt != "SECOND" or cbase[:cstart] + ctext + cbase[cstart + len(ctext):] != cbase \
+            or cbase[:cstart] + cbase[cstart + len(ctext):] != cdropped \
+            or ccut != (len(cbase) - len(cdropped), 1) or ctext != "\tconst FIRST = 1;\r\n\r\n":
+        print("FAIL uscript-package: drop_const_declaration/const_declaration_text read %r / %r / %r"
+              % (ctext, cnxt, ccut))
+        return 1
+    try:
+        drop_const_declaration(cbase, "NOPE")
+        print("FAIL uscript-package: drop_const_declaration cut an absent const")
+        return 1
+    except ValueError:
+        pass
+    ck = _const_mention_kinds(cbase.replace("\treturn;", "\tCount = SECOND; x = SECOND;"), "second")
+    if ck.get("body") != 2 or ck.get("var_dim"):
+        print("FAIL uscript-package: _const_mention_kinds read %r" % (dict(ck),))
+        return 1
+    ck2 = _const_mention_kinds("class P extends Actor;\r\nvar int A[LIM];\r\nfunction F()\r\n"
+                               "{\r\n\treturn A[LIM];\r\n}\r\n", "lim")
+    if ck2.get("var_dim") != 1 or ck2.get("body") != 1:
+        print("FAIL uscript-package: _const_mention_kinds split %r" % (dict(ck2),))
+        return 1
+    _ccdir = tempfile.mkdtemp()
+    try:
+        _ccpath = os.path.join(_ccdir, "const-cascade.csv")
+        with open(_ccpath, "w", newline="", encoding="utf-8") as _fh:
+            _fh.write("package,class,const,kind,old_value,new_value\n"
+                      "StargateContent.u,StaffWeaponProjectile,max_spawn_sounds,var_dim, 3, 4\n")
+        _ccl = load_const_cascade(_ccpath)
+        if _ccl != {("stargatecontent.u", "staffweaponprojectile", "max_spawn_sounds", "var_dim"):
+                    (" 3", " 4")}:
+            print("FAIL uscript-package: load_const_cascade read %r" % (_ccl,))
+            return 1
+    finally:
+        import shutil
+        shutil.rmtree(_ccdir, ignore_errors=True)
     var_add = base.replace("var int Count;", "var int Count;\r\nvar int Extra;", 1)
     why = uncompiled_edit_problem(base, var_add)
     if not why or "adds or removes a class `var`" not in why:
@@ -16900,7 +17537,9 @@ def run_tree_edits(args):
                                     if enum_spec(fname) is not None
                                     else (drop_struct_declaration(text, struct_spec(fname))
                                           if struct_spec(fname) is not None
-                                          else drop_declaration(text, fname, state=state)))))
+                                          else (drop_const_declaration(text, const_spec(fname))
+                                                if const_spec(fname) is not None
+                                                else drop_declaration(text, fname, state=state))))))
         except (ValueError, OSError) as exc:
             print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
             bad += 1
@@ -16922,7 +17561,8 @@ def run_tree_edits(args):
             with open(declfile, encoding="utf-8", newline="") as fh:
                 decl = fh.read()
             if (var_spec(fname) is not None or enum_spec(fname) is not None
-                    or delegate_spec(fname) is not None or struct_spec(fname) is not None):
+                    or delegate_spec(fname) is not None or struct_spec(fname) is not None
+                    or const_spec(fname) is not None):
                 anchor = class_body_anchor(text)
             else:
                 anchor = state_anchor(text, state) if state else None
@@ -17027,6 +17667,14 @@ def main():
     ap.add_argument("--flag-cascade", metavar="FILE",
                     help="apply a --flag-cascade-plan CSV when writing the named packages: rewrite each descendant's "
                          "ClassFlags from its old expectation to the new one (docs/COMPILE.md)")
+    ap.add_argument("--const-cascade-plan", action="append", metavar="PACKAGE/CLASS=FILE",
+                    help="with --const-cascade-out: name the packages whose classes spell a const a --edit "
+                         "changes the value of and whose chain resolves it to the edited class")
+    ap.add_argument("--const-cascade-out", metavar="FILE",
+                    help="the CSV --const-cascade-plan writes (package,class,const,kind,old_value,new_value)")
+    ap.add_argument("--const-cascade", metavar="FILE",
+                    help="apply a --const-cascade-out CSV: admit each descendant mention of a changed const "
+                         "and rewrite a class-level var's [CONST] ArrayDim to its new resolution")
     ap.add_argument("--rename-cascade-plan", action="append", metavar="PACKAGE/CLASS=FILE",
                     help="with --rename-cascade-out: name the packages that import a class a --edit "
                          "renames (and pass --dump), for a cascade written in place")
@@ -17049,13 +17697,15 @@ def main():
         return base_state_report(args.base_state)
     if args.base_groups:
         return base_groups_report(args.base_groups)
-    if args.flag_cascade_plan or args.rename_cascade_plan:
-        return run_flag_cascade_plan(args.flag_cascade_plan or args.rename_cascade_plan,
+    if args.flag_cascade_plan or args.rename_cascade_plan or args.const_cascade_plan:
+        return run_flag_cascade_plan(args.flag_cascade_plan or args.rename_cascade_plan
+                                     or args.const_cascade_plan,
                                      args.flag_cascade_out,
                                      getattr(args, "group_cascade_out", None),
                                      getattr(args, "super_edits_out", None),
                                      getattr(args, "rename_cascade_out", None),
-                                     args.dump)
+                                     args.dump,
+                                     getattr(args, "const_cascade_out", None))
     if args.check:
         return check(args)
     if args.tree_drop or args.tree_add:
