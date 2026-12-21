@@ -7187,9 +7187,11 @@ ending `16` is written. An array read as a **member** is a `Context` whose size 
 **What settled the `.Add(` rows.** They are not arrays: `List.Add(...)` on a `GUIList`/`GUIListBase` control, a
 declared method of a class the walk cannot name as the receiver, and the residue's 11 rows are all that shape.
 
-**Still open, in this family.** `an element of an array the artifacts do not type` rose 125 -> 161 as bodies that used
-to die at the intrinsic now reach their element reads; that element-typing join is the next instrument, and the
-`A.Length;` statement read (a member read, not a call) is not modelled either.
+**Closed since (corrected 2026-12-21).** Both shapes this paragraph named are modelled now: the emitter
+reproduces **11,689 of 11,689** walked bodies byte-identically with **0 residue rows**
+(`inventory/uscript_emit.csv`, `inventory/emit_differ.csv`), so no *an element of an array the artifacts do
+not type* refusal and no unmodelled `A.Length;` statement remains on the shipped corpus. The sentence was
+stale; constructs with no shipped body are U52's question.
 
 ## U42. A struct field's record when a package declares the struct name twice -- answered: the declaring class decides
 
@@ -9544,3 +9546,47 @@ before any emit): `IpDrv/UdpLink extends Actor` names 5 declarations over 7 desc
 PASS (`IpDrv.u` 83,120 -> 83,113 sha `b7dd15be...`, two runs equal). `emit_residue_reasons` puts the emitter's
 own `reason`/`why` on each `no emitted body` problem line (note cut 200 -> 400), and `tools/build.sh` prints the
 planner's FAIL line it used to capture and drop. `docs/COMPILE.md` carries the tables.
+
+
+## U79. A class text's `const` declaration is a `Const` export payload, and a value edit moves the payload and the bodies that substitute it -- answered (measured 2026-12-21)
+
+**Observed.** The change loop refused an edit to a `const NAME = RHS;` declaration as "the edit changes text
+outside any function/event body", and no writer rule read the owning class's `Const` export. The declaration
+is a compiled record and the emitter substitutes its value at every use, so a value edit has to move both
+the record and the bodies that read it.
+
+**Measured (2026-12-21).** `tools/uscript-consts.py` (`make const-exports`, `inventory/const_exports.csv`,
+`--check` in `make ci`) reads const declarations from the compiler's text (comments and inactive `#ifdef`
+arms blanked) and scores every `Const` export: the payload is
+`[0][0][Next][compact length][raw right-hand side][NUL]`, and the string is the declaration's right-hand
+side **verbatim** between `=` and `;` -- leading whitespace included (`const QBTN_Ok=1;` carries `1`,
+`const RF_Public       = 0x00000004;` carries ` 0x00000004`). **368 exports, 368 active declarations, 368
+agree**; nine other `const` lines in the texts are eight commented-out declarations in
+`GUI.MenuItemOverlay` and `Engine.PlayerInput`'s `MAX_BUTTONBINDINGS` inside an `#ifdefPC` arm.
+
+**Answered.** `tools/uscript-package.py`'s `uc.const_edit_problem` masks the declaration span out of the
+outside-a-body check and admits a value change only to a literal the emitter substitutes (`_consts_of`'s
+number, quoted string or `vect`/`rot` constructor); an added or removed declaration is refused as a
+record-set edit. `apply_const_edits` rewrites the payload after checking `Next` and the old text, resizing
+and re-laying when the value's length moves (`--keep-payload-sizes` refuses a resize), and
+`apply_var_edits` now triggers on a resolved-dimension change so a class-level `var ... [NAME]` gets its
+new `ArrayDim`. `_const_admissible` limits the edit to a self-contained const: no other class in the
+package or any other package's class text spells the name (a class declaring its own same-named const is
+skipped) and every `[...]` use is inside a class-level `var` declaration -- **212 of 368** consts qualify
+(160 referenced in their own class, 52 unreferenced there), **156** refuse (127 spelled elsewhere, 29 a
+dimension outside a class-level `var`).
+
+| measurement (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `IpDrv/MasterServerUplink` `const MSUPROPNUM = 2;` -> `300` | `IpDrv.u` 83,120 -> **83,124** (`76343ae7...`), 12 exports differ: `Const` payload 8 -> 10, two `StrProperty` `ArrayDim` 2 -> 300, `ScriptText` 4,313 -> 4,315, 8 `Function` `TextPos` pairs +2; manifest 17 identical + 1 expected |
+| reverse (`300` -> `2`) on that output | 83,120 sha `669c831b...`, the shipped file byte for byte |
+| `Stargateeffects/RingTransportEmitter` `const DEFAULT_HEIGHT = 5000.0;` -> `25000.0` | `Stargateeffects.u` 131,482 -> **131,484** (`ea02f50a...`), 4 exports differ: `Const` payload 12 -> 13, `ScriptText` +1, `Initiate` and `Timer` recompiled with the new float; manifest 17 identical + 1 expected |
+| reverse (`25000.0` -> `5000.0`) | 131,482 sha `d7dad2fa...`, the shipped file byte for byte |
+| `GamePlay/PuzzleTrigger` `MAX_CORRECT_MOVER = 5` -> `6` | repack FAIL naming the dimension outside a class-level `var` |
+| `StargateMenus/InGameScoreboard` `NumRows = 10` -> `11` | repack FAIL naming `Engine.u:xWeatherEffect` as the other package class that spells it |
+
+**What stays open.** A const spelled in another class needs a cascade (refused, not written wrong); a
+parameter/local/struct-member dimension needs those records rewritten (refused); adding or removing a const
+declaration is a record-set edit; an expression-valued const has no byte oracle and the emitter does not
+substitute it (refused); nothing boots -- a disc built from the written packages is the runtime stream's
+instrument.
