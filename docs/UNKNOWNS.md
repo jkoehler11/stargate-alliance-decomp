@@ -9444,3 +9444,16 @@ and `StargateVehicles.u` 498,874 -> **498,892**. The round trip is still byte-id
 and `Editor.u` **457,514** sha256 `b2c2608b5ab47f65...`, the shipped files. A shared or already-present
 spelling still appends and releases the old entry; the census's `width_cross` now means the 171 targets whose
 old entry sits where removal narrows a site.
+
+
+**2026-12-21 (a rename back through `tools/build.sh` compiles, and the emitter reads a rebuilt base's class chain).**
+A rename back is an edit on a class the shipped census does not name (`Engine/PathNodeX`), so the plan refused it
+(`names no shipped class in inventory/class_decl_words.csv`) and the emitter refused two importer bodies that spell
+the new name (`SGFormation.GetViewPointFor`, `GoauldDroneBot.NearestPathNode`) -- the receiver's ancestor walk
+stopped at a class with no `classes.csv` row. `_edited_chain` reads the old declaration from the base System's own
+text, and `_supplement_rows`/`_chain_supplement` add a chain row for a `Class` export the census does not name from
+the export record's own `super` (0 rows on the shipped dump; `_CHAIN_EXTRA` survives the second `_chain()` call
+`_all_class_names()` makes). Measured: the reverse build on the 2026-12-20 base gives every stage PASS, 7,222 bodies
+walked with 0 not modelled and 0 refused, and **18 of 18 packages byte-identical to the shipped dump**
+(`docs/COMPILE.md`, `docs/L1_READINESS.md`). A census-less class whose modifier words change still plans no
+descendant cascade.

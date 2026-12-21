@@ -2728,3 +2728,30 @@ identical + 5 expected**): `Fire/WetTexture` -> `WetTextureX` gives `Fire.u` 15,
 returns `Fire.u` **15,474** sha256 `df7a73d4857dd21e...` and `Editor.u` **457,514** sha256
 `b2c2608b5ab47f65...`, the shipped files byte for byte. Nothing boots: the edited packages are the disc
 experiment's input.
+
+
+## A rename back compiles through the pipeline, and the emitter reads a rebuilt base's class chain (measured 2026-12-21)
+
+The 2026-12-20 section measured a rename back for the `Fire`/`Editor` pair only, through the writer's `--text-dir`
+path. On the Engine side the reverse failed twice before it closed: the plan refused a class the shipped census
+(`inventory/class_decl_words.csv`) does not name (`Engine/PathNodeX`), and the emitter refused two importer bodies
+(`SGFormation.GetViewPointFor`, `GoauldDroneBot.NearestPathNode`) because `PathNodeX` has no `classes.csv` row so the
+ancestor walk for `P.Location` stopped at the class itself. `tools/uscript-package.py`'s `_edited_chain` now reads
+the edited class's old declaration from the base System's own text, and `tools/uscript-emit.py`'s `_chain_supplement`
+(merging `_CHAIN_EXTRA` in `_chain()`, because `_all_class_names()` calls `_chain()` again) adds a chain row for a
+`Class` export the census does not name from the export record's own `super` (0 rows on the shipped dump).
+
+Measured: `SG1_DUMP=$WORK/rt/base sh tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=... --edit
+Fire/WetTextureX=...` (base = the 2026-12-20 build's `workdir/System`) -- every stage PASS, compile `7222` bodies
+`7222` identical `0 not modelled`, stage 6 `0 refused`, manifest **13 identical + 5 expected edits**, and the output
+is **18 of 18 `.u` byte-identical to the shipped dump** (`Engine.u` 3,090,635 sha `05de7706...`, `StargateGame.u`
+3,031,678 `89d9f93c...`, `StargateVehicles.u` 498,874 `e7a9540e...`, `Fire.u` 15,474 `df7a73d4...`, `Editor.u`
+457,514 `b2c2608b...`). Nothing boots: the rebuilt packages are the disc experiment's input.
+
+## The widest rename builds end to end: Core/Object touches all 18 packages (measured 2026-12-21)
+
+`tools/build.sh --target hybrid --emit --edit Core/Object=FILE` (`class Object` -> `class ObjectX`) is the census's
+widest target and the first build of it through the pipeline: every stage PASS, **18 expected edits**, 12,472
+function payloads (11,689 written from the emitter, 0 refused), 2,319 texts (131 changed), **12,657,346 -> 12,657,677
+bytes** -- the same totals `inventory/rename_cascade_apply.csv` records for that row (`Core.u` 79,165 -> 79,186,
+`Engine.u` +111, `StargateGame.u` +42, `GUI.u` +37, ...).
