@@ -2970,8 +2970,23 @@ the compositions exposed are fixed:
   cascade-package default edit, 3,090,708 `a58d3aee` with a var add; two drops on one class (`c4d3bdaf`), and
   a drop + add on one class (`8e8327c0`, exports 17,980 -> 17,980) each refused before the fixes.
 
-**What it does not prove.** Nothing boots; a flag/group cascade through a same-run rename is covered by the
-synthetic fixture only; a mid-table name's round trip still differs by the name-table rotation; expression-valued
-consts and struct-member or parameter/local dimension cascade rows remain unmeasured negatives (0 in the corpus).
-The composition builds, the three fixes (`cascade_class_export`, `tree_derived`, `exports_after`) and the
-control re-runs are in `docs/COMPILE.md`.
+**What it does not prove.** Nothing boots; a mid-table name's round trip still differs by the name-table
+rotation; expression-valued consts and struct-member or parameter/local dimension cascade rows remain
+unmeasured negatives (0 in the corpus). *(Corrected in the closing section: a flag/group cascade through a
+same-run rename now builds, and a rename that appends a shared name entry as the cascade row's own class is
+measured.)* The composition builds, the three fixes (`cascade_class_export`, `tree_derived`, `exports_after`)
+and the control re-runs are in `docs/COMPILE.md`.
+
+
+## A cascade row on a class the same run renames writes at its shifted position (measured 2026-12-21)
+
+The change loop now writes a flag or group cascade onto a descendant the same run also renames (its
+declaration unchanged), and at the position a shared-name rename moves it to. Two writer defects were found
+and fixed in `tools/uscript-package.py`: `plan_class_edits` skipped every edited class when making cascade
+rows (pre-fix a rename + `noteditinlinenew` drop on `Engine/TexModifier`/`Engine/TexMatrix` refused with "the
+inherited-word cascade is not written", and a rename + `config/hidecategories` on `Engine/Armor`/`Engine/Shield`
+passed with Shield's closing group stale at `cfg='System'`), and the cascade loops wrote at the shipped census
+position while a rename that appends a shared name entry had grown the Class payload front (+1 byte). Six
+builds, every stage PASS, nothing boots: the five cascade/rename builds and a `--drop` of
+`StargateVehicles/AlkeshBomber.const:ALKESH_NUMSUBPARTS` beside its own value edit (498,874 -> 498,792 sha
+`a4834e59...`, equal to the drop-only control). Tables in `docs/COMPILE.md`; nothing here is a boot.

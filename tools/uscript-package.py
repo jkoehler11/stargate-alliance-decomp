@@ -3814,30 +3814,55 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
     withins_full.update(withins_v)
     flag_rows, group_rows, pkgs = [], [], []
     for k in sorted(set(sup) | set(words)):
-        if k in edited:
-            continue
-        old_w = class_ancestor_words(k[0], k[1], words=words, sup=sup)
-        ob = class_flag_expected(words.get(k, ()), old_w) & CLASS_FLAG_MASK
-        new_w = [words_full.get(a, ()) for a in ancestor_keys_v(k, sup, over_sup)]
-        nb = class_flag_expected(words_full.get(k, ()), new_w) & CLASS_FLAG_MASK
-        if ob != nb:
-            flag_rows.append((k[0], k[1], ob, nb))
+        fr, grs = cascade_rows_for(k, edited, over_sup, words, words_v, withins, withins_v, sup)
+        if fr:
+            flag_rows.append(fr)
             p = (canon.get(k) or (base_canon.get(k[0]) if base_canon else None)
                  or package_canon(k[0]))
             if p not in pkgs:
                 pkgs.append(p)
-        old_g = class_group_expect_v(k, words=words, withins=withins, sup=sup)
-        new_g = class_group_expect_v(k, words=words_full, withins=withins_full, sup=sup, over=over_sup)
-        for field in ("cfg", "cats", "within", "deps"):
-            if old_g[field] != new_g[field]:
-                val = "|".join(new_g[field]) if isinstance(new_g[field], list) else new_g[field]
-                group_rows.append((k[0], k[1], field, val))
-                p = (canon.get(k) or (base_canon.get(k[0]) if base_canon else None)
+        for field, val in grs:
+            group_rows.append((k[0], k[1], field, val))
+            p = (canon.get(k) or (base_canon.get(k[0]) if base_canon else None)
                  or package_canon(k[0]))
-                if p not in pkgs:
-                    pkgs.append(p)
+            if p not in pkgs:
+                pkgs.append(p)
     return {"pkgs": pkgs, "flag_rows": flag_rows, "group_rows": group_rows,
             "super_rows": super_rows, "over_sup": over_sup, "sup": sup, "edited": sorted(edited)}
+
+
+def cascade_rows_for(k, edited, over_sup, words, words_v, withins, withins_v, sup):
+    """`(flag_row, [(field, value), ...])` for one class key `k` in `plan_class_edits`.
+
+    A class the run also edits is not the writer's own edit only when its declaration's words, `Within`
+    and base are unchanged (a rename or a body edit): its own edit leaves the payload as shipped, so the
+    ancestor edits' delta is a cascade row like any descendant's. A class whose own declaration fields
+    move is left to its own edit (the writer's own path) and gets no row, so the two cannot apply twice.
+    """
+    edited = edited or set()
+    own_w = words_v[k] if k in words_v else words.get(k, ())
+    own_wi = withins_v[k] if k in withins_v else withins.get(k)
+    if k in edited and (tuple(own_w or ()) != tuple(words.get(k, ()))
+                        or (own_wi or "").strip().lower() != (withins.get(k) or "").strip().lower()
+                        or k in over_sup):
+        return None, []
+    words_full = dict(words)
+    words_full.update(words_v)
+    withins_full = dict(withins)
+    withins_full.update(withins_v)
+    old_w = class_ancestor_words(k[0], k[1], words=words, sup=sup)
+    ob = class_flag_expected(words.get(k, ()), old_w) & CLASS_FLAG_MASK
+    new_w = [words_full.get(a, ()) for a in ancestor_keys_v(k, sup, over_sup)]
+    nb = class_flag_expected(words_full.get(k, ()), new_w) & CLASS_FLAG_MASK
+    flag_row = (k[0], k[1], ob, nb) if ob != nb else None
+    old_g = class_group_expect_v(k, words=words, withins=withins, sup=sup)
+    new_g = class_group_expect_v(k, words=words_full, withins=withins_full, sup=sup, over=over_sup)
+    group_rows = []
+    for field in ("cfg", "cats", "within", "deps"):
+        if old_g[field] != new_g[field]:
+            val = "|".join(new_g[field]) if isinstance(new_g[field], list) else new_g[field]
+            group_rows.append((field, val))
+    return flag_row, group_rows
 
 
 def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
@@ -10140,7 +10165,8 @@ def apply_group_cascade(pkg, kinds, blobs, st):
         key = (cp, cc)
         pay = blobs[ce["index"]]
         old = class_group_expect_v(key, words=words, withins=withins, sup=sup)
-        pos, _by = class_group_pos(pkg, key, pay, old, delta=0)
+        _fd = (st.get("class_front_delta") or {}).get(ce["index"], 0)
+        pos, _by = class_group_pos(pkg, key, pay, old, delta=_fd)
         if pos is None:
             problems.append("%s: %s: the class record's closing group is not located on the base payload "
                             "(%s)" % (pname, cc, _by))
@@ -10186,7 +10212,6 @@ def apply_group_cascade(pkg, kinds, blobs, st):
         if group == pay[start:stop]:
             continue
         blobs[ce["index"]] = pay[:start] + group + pay[stop:]
-        _fd = st.get("_front_delta", 0)
         st.setdefault("class_group_spans", {})[ce["index"]] = (start - _fd, start + len(group) - _fd)
         if len(group) != stop - start:
             st["resized"] = st.get("resized", 0) + 1
@@ -10414,6 +10439,19 @@ def ancestor_declares(pkg, ce, fname, directory):
         if any(m.group(3).lower() == fname.lower() for m in ffr.DECL.finditer(text)):
             return True
         curpkg, cur = parent_pkg, parent
+
+
+def cascade_flags_pos(pos, st, export_index):
+    """`pos` from the shipped census advanced by the same run's front delta on that export.
+
+    `inventory/class_decl_words.csv` records each class record's `flags_pos` on the shipped payload. A
+    rename the same run writes can append a name entry (a shared old name) whose compact index is wider
+    than the old one, growing the Class payload front by a byte and moving `ClassFlags` with it; this is
+    the offset the `--flag-cascade` loop has to write at.
+    """
+    if pos is None:
+        return None
+    return pos + (st.get("class_front_delta") or {}).get(export_index, 0)
 
 
 def cascade_class_export(pkg, cc, st):
@@ -10689,6 +10727,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if nprobs:
                         problems.extend("%s: %s" % (pname, x) for x in nprobs)
                         continue
+                    st.setdefault("class_front_delta", {})[hit["index"]] = st.get("_front_delta", 0)
                     edited_texts[cls_name.lower()] = new
                     after_e = {}
                     for k, v in (texts or {}).items():
@@ -13570,7 +13609,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if ce is None:
                 problems.append("%s: the flag cascade names class %s, the package declares none" % (pname, cc))
                 continue
-            pos = cascade_pos.get((cp, cc))
+            pos = cascade_flags_pos(cascade_pos.get((cp, cc)), st, ce["index"])
             pay = blobs[ce["index"]]
             new_pay, why_c = rewrite_class_flags(pay, pos, ob, nb)
             if why_c:
@@ -15750,6 +15789,31 @@ def check(_args):
             print("FAIL uscript-package: cascade_class_export does not read the rename alias")
             return 1
         print("ok   uscript-package: tree_derived cuts the edited tree text and cascade_class_export reads the rename alias")
+        # A cascade row names a class the run also edits (a rename or a body edit) when its own declaration
+        # fields do not move: the own edit leaves the payload shipped and the ancestor's delta is the row's.
+        # A class whose own words/Within/base move is the own edit's and gets no row, so the two never both write.
+        _w = {("p", "a"): ("native",), ("p", "b"): ("native",), ("p", "c"): ("native",)}
+        _sup = {("p", "a"): ("", ""), ("p", "b"): ("p", "a"), ("p", "c"): ("p", "b")}
+        _wv = {("p", "a"): ("native", "safereplace", "config(probe)")}
+        _fr, _gr = cascade_rows_for(("p", "b"), {("p", "b")}, {}, _w, _wv, {}, {}, _sup)
+        _fr_c, _gr_c = cascade_rows_for(("p", "c"), {("p", "b")}, {}, _w, _wv, {}, {}, _sup)
+        if not _fr or _fr[2:] != (0x12, 0x52) or dict(_gr).get("cfg") != "probe" \
+                or not _fr_c or _fr_c[2:] != (0x12, 0x52) or dict(_gr_c).get("cfg") != "probe":
+            print("FAIL uscript-package: cascade_rows_for did not emit a row for a renamed cascade descendant")
+            return 1
+        _fr2, _gr2 = cascade_rows_for(("p", "b"), {("p", "b")}, {}, _w,
+                                      {("p", "a"): _w[("p", "a")], ("p", "b"): ("native", "placeable")},
+                                      {}, {}, _sup)
+        if _fr2 is not None or _gr2:
+            print("FAIL uscript-package: cascade_rows_for emitted a row for an edited class whose own declaration moves")
+            return 1
+        print("ok   uscript-package: cascade_rows_for emits a row for an edited class whose declaration stays and skips one that moves")
+        if cascade_flags_pos(49, {"class_front_delta": {7: 1}}, 7) != 50 \
+                or cascade_flags_pos(49, {"class_front_delta": {7: 1}}, 8) != 49 \
+                or cascade_flags_pos(None, {"class_front_delta": {7: 1}}, 7) is not None:
+            print("FAIL uscript-package: cascade_flags_pos does not advance by the export's front delta")
+            return 1
+        print("ok   uscript-package: cascade_flags_pos advances a census flags position by the export's front delta")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
