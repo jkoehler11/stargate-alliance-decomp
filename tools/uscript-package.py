@@ -8395,6 +8395,7 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
     names[hit["index"] + 1] = cn[0]
     if len(new_pay) != len(pay):
         st["resized"] += 1
+        st["_front_delta"] = st.get("_front_delta", 0) + (len(new_pay) - len(pay))
     st["class_renamed"] = st.get("class_renamed", 0) + 1
     pkey = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     st.setdefault("class_group_alias", {})[(pkey, cn[0].lower())] = cls.lower()
