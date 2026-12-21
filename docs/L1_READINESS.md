@@ -2768,3 +2768,27 @@ classes agree, `--base-state`) and locates a census-less class's flags dword by 
 `PathNodeX`/`FlyingPathNode`/`RoadPathNode` **0x216 -> 0x16** (the rename-back build still returns 18 of 18
 packages byte-identical to the shipped dump). A closing-group edit on such a class still needs a group locator
 (`docs/COMPILE.md`, closing section).
+
+## A closing-group edit on a rebuilt base's renamed class compiles (measured 2026-12-21)
+
+The 2026-12-21 modifier edit (`Engine/PathNodeX` dropping `placeable`) built through the pipeline; a
+closing-group edit on the same census-less class stayed refused while `inventory/class_group_rule.csv`'s
+spans were its only locator. `tools/uscript-package.py` now places the group on the payload by the class's own
+declaration rule (`locate_class_group_decl`, self-delimiting group parse) and reads the old state from the
+base System's texts (`_system_class_state`) in the planner and the writer. `--base-groups SYSTEM` scores the
+locator: **2,319 of 2,319** classes located uniquely on the shipped dump with their span equal to
+`inventory/class_group_rule.csv` (census 2,319 agree, 0 differ), and 2,319 of 2,319 on the 2026-12-20 rebuilt
+base (census 2,317 agree, 0 differ, 2 census-absent: `PathNodeX`, `WetTextureX`).
+
+Measured through `tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=FILE` on that rebuilt base
+(every stage PASS, nothing boots):
+
+| edit | result |
+|---|---|
+| `config(ProbeCfg)` + `hidecategories(ProbeCat)` added | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,735**, `StargateContent.u` 1,743,988 -> **1,744,019** (`ProbeCfg`/`ProbeCat` appended as `probecfg`/`probecat` names; 6 payloads differ; 8 group-cascade rows) |
+| `class PathNodeX extends Actor` | manifest **16 identical + 2 expected**; `Engine.u` 3,090,640 -> **3,090,615**, `StargateContent.u` 1,743,988 -> **1,743,980**; `PathNodeX` record `super` 36 -> 2, 4 `cats` cascade rows, 6 payloads differ |
+| remove the closing-group words on the first output as the base | every stage PASS; groups and every non-text payload return to the 2026-12-20 base bytes (`Engine.u` 3,090,735 -> 3,090,669, +1 byte of `ScriptText` from the edit file, and the two appended names stay unreferenced, +28/+29) |
+
+The cascade now runs before the defaults splice: a descendant group that changes length shifts the stream its
+payload carries, and after the splice the read-back refused three `Engine.u` exports by name. `docs/COMPILE.md`
+carries the tables and `--check` fixtures; nothing boots.

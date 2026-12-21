@@ -2429,6 +2429,15 @@ def class_name_packages():
     return _CLASS_PKGS
 
 
+def _base_name_packages(state):
+    """`{class_lower: [package_lower, ...]}` of the base System's own class texts (its state keys)."""
+    out = collections.defaultdict(list)
+    for (p, c) in ((state[0] if state else {}) or {}):
+        if p not in out[c]:
+            out[c].append(p)
+    return out
+
+
 _GROUP_ROWS = None
 
 
@@ -2577,6 +2586,126 @@ def class_group_bytes(names_vals, ref, cfg, list_vals):
 
 
 _GROUP_POS = None
+
+def class_group_at(pay, start, nnames):
+    """The class record's closing group parsed forward from `start`: `{names, ref, cfg, list, end}` or None.
+
+    The group is self-delimiting -- a counted names array, one reference, one name index, a counted list --
+    so a parse from a start yields its own end; `parse_class_group` is this parse plus the requirement that
+    the end lands on the stop the census measured. Every name index must be inside the package's name table.
+    """
+    p = start
+
+    def names_at(p):
+        try:
+            count, p = ue2pkg.read_compact(pay, p)
+        except IndexError:
+            return None
+        if count < 0 or count > 65536:
+            return None
+        vals = []
+        for _ in range(count):
+            if p >= len(pay):
+                return None
+            try:
+                v, p = ue2pkg.read_compact(pay, p)
+            except IndexError:
+                return None
+            vals.append(v)
+        return vals, p
+
+    first = names_at(p)
+    if first is None:
+        return None
+    vals, p = first
+    try:
+        ref, p = ue2pkg.read_compact(pay, p)
+        cfg, p = ue2pkg.read_compact(pay, p)
+    except IndexError:
+        return None
+    if p > len(pay):
+        return None
+    second = names_at(p)
+    if second is None:
+        return None
+    lst, end = second
+    if end > len(pay):
+        return None
+    if any(not (0 <= v < nnames) for v in vals + lst + [cfg]):
+        return None
+    return {"names": vals, "ref": ref, "cfg": cfg, "list": lst, "end": end}
+
+
+def locate_class_group_decl(pay, pkg, exp, out=None):
+    """`(start, stop)` of a class record's closing group on a payload, from the declaration rule alone, or None.
+
+    Scans every start in `pay` for a group (`class_group_at`) whose dependency packages, `ConfigName`,
+    categories and `Within` reference equal the declaration rule (`exp`: `class_group_expect_v`'s `deps`,
+    `cfg`, `cats`, `within`), returning the unique span. Two matches are ambiguous and refused (`None`,
+    counted in `out["ambiguous"]` when given). This is the census's `declaration-rule` locator without a
+    stop from `inventory/class_tail_run.csv`: a rebuilt base's class record has moving boundaries and a
+    class the census does not name (`Engine/PathNodeX`) has no recorded span. Measured over the 18 shipped
+    packages: all **2,319** Class exports have exactly one matching start, its span equals
+    `inventory/class_group_rule.csv` on **2,319 of 2,319** (0 ambiguous, 0 unlocated), and the tail after
+    it is a defaults stream on 1,981 and the payload's `00` terminator on 338; the 2026-12-20 rebuilt base
+    places the same 2,319 with the same split.
+    """
+    nnames = len(pkg.names or ())
+    want_deps = [str(x).lower() for x in (exp.get("deps") or ())]
+    want_cfg = str(exp.get("cfg") or "").lower()
+    want_cats = [str(x).lower() for x in (exp.get("cats") or ())]
+    want_within = str(exp.get("within") or "").lower()
+    hit = None
+    for s in range(len(pay)):
+        g = class_group_at(pay, s, nnames)
+        if g is None:
+            continue
+        if [pkg.name(v).lower() for v in g["names"]] != want_deps:
+            continue
+        if pkg.name(g["cfg"]).lower() != want_cfg:
+            continue
+        if [pkg.name(v).lower() for v in g["list"]] != want_cats:
+            continue
+        if class_group_ref_name(pkg, g["ref"]).lower() != want_within:
+            continue
+        if hit is not None:
+            if out is not None:
+                out["ambiguous"] += 1
+            return None
+        hit = (s, g["end"])
+    return hit
+
+
+def group_fields_match(pkg, g, exp):
+    """Whether a parsed closing group `g` carries `exp`'s dependency packages, `ConfigName`, categories
+    and `Within` reference (`class_group_expect_v`'s four fields), compared case-insensitively."""
+    return ([pkg.name(v).lower() for v in g["names"]] == [str(x).lower() for x in (exp.get("deps") or ())]
+            and pkg.name(g["cfg"]).lower() == str(exp.get("cfg") or "").lower()
+            and [pkg.name(v).lower() for v in g["list"]] == [str(x).lower() for x in (exp.get("cats") or ())]
+            and class_group_ref_name(pkg, g["ref"]).lower() == str(exp.get("within") or "").lower())
+
+
+def class_group_pos(pkg, key, pay, exp, delta=0, out=None):
+    """`((start, stop), located_by)` of the class record's closing group on `pay`, or `(None, why)`.
+
+    The recorded census span (`inventory/class_group_rule.csv` + `delta`) is tried first and accepted only
+    when the group parses there and its record fields equal `exp` (the base System's own declaration rule,
+    `class_group_expect_v`). A rebuilt base can have moved the group -- a previous round's closing-group edit,
+    an ancestor's front resize, a drop's renumber -- and a class the census does not name has no row at all,
+    so a stale or absent span falls through to `locate_class_group_decl` (the declaration-rule scan). On the
+    shipped dump the two agree on 2,319 of 2,319 classes (`--base-groups`), so the fast path always answers.
+    """
+    nnames = len(pkg.names or ())
+    pos = class_group_tables().get(key)
+    if pos is not None:
+        start, stop = pos[0] + delta, pos[1] + delta
+        g = parse_class_group(pay, start, stop, nnames)
+        if g is not None and group_fields_match(pkg, g, exp):
+            return (start, stop), "census"
+    hit = locate_class_group_decl(pay, pkg, exp, out=out)
+    if hit is None:
+        return None, ("ambiguous" if out is not None and out.get("ambiguous") else "unlocated")
+    return hit, "declaration-rule"
 
 
 def class_group_tables():
@@ -3220,6 +3349,73 @@ def base_state_report(system):
         for k in rows[:8]:
             print("  %s differ %s.%s" % (lbl, k[0], k[1]))
     return 0 if not (dw or dwithin or dsup) else 1
+
+
+def base_groups_report(system):
+    """Locate every Class export's closing group on `system` by the declaration rule (`--base-groups SYSTEM`).
+
+    For each package's `Class` exports this runs `locate_class_group_decl` against the base System's own
+    declaration state (`_system_class_state`) and reports the located/ambiguous/unlocated counts, the tail
+    after each located group (a defaults stream or the payload's `00` terminator), and -- for a class the
+    shipped `inventory/class_group_rule.csv` also carries -- whether the span equals the census row. On the
+    shipped dump every class agrees (the scan reproduces the census locator without its recorded stops); on
+    a rebuilt base the census rows that moved or were renamed are reported instead of failing.
+    """
+    state = _system_class_state(system)
+    if state is None:
+        print("FAIL uscript-package: --base-groups could not read %s" % system)
+        return 1
+    words, withins, sup, _canon = state
+    census = class_group_tables()
+    stats = collections.Counter()
+    rows = []
+    try:
+        files = sorted(f for f in os.listdir(system) if f.lower().endswith(".u"))
+    except OSError:
+        print("FAIL uscript-package: --base-groups could not list %s" % system)
+        return 1
+    for fn in files:
+        pk = Package(os.path.join(system, fn))
+        pk.read_names()
+        pk.read_imports()
+        pk.read_exports()
+        for e in pk.exports:
+            if pk.class_name_of(e) != "Class":
+                continue
+            cls = pk.name(e["name"])
+            key = (fn[:-2].lower(), cls.lower())
+            pay = pk.data[e["offset"]:e["offset"] + e["size"]]
+            exp = class_group_expect_v(key, words=words, withins=withins, sup=sup)
+            _out = collections.Counter()
+            pos = locate_class_group_decl(pay, pk, exp, out=_out)
+            stats["classes"] += 1
+            if pos is None:
+                stats["ambiguous" if _out["ambiguous"] else "unlocated"] += 1
+                if len(rows) < 12:
+                    rows.append("unlocated %s.%s" % (fn[:-2], cls))
+                continue
+            stats["located"] += 1
+            tail = pay[pos[1]:]
+            stats["tail-term" if tail in (b"", b"\x00") else "tail-block"] += 1
+            cp = census.get(key)
+            if cp is None:
+                stats["census-absent"] += 1
+            elif cp == pos:
+                stats["census-agree"] += 1
+            else:
+                stats["census-differ"] += 1
+                if len(rows) < 12:
+                    rows.append("differ %s.%s %r vs census %r" % (fn[:-2], cls, pos, cp))
+    print("base-groups: %(classes)d classes: %(located)d located, %(unlocated)d unlocated, "
+          "%(ambiguous)d ambiguous; tail %(tail-block)d defaults-stream + %(tail-term)d terminator; "
+          "census %(census-agree)d agree, %(census-differ)d differ, %(census-absent)d not in census"
+          % {"classes": stats["classes"], "located": stats["located"], "unlocated": stats["unlocated"],
+             "ambiguous": stats["ambiguous"], "tail-block": stats["tail-block"],
+             "tail-term": stats["tail-term"], "census-agree": stats["census-agree"],
+             "census-differ": stats["census-differ"], "census-absent": stats["census-absent"]})
+    for r in rows:
+        print("  " + r)
+    return 0 if stats["unlocated"] == 0 and stats["ambiguous"] == 0 else 1
 
 
 def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None, system=None, base_words=None):
@@ -8838,9 +9034,15 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     cls = pkg.name(hit["name"])
     key = (pname, cls.lower())
-    sup = class_super_map()
+    words, withins, sup = class_flag_tables()[0], class_withins(), class_super_map()
+    # The old state is the base System's own class texts (`_system_class_state`), the same state the plan
+    # reads under --dump: on the shipped dump it equals the census on all 2,319 classes, and on a rebuilt
+    # base it carries the classes the census does not name (`Engine/PathNodeX`) and the fields a previous
+    # round moved. A class the census does not name has no census row either way.
+    base_state = _system_class_state(os.path.dirname(getattr(pkg, "path", "") or ""))
+    if base_state is not None and key in base_state[0]:
+        words, withins, sup = base_state[0], base_state[1], base_state[2]
     deps = class_dependencies(key[0], key[1], sup=sup)
-    words = class_flag_tables()[0]
     anc = class_ancestor_words(key[0], key[1], words=words, sup=sup)
     bk = None
     if base_changed:
@@ -8850,7 +9052,13 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     over = {key: bk} if bk is not None else None
     deps_new = class_dependencies_v(key, sup, over) if bk is not None else list(deps)
     if dep_new != dep_old:
-        pkgs_map = class_name_packages()
+        pkgs_map = dict(class_name_packages())
+        if base_state is not None:
+            for _c, _ps in _base_name_packages(base_state).items():
+                pkgs_map.setdefault(_c, [])
+                for _p in _ps:
+                    if _p not in pkgs_map[_c]:
+                        pkgs_map[_c].append(_p)
         for tgt in dep_new:
             tp = list(pkgs_map.get(tgt.lower()) or [])
             if not tp:
@@ -8871,14 +9079,18 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
             and [x.lower() for x in deps_new] == [x.lower() for x in deps]):
         st["class_groups"] = st.get("class_groups", 0) + 1
         return []
-    pos = class_group_tables().get(key)
-    if pos is None:
-        return ["%s: the class record's closing group is not located (inventory/class_group_rule.csv); a "
-                "config/hidecategories/showcategories/within edit compiles only where the group parses"
-                % cls]
-    delta = st.get("_front_delta", 0)
-    start, stop = pos[0] + delta, pos[1] + delta
     pay = blobs[hit["index"]]
+    _cout = collections.Counter()
+    pos, _by = class_group_pos(pkg, key, pay,
+                               class_group_expect_v(key, words=words, withins=withins, sup=sup),
+                               delta=st.get("_front_delta", 0), out=_cout)
+    if pos is None:
+        return ["%s: the class record's closing group is not located (%s; %d ambiguous declaration-rule "
+                "match(es)); a config/hidecategories/showcategories/within edit compiles only where the "
+                "group parses" % (cls, _by, _cout["ambiguous"])]
+    if _by == "declaration-rule":
+        st["base_groups"] = st.get("base_groups", 0) + 1
+    start, stop = pos
     g = parse_class_group(pay, start, stop, len(pkg.names or ()))
     if g is None:
         return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
@@ -8896,7 +9108,9 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
         return ["%s: the record's categories %s do not follow the declaration rule (%s)"
                 % (cls, rec_list, exp_old)]
     row = class_group_rows().get(key) or {}
-    exp_old_within = (row.get("within_expected") or (ow or "Object"))
+    exp_old_within = (row.get("within_expected")
+                      or class_group_expect_v(key, words=words, withins=withins, sup=sup)["within"]
+                      or (ow or "Object"))
     if class_group_ref_name(pkg, g["ref"]).lower() != exp_old_within.lower():
         return ["%s: the record's Within %r does not match the declaration rule (%s)"
                 % (cls, class_group_ref_name(pkg, g["ref"]), exp_old_within)]
@@ -8925,11 +9139,18 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if nw:
         exp_new_within = nw
     elif base_changed:
-        wv = dict(class_withins())
+        wv = dict(withins)
         wv[key] = nw
         exp_new_within = class_group_expect_v(key, words=words, withins=wv, sup=sup, over=over)["within"]
     else:
-        exp_new_within = (row.get("within_inherited") or "").strip() or "Object"
+        exp_new_within = (row.get("within_inherited") or "").strip()
+        if not exp_new_within:
+            exp_new_within = "Object"
+            for _a in ancestor_keys_v(key, sup):
+                _wa = (withins.get(_a) or "").strip()
+                if _wa:
+                    exp_new_within = _wa
+                    break
     if exp_new_within.lower() != class_group_ref_name(pkg, g["ref"]).lower():
         try:
             ref_idx = resolve_class_ref(pkg, kinds, exp_new_within)
@@ -8959,9 +9180,13 @@ def apply_group_cascade(pkg, kinds, blobs, st):
         return []
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     problems = []
-    words = class_flag_tables()[0]
-    withins = class_withins()
-    sup = class_super_map()
+    words, withins, sup = class_flag_tables()[0], class_withins(), class_super_map()
+    # The record's current fields are the base System's own chain rule (`_system_class_state`), not the
+    # shipped census: a base a previous round rebuilt can carry a different ConfigName or categories list
+    # on the descendant (the round trip that removes the words the round trip that added them wrote).
+    base_state = _system_class_state(os.path.dirname(getattr(pkg, "path", "") or ""))
+    if base_state is not None:
+        words, withins, sup = base_state[0], base_state[1], base_state[2]
     for (cp, cc), fields in sorted(_GROUP_CASCADE.items()):
         if cp != pname:
             continue
@@ -8971,33 +9196,21 @@ def apply_group_cascade(pkg, kinds, blobs, st):
             problems.append("%s: the group cascade names class %s, the package declares none" % (pname, cc))
             continue
         key = (cp, cc)
-        pos = class_group_tables().get(key)
+        pay = blobs[ce["index"]]
+        old = class_group_expect_v(key, words=words, withins=withins, sup=sup)
+        pos, _by = class_group_pos(pkg, key, pay, old, delta=0)
         if pos is None:
-            problems.append("%s: %s: the class record's closing group is not located" % (pname, cc))
+            problems.append("%s: %s: the class record's closing group is not located on the base payload "
+                            "(%s)" % (pname, cc, _by))
             continue
         start, stop = pos
-        pay = blobs[ce["index"]]
         g = parse_class_group(pay, start, stop, len(pkg.names or ()))
-        if g is None:
-            problems.append("%s: %s: the class record's closing group at %d..%d does not parse"
-                            % (pname, cc, start, stop))
+        if g is None or not group_fields_match(pkg, g, old):
+            problems.append("%s: %s: cascade: the record at %d..%d does not match the base's declaration "
+                            "rule (%r)" % (pname, cc, start, stop, g))
             continue
-        old = class_group_expect_v(key, words=words, withins=withins, sup=sup)
-        if pkg.name(g["cfg"]).lower() != old["cfg"].lower():
-            problems.append("%s: %s: cascade: record ConfigName %r does not match the shipped rule (%s)"
-                            % (pname, cc, pkg.name(g["cfg"]), old["cfg"]))
-            continue
-        if [pkg.name(v).lower() for v in g["list"]] != [x.lower() for x in old["cats"]]:
-            problems.append("%s: %s: cascade: record categories do not match the shipped rule" % (pname, cc))
-            continue
-        if class_group_ref_name(pkg, g["ref"]).lower() != old["within"].lower():
-            problems.append("%s: %s: cascade: record Within %r does not match the shipped rule (%s)"
-                            % (pname, cc, class_group_ref_name(pkg, g["ref"]), old["within"]))
-            continue
-        if [pkg.name(v).lower() for v in g["names"]] != [x.lower() for x in old["deps"]]:
-            problems.append("%s: %s: cascade: record dependency array does not match the shipped rule"
-                            % (pname, cc))
-            continue
+        if _by == "declaration-rule":
+            st["base_groups"] = st.get("base_groups", 0) + 1
         cfg_idx = g["cfg"]
         if "cfg" in fields and fields["cfg"].lower() != pkg.name(g["cfg"]).lower():
             cfg_idx = class_group_name_index(pkg, st, fields["cfg"])
@@ -11981,6 +12194,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             blobs[idx] = new_payload
             st["state_code"] = st.get("state_code", 0) + 1
 
+    # The closing-group cascade runs before the defaults streams are spliced: a descendant's group whose
+    # re-encoded categories or ConfigName change its byte length moves the class payload's tail, and the
+    # splice below derives the stream's start from the payload's own tail (`len(payload) - slen`). After
+    # the splice this rewrite would shift the stream under the recorded start and the read-back would
+    # refuse (`export N does not carry the defaults stream at N`).
+    gproblems = apply_group_cascade(pkg, kinds, blobs, st)
+    if gproblems:
+        problems.extend(gproblems)
+
     defaults_written = {}
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) != "Class":
@@ -12156,10 +12378,6 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_pay != pay:
                 blobs[ce["index"]] = new_pay
             st["class_flags_cascade"] = st.get("class_flags_cascade", 0) + 1
-
-    gproblems = apply_group_cascade(pkg, kinds, blobs, st)
-    if gproblems:
-        problems.extend(gproblems)
 
     if keep_sizes:
         for e in pkg.exports:
@@ -14825,6 +15043,70 @@ def check(_args):
             parse_class_group(_gb, 0, len(_gb) - 1, 5) is not None:
         print("FAIL uscript-package: parse_class_group does not require the group to end on stop")
         return 1
+    class _GL:
+        def __init__(self, names=None, imports=None):
+            self.names = names or ["Object", "PkgA", "PkgB", "CfgName", "CatOne", "WithinCls"]
+            self.imports = imports if imports is not None else [{"name": 5, "class": 1, "package": 0,
+                                                                 "outer": 0, "class_package": 2}]
+            self.exports = [{"index": 0, "name": 0}]
+        def name(self, i):
+            v = self.names[i]
+            return v[0] if isinstance(v, (tuple, list)) else v
+    _gl = _GL()
+    _gg = class_group_bytes([1, 2], -1, 3, [4])
+    _gexp = {"deps": ["pkga", "pkgb"], "cfg": "CfgName", "cats": ["CatOne"], "within": "WithinCls"}
+    _gpay = b"\x00\x11\x22" + _gg + b"\x00"
+    if locate_class_group_decl(_gpay, _gl, _gexp) != (3, 3 + len(_gg)) \
+            or locate_class_group_decl(_gpay + _gg, _gl, _gexp) is not None \
+            or locate_class_group_decl(_gpay, _gl, dict(_gexp, cfg="OtherCfg")) is not None:
+        print("FAIL uscript-package: locate_class_group_decl read %r"
+              % (locate_class_group_decl(_gpay, _gl, _gexp),))
+        return 1
+    # A class the census does not name writes its closing group: the base System's own state gives the
+    # chain rule and the declaration-rule locator finds the record's group on the base payload.
+    _bnames = ["Object", "Probe", "Core", "System", "Lighting", "PathNodeX", "NewCfg", "ProbeCat"]
+
+    class _BP:
+        def __init__(self):
+            self.path = "Probe.u"
+            self.names = list(_bnames)
+            self.imports = [{"name": 0, "class": 1, "package": 2, "outer": 0, "class_package": 3}]
+            self.exports = [{"index": 0, "name": 5}]
+
+        def name(self, i):
+            v = self.names[i]
+            return v[0] if isinstance(v, (tuple, list)) else v
+
+    _bpkg = _BP()
+    _bstate = ({("probe", "pathnodex"): ("native",), ("probe", "navigationpoint"): ("native",),
+                ("probe", "actor"): ("native",), ("core", "object"): ("native",)}, {},
+               {("probe", "pathnodex"): ("probe", "navigationpoint"),
+                ("probe", "navigationpoint"): ("probe", "actor"),
+                ("probe", "actor"): ("core", "object"), ("core", "object"): ("", "")}, {})
+    _bexp = class_group_expect_v(("probe", "pathnodex"), words=_bstate[0], withins=_bstate[1],
+                                 sup=_bstate[2])
+    _bg = class_group_bytes([1, 2], -1, 3, [])
+    _bpay0 = b"\x00\x41" + _bg + b"\x99"
+    _bhit = {"index": 0, "name": 5}
+    _bold = "class PathNodeX extends NavigationPoint native;\r\n"
+    _bnew = "class PathNodeX extends NavigationPoint native config(NewCfg) hidecategories(ProbeCat);\r\n"
+    _bblobs = {0: _bpay0}
+    _bst = Stats()
+    _orig_scs = globals()["_system_class_state"]
+    globals()["_system_class_state"] = lambda system: _bstate
+    try:
+        _bprobs = apply_class_group_edits(_bpkg, {}, _bhit, _bold, _bnew, _bblobs, _bst)
+    finally:
+        globals()["_system_class_state"] = _orig_scs
+    if _bprobs or _bexp["deps"] != ["probe", "core"] or _bexp["cfg"] != "System"             or _bexp["cats"] != [] or _bexp["within"] != "Object":
+        print("FAIL uscript-package: a census-less closing-group edit refused %r / %r" % (_bprobs, _bexp))
+        return 1
+    _bpay1 = _bblobs[0]
+    _bg2 = class_group_at(_bpay1, 2, len(_bpkg.names))
+    if _bst.get("base_groups") != 1 or _bst.get("class_groups") != 1 or _bg2 is None             or _bpkg.name(_bg2["cfg"]) != "NewCfg"             or [_bpkg.name(v) for v in _bg2["list"]] != ["ProbeCat"]             or class_group_ref_name(_bpkg, _bg2["ref"]) != "Object" or _bpay1.endswith(b"\x99") is False:
+        print("FAIL uscript-package: a census-less closing-group edit wrote %r (%r)" % (_bg2, dict(_bst)))
+        return 1
+
     _fpay = bytearray(b"\xaa" * 80)
     _fpay[40:44] = struct.pack("<I", 0x02000001)
     _fpay[44:60] = b"\x00" * 16
@@ -15885,12 +16167,17 @@ def main():
     ap.add_argument("--base-state", metavar="SYSTEM",
                     help="compare the base System's own class texts with the shipped census tables "
                          "(words, within, super); needs the dump, not part of --check")
+    ap.add_argument("--base-groups", metavar="SYSTEM",
+                    help="locate every Class export's closing group on a System by the declaration rule "
+                         "and report census agreement; needs the dump, not part of --check")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not args.compile_tree and args.text_dir:
         args.compile_tree = args.text_dir
     if args.base_state:
         return base_state_report(args.base_state)
+    if args.base_groups:
+        return base_groups_report(args.base_groups)
     if args.flag_cascade_plan or args.rename_cascade_plan:
         return run_flag_cascade_plan(args.flag_cascade_plan or args.rename_cascade_plan,
                                      args.flag_cascade_out,
