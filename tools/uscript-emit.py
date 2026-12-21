@@ -3684,7 +3684,8 @@ def _import_owner_pick(cands, pairs, ancestors):
     so the receiver's chain says which owner the call names; two candidates on the *same* class are still a refusal.
     """
     for c in ancestors:
-        owned = [x for x in cands if (pairs.get(x[0]) or ("", ""))[1] == c]
+        owned = [x for x in cands if (pairs.get(x[0]) or ("", ""))[1] == c
+                 or _RENAME_ALIAS.get((pairs.get(x[0]) or ("", ""))[1]) == c]
         if len(owned) == 1:
             return owned[0]
         if len(owned) > 1:
@@ -6782,16 +6783,58 @@ def _supplement_rows(pkgname, chain, kinds, names, exports, imports, name_of):
     return rows
 
 
+_RENAME_ALIAS = {}
+
+
+def _rename_alias_rows(chain, pkgname, pk_classes, kinds, names, exports, imports, name_of):
+    """`{current spelling: shipped spelling}` for the classes one base package's export records renamed.
+
+    A rebuilt base whose class was renamed keeps the shipped census row for every descendant
+    (`UdpGamespyUplink -> udplink`) while the package's own export record for that descendant points at the
+    renamed class (`UdpLinkX`). When the census's super has no `Class` export in the base package and the
+    record's super does, the two spellings name the same class: the tree's text tables and the package's
+    owner fields are keyed by the current spelling, the census chain and the committed CSV artifacts by the
+    shipped one, so the walk reads the renamed class's declarations through the shipped name too.
+    """
+    out = {}
+    for i, e in enumerate(exports):
+        if kinds.get(i + 1) != "Class":
+            continue
+        cls = str(names.get(i + 1, "") or "").lower()
+        edge = chain.get((pkgname, cls))
+        if not edge:
+            continue
+        sup = e.get("super") or 0
+        sup = sup - 2 ** 32 if sup > 2 ** 31 else sup
+        if sup > 0 and kinds.get(sup) == "Class":
+            cur = str(names.get(sup) or "").lower()
+        elif sup < 0 and -sup <= len(imports or ()):
+            cur = str(name_of(imports[-sup - 1]["name"]) or "").lower()
+        else:
+            continue
+        old_pkg = (edge[0] or pkgname).lower()
+        old = (edge[1] or "").lower()
+        # Only a base whose new spelling exists and whose census spelling no longer does is a rename;
+        # a base a rebuilt edit changed keeps both names and its census edge is not a stale alias.
+        if cur and old and cur != old and old not in pk_classes.get(old_pkg, set()) \
+                and cur in pk_classes.get(old_pkg, set()):
+            out[cur] = old
+    return out
+
+
 def _chain_supplement(chain, dump):
     """Fold `_supplement_rows` over every package in `dump` into `chain` and `_CLASS_PKG`; names added.
 
     The walk must not depend on which packages `--only` picks, so every `.u` of the directory is read (a
     missing or unreadable package is skipped rather than failing the run). A name another package already
-    owns keeps its `_CLASS_PKG` entry (`_chain`'s uniqueness rule).
+    owns keeps its `_CLASS_PKG` entry (`_chain`'s uniqueness rule). Also fills `_RENAME_ALIAS` from the same
+    walk's export records (`_rename_alias_rows`).
     """
     from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
-    global _CLASS_PKG, _CHAIN_EXTRA
+    global _CLASS_PKG, _CHAIN_EXTRA, _RENAME_ALIAS
     added = []
+    loaded = []
+    _RENAME_ALIAS = {}
     try:
         fns = [fn for fn in sorted(os.listdir(dump)) if fn.endswith(".u")]
     except OSError:
@@ -6807,6 +6850,7 @@ def _chain_supplement(chain, dump):
             continue
         kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
         names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
+        loaded.append((pkgname, kinds, names, pkg.exports, pkg.imports, pkg.name))
         for pk, cls, row in _supplement_rows(pkgname, chain, kinds, names, pkg.exports,
                                              pkg.imports, pkg.name):
             chain[(pk, cls)] = row
@@ -6814,6 +6858,62 @@ def _chain_supplement(chain, dump):
                 _CLASS_PKG[cls] = pk
             _CHAIN_EXTRA.setdefault(cls, pk)
             added.append((pk, cls))
+    pk_classes = {}
+    for pkgname, kinds, names, exports, _imports, _name_of in loaded:
+        pk_classes[pkgname] = {str(names.get(i + 1, "") or "").lower()
+                               for i in range(len(exports)) if kinds.get(i + 1) == "Class"}
+    aliases = {}
+    for pkgname, kinds, names, exports, imports, name_of in loaded:
+        aliases.update(_rename_alias_rows(chain, pkgname, pk_classes, kinds, names,
+                                          exports, imports, name_of))
+    _RENAME_ALIAS = aliases
+    return added
+
+
+def _alias_source_rows(aliases, params, rets, voids, rets_state, localtypes, localtypes_fn,
+                       proptypes, proptypes_mod, withins, dims, consts, stateparents,
+                       classrefs, classrefs_fn, enums):
+    """Add the shipped-spelling copy of every text row a rebuilt base's renamed class declared.
+
+    `aliases` is `{current spelling: shipped spelling}` from `_rename_alias_rows`. The tree files carry the
+    current spelling, the census chain walks the shipped one; both copies are kept because the renamed
+    class's own body compiles under its current name and every descendant's chain resolves through the
+    shipped one. Returns the number of rows added.
+    """
+    if not aliases:
+        return 0
+    added = 0
+
+    def _both(tbl):
+        nonlocal added
+        for k, v in list(tbl.items()):
+            if not isinstance(k, tuple) or len(k) < 2:
+                continue
+            old = aliases.get(k[0])
+            if old is None:
+                continue
+            nk = (old,) + k[1:]
+            if nk not in tbl:
+                tbl[nk] = v
+                added += 1
+
+    for tbl in (params, rets, rets_state, localtypes, localtypes_fn, proptypes, proptypes_mod,
+                dims, consts, classrefs, classrefs_fn, enums):
+        _both(tbl)
+    for k in list(stateparents):
+        if k in aliases and aliases[k] not in stateparents:
+            stateparents[aliases[k]] = stateparents[k]
+            added += 1
+    for k in list(withins):
+        if k in aliases and aliases[k] not in withins:
+            withins[aliases[k]] = withins[k]
+            added += 1
+    for k in list(voids):
+        if isinstance(k, tuple) and len(k) == 2 and k[0] in aliases:
+            nk = (aliases[k[0]],) + k[1:]
+            if nk not in voids:
+                voids.add(nk)
+                added += 1
     return added
 
 
@@ -7035,6 +7135,12 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
         if e["outer"] == func_index and kinds.get(i + 1) in PROPERTY_CLASSES:
             scope["locals"][names[i + 1].lower()] = (LOCAL_TOKEN, i + 1, PROP_TYPE.get(kinds[i + 1], ""))
     order = [c for _p, c in _ancestors(chain, pack, cls)]
+    _al = _RENAME_ALIAS
+
+    def _match_owner(o, anc):
+        """A candidate's owner class matches the chain name, directly or through a rebuilt base's rename."""
+        o = (o or "").lower()
+        return o == anc or (bool(_al) and _al.get(o) == anc)
 
     def _by_owner(imp):
         """An ambiguous import name is the one whose owner is on this body's chain.
@@ -7047,7 +7153,8 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
         ambiguous import.
         """
         if len(imp) > 1:
-            owned = [c for c in imp if (_import_owners.get(c[0]) or "") in set(order)]
+            owned = [c for c in imp if any(_match_owner(_import_owners.get(c[0]) or "", a)
+                                           for a in order)]
             if len(owned) == 1:
                 return owned
         return imp
@@ -7144,7 +7251,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
     for nm, cands in props.items():
         picked = None
         for anc in order:
-            hit = [c for c in cands if c[1] == anc]
+            hit = [c for c in cands if _match_owner(c[1], anc)]
             if hit:
                 picked = hit[0]
                 break
@@ -7168,7 +7275,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
                 # single import candidate, a single candidate in the whole package -- both missed it, and every
                 # `Level.Game.…` read in `CheatManager`/`AdminBase` refused although the within chain carries it.
                 for anc in within_chain:
-                    hit = [c for c in cands if c[1] == anc]
+                    hit = [c for c in cands if _match_owner(c[1], anc)]
                     if hit:
                         picked = hit[0]
                         break
@@ -7218,7 +7325,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
             continue
         picked = None
         for anc in order:
-            hit = [c for c in cands if c[1] == anc]
+            hit = [c for c in cands if _match_owner(c[1], anc)]
             if hit:
                 picked = hit[0]
                 break
@@ -7236,7 +7343,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
             continue
         picked = None
         for anc in order:
-            hit = [c for c in cands if (_import_owners.get(c[0]) or "") == anc and c[1] == "DelegateProperty"]
+            hit = [c for c in cands if _match_owner(_import_owners.get(c[0]) or "", anc) and c[1] == "DelegateProperty"]
             if hit:
                 picked = hit[0]
                 break
@@ -7252,6 +7359,8 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
     for nm in declared:
         for p, c in _ancestors(chain, pack, cls):
             hit = natives.get((p, c, nm))
+            if hit is None and _al.get(c):
+                hit = natives.get((p, _al[c], nm))
             if hit is None:
                 continue
             token, flags = hit
@@ -7259,7 +7368,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
                 scope["funcs"][nm] = ("native", token)
                 break
             if "0x1:Final" in flags:
-                own = [x for x in funcs.get(nm, []) if x[1] == c]
+                own = [x for x in funcs.get(nm, []) if _match_owner(x[1], c)]
                 imp = [x for x in imports.get(nm, []) if x[1] == "Function"]
                 # A name the package imports more than once is picked by **owner**: the `final` declaration this
                 # class's chain names is the import whose `package` field is this class (see `_import_owner_pick`).
@@ -7277,7 +7386,7 @@ def _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, tab
             break
         else:
             if any(nm in (final_of or {}).get(k, ()) for k in order):
-                own = [x for x in funcs.get(nm, []) if x[1] in order]
+                own = [x for x in funcs.get(nm, []) if any(_match_owner(x[1], a) for a in order)]
                 imp = [x for x in imports.get(nm, []) if x[1] == "Function"]
                 picked = _import_owner_pick(imp, _import_pairs, order)
                 if picked is not None:
@@ -7756,6 +7865,12 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     index, files, params, enums, enum_names, rets, localtypes, proptypes, withins, dims, consts, stateparents, \
         classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state = \
         _source_index(tree, recovered)
+    chain, natives = _chain(), _natives()
+    _chain_supplement(chain, dump)
+    if _RENAME_ALIAS:
+        _alias_source_rows(_RENAME_ALIAS, params, rets, voids, rets_state, localtypes,
+                           localtypes_fn, proptypes, proptypes_mod, withins, dims, consts,
+                           stateparents, classrefs, classrefs_fn, enums)
     src_texts = {}
     for key, value in index.items():
         src_texts.setdefault(key[0], []).append(value[2])
@@ -7803,13 +7918,14 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     # Every function name the corpus's text declares, which is the guard the by-name call needs: the index the
     # compiler wrote is this package's, but "is this a function at all" is the corpus's answer.
     corpus_funcs = {key[2] for key in index}
-    chain, natives = _chain(), _natives()
-    _chain_supplement(chain, dump)
     class_names = {c for (_p, c) in chain}
     final_of = {}
     for key, value in index.items():
         if value[4]:
             final_of.setdefault(key[0], set()).add(key[2])
+    for _cur, _old in _RENAME_ALIAS.items():
+        if _cur in final_of:
+            final_of.setdefault(_old, set()).update(final_of[_cur])
     packs = [fn for fn in sorted(os.listdir(dump))
              if fn.endswith(".u") and (not only or fn.lower() in only)]
     missing = (only or set()) - {fn.lower() for fn in packs}
@@ -8900,6 +9016,38 @@ def check(args):
     if _sup_rows != [("p", "kid", ("p", "base")), ("p", "orphan", ("", "")),
                      ("p", "far", ("", "outside"))]:
         print("FAIL uscript-emit: the class-chain supplement read %r" % (_sup_rows,))
+        return 1
+    # A rebuilt base's renamed class alises current -> shipped from the export records: a descendant whose
+    # census super no longer has a `Class` export and whose record names one that does. A base a real edit
+    # changed keeps the census super's export, so both names exist and no alias is made.
+    _ra_chain = {("p", "kid"): ("p", "old")}
+    _ra_kinds = {1: "Class", 2: "Class", 3: "Class"}
+    _ra_names = {1: "Base", 2: "Kid", 3: "New"}
+    _ra_exports = [{"super": 0}, {"super": 3}, {"super": 1}]
+    _ra = _rename_alias_rows(_ra_chain, "p", {"p": {"base", "kid", "new"}},
+                             _ra_kinds, _ra_names, _ra_exports, [], lambda i: "")
+    if _ra != {"new": "old"}:
+        print("FAIL uscript-emit: the rename alias read %r, expected {'new': 'old'}" % (_ra,))
+        return 1
+    _ra_none = _rename_alias_rows(_ra_chain, "p", {"p": {"base", "kid", "old", "new"}},
+                                  _ra_kinds, _ra_names, _ra_exports, [], lambda i: "")
+    if _ra_none:
+        print("FAIL uscript-emit: the rename alias made %r for a base still exporting the census super"
+              % (_ra_none,))
+        return 1
+    # The alias copies a renamed class's text-index rows under the shipped spelling, keeps both keys and
+    # leaves the renamed class's own body lookup under the current one (`_alias_source_rows`).
+    _al_p, _al_r = {("new", "fn"): ("int", "p")}, {("new", "fn"): "bool"}
+    _al_v = {("new", "fn")}
+    _al_n = _alias_source_rows({"new": "old"}, _al_p, _al_r, _al_v,
+                               {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    if _al_n != 3 or _al_p.get(("old", "fn")) != ("int", "p") or _al_r.get(("old", "fn")) != "bool" \
+            or ("old", "fn") not in _al_v or _al_p.get(("new", "fn")) is None:
+        print("FAIL uscript-emit: the text-index alias copied %d rows / %r" % (_al_n, _al_p))
+        return 1
+    if _alias_source_rows({}, _al_p, _al_r, _al_v,
+                          {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) != 0:
+        print("FAIL uscript-emit: the text-index alias changed rows with no rename")
         return 1
     env = dict(ENV)
     env["names"] = names
