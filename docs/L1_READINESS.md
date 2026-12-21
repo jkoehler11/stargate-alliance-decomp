@@ -2755,3 +2755,16 @@ widest target and the first build of it through the pipeline: every stage PASS, 
 function payloads (11,689 written from the emitter, 0 refused), 2,319 texts (131 changed), **12,657,346 -> 12,657,677
 bytes** -- the same totals `inventory/rename_cascade_apply.csv` records for that row (`Core.u` 79,165 -> 79,186,
 `Engine.u` +111, `StargateGame.u` +42, `GUI.u` +37, ...).
+
+## A modifier edit on a rebuilt base's renamed class cascades (measured 2026-12-21)
+
+The 2026-12-21 rename-back build left one item open: a class the shipped census does not name
+(`Engine/PathNodeX`) whose *modifier words* changed planned no descendant cascade, and stage 6 refused its
+own `ClassFlags` dword as unlocated. `tools/uscript-package.py` now reads the plan's old state from the base
+System's own class texts (`_system_class_state`, equal to the census on the shipped dump: 2,319 of 2,319
+classes agree, `--base-state`) and locates a census-less class's flags dword by the sixteen-zero witness.
+`Engine/PathNodeX` dropping `placeable` on the 2026-12-20 base builds with every stage PASS, manifest
+**17 identical + 1 expected edit**, `Engine.u` 3,090,640 -> **3,090,362**, and the dword moves
+`PathNodeX`/`FlyingPathNode`/`RoadPathNode` **0x216 -> 0x16** (the rename-back build still returns 18 of 18
+packages byte-identical to the shipped dump). A closing-group edit on such a class still needs a group locator
+(`docs/COMPILE.md`, closing section).

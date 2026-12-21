@@ -9456,4 +9456,27 @@ the export record's own `super` (0 rows on the shipped dump; `_CHAIN_EXTRA` surv
 `_all_class_names()` makes). Measured: the reverse build on the 2026-12-20 base gives every stage PASS, 7,222 bodies
 walked with 0 not modelled and 0 refused, and **18 of 18 packages byte-identical to the shipped dump**
 (`docs/COMPILE.md`, `docs/L1_READINESS.md`). A census-less class whose modifier words change still plans no
-descendant cascade.
+descendant cascade. *(Answered in the closing entry U78: the plan and writer read the base System's own class state.)*
+
+
+## U78. A rebuilt base's renamed class leaves the cascade chain — answered: the plan's old state is the base System's own class texts
+
+**Observed.** After a class rename (`Engine/PathNode` -> `PathNodeX`), a second round edit on the rebuilt base
+names `Engine/PathNodeX`, which `inventory/class_decl_words.csv` and `inventory/classes.csv` do not carry. A
+modifier-word change on it planned no descendant cascade (the planner walked the census chain to the shipped
+`PathNode` spelling) and stage 6 refused its own dword (`the class record carries no located ClassFlags dword`).
+
+**Answered (2026-12-21).** `tools/uscript-package.py`'s `_system_class_state(system)` reads every base
+`Class` export's text through the same `class_declaration` rule and `_resolve_base_sup` links bases like
+`class_base_key`; `plan_class_edits` uses it as the old state under `--dump`, and `apply_class_flag_edits`
+scores a census-less class on it and locates the flags dword by the sixteen-zero witness. `--base-state SYSTEM`
+reports the comparison: the shipped dump agrees with the census on **2,319 of 2,319** classes (0 differing in
+words, within or super), the 2026-12-20 rebuilt base on 2,317 shared with 2 base-only, 2 census-only and 3
+`super` differences. `Engine/PathNodeX` dropping `placeable` builds every stage PASS on that base (manifest 17
+identical + 1 expected, `Engine.u` 3,090,640 -> 3,090,362, the three descendant dwords `0x216 -> 0x16`), the
+rename back still gives 18 of 18 packages byte-identical to the shipped dump, and `make rename-cascade-plan`
+reproduces byte-identically (`503 targets, 473 admitted, 503 agree`).
+
+**What stays open.** A closing-group edit (`config(...)`, `hidecategories`, `within`, `extends`) on a
+census-less class still refuses: `class_group_rule.csv` start/stop are census-keyed and no base-side group
+locator exists yet (`docs/COMPILE.md` closing section).

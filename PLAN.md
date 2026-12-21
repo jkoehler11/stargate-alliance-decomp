@@ -26185,3 +26185,35 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   addendum; nothing boots (the disc experiment is the runtime stream's instrument).
 - **Not in this PR.** A census-less class whose *modifier words* change (not its name) still plans no descendant
   cascade; the other 472 census targets remain writer runs, not build runs.
+
+
+### Execution notes (2026-12-21, the cascade plan and writer read the base System's own class state)
+
+- **Task.** The previous note's `Not in this PR`: a census-less class (`Engine/PathNodeX` on the 2026-12-20
+  rebuilt base) whose *modifier words* change planned no descendant cascade.
+- **Found.** Both planner and writer were census-keyed: the plan's chain walked `classes.csv`'s shipped `super`
+  (descendants' base `Super` names `PathNodeX`), and `apply_class_flag_edits` looked its `ClassFlags` dword
+  position up in `class_decl_words.csv`. Pre-fix build: plan wrote a header-only cascade CSV and stage 6 refused
+  `Engine.u: PathNodeX: the class record carries no located ClassFlags dword`.
+- **The change.** `tools/uscript-package.py`: `_system_class_state` / `_resolve_base_sup` read the base
+  System's own class texts into `(words, withins, sup, canon)`; `plan_class_edits` uses that state as its old
+  state when given `--dump` (`_edited_chain`'s `base_words` fallback stays); `apply_class_flag_edits` uses it
+  for a census-less key and locates the dword by the sixteen-zero witness (unique only); `--base-state SYSTEM`
+  prints the census comparison; `--check` drives `_resolve_base_sup` (own-package, one package, ambiguous) and
+  a synthetic census-less modifier change planning two descendant rows.
+- **Measured.** `--base-state` on the shipped dump: 2,319 of 2,319 agree (0 differing words/within/super, exit
+  0). On the rebuilt base: 2,317 shared, 2 base-only, 2 census-only, 3 super differ (exit 1). Plan on
+  `Engine/PathNodeX` dropping `placeable`: 2 rows (`engine,flyingpathnode,0x212,0x12`,
+  `engine,roadpathnode,0x212,0x12`), equal to the shipped-name control. Build through `tools/build.sh --target
+  hybrid --emit --edit Engine/PathNodeX=FILE` on that base: every stage PASS, manifest **17 identical + 1
+  expected** (`Engine.u` 3,090,640 -> 3,090,362, 4 payloads differ), `PathNodeX`/`FlyingPathNode`/
+  `RoadPathNode` dwords **0x216 -> 0x16**, `ReplicatorPathNode` 0x216 unchanged. Regression: the rename back
+  through the same pipeline still gives **18 of 18 packages byte-identical to the shipped dump**; `make
+  rename-cascade-plan` re-run reproduces sha256 `63d065a4b456...` (503 targets, 473 admitted, 503 agree).
+- **Docs.** `docs/COMPILE.md` (closing section), `docs/L1_READINESS.md` (closing section), `docs/UNKNOWNS.md`
+  U78, `docs/UNKNOWNS.md` U77 pointer, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a closing-group
+  edit on a census-less class still refuses (no base-side group locator -- `class_group_rule.csv` start/stop is
+  census-keyed; an `extends` change on `PathNodeX` plans rows but would need that locator).
+- **Gates.** `make ci` green, `tools/uscript-package.py --check`, both measured builds, the plan artifact
+  reproduction.
