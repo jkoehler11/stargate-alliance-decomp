@@ -4900,3 +4900,47 @@ plus 17 importers) and is now the control over the whole corpus:
 
 **What it does not prove.** Nothing boots; the written tree is the disc experiment's input. The apply sweep's other
 472 targets remain writer runs, not build runs.
+
+## The cascade plan reads its old state from the base System (measured 2026-12-21)
+
+A change loop's second round edits a base that a previous round wrote: after `Engine/PathNode` -> `PathNodeX`
+the rebuilt `Engine.u` exports the class as `PathNodeX` and its three descendants' `Super` names it, while
+`inventory/class_decl_words.csv` and `inventory/classes.csv` still spell the shipped `PathNode`. The planner
+walked the census chain, so a modifier-word change on that class planned **no** descendant cascade (a
+header-only `--flag-cascade-out`) and stage 6 refused the edited class itself with `Engine.u: PathNodeX: the
+class record carries no located ClassFlags dword (inventory/class_decl_words.csv)` -- the writer's `posmap` is
+census-keyed too.
+
+`tools/uscript-package.py`'s `_system_class_state(system)` reads the base's own class texts (`class_declaration`
+over every `Class` export's `ScriptText`) into `(words, withins, sup, canon)`; `_resolve_base_sup` links the
+bases by the same rule `class_base_key` applies to the census (the base package's own class wins, else the one
+base package that declares the name). `plan_class_edits` takes that state as its old state when given
+`--dump` (`_edited_chain`'s `base_words` fallback stays for a caller that injects it), and
+`apply_class_flag_edits` uses it for a class the census does not name, locating that record's dword by the
+same sixteen-zero witness the census used for its 115 unlocated classes (refused unless exactly one
+candidate). `--base-state SYSTEM` prints the comparison: on the shipped dump **2,319 of 2,319 classes agree**
+on words, within and super (0 differing, exit 0), which is why nothing over the shipped tree moves; on the
+2026-12-20 rebuilt base it reads **2,317 shared, 2 base-only** (`engine.pathnodex`, `fire.wettexturex`), **2
+census-only**, **3 super differ** (`engine.flyingpathnode`, `engine.replicatorpathnode`,
+`engine.roadpathnode`) and exits 1.
+
+Measured with `class PathNodeX extends NavigationPoint native;` (dropping `placeable`) on that base
+(`tools/build.sh --target hybrid --emit --edit Engine/PathNodeX=FILE`, every stage PASS, nothing boots):
+
+| measurement | result |
+|---|---|
+| before the fix | planner wrote a header-only `flag-cascade.csv`; stage 6 `repack` FAIL `Engine.u -- Engine.u: PathNodeX: the class record carries no located ClassFlags dword (inventory/class_decl_words.csv)` |
+| plan after the fix | **2 rows** `engine,flyingpathnode,0x212,0x12` and `engine,roadpathnode,0x212,0x12` -- the shipped-name control (`--edit Engine/PathNode=FILE` on the shipped dump) writes the same two rows |
+| build | manifest **17 identical + 1 expected edit** (`Engine.u` 3,090,640 -> **3,090,362**); 4 payloads differ: `Class PathNodeX` 112 -> 112, `ScriptText` 339 -> 62, `Class FlyingPathNode` 119 -> 119, `Class RoadPathNode` 126 -> 126 |
+| ClassFlags dword | `PathNodeX` **0x216 -> 0x16**, `FlyingPathNode` **0x216 -> 0x16**, `RoadPathNode` **0x216 -> 0x16**, `ReplicatorPathNode` 0x216 unchanged (its own declaration carries the word) |
+| regression: the rename back through the same pipeline | every stage PASS, **18 of 18 packages byte-identical to the shipped dump** (`Engine.u` 3,090,635 `05de7706...`, `StargateGame.u` 3,031,678 `89d9f93c...`, `StargateVehicles.u` 498,874 `e7a9540e...`, `Fire.u` 15,474 `df7a73d4...`, `Editor.u` 457,514 `b2c2608b...`) |
+| shipped-dump control | `make rename-cascade-plan` re-run: identical sha256 `63d065a4b456...`, 503 targets, 473 admitted, 503 agree (2m34) |
+
+`--check` drives `_resolve_base_sup` (the own-package, one-candidate and ambiguous cases) and a synthetic
+census-less modifier change that must plan two descendant rows.
+
+**What it does not prove.** Nothing boots; the written package is the disc experiment's input. A
+**closing-group** edit on a census-less class stays refused: `class_group_rule.csv`'s start/stop are
+census-keyed, so `apply_class_group_edits` has no located group for `PathNodeX` -- an `extends` change on it
+plans rows (`engine.flyingpathnode`/`replicatorpathnode`/`roadpathnode` and
+`stargatecontent.pterolandingpoint` `cats`) and would need that locator before it builds.
