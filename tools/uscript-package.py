@@ -7823,6 +7823,29 @@ def collect_name_sites(pkg, kinds, blobs, st=None):
                     g2 = parse_class_group(pay, s2, t2, len(pkg.names or ()))
                     if g2 is not None:
                         pos, g = (s2, t2), g2
+            if (pos is None or g is None) and st is not None:
+                # A class the census does not name (`Engine/PathNodeX` on a rebuilt base) has no row for
+                # this lookup: the writer records the span it located on the payload (`class_group_spans`,
+                # front-shifted), and an unedited one is located by the base System's own declaration rule.
+                _sp = (st.get("class_group_spans") or {}).get(idx)
+                if _sp is not None:
+                    d = st.get("_front_delta", 0)
+                    s2, t2 = _sp[0] + d, _sp[1] + d
+                    if 0 <= s2 < t2 <= len(pay):
+                        g2 = parse_class_group(pay, s2, t2, len(pkg.names or ()))
+                        if g2 is not None:
+                            pos, g = (s2, t2), g2
+                            st["class_group_recorded"] = st.get("class_group_recorded", 0) + 1
+            if (pos is None or g is None) and st is not None:
+                _bs = _system_class_state(os.path.dirname(getattr(pkg, "path", "") or ""))
+                if _bs is not None and key in _bs[0]:
+                    _hitp = locate_class_group_decl(
+                        pay, pkg, class_group_expect_v(key, words=_bs[0], withins=_bs[1], sup=_bs[2]))
+                    if _hitp is not None:
+                        g2 = parse_class_group(pay, _hitp[0], _hitp[1], len(pkg.names or ()))
+                        if g2 is not None:
+                            pos, g = _hitp, g2
+                            st["class_group_base_located"] = st.get("class_group_base_located", 0) + 1
             if pos is None or g is None:
                 unread["class-group"] += 1
             else:
@@ -8998,6 +9021,23 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     return []
 
 
+def _release_group_names(st, old_group, cfg_idx, list_idx, names_idx):
+    """Record the name entries a closing-group rewrite stops naming as `prune_names` candidates.
+
+    A `config(NAME)` or a category the group drops leaves its name entry unreferenced after the edit. On the
+    round trip that removes the words, the entry was appended by the previous build, so it sits below this
+    run's `name_count0` and `pop_names_removed`'s token rule cannot reach it (`probecfg`/`probecat` stayed in
+    the table, +28/+29 bytes). `prune_names` drops a candidate only when no surviving site names it, so a
+    spelling another class, record or payload still uses stays.
+    """
+    old = {v for v in [old_group["cfg"]] + list(old_group["list"]) + list(old_group["names"]) if v}
+    new = {v for v in [cfg_idx] + list(list_idx) + list(names_idx) if v}
+    gone = old - new
+    if gone:
+        st.setdefault("name_cand_idx", set()).update(gone)
+    return gone
+
+
 def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     """`problems`: write a class declaration's closing-group edit -- `extends`, `config`, categories, `Within`, `dependsOn`.
 
@@ -9158,10 +9198,13 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
             return ["%s: %s" % (cls, exc)]
         if ref_idx == 0:
             return ["%s: within %r resolves to no Class in the package" % (cls, exp_new_within)]
+    _release_group_names(st, g, cfg_idx, list_idx, names_idx)
     group = class_group_bytes(names_idx, ref_idx, cfg_idx, list_idx)
     if group == pay[start:stop]:
         return []
     blobs[hit["index"]] = pay[:start] + group + pay[stop:]
+    _fd = st.get("_front_delta", 0)
+    st.setdefault("class_group_spans", {})[hit["index"]] = (start - _fd, start + len(group) - _fd)
     if len(group) != stop - start:
         st["resized"] = st.get("resized", 0) + 1
     st["class_groups"] = st.get("class_groups", 0) + 1
@@ -9239,10 +9282,13 @@ def apply_group_cascade(pkg, kinds, blobs, st):
                 problems.append("%s: %s: cascade: within %r resolves to no Class"
                                 % (pname, cc, fields["within"]))
                 continue
+        _release_group_names(st, g, cfg_idx, list_idx, names_idx)
         group = class_group_bytes(names_idx, ref_idx, cfg_idx, list_idx)
         if group == pay[start:stop]:
             continue
         blobs[ce["index"]] = pay[:start] + group + pay[stop:]
+        _fd = st.get("_front_delta", 0)
+        st.setdefault("class_group_spans", {})[ce["index"]] = (start - _fd, start + len(group) - _fd)
         if len(group) != stop - start:
             st["resized"] = st.get("resized", 0) + 1
         st["class_groups_cascade"] = st.get("class_groups_cascade", 0) + 1
@@ -15105,6 +15151,25 @@ def check(_args):
     _bg2 = class_group_at(_bpay1, 2, len(_bpkg.names))
     if _bst.get("base_groups") != 1 or _bst.get("class_groups") != 1 or _bg2 is None             or _bpkg.name(_bg2["cfg"]) != "NewCfg"             or [_bpkg.name(v) for v in _bg2["list"]] != ["ProbeCat"]             or class_group_ref_name(_bpkg, _bg2["ref"]) != "Object" or _bpay1.endswith(b"\x99") is False:
         print("FAIL uscript-package: a census-less closing-group edit wrote %r (%r)" % (_bg2, dict(_bst)))
+        return 1
+
+    # The reverse edit drops the words the first edit added: the two entries those words name
+    # (`NewCfg`, `ProbeCat`) become prune candidates and the group returns to its shipped bytes.
+    _bstate_r = ({**_bstate[0], ("probe", "pathnodex"):
+                  tuple(sorted(set(_bstate[0][("probe", "pathnodex")])
+                               | {"config(newcfg)", "hidecategories(probecat)"}))},
+                 _bstate[1], _bstate[2], _bstate[3])
+    _bblobs_r = dict(_bblobs)
+    _bst_r = Stats()
+    globals()["_system_class_state"] = lambda system: _bstate_r
+    try:
+        _rprobs = apply_class_group_edits(_bpkg, {}, _bhit, _bnew, _bold, _bblobs_r, _bst_r)
+    finally:
+        globals()["_system_class_state"] = _orig_scs
+    if (_rprobs or _bblobs_r.get(0) != _bpay0
+            or sorted(_bpkg.name(i) for i in (_bst_r.get("name_cand_idx") or ())) != ["NewCfg", "ProbeCat"]):
+        print("FAIL uscript-package: the closing-group reverse edit left %r (%r, cand %r)"
+              % (_rprobs, _bblobs_r.get(0), _bst_r.get("name_cand_idx")))
         return 1
 
     _fpay = bytearray(b"\xaa" * 80)
