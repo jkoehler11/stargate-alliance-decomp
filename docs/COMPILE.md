@@ -2867,6 +2867,10 @@ the corpus chains them; the first enum goes at the chain's tail). A name already
 enum, an empty entry list and a non-identifier entry are refused by name. `--roundtrip` closes byte for byte
 on three sampled enums (`IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMasterToServer` and
 `EHeartbeatType`: 83,120 -> 82,932/82,844/83,004 -> 83,120 and add->drop back to the dropped file), and
+*(Corrected in the closing section: the prune-everywhere rule landed after that measurement, so the drop
+now prunes the released enum name where it sits and the add appends it at the table's tail --
+`EServerToMaster` measures 83,120 -> 82,909 -> 83,120 with 0 payloads differing and 121 of 445 name
+rows moved; `--add ...enum:NAME` also raised `UnboundLocalError: name_index` and is fixed there.)*
 `--check` drives the declaration-text inverse (`enum_declaration_text`) and the gate's allowance for the named
 add (`enum_edit_problem` and `apply_enum_edits` subtract the run's `enum:` names from both the gone and added
 sets).
@@ -5252,3 +5256,69 @@ the edited class.
 const a descendant's chain resolves (81 exports) still refuses -- that cascade is not written; adding or
 removing a `const` declaration is a record-set edit (`--add`/`--drop`'s job); an expression-valued const
 has no byte oracle; and the struct-member dimension refusal has no shipped instance to exercise it.
+*(Corrected in the closing section: the cascade is written -- `--const-cascade-plan` / `--const-cascade` --
+and `--drop`/`--add ...const:NAME` carry the declaration edit; an expression-valued const is 0 of 368, a
+measured negative.)*
+
+## A const value cascades to a descendant's body and var dimension, and a `const` declaration drops and adds (measured 2026-12-21)
+
+The section above left three boundaries: a const a descendant's chain resolves (81 exports) refused, a
+`const` declaration added or removed unclaimed, and an expression-valued const with no byte oracle. The
+cascade is written now, `--drop`/`--add PACKAGE/CLASS.const:NAME` are record-set edits, and the third is a
+measured negative.
+
+**The mention census.** Of the 368 `Const` exports, **81** have at least one mentioner whose `Super` chain
+resolves the name to the owning class: **243** mentioner (const, class) rows over **10** packages (UDebugMenu
+80, StargateGame 60, UWindow 44, GUI 23, StargateContent 20, Engine 5, Editor 4, StargateMenus 4, UPreview 2,
+Stargateeffects 1), 78 same-package and 165 cross-package. Classifying every mention site: **572 body**, **1
+var dimension** (`StargateContent.StaffWeaponProjectile.NormalSpawnSound[MAX_SPAWN_SOUNDS]`, the const
+`Engine.Projectile.MAX_SPAWN_SOUNDS`), **0** parameter/local dimension, **0** struct-member dimension, **0**
+const value. The value census over the same 368 declarations: **354 number, 13 quoted, 1 vector, 0
+expression-valued** (`tools/uscript-consts.py`'s `literal_kind`).
+
+**The cascade.** `--const-cascade-plan PACKAGE/CLASS=FILE` (run by `tools/build.sh` beside the flag, group,
+super and rename plans) diffs the edit's declared const values against the shipped class text and writes the
+resolved mentioner rows to `const-cascade.csv` (`package,class,const,kind,old_value,new_value`); the mentioner
+packages join the plan's package list, so `--only` recompiles their bodies against the edited tree and stage 6
+writes them from the emitter's output. `--const-cascade` admits each planned mention in `_const_admissible`
+and rewrites a `var_dim` row's `ArrayDim` from the old resolution to the new one (a block in
+`rebuild_package`: the ancestor text declaring the const is patched to the new value for the second
+resolution, and the shipped dword must equal the old one). A mention in a parameter/local or struct-member
+dimension is written as `kind=refused` and stays refused by name (0 in the corpus).
+
+| build (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3` -> `4` | plan prints cascade package `StargateContent`; manifest **16 identical + 2 expected**. `Engine.u` 3,090,635 -> **3,090,635** sha `93043c5f...`: 4 exports differ -- `Const MAX_SPAWN_SOUNDS` payload ` 3` -> ` 4` (7 bytes), `ObjectProperty SpawnSound` `ArrayDim` 3 -> 4, `PostBeginPlay` 416 bytes with one immediate `2c 03` -> `2c 04` at script offset 304, `ScriptText` 12,636 (the edited line); 19 `Function` pairs in `Projectile` recomputed with an unmoved position. **`StargateContent.u`** (the cascade package) 1,743,988 -> **1,743,988** sha `c2b5db85...`: 2 exports differ -- `ObjectProperty StaffWeaponProjectile.NormalSpawnSound` `ArrayDim` 3 -> 4, `PlayNormalSpawnSound` 109 bytes with `2c 03` -> `2c 04` at script offset 13 |
+
+**The declaration edit.** `--drop PACKAGE/CLASS.const:NAME` cuts the `const` line, removes its `Const` export
+record, relinks the class member chain and renumbers (the enum drop's rule); `--add
+PACKAGE/CLASS.const:NAME=FILE` inserts the declaration and appends the record. The `Const` export record's
+`Flags` word is **0x70000 on 368 of 368** -- the one kind that is not the modal `0x70004` (`Enum` 222 of 222,
+`Struct` 178 of 178, `Function` 12,472, `State` 553), so `--add ...const:NAME` writes `0x70000` and
+`--roundtrip` of the tail-name const below closes on that byte; the payload is
+`[0][0][Next][length][raw right-hand side][NUL]`; the class chain holds a class's `Const`s in descending
+declaration order (**62 of 62** classes with two or more).
+
+| round trip (`--roundtrip`, emit dir for the package) | result |
+|---|---|
+| `UWindow/UWindowWin95LookAndFeel.const:BRSIZEBORDER` (the only const whose name is the name table's last entry: 1,387 of 1,388) | `UWindow.u` 652,275 -> **652,204** -> **652,275**, drop->add and add->drop **byte-identical** |
+| `IpDrv/MasterServerUplink.const:MSUPROPNUM` (name 414 of 445) | 83,120 -> 83,055 -> 83,120; **0 payloads differ**; 84 of 445 name rows move: the drop prunes the released entry where it sits and the add appends it at the table's tail |
+
+**The name-table boundary, and the enum claim it corrects.** The round trip closes byte for byte only when
+the released name entry is the table's tail (**1 of 368** consts) or is still referenced elsewhere; for a
+mid-table name the drop prunes the entry where it sits (the prune-everywhere rule) and the add appends it at
+the tail, so the file differs by that rotation alone. The enum round trip the section above quoted as
+byte-identical (`IpDrv/MasterServerUplink.enum:EServerToMaster`, name 324 of 445) now measures 83,120 ->
+82,909 -> 83,120 with **0 payloads differing and 121 of 445 name rows moved**, because the prune-everywhere
+rule landed after that measurement. `--add ...enum:NAME` also raised `UnboundLocalError: name_index` on
+`main` (the `added` tuple read a `name_index` that was only assigned in the struct branch, since
+`7e9262ae`); both are fixed here.
+
+**Measured negatives.** An expression-valued const (0 of 368), a struct-member dimension mention (0), a
+parameter/local dimension mention (0), and a descendant's mention in a record other than a class-level `var`
+have no shipped instance; the writer refuses each by name.
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A
+mid-table name's round trip is not byte-identical (the name-table rotation above); a descendant mention that
+is a parameter/local or struct-member dimension refuses; a cascade composed with a rename or a second edit in
+one run is not measured here (one edit, one cascade package).

@@ -2923,3 +2923,29 @@ bracket outside a class-level `var`: 38 body subscripts, 3 parameter/local dims,
 **What it does not prove.** Nothing boots. A descendant mention (81 exports) still refuses -- the cascade is
 not written; a `const` declaration added or removed is a record-set edit (`--add`/`--drop`); an
 expression-valued const has no byte oracle; no struct-member dimension exists to exercise that refusal.
+*(Corrected in the closing section: the cascade is written and a `const` declaration drops and adds; the 368
+values are 354 number, 13 quoted, 1 vector and 0 expression-valued.)*
+
+## A const value cascades to a descendant, and a `const` declaration drops and adds (measured 2026-12-21)
+
+The section above left the 81 consts a descendant's chain resolves refused and a `const` declaration
+unclaimed as a record-set edit. The cascade is written (`--const-cascade-plan` / `--const-cascade`,
+`tools/build.sh` adds the mentioner packages to `--only`), and `--drop`/`--add PACKAGE/CLASS.const:NAME`
+are the record-set edits: the `Const` export record carries `Flags` **0x70000 on 368 of 368** (not the modal
+`0x70004`: `Enum`, `Struct`, `Function` and `State` are all 0x70004) and its payload
+`[0][0][Next][length][raw right-hand side][NUL]`; the class chain holds a class's `Const`s in descending
+declaration order (**62 of 62** classes with two or more). Mention census: 81 of 368 consts have a resolved
+descendant mention, 243 mentioner rows over 10 packages, **572 body** sites and **1 var dimension**
+(`StargateContent.StaffWeaponProjectile.NormalSpawnSound[MAX_SPAWN_SOUNDS]`), 0 parameter/local, 0
+struct-member; the 368 values are 354 number, 13 quoted, 1 vector, **0 expression-valued**.
+
+| build / round trip | result |
+|---|---|
+| `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` (`build.sh --target hybrid --emit --edit`) | every stage PASS, manifest **16 identical + 2 expected**: `Engine.u` 3,090,635 sha `93043c5f...` (`Const` ` 3 -> 4`, `SpawnSound` dim 3 -> 4, `PostBeginPlay` `2c 03 -> 2c 04`, `ScriptText`; 19 pairs recomputed, unmoved), cascade package `StargateContent.u` 1,743,988 sha `c2b5db85...` (`NormalSpawnSound` dim 3 -> 4, `PlayNormalSpawnSound` `2c 03 -> 2c 04`) |
+| `UWindow/UWindowWin95LookAndFeel.const:BRSIZEBORDER` round trip (the one const whose name is the table tail, 1,387 of 1,388) | 652,275 -> 652,204 -> 652,275, both directions byte-identical |
+| `IpDrv/MasterServerUplink.const:MSUPROPNUM` (414 of 445), `enum:EServerToMaster` (324 of 445) | 0 payloads differ; 84 / 121 of 445 name rows move (the drop prunes the mid-table entry, the add appends it at the tail) |
+
+**What it does not prove.** Nothing boots. A mid-table name's round trip differs by the name-table rotation;
+a descendant mention in a parameter/local or struct-member dimension refuses by name (0 in the corpus); an
+expression-valued const is refused (0 of 368); a cascade composed with a rename or a second edit in one run
+is not measured.

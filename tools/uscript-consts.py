@@ -294,6 +294,14 @@ def check(path):
     if const_edit_problem(base, base.replace("const A = 5;\r\n", "")) is None:
         print("FAIL uscript-consts: removing a const declaration was allowed")
         return 1
+    if const_edit_problem(base, base + "const E = 9;\r\n", allowed=("const:E",)) is not None:
+        print("FAIL uscript-consts: an allowed `const:E` add was refused: %r"
+              % const_edit_problem(base, base + "const E = 9;\r\n", allowed=("const:E",)))
+        return 1
+    if const_edit_problem(base, base.replace("const A = 5;\r\n", ""), allowed=("const:A",)) is not None:
+        print("FAIL uscript-consts: an allowed `const:A` removal was refused")
+        return 1
+
     if const_payload(5, " 300") != bytes([0, 0, 5, 5]) + b" 300\x00":
         print("FAIL uscript-consts: the payload encoder does not write [0][0][Next][len]text[NUL]")
         return 1

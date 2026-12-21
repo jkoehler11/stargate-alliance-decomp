@@ -26472,3 +26472,49 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   dimension refusal has no shipped instance to exercise it.
 - **Gates.** `make ci` rc 0, `tools/uscript-package.py --check`, the four builds (one repeated, two
   reversed) and the reverse shas.
+
+### Execution notes (2026-12-21, a const value cascades to a descendant, and a `const` declaration drops and adds)
+
+- **Task.** The const note above left three boundaries: the 81 consts a descendant's chain resolves refused
+  (the cascade not written), a `const` declaration added or removed unclaimed, and an expression-valued const
+  with no byte oracle.
+- **Measured.** Over the 368 `Const` exports: **81** have a resolved descendant mention, **243** mentioner
+  (const, class) rows over 10 packages (78 same-package), **572 body** sites, **1 var dimension**
+  (`StargateContent.StaffWeaponProjectile.NormalSpawnSound[MAX_SPAWN_SOUNDS]` on
+  `Engine.Projectile.MAX_SPAWN_SOUNDS`), 0 parameter/local, 0 struct-member, 0 const value; the values are
+  354 number, 13 quoted, 1 vector, **0 expression-valued**. `Const` export records carry `Flags` **0x70000
+  on 368 of 368** (every `Enum`/`Struct`/`Function`/`State` record is 0x70004); a class's `Const` records sit
+  in its chain in descending declaration order (62 of 62 classes with two or more); 1 of 368 const names is
+  the last entry of its package's name table (`UWindowWin95LookAndFeel.BRSIZEBORDER`, 1,387 of 1,388).
+- **Found.** `--add ...enum:NAME` on `main` raised `UnboundLocalError: name_index` (the `added` tuple read a
+  name assigned only in the struct branch, since `7e9262ae`); the enum round trip the page quoted as
+  byte-identical no longer closes because the prune-everywhere rule landed after that measurement (the drop
+  prunes the released name and the add appends it at the tail).
+- **The change.** `tools/uscript-package.py`: `const_spec`, `const_declaration_export`,
+  `drop_const_declaration`, `const_declaration_text`, `add_const_export` (writes `CONST_EXPORT_FLAGS`
+  0x70000, places the record at its declaration position), the const drop and add branches of
+  `rebuild_package`, `--tree-drop`/`--tree-add` const paths, `verify`'s const absence check,
+  `run_roundtrip`'s const branch, `uncompiled_edit_problem` passes `allowed` to `uc.const_edit_problem`;
+  `plan_const_cascade`, `load_const_cascade`, `_CONST_CASCADE`, `_const_mention_kinds`, `_const_mention_spans`,
+  the `var_dim` rewrite block in `rebuild_package`, `--const-cascade-plan`/`--const-cascade-out`/
+  `--const-cascade`, and the `_const_admissible` admission. `tools/uscript-consts.py`: an allowed `const:`
+  add/remove fixture. `tools/build.sh`: runs the const plan beside the flag plan and passes `--const-cascade`
+  to stage 6. `--check` fixtures for the cutter/inverse, the spec, the mention classifier and the CSV reader.
+- **Measured** (nothing boots): the cascade build `tools/build.sh --target hybrid --emit --edit
+  Engine/Projectile` (`MAX_SPAWN_SOUNDS = 3 -> 4`): plan prints cascade package `StargateContent`; every stage
+  PASS, manifest **16 identical + 2 expected**; `Engine.u` 3,090,635 sha `93043c5f...` (4 exports: `Const`
+  payload ` 3 -> 4`, `ObjectProperty SpawnSound` `ArrayDim` 3 -> 4, `PostBeginPlay` 416 bytes `2c 03 -> 2c 04`
+  at script offset 304, `ScriptText` 12,636); cascade package `StargateContent.u` 1,743,988 sha
+  `c2b5db85...` (2 exports: `NormalSpawnSound` `ArrayDim` 3 -> 4, `PlayNormalSpawnSound` 109 bytes `2c 03 ->
+  2c 04` at offset 13). Round trips: `UWindow/UWindowWin95LookAndFeel.const:BRSIZEBORDER` 652,275 -> 652,204
+  -> 652,275 byte-identical both ways; `IpDrv/MasterServerUplink.const:MSUPROPNUM` 83,120 -> 83,055 ->
+  83,120 with 0 payloads differing and 84 of 445 name rows moved; `enum:EServerToMaster` 83,120 -> 82,909 ->
+  83,120 with 0 payloads and 121 of 445 rows.
+- **Docs.** `docs/COMPILE.md` closing section + in-place corrections on the const and enum round-trip
+  sentences, `docs/L1_READINESS.md` closing section + pointer, `docs/UNKNOWNS.md` U79 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a mid-table
+  name's round trip is not byte-identical (name-table rotation); a descendant mention in a parameter/local or
+  struct-member dimension refuses (0 in the corpus); an expression-valued const refuses (0 of 368); a cascade
+  composed with a rename or a second edit in one run is not measured.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, `tools/uscript-consts.py --check`, the cascade
+  build, the round trips above.

@@ -9621,3 +9621,26 @@ gives 4 exports with `KeyboardOnClick` 374 -> 375 and `ShiftKey` 42 -> 43; `Star
 is not written; adding or removing a `const` declaration is a record-set edit (`--add`/`--drop`); an
 expression-valued const has no byte oracle; the struct-member dimension refusal has no shipped instance;
 nothing boots -- a disc built from the written packages is the runtime stream's instrument.
+*(Corrected below: the cascade and the `const` declaration edit are written; the expression-valued const is
+0 of 368.)*
+
+**Answered further (2026-12-21).** The 81 consts with a resolved descendant mention are **243** mentioner
+(const, class) rows over 10 packages (78 same-package, 165 cross-package): **572 body** sites, **1 var
+dimension** (`StargateContent.StaffWeaponProjectile.NormalSpawnSound[MAX_SPAWN_SOUNDS]` on
+`Engine.Projectile.MAX_SPAWN_SOUNDS`), 0 parameter/local, 0 struct-member, 0 const value. The cascade is
+written (`--const-cascade-plan PACKAGE/CLASS=FILE` writes `const-cascade.csv`, `tools/build.sh` adds the
+mentioner packages to `--only`, `--const-cascade` admits the planned mention and rewrites a `var_dim` row's
+`ArrayDim`): `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` builds every stage PASS with manifest 16
+identical + 2 expected -- `Engine.u` 3,090,635 sha `93043c5f...` (Const payload ` 3 -> 4`, `SpawnSound` dim
+3 -> 4, `PostBeginPlay` `2c 03 -> 2c 04`, `ScriptText`) and cascade package `StargateContent.u` 1,743,988
+sha `c2b5db85...` (`NormalSpawnSound` dim 3 -> 4, `PlayNormalSpawnSound` `2c 03 -> 2c 04`), nothing boots.
+`--drop`/`--add PACKAGE/CLASS.const:NAME` are the declaration edits: the `Const` export record's `Flags` is
+**0x70000 on 368 of 368** (every `Enum`/`Struct`/`Function`/`State` record is 0x70004), the payload
+`[0][0][Next][length][raw right-hand side][NUL]`, the chain order descending (62 of 62 classes with two or
+more). `--roundtrip` closes byte for byte for the 1 of 368 consts whose name is the name table's tail
+(`UWindow/UWindowWin95LookAndFeel.const:BRSIZEBORDER`, 652,275 -> 652,204 -> 652,275); for a mid-table name
+the drop prunes the released entry where it sits and the add appends it at the tail (0 payloads differ, 84 of
+445 name rows for `IpDrv.MasterServerUplink.const:MSUPROPNUM`) -- the same rotation the `enum` round trip now
+shows (`EServerToMaster`, 121 of 445 rows), which the earlier note had quoted as byte-identical before the
+prune-everywhere rule. **What stays open:** expression-valued consts (0 of 368), struct-member and
+parameter/local dimension mentions (0), a cascade composed with a rename in one run, and a boot.
