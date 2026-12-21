@@ -4877,6 +4877,129 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
 _CONST_OTHER_CACHE = {}
 
 
+def _const_sig_spans(text):
+    """`[(start, end)]` for every declaration's parameter list and every `local ...;` statement.
+
+    A `[n]` that sits inside one of these is a parameter's or a local's `ArrayDim`, which
+    `apply_const_dim_edits` rewrites when a const changes value; the declaration text itself does not move.
+    """
+    spans = []
+    for m in re.finditer(r"(?is)\b(?:function|event)\b[^;{]*?\(", text):
+        i = m.end() - 1
+        depth = 0
+        for j in range(i, len(text)):
+            c = text[j]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    spans.append((m.start(), j + 1))
+                    break
+    for m in re.finditer(r"(?im)^[ \t]*local\s+[^;]*;", text):
+        spans.append((m.start(), m.end()))
+    return spans
+
+
+def _const_nearest_index(nm_lower, declared_sets):
+    """Index of the nearest class in a mentioner's chain that declares `const nm_lower`, or None.
+
+    The compiler resolves a bare name through the class and its ancestors, nearest declaration first
+    (`uscript-emit.py`'s scope builds `cst` with `setdefault` along the chain), so a mention resolves to
+    the first declarer and only a mentioner whose nearest declarer is the edited class depends on it.
+    """
+    for i, ds in enumerate(declared_sets):
+        if nm_lower in ds:
+            return i
+    return None
+
+
+def _const_specs_dim_only(o_specs, n_specs):
+    """True when two `sig_child_specs` lists agree on every field but `ArrayDim` (and it moved)."""
+    if len(o_specs) != len(n_specs):
+        return False
+    moved = False
+    for a, b in zip(o_specs, n_specs):
+        if tuple(a[:4]) != tuple(b[:4]):
+            return False
+        if a[4] != b[4]:
+            moved = True
+    return moved
+
+
+_CONST_SYS_CACHE = {}
+
+
+def _const_sys_index(system_dir):
+    """`{pkg, texts, decls}` for every `.u` beside the edited package: class texts and their const names."""
+    key = os.path.abspath(system_dir)
+    if key in _CONST_SYS_CACHE:
+        return _CONST_SYS_CACHE[key]
+    from ue2pkg import Package
+    idx = {"pkg": {}, "texts": {}, "decls": {}, "cnames": {}}
+    try:
+        fns = sorted(f for f in os.listdir(system_dir) if f.endswith(".u"))
+    except OSError:
+        fns = []
+    for fn in fns:
+        path = os.path.join(system_dir, fn)
+        try:
+            pk = Package(path)
+            pk.read_names()
+            pk.read_imports()
+            pk.read_exports()
+        except (OSError, ValueError):
+            continue
+        idx["pkg"][fn] = pk
+        try:
+            texts = class_texts(pk)
+        except (ValueError, KeyError, IndexError):
+            texts = {}
+        for cname, tv in texts.items():
+            t = tv[0] if isinstance(tv, tuple) else tv
+            ct = hr.compiler_text(t or "")
+            idx["texts"][(fn, cname.lower())] = ct
+            idx["cnames"][(fn, cname.lower())] = cname
+            idx["decls"][(fn, cname.lower())] = {d["name"].lower() for d in uc.parse_const_decls(ct)}
+    _CONST_SYS_CACHE[key] = idx
+    return idx
+
+
+def _const_nearest_declarer(system_dir, fn, cls_lower, nm_lower):
+    """`(file, class)` of the nearest class in a mentioner's chain that declares `const nm_lower`."""
+    idx = _const_sys_index(system_dir)
+    cur = (fn, cls_lower)
+    seen = set()
+    for _ in range(64):
+        if cur in seen or cur not in idx["texts"]:
+            return None
+        seen.add(cur)
+        if nm_lower in idx["decls"].get(cur, ()):
+            return cur
+        pk = idx["pkg"].get(cur[0])
+        if pk is None:
+            return None
+        exp = next((e for e in pk.exports if pk.class_name_of(e) == "Class"
+                    and pk.name(e["name"]).lower() == cur[1]), None)
+        if exp is None:
+            return None
+        try:
+            pp, pe = ffr._parent(pk, exp, system_dir)
+        except (ValueError, KeyError, IndexError, OSError):
+            return None
+        if pe is None:
+            return None
+        pf = os.path.basename(getattr(pp, "path", "") or "")
+        if pf not in idx["pkg"]:
+            ap = os.path.abspath(getattr(pp, "path", "") or "")
+            pf = next((f for f, q in idx["pkg"].items()
+                       if os.path.abspath(getattr(q, "path", "") or "") == ap), None)
+        if pf is None:
+            return None
+        cur = (pf, pp.name(pe["name"]).lower())
+    return None
+
+
 def _const_word_re(name):
     return re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(name), re.I)
 
@@ -4885,96 +5008,99 @@ def _const_other_mentions(system_dir, name, skip_path):
     """`[(file, class)]` for the other packages' class texts that spell `name`.
 
     A class that declares its own `const <name>` is skipped: its references resolve to its own value, not
-    the edited one. The scan is the class's compiler text (inactive `#ifdef` arms and comments blanked)
-    and is textual, so a same-named property or local in another package counts as a mention -- a missed
-    cross-package reference would be a stale body in a package this edit never recompiled.
+    the edited one. The scan is the class's compiler text (inactive `#ifdef` arms and comments blanked) and
+    is textual; whether a mention actually resolves to the edited class is `_const_nearest_declarer`'s
+    question, so this is the candidate list and not the verdict.
     """
     key = (os.path.abspath(system_dir), name.lower())
     if key in _CONST_OTHER_CACHE:
         return _CONST_OTHER_CACHE[key]
-    from ue2pkg import Package
+    idx = _const_sys_index(system_dir)
+    skip_fn = os.path.basename(skip_path) if skip_path else ""
     pat = _const_word_re(name)
+    low = name.lower()
     out = []
-    try:
-        fns = sorted(f for f in os.listdir(system_dir) if f.endswith(".u"))
-    except OSError:
-        fns = []
-    skip_abs = os.path.abspath(skip_path) if skip_path else ""
-    for fn in fns:
-        path = os.path.join(system_dir, fn)
-        if skip_abs and os.path.abspath(path) == skip_abs:
+    for (fn, cl) in sorted(idx["texts"]):
+        if skip_fn and fn == skip_fn:
             continue
-        try:
-            pk = Package(path)
-            pk.read_names()
-            pk.read_imports()
-            pk.read_exports()
-        except (OSError, ValueError):
+        ct = idx["texts"][(fn, cl)]
+        if not pat.search(ct):
             continue
-        for e in pk.exports:
-            if pk.class_name_of(e) != "Class":
-                continue
-            try:
-                text = pk.script_text(e)
-            except ValueError:
-                continue
-            if not text:
-                continue
-            ct = hr.compiler_text(text)
-            if not pat.search(ct):
-                continue
-            if name.lower() in {d["name"].lower() for d in uc.parse_const_decls(ct)}:
-                continue
-            out.append((fn, pk.name(e["name"])))
+        if low in idx["decls"].get((fn, cl), ()):
+            continue
+        out.append((fn, idx["cnames"].get((fn, cl), cl)))
     _CONST_OTHER_CACHE[key] = out
     return out
 
 
 def _const_admissible(pkg, hit, old, new, names, system_dir):
-    """`problems` when a changed const is referenced beyond what this edit rewrites.
+    """`problems` when a changed const is referenced where this edit would leave a stale byte.
 
-    The emitter recompiles the edited package's bodies from the tree, and `apply_var_edits` rewrites a
-    class-level `var`'s `ArrayDim` when its declared const resolves to a new value. Anything else that
-    reads the const -- another class in this package or another package, or a dimension outside a
-    class-level `var` (a parameter, local or struct member record) -- is not rewritten here, so the edit
-    is refused by name instead of leaving a stale record or body.
+    The edited package's bodies are recompiled from the tree, so a body use (an expression or an array
+    subscript) follows the new value, and two record kinds are rewritten in the same pass: a class-level
+    `var`'s `ArrayDim` (`apply_var_edits`) and a parameter's or a local's (`apply_const_dim_edits`). What
+    stays refused by name: a `[...]` in a struct-member declaration (no record rewrite here) and a mention
+    in a class whose chain resolves the name to this class -- a descendant's bodies and records would move
+    and the descendant cascade is not written here. A mention that resolves to another class's same-named
+    const, or to no const at all (an enum constant or a property of the same name), is not a dependency of
+    this edit and no longer refuses it.
     """
     problems = []
     cls = pkg.name(hit["name"])
+    pkg_file = os.path.basename(getattr(pkg, "path", "") or "")
     others = class_texts(pkg)
-    n_vars = uv.parse_class_vars(new, masked=active_arms(new))[0]
+    ct_new = hr.compiler_text(new)
+    try:
+        n_vars = uv.parse_class_vars(new, masked=active_arms(new))[0]
+    except (ValueError, IndexError):
+        n_vars = []
     var_spans = [d.get("span") for d in n_vars if d.get("span")]
+    sig_spans = _const_sig_spans(ct_new)
+    try:
+        mem_spans = [mm["span"] for sd_ in ust.parse_struct_decls(new)
+                     for mm in sd_.get("members", ()) if mm.get("span")]
+    except (ValueError, IndexError, AttributeError):
+        mem_spans = []
+    n_decl = {d["name"].lower() for d in uc.parse_const_decls(new)}
     for nm in names:
         pat = _const_word_re(nm)
+        low = nm.lower()
+        hits = []
         for c2, tv in sorted(others.items()):
             if c2.lower() == cls.lower():
                 continue
             t2 = tv[0] if isinstance(tv, tuple) else tv
-            ct2 = hr.compiler_text(t2)
+            ct2 = hr.compiler_text(t2 or "")
             if not pat.search(ct2):
                 continue
-            if nm.lower() in {d["name"].lower() for d in uc.parse_const_decls(ct2)}:
+            if low in {d["name"].lower() for d in uc.parse_const_decls(ct2)}:
                 continue
-            problems.append("%s.%s: const %s is also spelled in %s; the change loop rewrites only this class"
-                            % (cls, nm, nm, c2))
-        if nm.lower() in {d["name"].lower() for d in uc.parse_const_decls(new)}:
-            ct = hr.compiler_text(new)
-            for bm in re.finditer(r"\[([^\[\]]*)\]", ct):
+            hits.append((pkg_file, c2.lower(), c2))
+        if system_dir:
+            for f0, c0 in _const_other_mentions(system_dir, nm, getattr(pkg, "path", "")):
+                hits.append((f0, c0.lower(), c0))
+        for f0, cl, c0 in hits:
+            if not system_dir:
+                continue
+            nd = _const_nearest_declarer(system_dir, f0, cl, low)
+            if nd is not None and nd[0] == pkg_file and nd[1] == cls.lower():
+                problems.append("%s.%s: const %s is also spelled in %s:%s, whose chain resolves it to this "
+                                "class; a change would move that class's bodies and records, and the "
+                                "descendant cascade is not written here" % (cls, nm, nm, f0, c0))
+                break
+        if low in n_decl:
+            for bm in re.finditer(r"\[([^\[\]]*)\]", ct_new):
                 if not pat.search(bm.group(1)):
                     continue
                 if any(s0 <= bm.start() and bm.end() <= e0 for s0, e0 in var_spans):
                     continue
-                problems.append("%s.%s: the edit changes a const used as a dimension outside a class-level "
-                                "`var` (a parameter, local or struct member record is not rewritten here)"
-                                % (cls, nm))
-                break
-        if system_dir:
-            hits = _const_other_mentions(system_dir, nm, getattr(pkg, "path", ""))
-            if hits:
-                f0, c0 = hits[0]
-                problems.append("%s.%s: const %s is also spelled in %s:%s (%d class(es) in other packages); "
-                                "only a const no other package names compiles here"
-                                % (cls, nm, nm, f0, c0, len(hits)))
+                if any(s0 <= bm.start() and bm.end() <= e0 for s0, e0 in sig_spans):
+                    continue
+                if any(s0 <= bm.start() and bm.end() <= e0 for s0, e0 in mem_spans):
+                    problems.append("%s.%s: the edit changes a const used as a struct member dimension "
+                                    "(%s); no record rewrite is written here"
+                                    % (cls, nm, bm.group(0)[:40]))
+                    break
     return problems
 
 
@@ -5040,7 +5166,92 @@ def apply_const_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         st["const_records"] = st.get("const_records", 0) + 1
         if len(new_pay) != len(pay):
             st["resized"] += 1
+    problems.extend(apply_const_dim_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes))
     return problems
+
+
+def apply_const_dim_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, extra=None):
+    """`problems`: rewrite a parameter's or a local's `ArrayDim` when a changed const resolves it anew.
+
+    A declaration's text does not change when a `const NAME = N;` value changes, so `apply_signature_edits`
+    (which triggers on the declaration's text) does not see it, while the record's `ArrayDim` is that
+    declaration's `[...]` resolved through the class's and its ancestors' consts (`resolve_dim`). The two
+    texts disagree on exactly the records whose dim moved; only those are rewritten
+    (`_const_specs_dim_only`), and each shipped dword must equal the old text's resolution or the edit
+    refuses by name. A body use is the emitter's: the body is recompiled from the new text.
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    if PROPERTY_WORDS:
+        words = PROPERTY_WORDS
+    else:
+        words = load_type_words()
+    if extra is None:
+        extra = (ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
+                 if getattr(pkg, "path", "") else [])
+    try:
+        o_spans, o_hdr, _om, _oc = _decl_info(old)
+        n_spans, n_hdr, _nm, _nc = _decl_info(new)
+    except (ValueError, IndexError, AttributeError):
+        return problems
+    if [h[0] for h in o_hdr] != [h[0] for h in n_hdr]:
+        return problems
+    for k, (oh, nh) in enumerate(zip(o_hdr, n_hdr)):
+        o_txt = old[o_spans[k][0]:o_spans[k][1]]
+        n_txt = new[n_spans[k][0]:n_spans[k][1]]
+        if o_txt != n_txt:
+            continue                    # a declaration whose own text moved is `apply_signature_edits`'s job
+        try:
+            o_ret, o_params, o_locals = signature_of(o_txt)
+            n_ret, n_params, n_locals = signature_of(n_txt)
+            o_specs = sig_child_specs(pkg, kinds, old, o_ret, o_params, o_locals, words, extra)
+            n_specs = sig_child_specs(pkg, kinds, new, n_ret, n_params, n_locals, words, extra)
+        except ValueError:
+            continue
+        if o_specs == n_specs:
+            continue
+        if not _const_specs_dim_only(o_specs, n_specs):
+            problems.append("%s.%s: a const value changed the declaration's signature beyond its ArrayDim; "
+                            "not rewriting the records" % (cls, nh[0]))
+            continue
+        name = nh[0]
+        decl_state = hr.state_of(hr.state_spans(new), n_spans[k][0])
+        cands = [e for e, _s in declaration_export(pkg, kinds, hit, name, state=decl_state)]
+        if len(cands) != 1:
+            problems.append("%s.%s: the package carries %d Function records of that name; not rewriting an "
+                            "ArrayDim" % (cls, name, len(cands)))
+            continue
+        func = cands[0]
+        chain = _child_chain(pkg, func, blobs)
+        if chain is None:
+            problems.append("%s.%s: the Function's Children chain does not read" % (cls, name))
+            continue
+        if [pkg.name(pkg.exports[i]["name"]).lower() for i in chain] != [sp[0].lower() for sp in o_specs]:
+            problems.append("%s.%s: the shipped Children chain does not spell the declaration's signature; "
+                            "not rewriting it" % (cls, name))
+            continue
+        for oi, (os_, ns_) in enumerate(zip(o_specs, n_specs)):
+            if os_[4] == ns_[4]:
+                continue
+            idx = chain[oi]
+            pay = blobs[idx]
+            try:
+                vals, off = prop_front(pay)
+                sdim = struct.unpack_from("<i", pay, off)[0]
+                sflags = struct.unpack_from("<I", pay, off + 4)[0]
+            except (IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s.%s: the record payload does not read (%s)" % (cls, name, ns_[0], exc))
+                continue
+            if kinds.get(idx + 1) != os_[1] or sflags != os_[3] or sdim != os_[4]:
+                problems.append("%s.%s.%s: the shipped record (%s flags 0x%X dim %d) does not follow the "
+                                "declaration's rule (%s flags 0x%X dim %d); not rewriting it"
+                                % (cls, name, ns_[0], kinds.get(idx + 1), sflags, sdim, os_[1], os_[3],
+                                   os_[4]))
+                continue
+            blobs[idx] = pay[:off] + struct.pack("<i", ns_[4]) + pay[off + 4:]
+            st["const_dims"] = st.get("const_dims", 0) + 1
+    return problems
+
 
 def _struct_decl_in_span(text, iname, span):
     """`(sd, None)` for the inline `struct` declaration named `iname` inside `span`, else `(None, why)`."""
@@ -15946,6 +16157,33 @@ def check(_args):
                                  _cblobs_k, Stats(), keep_sizes=True)
     if not _ckprobs or "keep-payload-sizes" not in _ckprobs[0] or _cblobs_k[1] != uc.const_payload(0, " 4"):
         print("FAIL uscript-package: --keep-payload-sizes did not refuse a resized Const payload: %r" % _ckprobs)
+        return 1
+    _sigtxt = ("class P extends Actor;\r\n"
+               "const N = 2;\r\n"
+               "var int A[N];\r\n"
+               "function F(out int B[N])\r\n"
+               "{\r\n"
+               "\tlocal string C[N];\r\n"
+               "\treturn B[0];\r\n"
+               "}\r\n")
+    _spans = _const_sig_spans(_sigtxt)
+    _bp, _lp = _sigtxt.index("B[N]"), _sigtxt.index("C[N]")
+    _vp, _np = _sigtxt.index("A[N]"), _sigtxt.index("B[0]")
+    if not (any(s0 <= _bp < e0 for s0, e0 in _spans) and any(s0 <= _lp < e0 for s0, e0 in _spans)
+            and not any(s0 <= _vp < e0 for s0, e0 in _spans)
+            and not any(s0 <= _np < e0 for s0, e0 in _spans)):
+        print("FAIL uscript-package: _const_sig_spans split %r" % (_spans,))
+        return 1
+    if not _const_specs_dim_only([("B", "IntProperty", "", 0x80, 2)],
+                                 [("B", "IntProperty", "", 0x80, 4)]):
+        print("FAIL uscript-package: _const_specs_dim_only missed a moved ArrayDim")
+        return 1
+    if _const_specs_dim_only([("B", "IntProperty", "", 0x80, 2)], [("B", "IntProperty", "", 0x81, 2)]):
+        print("FAIL uscript-package: _const_specs_dim_only accepted a moved flag word")
+        return 1
+    if _const_nearest_index("limit", [{"other"}, {"limit"}, {"limit"}]) != 1 \
+            or _const_nearest_index("limit", [{"other"}, set()]) is not None:
+        print("FAIL uscript-package: _const_nearest_index did not pick the nearest declarer")
         return 1
     var_add = base.replace("var int Count;", "var int Count;\r\nvar int Extra;", 1)
     why = uncompiled_edit_problem(base, var_add)
