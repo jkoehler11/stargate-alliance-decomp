@@ -173,6 +173,36 @@ def emit_bodies(emit_dir):
     return bodies, conflicts, counts
 
 
+_RESIDUE_REASONS = {}
+
+
+def emit_residue_reasons(emit_dir):
+    """`{(package, class, state, function): reason}` for the bodies the emitter refused.
+
+    `emit_bodies` reads the same `res/residue.csv` for the bodies its rows *carry*; a refused body has no
+    `ours`, and its `reason`/`why` columns are the emitter's own statement of why it has none. The writer's
+    refusal names the symptom (`no emitted body for UdpGamespyUplink.ParseQuery (class)`) and the reason lived
+    only in that CSV, so a stage 6 failure over a base change read as a missing body (measured 2026-12-21).
+    """
+    out = {}
+    path = os.path.join(emit_dir, "res", "residue.csv")
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if not (row.get("function") or "").strip() or (row.get("ours") or "").strip():
+                continue
+            key = (row["package"].strip().lower(), row["class"].strip().lower(),
+                   (row.get("state") or "").strip().lower(), row["function"].strip().lower())
+            why = (row.get("reason") or "").strip()
+            extra = (row.get("why") or "").strip()
+            if extra:
+                why = "%s -- %s" % (why, extra) if why else extra
+            if why:
+                out.setdefault(key, why)
+    return out
+
+
 def emit_state_codes(emit_dir):
     """`{(package, class, state): (script bytes, wide size, label-table offset or None)}` from `state_code_emit.csv`.
 
@@ -3314,6 +3344,141 @@ def _system_class_state(system):
     return state
 
 
+_SYS_MEMBERS = None
+_SYS_TEXTS = None
+
+
+def _system_class_members(system):
+    """`{(pkg_lower, cls_lower): frozenset(member names lowercased)}` from the base System's own exports.
+
+    A class's own members are the `Function` and `*Property` exports `sd.owner_class` places inside its
+    `Class` export (a state's functions belong to the class they sit in). Read for the base-drop check: a
+    base change (`class UdpLink extends InternetLink` -> `extends Actor`) leaves the ancestors the new chain
+    no longer reaches behind, and their members are then declared by no ancestor of the class or its
+    descendants.
+    """
+    global _SYS_MEMBERS
+    if not system or not os.path.isdir(system):
+        return {}
+    apath = os.path.abspath(system)
+    if _SYS_MEMBERS is not None and _SYS_MEMBERS[0] == apath:
+        return _SYS_MEMBERS[1]
+    out = {}
+    for f in sorted(os.listdir(system)):
+        if not f.lower().endswith(".u"):
+            continue
+        pn = f[:-2].lower()
+        try:
+            pk = Package(os.path.join(system, f))
+            pk.read_names()
+            pk.read_imports()
+            pk.read_exports()
+            kinds = {i + 1: pk.class_name_of(e) for i, e in enumerate(pk.exports)}
+            names = {i + 1: pk.name(e["name"]) for i, e in enumerate(pk.exports)}
+            for i, e in enumerate(pk.exports):
+                kind = kinds.get(i + 1) or ""
+                if kind != "Function" and not kind.endswith("Property"):
+                    continue
+                if e["outer"] <= 0:
+                    continue
+                cls = sd.owner_class(pk.exports, kinds, names, e["outer"])
+                out.setdefault((pn, cls.lower()), set()).add(pk.name(e["name"]).lower())
+        except (OSError, ValueError, IndexError, struct.error):
+            continue
+    out = {k: frozenset(v) for k, v in out.items()}
+    _SYS_MEMBERS = (apath, out)
+    return out
+
+
+def _system_class_texts(system):
+    """`{(pkg_lower, cls_lower): text}` from the base System's own class `ScriptText` payloads."""
+    global _SYS_TEXTS
+    if not system or not os.path.isdir(system):
+        return {}
+    apath = os.path.abspath(system)
+    if _SYS_TEXTS is not None and _SYS_TEXTS[0] == apath:
+        return _SYS_TEXTS[1]
+    out = {}
+    for f in sorted(os.listdir(system)):
+        if not f.lower().endswith(".u"):
+            continue
+        pn = f[:-2].lower()
+        try:
+            pk = Package(os.path.join(system, f))
+            pk.read_names()
+            pk.read_imports()
+            pk.read_exports()
+            texts = _pkg_class_texts(pk)
+        except (OSError, ValueError, IndexError, struct.error):
+            continue
+        for c, v in texts.items():
+            tx = v[0] if isinstance(v, (tuple, list)) else v
+            if tx:
+                out[(pn, c.lower())] = tx
+    _SYS_TEXTS = (apath, out)
+    return out
+
+
+def _names_spelled(lexer, text, wanted):
+    """The names of `wanted` (lowercased) the class text spells as an identifier or keyword."""
+    masked = active_arms(text)
+    toks, bad = lexer.lex(masked)
+    if bad is not None:
+        return set()
+    hit = set()
+    for kind, s, e in toks:
+        if kind not in ("ident", "keyword"):
+            continue
+        nm = masked[s:e].lower()
+        if nm in wanted:
+            hit.add(nm)
+    return hit
+
+
+def base_drop_dependents(over, sup, members, texts, edited=None):
+    """`[(pkg, class, name, lost_pkg, lost_class)]` for a base change that drops a declaration it is spelled by.
+
+    A base change (`class UdpLink extends InternetLink` -> `extends Actor`) leaves behind the ancestors the
+    new chain no longer reaches (`InternetLink`), whose members then belong to no ancestor of the class or of
+    its descendants. A descendant body that spells one stops compiling -- `UdpGamespyUplink.ParseQuery` calls
+    `ParseNextQuery` -- and the emitter refuses it, which stage 6 reports as `no emitted body for ...`. This
+    scores the drop from the packages' own exports and the class texts, and keeps a name only when **no**
+    ancestor of the dependent's new chain declares it (so a name another base re-declares is not a drop).
+    """
+    lexer = _module("uscript-lex", "uscript-lex.py")
+    over = over or {}
+    edited = set(edited or over)
+    rows = []
+    for ek in sorted(edited):
+        old_chain = [ek] + ancestor_keys_v(ek, sup)
+        new_chain = [ek] + ancestor_keys_v(ek, sup, over)
+        lost = [k for k in old_chain if k not in new_chain]
+        if not lost:
+            continue
+        lost_names = {}
+        for lk in lost:
+            for nm in members.get(lk, ()):
+                lost_names.setdefault(nm, lk)
+        if not lost_names:
+            continue
+        for dkey in sorted(sup):
+            if ek not in ([dkey] + ancestor_keys_v(dkey, sup, over)):
+                continue
+            new_names = set()
+            for a in [dkey] + ancestor_keys_v(dkey, sup, over):
+                new_names |= members.get(a, frozenset())
+            cands = set(lost_names) - new_names
+            if not cands:
+                continue
+            tx = texts.get(dkey)
+            if not tx:
+                continue
+            for nm in sorted(_names_spelled(lexer, tx, cands)):
+                lp, lc = lost_names[nm]
+                rows.append((dkey[0], dkey[1], nm, lp, lc))
+    return sorted(set(rows))
+
+
 def base_state_report(system):
     """Compare `_system_class_state` with the shipped census tables; exit 0 when the shared classes agree.
 
@@ -3532,7 +3697,7 @@ def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None,
                 if p not in pkgs:
                     pkgs.append(p)
     return {"pkgs": pkgs, "flag_rows": flag_rows, "group_rows": group_rows,
-            "super_rows": super_rows}
+            "super_rows": super_rows, "over_sup": over_sup, "sup": sup, "edited": sorted(edited)}
 
 
 def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
@@ -3557,6 +3722,24 @@ def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out
     except (ValueError, OSError) as exc:
         print("FAIL uscript-package: %s" % exc)
         return 2
+    if plan.get("super_rows") and system:
+        # A base change that drops an ancestor leaves every descendant body spelling that ancestor's members
+        # with no declaration behind them; the emitter then refuses them and stage 6 says `no emitted body`.
+        # Opaque at the plan, so name the declarations and the descendants the change strands here.
+        try:
+            dep = base_drop_dependents(plan.get("over_sup") or {}, plan.get("sup") or {},
+                                       _system_class_members(system), _system_class_texts(system),
+                                       plan.get("edited"))
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: base-drop check: %s" % exc)
+            return 2
+        if dep:
+            names = sorted({r[2] for r in dep})
+            shown = "; ".join("%s.%s spells %s (%s.%s)" % r for r in dep[:10])
+            print("FAIL uscript-package: the base change drops %d declaration(s) that %d descendant row(s) "
+                  "spell -- %s%s" % (len(names), len(dep), shown,
+                                     ("; +%d more" % (len(dep) - 10)) if len(dep) > 10 else ""))
+            return 2
     if out:
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         with open(out, "w", newline="", encoding="utf-8") as fh:
@@ -11910,7 +12093,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["carried"] += 1
                 continue
         if body is None:
-            problems.append("no emitted body for %s.%s (%s)" % (cls, fname, state or "class"))
+            # The emitter's own reason for having no body here (`res/residue.csv`): a base change that
+            # drops an ancestor leaves a descendant body comparing/concatenating an unknown type, and the
+            # bare symptom read as a missing body (measured 2026-12-21).
+            why = _RESIDUE_REASONS.get((pname.lower(), cls.lower(), state.lower(), fname.lower()), "")
+            problems.append("no emitted body for %s.%s (%s)%s"
+                            % (cls, fname, state or "class", (" -- " + why) if why else ""))
             st["missing"] += 1
             continue
         if st.get("dropped_set") and not st.get("relax_gone"):
@@ -12954,6 +13142,8 @@ def package_paths(args):
 
 def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
+    global _RESIDUE_REASONS
+    _RESIDUE_REASONS = emit_residue_reasons(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
     class_scripts = emit_class_scripts(args.emit_dir)
     global _FLAG_CASCADE, _GROUP_CASCADE, _RENAME_CASCADE
@@ -13124,7 +13314,7 @@ def run(args):
         if built is None:
             bad += 1
             row["identical"] = 0
-            row["note"] = "; ".join(st.get("problems") or ["refused"])[:200]
+            row["note"] = "; ".join(st.get("problems") or ["refused"])[:400]
             rows.append(row)
             print("FAIL uscript-package: %s -- %s" % (os.path.basename(path), row["note"]))
             continue
@@ -13152,7 +13342,7 @@ def run(args):
                 st["ref_identity"] = ref_counts
         if problems:
             bad += 1
-            row["note"] = "; ".join(problems[:3])[:200]
+            row["note"] = "; ".join(problems[:3])[:400]
             print("FAIL uscript-package: %s -- %s" % (os.path.basename(path), row["note"]))
         rows.append(row)
         if st.get("dropped"):
@@ -16175,6 +16365,47 @@ def check(_args):
           "`var` or struct member, admits the declaration --drop/--add names, a replication entry added or "
           "removed once the emitter compiled the class Script, writes its 0x20 condition fields, and reads a "
           "capital-`Var` declaration")
+    # A class whose base changes to one that leaves an ancestor behind loses that ancestor's members for
+    # itself and its descendants; a name the new chain still declares is not a drop.
+    _bd_sup = {("core", "object"): ("", ""), ("ipdrv", "internetlink"): ("core", "object"),
+               ("ipdrv", "udplink"): ("ipdrv", "internetlink"),
+               ("ipdrv", "udpgamespy"): ("ipdrv", "udplink"),
+               ("core", "actor"): ("", "")}
+    _bd_members = {("ipdrv", "internetlink"): frozenset({"parsenextquery", "getipaddr"}),
+                   ("ipdrv", "udplink"): frozenset({"bindport"}),
+                   ("core", "object"): frozenset({"tag"})}
+    _bd_texts = {("ipdrv", "udpgamespy"): "class UdpGamespy extends UdpLink;\r\n"
+                                           "function X() { ParseNextQuery(TheText); }\r\n",
+                 ("ipdrv", "udplink"): "class UdpLink extends InternetLink;\r\n"
+                                       "function Y() { BindPort(); }\r\n"}
+    _bd_over = {("ipdrv", "udplink"): ("core", "actor")}
+    _bd_rows = base_drop_dependents(_bd_over, _bd_sup, _bd_members, _bd_texts, [("ipdrv", "udplink")])
+    if _bd_rows != [("ipdrv", "udpgamespy", "parsenextquery", "ipdrv", "internetlink")]:
+        print("FAIL uscript-package: the base-drop check reads %r" % (_bd_rows,))
+        return 1
+    _bd_keep = {("ipdrv", "udplink"): ("ipdrv", "internetlink")}
+    if base_drop_dependents(_bd_keep, _bd_sup, _bd_members, _bd_texts, [("ipdrv", "udplink")]):
+        print("FAIL uscript-package: a chain-preserving base change refused a dependent")
+        return 1
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td2:
+        os.makedirs(os.path.join(_td2, "res"))
+        with open(os.path.join(_td2, "res", "residue.csv"), "w", newline="", encoding="utf-8") as _fh2:
+            _w2 = csv.writer(_fh2, lineterminator="\n")
+            _w2.writerow(["package", "class", "state", "function", "rettype", "reason", "source", "theirs",
+                          "ours", "family", "expr", "member", "receiver", "why"])
+            _w2.writerow(["IpDrv.u", "UdpGamespyUplink", "", "ParseQuery", "string",
+                          "an operator the image does not install (string $ an unknown type)", "src", "", "",
+                          "", "", "", "", ""])
+            _w2.writerow(["IpDrv.u", "UdpLink", "", "BindPort", "int", "", "", "", "0a0b", "", "", "", "",
+                          ""])
+        _why = emit_residue_reasons(_td2)
+    if _why != {("ipdrv.u", "udpgamespyuplink", "", "parsequery"):
+                "an operator the image does not install (string $ an unknown type)"}:
+        print("FAIL uscript-package: emit_residue_reasons reads %r" % (_why,))
+        return 1
+    print("ok   uscript-package: a base change that drops an ancestor names the declarations its descendants "
+          "spell, and the no-emitted-body refusal carries the emitter's own reason")
     return 0
 
 

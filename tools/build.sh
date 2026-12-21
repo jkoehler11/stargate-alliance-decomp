@@ -212,6 +212,9 @@ if [ -n "$edits" ]; then
         --flag-cascade-out "$cascade_plan" --group-cascade-out "$group_plan" \
         --super-edits-out "$super_edits" --rename-cascade-out "$rename_plan" \
         --dump "$system") || {
+        # The planner's own FAIL line is its diagnosis (`refused the edit` alone names no class, no
+        # declaration and no descendant) and it was captured into the variable and dropped.
+        [ -n "$cascade_pkgs" ] && printf '%s\n' "$cascade_pkgs"
         echo "FAIL  flag-cascade-plan refused the edit"
         exit 2
     }

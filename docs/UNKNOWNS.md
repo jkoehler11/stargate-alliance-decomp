@@ -9533,3 +9533,14 @@ drop's identity checks on the rename's own rows and then on the body map key (`b
 did not survive the drop`); `tools/uscript-package.py` records the run's `renamed_classes` map and reads
 the written name table back through `_undo_renames` in `verify_identity` and `verify_ref_identity`, with a
 `--check` fixture. `docs/COMPILE.md` carries the tables.
+
+
+**2026-12-21 (later): a base change that drops a used ancestor refuses at the plan, and a body refusal names
+the emitter's reason.** `extends Actor` on `IpDrv/UdpLink` was the residual refused at stage 5 by symptom.
+`tools/uscript-package.py`'s `base_drop_dependents` now scores the drop in `run_flag_cascade_plan` (exit 2
+before any emit): `IpDrv/UdpLink extends Actor` names 5 declarations over 7 descendant rows
+(`ipdrv.internetlink`'s `ipaddrtostring`/`gamespygamename`/`gamespyvalidate`/`resolve`, `engine.internetinfo`'s
+`getbeacontext`), while a chain-preserving base change (`IpDrv/TcpLink extends UdpLink`) still builds every stage
+PASS (`IpDrv.u` 83,120 -> 83,113 sha `b7dd15be...`, two runs equal). `emit_residue_reasons` puts the emitter's
+own `reason`/`why` on each `no emitted body` problem line (note cut 200 -> 400), and `tools/build.sh` prints the
+planner's FAIL line it used to capture and drop. `docs/COMPILE.md` carries the tables.

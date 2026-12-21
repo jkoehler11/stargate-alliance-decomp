@@ -2819,7 +2819,7 @@ rename in the same edit as a closing-group word (`UdpLink` -> `UdpLinkX` + `conf
 83,120 -> **83,189** `1cc9d812...`, 4 group-cascade rows), a modifier drop (`native`: **83,136**
 `1191fed8...`, 0 flag rows because `InternetLink` re-supplies it) and a body edit (`UdpBeacon.BeginPlay`,
 **83,159** `0f694e81...`, pairs 99 exact / 0 differ / 12 shifted); `extends Actor` on the same class is refused
-at stage 5, by name, for five descendant bodies that call the `InternetLink` native the new base drops.
+at stage 5, by name, for five descendant bodies that call the `InternetLink` native the new base drops. *(Updated in the last section: the plan now refuses it and names the declarations.)*
 
 Removing the config word on that output as the base returns the rename-only file byte for byte (**83,145**
 `3bd8e224...`, equal to the shipped-dump rename-only control), `sgprobecfg` pruned. That round trip first
@@ -2852,3 +2852,22 @@ The rename + drop first failed the drop's identity rows on the rename's own name
 ('UdpLinkX', '-', 'E:InternetLink', '-'), was ('UdpLink', '-', 'E:InternetLink', '-')`) and then the body
 half (`body udplink.class.bindport did not survive the drop`); `tools/uscript-package.py` now records the run's rename map (`renamed_classes`) and
 reads the written name table back through it (`_undo_renames`) in both checks, with a `--check` fixture.
+
+
+## A base change that drops a used ancestor refuses at the plan, and a body refusal names the emitter's reason (measured 2026-12-21)
+
+The section above left `extends Actor` on `IpDrv/UdpLink` refused at stage 5 by name for five descendant
+bodies. `tools/uscript-package.py`'s `base_drop_dependents` now scores the drop in the plan
+(`run_flag_cascade_plan`, before any emit): the ancestors the new chain leaves, their declarations from the
+packages' own export tables, the descendants' own class texts through `tools/uscript-lex.py`, a name kept only
+when no ancestor of the dependent's new chain declares it. `emit_residue_reasons` puts the emitter's own
+`reason`/`why` on each `no emitted body` problem line, the note cut is 400 characters (was 200) and
+`tools/build.sh` prints the planner's FAIL line it used to capture into a variable and drop.
+
+| measurement (nothing boots) | result |
+|---|---|
+| `IpDrv/UdpLink` `extends Actor` | before: plan admitted, compile PASS, repack FAIL with 5 bodies missing (78 emitted of 111, 1 refused); after: **plan exits 2 in 12 s** naming 5 declarations over 7 descendant rows (`ipdrv.internetlink`, `engine.internetinfo`) |
+| `IpDrv/TcpLink` `extends UdpLink` (chain preserved) | every stage PASS, `IpDrv.u` 83,120 -> **83,113** sha `b7dd15be...`, 96 pairs exact / 0 differ, 0 flag and 0 group cascade rows, the same sha256 on two runs |
+| `Engine/PlayerInput` without `within PlayerController` | compile PASS, repack FAIL naming the 5 missing bodies' reasons (`a member that is not a property of the receiver's class (Outer -> object, object)` ...) |
+
+`docs/COMPILE.md` carries the tables and the `--check` fixtures; nothing boots.
