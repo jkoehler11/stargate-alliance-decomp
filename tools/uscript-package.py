@@ -3185,6 +3185,43 @@ def _system_class_state(system):
     return state
 
 
+def base_state_report(system):
+    """Compare `_system_class_state` with the shipped census tables; exit 0 when the shared classes agree.
+
+    On the shipped dump the two are the same measurement (2,319 shared classes, 0 differing words, within or
+    super), which is why the base-derived old state changes no plan there; on a rebuilt base the census-only
+    and base-only rows name what a previous edit renamed.
+    """
+    st = _system_class_state(system)
+    if st is None:
+        print("FAIL uscript-package: --base-state could not read %s" % system)
+        return 1
+    words, withins, sup, _canon = st
+    cw, _cp = class_flag_tables()
+    cwi = class_withins()
+    cs = class_super_map()
+    shared = sorted(set(words) & set(cw))
+    dw = [k for k in shared if tuple(sorted(words.get(k) or ())) != tuple(sorted(cw.get(k) or ()))]
+    dwithin = [k for k in sorted(set(withins) & set(cwi))
+               if (withins.get(k) or "").strip().lower() != (cwi.get(k) or "").strip().lower()]
+    dsup = [k for k in sorted(set(sup) & set(cs))
+            if (sup[k][0] or "").lower() != (cs[k][0] or "").lower()
+            or (sup[k][1] or "").lower() != (cs[k][1] or "").lower()]
+    base_only = sorted(set(words) - set(cw))
+    census_only = sorted(set(cw) - set(words))
+    print("base-state: %d classes, %d shared with inventory/class_decl_words.csv, %d base-only, %d census-only"
+          % (len(words), len(shared), len(base_only), len(census_only)))
+    print("  words differ %d, within differ %d, super differ %d" % (len(dw), len(dwithin), len(dsup)))
+    for k in base_only[:8]:
+        print("  base-only %s.%s" % k)
+    for k in census_only[:8]:
+        print("  census-only %s.%s" % k)
+    for lbl, rows in (("words", dw), ("within", dwithin), ("super", dsup)):
+        for k in rows[:8]:
+            print("  %s differ %s.%s" % (lbl, k[0], k[1]))
+    return 0 if not (dw or dwithin or dsup) else 1
+
+
 def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None, system=None, base_words=None):
     """`(over_sup, words_v, withins_v, keys, super_rows)` for `[PACKAGE/CLASS=FILE]` edit specs.
 
@@ -15845,10 +15882,15 @@ def main():
     ap.add_argument("--rename-cascade", metavar="FILE",
                     help="apply a --rename-cascade-out CSV: rename the imported class's name entry in "
                          "place in the named importer packages")
+    ap.add_argument("--base-state", metavar="SYSTEM",
+                    help="compare the base System's own class texts with the shipped census tables "
+                         "(words, within, super); needs the dump, not part of --check")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not args.compile_tree and args.text_dir:
         args.compile_tree = args.text_dir
+    if args.base_state:
+        return base_state_report(args.base_state)
     if args.flag_cascade_plan or args.rename_cascade_plan:
         return run_flag_cascade_plan(args.flag_cascade_plan or args.rename_cascade_plan,
                                      args.flag_cascade_out,
