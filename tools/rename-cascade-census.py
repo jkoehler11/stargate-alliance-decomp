@@ -33,8 +33,10 @@ target, plus each target's owner-package side:
     or a class-closing-group value -- the entry `prune_names` keeps; the renamed `Class` export's own
     name field and its own front Name value are not counted, because the rename moves them;
   * `old_index` -- the index the owner package's name table gives the class; `width_cross` -- 1 when removing
-    that entry would change the compact encoding width of a site in the owner package (`prune_names` keeps
-    such an entry: `name_prune_kept_width`, the width residue a class rename leaves).
+    that entry would narrow a site's compact encoding in the owner package across a 6-bit boundary. An
+    unshared old entry renames in place (same index), and where an old entry is released `prune_names`
+    re-encodes the narrowed site one byte shorter (`name_prune_width_shrunk`; `--keep-payload-sizes` keeps
+    the entry instead, `name_prune_kept_width`).
 
 `--check` also prints the 11 non-empty `(width_cross, owner_shared, mode)` cells the writable rows fall in,
 and fails a writable row whose `width_cross`/`owner_shared` is outside 0/1.

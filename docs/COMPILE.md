@@ -4575,7 +4575,9 @@ export 78 `Class WetTextureX` (name index 22 -> 173, Class payload 93 -> 94), on
 and `Editor.u` 457,514 -> **457,515**: import 41 `WetTexture` -> `WetTextureX` renamed in place (name index
 170 stands), names 299 -> 299 (the one-byte longer string), **no payload differs**, 37 functions and 37
 pairs exact. A rename with `width_cross` 0 prunes the old entry instead (the earlier `UWindow/UWindowListBox`
-build: names 1388 -> 1388, old index 438 removed, `uwindow,uwindowlistbox,...,438,0`).
+build: names 1388 -> 1388, old index 438 removed, `uwindow,uwindowlistbox,...,438,0`). *(Corrected 2026-12-20: the keep came from the renamed class's
+closing group being unread, and `Fire/WetTexture` now renames in place -- `Fire.u` 15,474 -> 15,476,
+names 173 -> 173, old index 22 holds `WetTextureX`; see the closing section.)*
 
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A census row
 is still the planner's admission, not a build of each of the 473 writable targets -- seven are built across
@@ -4756,7 +4758,8 @@ baseline text tree plus one emitter output) and reproduce the build's sha256s (`
 `aa88111c...`/`e69fb05a...`, `GamePlay/TriggerLight` `62d622ff...`/`07ac0103...`, `Engine/SVehicle`
 `8e1cf158...`/`72f319c7...`/`873e8e37...`). The 30 `refused:no-export` targets still have no declaration to
 rename, and a rename whose prune crosses a compact width still keeps the old name entry (the census's 171
-`width_cross` targets).
+`width_cross` targets). *(Corrected 2026-12-20: an unshared old entry renames in place and a prune
+crossing a compact width now re-encodes the narrowed site; the closing section carries the numbers.)*
 
 
 ## The readiness closure walks packages, and the split equals the renderer's ledger (measured 2026-12-18)
@@ -4793,3 +4796,45 @@ rows. It selects `no-block`/`contradicted` now and its `--check` ties its class 
 `inventory/compile_readiness.csv`. Rerun on the dump: **7 no-block classes, 7 with no clean block at any offset,
 control 40/40 recovered** (`inventory/defaults_no_block.csv`, 48 rows; the control sample is drawn from the
 corrected 1,981 `read` classes).
+
+
+## An unshared class name renames in place, and a prune crossing a compact width re-encodes the narrowed site (measured 2026-12-20)
+
+`tools/uscript-package.py`'s `apply_class_name_edits` appended the new spelling and handed the old name entry
+to `prune_names`, while `prune_names` kept any candidate whose removal would narrow a compact index across its
+6-bit boundary (64, 8192, ...). Measuring a width-crossing target exposed two other causes instead: the prune
+was skipping the whole package because `collect_name_sites` could not locate the renamed class's closing group
+(`name_prune_unread: class-group 1`) -- the rename had grown the Class payload front by one byte and
+`apply_class_name_edits` did not record the front delta the way `apply_class_base_edits` does -- and
+`prune_names` had no re-encode path for a site that narrows. Both are fixed: `apply_class_name_edits` records
+`_front_delta` when the front resizes, and `prune_names` re-encodes a site that narrows one byte shorter
+(63/64, 8191/8192), shifts the payload's class closing group and recorded defaults stream, and re-lays the
+file (`name_prune_width_shrunk`); `--keep-payload-sizes` still keeps such an entry
+(`name_prune_kept_width`).
+
+A class rename whose old name entry is named by nothing else in the package (`_old_name_unshared` walks
+`collect_name_sites`: table rows, property Categories, defaults tags, stored-script name operands and class
+closing-group values, locating the group by position when its table row is keyed by the shipped class name)
+now renames the entry **in place**: same name index, same Class front, no renumber of later names and no
+payload resize beyond the class text. A shared or already-present spelling still appends/reuses an entry and
+releases the old one through `prune_names`. This supersedes the `Fire/WetTexture` 15,495 result above and any
+unshared old-entry result printed by the earlier rename sections: those builds had skipped the prune on the
+missing class-group row, which the earlier text attributed to the width rule.
+
+| measurement (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `Fire/WetTexture` -> `WetTextureX` | `Fire.u` 15,474 -> **15,476** (names 173 -> **173**, `WetTextureX` at **22**, only `ScriptText` 500 -> 501 resizes; Class payload stays 93 -> 93); `Editor.u` 457,514 -> **457,515** (import 41 renamed in place) |
+| `Engine/PathNode` -> `PathNodeX` in the same run | `Engine.u` 3,090,635 -> **3,090,640** (names 10,406 -> **10,406**, `PathNodeX` at **5,215**, four owner texts 493/287/338/544 -> +1 each, Class payload stays 112 -> 112); `StargateGame.u` 3,031,678 -> **3,031,681**; `StargateVehicles.u` 498,874 -> **498,892**; manifest **13 identical + 5 expected** |
+| rename `Fire/WetTextureX` back to `WetTexture` against the built packages as the base | `Fire.u` **15,474**, sha256 `df7a73d4857dd21e...`; `Editor.u` **457,514**, sha256 `b2c2608b5ab47f65...` -- both the shipped files byte for byte |
+
+The width rule itself is driven by the `--check` fixtures: `prune_names` over a synthetic name table with a
+site at index 64 shrinks the payload one byte (`name_prune_width_shrunk` == 1, the read-back index 63), the
+same fixture with `keep_widths=True` keeps the entry (`name_prune_kept_width` == 1), an unshared class rename
+leaves the index and front unchanged (`names_renamed`), and a shared rename appends the new spelling while
+recording the old entry as a candidate. `tools/rename-cascade-census.py` keeps its columns: `width_cross` is
+still the 171 targets whose old entry sits where removal narrows a site, and for an unshared target the entry
+now renames in place, so the column bears only on a shared or reused entry whose old name is released.
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. The rename
+back was measured for the `Fire`/`Editor` pair only, not for the `Engine`/`StargateGame`/`StargateVehicles`
+side of the same run.
