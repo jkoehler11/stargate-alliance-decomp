@@ -5117,3 +5117,39 @@ from `apply_class_name_edits` and `apply_import_renames`) and reads the written 
 so a wrong name is still a mismatch. `--check` drives the undo (a renamed entry returns to the shipped
 spelling with its flags, an unlisted spelling is untouched, and `identity_mismatch` still refuses a wrong
 surviving name).
+
+## A base change that drops a used ancestor refuses at the plan, and a body refusal carries the emitter's reason (measured 2026-12-21)
+
+The 2026-12-21 section above left `extends` to a base that drops a used ancestor refused at stage 5, by name,
+for the five descendant bodies that call a native the new base drops. The plan had admitted that edit and the
+emitter had walked the package first, and the stage 6 line named only the symptom (`no emitted body for
+UdpGamespyUplink.ParseQuery (class)`) while the emitter's own reason sat in `res/residue.csv`. Three changes
+close it:
+
+- `tools/uscript-package.py` `base_drop_dependents`: for an edited class whose base moved, the ancestors the
+  new chain no longer reaches are the lost set (`ancestor_keys_v` over the base System's own class state), their
+  declarations are read from the packages' export tables (`_system_class_members`: the `Function` and
+  `*Property` exports `sd.owner_class` places in each `Class`/`State` export), the descendants are the classes
+  whose chain still passes the edited class, and a name is kept only when **no** ancestor of the dependent's new
+  chain declares it. `_names_spelled` reads the dependent's own class text through `tools/uscript-lex.py`
+  (comments and inactive arms are not identifiers). `run_flag_cascade_plan` prints the diagnosis and exits 2, so
+  `tools/build.sh`'s plan step refuses the edit before any emit.
+- `emit_residue_reasons` reads the refused rows of `res/residue.csv` (no `ours`) and the `no emitted body`
+  problem line carries the row's `reason` (plus `why` when it has one) after the symptom. The note printed and
+  written to `package_emit.csv` was cut at 200 characters and is 400 now, so three bodies' reasons fit.
+- `tools/build.sh` lost the planner's own FAIL line: `cascade_pkgs=$(python3 tools/uscript-package.py ...)`
+  captured it and the failure branch only echoed `flag-cascade-plan refused the edit`. It prints the captured
+  line first now.
+
+| run (`tools/build.sh --target hybrid --emit --edit ...`; the edit file is the class's own text minus `--print`'s newline; nothing boots) | result |
+|---|---|
+| `IpDrv/UdpLink` `extends InternetLink` -> `extends Actor`, plan before | admitted; compile PASS; **repack FAIL**: `111 Function payload(s), 78 written from the emitter (0 operator bodies), 28 relay(s), 0 carried, 6 payload(s) changed length, 14 ScriptText payload(s) written (1 changed); 0 identical, 1 refused` -- 5 bodies missing (the emitter refused `UdpGamespyUplink.ParseQuery`/`Resolved`/`PreBeginPlay` and `UdpGamespyQuery.GetBasic`/`ParseQuery`), and the FAIL line cut at 200 characters named only the symptom |
+| the same edit, plan after | **exits 2 in 12 s, before any emit**: `the base change drops 5 declaration(s) that 7 descendant row(s) spell -- ipdrv.clientbeaconreceiver spells ipaddrtostring (ipdrv.internetlink); ipdrv.udpbeacon spells getbeacontext (engine.internetinfo); ipdrv.udpgamespyquery spells gamespygamename (ipdrv.internetlink); ipdrv.udpgamespyquery spells gamespyvalidate (ipdrv.internetlink); ...` (`resolve` and `gamespygamename` on `udpgamespyuplink`) |
+| positive control: `IpDrv/TcpLink` `extends UdpLink` (chain preserved: `UdpLink` still extends `InternetLink`), plan after | every stage PASS, `IpDrv.u` 83,120 -> **83,113** sha `b7dd15be607b9c2d...`, 111 Function payloads (83 emitted, 28 relay), 0 refused, 96 pairs exact / 0 differ / 0 absent (`pairs shifted 15 (exact 15)`), 0 flag and 0 group cascade rows, `super-edits.csv` `ipdrv,tcplink,ipdrv,udplink`, 2 payloads changed length (`ScriptText` 14 written, 1 changed); twice on one host and once on another, the same sha256 |
+| `Engine/PlayerInput` losing `within PlayerController` (the 2026-12-17 case), after | compile PASS, repack FAIL with 5 missing bodies (emitted 3,393 of 3,842 + 444 relays) and the reasons on the line (434 characters): `no emitted body for PlayerInput.PlayerInput (class) -- a member that is not a property of the receiver's class (Outer -> object, object); no emitted body for PlayerInput.CheckForDoubleClickMove (class) -- an operator the image's table does not install (an unknown type == byte) -- a bare name this body declares no type for; no emitted body for XBoxPlayerInput.PlayerInput (class) -- an operator the ...` |
+
+**What it does not prove.** Nothing boots. The base-drop check reads declarations from the export tables and
+identifier tokens from the class texts, so it names every dependent that spells a lost declaration -- a
+**superset** of the bodies the emitter refuses (`ClientBeaconReceiver` calls `IpAddrToString` in code and was not
+one of the five refused bodies) -- and a name that arrives only through a macro or an import's re-spelling is
+left to the emitter's residue. One base change per run.

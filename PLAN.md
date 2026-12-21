@@ -26353,3 +26353,37 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   composed with `extends` to a base that drops a used ancestor stays refused at stage 5 (by name); the
   cross-package composition is one pair (`Fire`+`Editor`).
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the nine runs (including the drop-only control).
+
+
+### Execution notes (2026-12-21, a base change that drops a used ancestor refuses at the plan and a body refusal names the emitter's reason)
+
+- **Task.** The previous note's `Not in this PR`: `extends` to a base that drops a used ancestor (then
+  `extends Actor` on `IpDrv/UdpLink`) was refused at stage 5/6 by symptom (`no emitted body for
+  UdpGamespyUplink.ParseQuery (class)`) after the plan admitted the edit and the emitter walked the package,
+  with the emitter's own reason only in `res/residue.csv`.
+- **Found.** The plan wrote a `super-edits` row for any base change without reading what the dropped ancestors
+  declared; the writer's `no emitted body` problem never consulted the residue CSV, and the note it printed was
+  cut at 200 characters; and `tools/build.sh` captured the planner's stdout into `cascade_pkgs` and printed only
+  `flag-cascade-plan refused the edit` on failure.
+- **The change.** `tools/uscript-package.py`: `base_drop_dependents`, `_system_class_members`,
+  `_system_class_texts`, `_names_spelled`; `run_flag_cascade_plan` refuses the plan naming the declarations and
+  the dependents; `emit_residue_reasons` -> `_RESIDUE_REASONS` appended to the `no emitted body` problems; the
+  `package_emit` note cut 200 -> 400 characters. `tools/build.sh` prints the captured planner FAIL line.
+  `--check` drives the drop, the chain-preserving control and the reason reader.
+- **Measured** (nothing boots; edit files are the class's own text minus `--print`'s newline): before, `IpDrv/
+  UdpLink extends Actor` passed the plan and compile and failed repack with 111 Function payloads, 78 emitted,
+  28 relays, 1 refused (5 bodies missing); after, the same edit **exits 2 at the plan in 12 s** naming 5
+  declarations over 7 descendant rows. Positive control `IpDrv/TcpLink extends UdpLink` (chain preserved): every
+  stage PASS, `IpDrv.u` 83,120 -> **83,113** sha `b7dd15be6...`, 96 pairs exact / 0 differ, 0 flag / 0 group
+  cascade rows, same sha256 twice on the desktop and once in the container. `Engine/PlayerInput` without
+  `within PlayerController`: compile PASS, repack FAIL with 5 missing bodies and the reasons on a 434-character
+  line (`no emitted body for PlayerInput.PlayerInput (class) -- a member that is not a property of the
+  receiver's class (Outer -> object, object); ...`).
+- **Docs.** `docs/COMPILE.md` (closing section), `docs/L1_READINESS.md` (closing section + pointer on the
+  stage-5 sentence), `docs/UNKNOWNS.md` U78 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the base-drop
+  check is a text/export-table rule and a superset of the emitter's refusals (`ClientBeaconReceiver` spells
+  `IpAddrToString` and was not one of the five refused bodies); the cross-package composition is still one pair
+  (`Fire`+`Editor`).
+- **Gates.** `make ci` green (rc 0, 290 s in the container), `tools/uscript-package.py --check`, `sh -n
+  tools/build.sh`, the IpDrv control twice and the two refusals.
