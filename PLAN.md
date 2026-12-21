@@ -26518,3 +26518,36 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   composed with a rename or a second edit in one run is not measured.
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, `tools/uscript-consts.py --check`, the cascade
   build, the round trips above.
+
+### Execution notes (2026-12-21, a const cascade composes with a rename and a second edit in one run)
+
+- **Task.** The const-cascade note above left "a cascade composed with a rename or a second edit in one run is
+  not measured (one edit, one cascade package)".
+- **Measured** (nine builds, `tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots; cascade
+  edit `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` unless named): two const edits in one run
+  (`Stargateeffects/RingTransportEmitter` `DEFAULT_HEIGHT` 5000.0 -> 25000.0) give 3 packages expected / 15
+  identical with the single-edit shas `93043c5f` / `c2b5db85` / `ea02f50a`; both consts in one class
+  (`MAX_IMPACT_SOUNDS` 3 -> 4 too) `Engine.u` `124edbdc`; cascade + rename of the const's own class
+  (`Projectile` -> `ProjectileX`) 5 expected / 13 identical, `Engine.u` `98eb3c7d`, `StargateContent.u`
+  `9350a7e7`; cascade + rename cascade (`SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX`) `Sharpeffects.u` 365,843
+  `0f258a27`, `StargateContent.u` 1,743,989 `d0e1b54d`; cascade + rename of the mentioner class
+  (`StaffWeaponProjectile` -> `StaffWeaponProjectileX`) `StargateContent.u` 1,743,994 `3d52ad91`; cascade +
+  `--default-edit StargateContent/StaffWeaponProjectile.MaxDamage=150.0` + `--drop Engine/Projectile.var:TossZ`
+  `Engine.u` 3,090,579 `9f058544`, `StargateContent.u` `a85586a3`; cascade + `--add Engine/Projectile.var:ProbeCounter`
+  `Engine.u` 3,090,708 `a58d3aee`; two drops on one class (`TossZ`, `ZeroCollider`) `Engine.u` 3,090,520
+  `c4d3bdaf`; drop + add on one class `Engine.u` 3,090,652 `8e8327c0` (exports 17,980 -> 17,980).
+- **Found.** Three writer refusals on the compositions: the cascade class lookup missed a class the same run
+  renamed; `--drop` derived from the shipped text while `tools/build.sh` leaves the tree as the `--edit` wrote
+  it (and applies every drop on a class to the tree in one pass); `exports_after` was the drop's interim count
+  when an add restored the shipped count, so the read-back compared the file to 17,979.
+- **The change.** `tools/uscript-package.py`: `cascade_class_export` (flag, group and const cascade lookups),
+  `tree_derived` (all six drop paths), `exports_after` re-recorded after any table edit, two `--check` fixtures
+  (the helper's taken/cut/double-drop cases and the alias lookup).
+- **Docs.** `docs/COMPILE.md` closing section with the nine-build table and the three fixes,
+  `docs/L1_READINESS.md` closing section, `docs/UNKNOWNS.md` U80 and pointers on the U79 sentence, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a flag or group
+  cascade through a same-run rename has no build; a rename that appends a shared name entry as the cascade
+  row's class is not measured; a `--drop` of a const's own declaration beside its value edit is not measured;
+  expression-valued consts and struct-member/parameter-local dimension cascade rows stay refused (0 in the corpus).
+- **Gates.** `make ci`, `tools/uscript-package.py --check` (both fixtures), the nine builds with the control
+  re-runs reproducing `93043c5f` / `c2b5db85` / `ea02f50a` and `93043c5f` / `3d52ad91`.

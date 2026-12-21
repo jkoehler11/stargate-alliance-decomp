@@ -9643,4 +9643,41 @@ the drop prunes the released entry where it sits and the add appends it at the t
 445 name rows for `IpDrv.MasterServerUplink.const:MSUPROPNUM`) -- the same rotation the `enum` round trip now
 shows (`EServerToMaster`, 121 of 445 rows), which the earlier note had quoted as byte-identical before the
 prune-everywhere rule. **What stays open:** expression-valued consts (0 of 368), struct-member and
-parameter/local dimension mentions (0), a cascade composed with a rename in one run, and a boot.
+parameter/local dimension mentions (0), a cascade composed with a rename in one run, and a boot. *(Answered in U80 below: nine builds compose
+the cascade with a rename and with a second edit; the cascade class lookup, a drop's source text and
+`exports_after` were the three defects.)*
+
+## U80. A change loop that edits and cuts the same class in one run, and a cascade row whose class the run renamed -- answered (measured 2026-12-21)
+
+**Observed.** Composing the const cascade with the other change-loop flags exposed three writer refusals: a
+const cascade row naming a mentioner class the same run renamed (`the const cascade names class
+staffweaponprojectile, the package declares none`), `--drop` on a class an `--edit` also names (`the tree's
+text and the derived text differ; a drop cuts exactly one declaration`), and a drop + add on one class
+(`17980 exports after the rebuild, wrote 17979`); a second drop on one class refused the same way.
+
+**Measured (2026-12-21).** Nine builds through `tools/build.sh --target hybrid --emit` (every stage PASS,
+nothing boots; cascade edit `Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` unless named): two const edits in
+one run (`Stargateeffects/RingTransportEmitter` `DEFAULT_HEIGHT` -> 25000.0) give 3 expected / 15 identical and
+the single-edit shas `93043c5f` / `c2b5db85` / `ea02f50a`; both consts in one class `124edbdc`; cascade + a
+rename of the const's own class (`Projectile` -> `ProjectileX`) 5 expected / 13 identical, `Engine.u`
+`98eb3c7d`; cascade + a rename cascade (`SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX`) `StargateContent.u`
+`d0e1b54d`; cascade + a rename of the mentioner class `StargateContent.u` `1,743,994` `3d52ad91`; cascade +
+`--default-edit` + `--drop Engine/Projectile.var:TossZ` `Engine.u` 3,090,579 `9f058544` and `StargateContent.u`
+`a85586a3`; cascade + `--add Engine/Projectile.var:ProbeCounter` `Engine.u` 3,090,708 `a58d3aee`; two drops on
+one class `Engine.u` 3,090,520 `c4d3bdaf` (exports 17,980 -> 17,978); drop + add on one class `Engine.u`
+3,090,652 `8e8327c0` (exports 17,980 -> 17,980, `ProbeCounter` written, `TossZ` cut).
+
+**Answered.** `cascade_class_export(pkg, cc, st)` matches a cascade row's shipped class spelling through
+`st["class_name_alias"]` (written by `apply_class_name_edits`) for the flag, group and const lookups;
+`tree_derived(old_text, tree_text, derive)` cuts the tree's own text for all six drop paths (`var`,
+`delegate`, `enum`, `struct`, `const`, `function`) when the tree is an `--edit` or the text a previous drop
+left, and takes an already-cut tree as the final text beside the cut the shipped text derives; `exports_after`
+is re-recorded whenever a table edit (`dropped or added`) ran. Controls under the final tool: the two-const
+build reproduces `93043c5f` / `c2b5db85` / `ea02f50a` and the rename build `93043c5f` / `3d52ad91`.
+`docs/COMPILE.md` carries the build table and `tools/uscript-package.py --check` the synthetic fixtures.
+
+**What stays open.** Nothing boots (the disc experiment is the runtime stream's instrument); a flag or group
+cascade through a same-run rename has no build (synthetic fixture only); a rename that appends a shared name
+entry as the cascade row's own class is not measured; a `--drop` of the const's own declaration beside its
+value edit is not measured; expression-valued consts (0 of 368), struct-member and parameter/local dimension
+cascade rows (0) stay refused by name.

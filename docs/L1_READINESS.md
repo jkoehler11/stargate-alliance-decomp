@@ -2948,4 +2948,30 @@ struct-member; the 368 values are 354 number, 13 quoted, 1 vector, **0 expressio
 **What it does not prove.** Nothing boots. A mid-table name's round trip differs by the name-table rotation;
 a descendant mention in a parameter/local or struct-member dimension refuses by name (0 in the corpus); an
 expression-valued const is refused (0 of 368); a cascade composed with a rename or a second edit in one run
-is not measured.
+is not measured. *(Corrected in the closing section: nine builds compose the cascade with a rename and with
+a second edit, and three writer defects are fixed.)*
+
+## A const cascade composes with a rename and a second edit in one run (measured 2026-12-21)
+
+The section above left a cascade composed with a rename or a second edit in one run unmeasured. Nine builds
+through `tools/build.sh --target hybrid --emit` (every stage PASS, nothing boots; the cascade edit is
+`Engine/Projectile` `MAX_SPAWN_SOUNDS = 3 -> 4` unless named otherwise) compose it, and three writer defects
+the compositions exposed are fixed:
+
+- **two const edits in one run** -- `Engine/Projectile` plus `Stargateeffects/RingTransportEmitter`
+  (`DEFAULT_HEIGHT 5000.0 -> 25000.0`): 3 packages expected / 15 identical, shas `93043c5f` / `c2b5db85` /
+  `ea02f50a` equal to the single-edit builds; both consts in one class (`MAX_SPAWN_SOUNDS` and
+  `MAX_IMPACT_SOUNDS` to 4): `Engine.u` `124edbdc`, one cascade row;
+- **cascade + rename** -- of the const's own class (`Engine/Projectile` -> `ProjectileX`, 5 packages expected,
+  `Engine.u` `98eb3c7d`), of an unrelated class with an import rename cascade (`Sharpeffects/SE_HOL_BurnLoop`,
+  `StargateContent.u` `d0e1b54d`), and of the mentioner class itself (`StargateContent/StaffWeaponProjectile`,
+  refused first by the cascade's own class lookup and `1,743,994` `3d52ad91` after the fix);
+- **cascade + `--default-edit` + `--drop`/`--add`** -- `Engine.u` 3,090,579 `9f058544` with a var drop and a
+  cascade-package default edit, 3,090,708 `a58d3aee` with a var add; two drops on one class (`c4d3bdaf`), and
+  a drop + add on one class (`8e8327c0`, exports 17,980 -> 17,980) each refused before the fixes.
+
+**What it does not prove.** Nothing boots; a flag/group cascade through a same-run rename is covered by the
+synthetic fixture only; a mid-table name's round trip still differs by the name-table rotation; expression-valued
+consts and struct-member or parameter/local dimension cascade rows remain unmeasured negatives (0 in the corpus).
+The composition builds, the three fixes (`cascade_class_export`, `tree_derived`, `exports_after`) and the
+control re-runs are in `docs/COMPILE.md`.
