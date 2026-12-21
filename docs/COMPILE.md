@@ -5079,3 +5079,41 @@ census super is still exported) and the row copy.
 **What it does not prove.** Nothing boots; the compositions are one package family (`IpDrv`), and the alias
 covers a class renamed in a rebuilt base whose own text file carries the current spelling (the tree the
 change loop builds).
+
+
+## A rename composes with a default edit, a drop and an add in one run, and a second rename on a rebuilt base returns the shipped file (measured 2026-12-21)
+
+The 2026-12-21 sections above composed a class rename with a closing-group word, a modifier and a body
+edit in one package (`IpDrv`). This adds the three other change-loop flags beside a rename, a composition
+that spans two packages, and a rename on a base a previous build wrote. Every run is `tools/build.sh
+--target hybrid --emit ...`, every stage PASS, `boot` SKIP, nothing boots; the rename-only control, the
+default, add and drop compositions and the second rename were each run twice with the same sha256.
+
+| run | edit(s) | measurement |
+|---|---|---|
+| rename-only control | `--edit IpDrv/UdpLink=UdpLinkX` | `IpDrv.u` 83,120 -> **83,145** sha `3bd8e224b94a...`; 111 Function payloads (83 emitted, 28 relay), pairs 64 exact / 0 differ / 0 absent |
+| rename + default | `... --default-edit IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'` | 83,120 -> **83,147** sha `fed11f8e27ab...` (+2 over the control; the default edit alone is 83,122) |
+| rename + drop | `... --drop IpDrv/TcpLink.var:SendFIFO` | 83,120 -> **83,039** sha `2c7c5d0d1609...`; exports 534 -> **532**, text 3,603 -> **3,572** characters, pairs 35 exact / 0 differ / 0 absent, 0 refused, 1 declaration dropped; the drop alone is 83,014 (`47826620421a...`) |
+| rename + add | `... --add IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` (24-byte line) | 83,120 -> **83,217** sha `bba129bd959a...`; pairs 64 exact / 0 differ / 0 absent, 0 refused |
+| cross-package, rename + default | `--edit Fire/WetTexture=WetTextureX --default-edit Editor/BrushBuilder.ToolTip='"Probe tip"'` | `Fire.u` 15,474 -> **15,476** (`c99951f938df...`), `Editor.u` 457,514 -> **457,508** (`ad025c29a4ca...`, the import renamed in place); 2 packages, 37 Function payloads (23 emitted, 14 relay), 0 refused; manifest 16 identical + 2 expected |
+| cross-package, rename + drop | `--edit Fire/WetTexture=WetTextureX --drop Editor/BrushBuilder.var:ToolTip` | `Fire.u` **15,476** (same sha), `Editor.u` 457,514 -> **457,428** (`02ead828f8c3...`); the dropped var's default line is a compiled `@DROP`, 23 ScriptText payloads (2 changed), 0 refused, 1 declaration dropped; manifest 16 identical + 2 expected |
+| second rename on a rebuilt base | base = the rename-only `IpDrv.u` (83,145); `--edit IpDrv/UdpLinkX=UdpLinkY` | 83,145 -> **83,145** sha `5f8b085f1b7c...`; 0 payloads changed length, 14 ScriptText (5 changed), pairs 64 exact / 0 differ / 0 absent, 0 refused |
+| rename back on that rebuilt base | base = the rename-only `IpDrv.u`; `--edit IpDrv/UdpLinkX=`shipped `UdpLink.uc` | 83,145 -> **83,120** sha `669c831bcdc0...` -- the shipped `IpDrv.u` byte for byte |
+
+**A drop beside a rename needed the identity check to read the run's own rename map.** The first rename +
+drop attempt failed stage 6 on the rename's own table rows:
+
+    FAIL uscript-package: IpDrv.u -- record 16 is ('UdpLinkX', '-', 'E:InternetLink', '-'),
+    was ('UdpLink', '-', 'E:InternetLink', '-'); record 30 is ('UdpGamespyQuery', '-',
+    'E:UdpLinkX', '-'), was ('UdpGamespyQuery', '-', 'E:UdpLink', ...
+
+`verify_identity` compares every surviving record's name, class, super and outer with the shipped table,
+and a class rename legitimately moves the class's own row and every row that names it. Normalizing the
+rows alone then failed `verify_ref_identity` (`body udplink.class.bindport did not survive the drop`):
+its body map is keyed by the owning class's spelling, and its defaults and subobject lookups find a class
+by name. `tools/uscript-package.py` now records each rename the run wrote (`renamed_classes`, old -> new,
+from `apply_class_name_edits` and `apply_import_renames`) and reads the written name table back through
+`_undo_renames` at the start of both checks; a spelling the map does not name stays as the file wrote it,
+so a wrong name is still a mismatch. `--check` drives the undo (a renamed entry returns to the shipped
+spelling with its flags, an unlisted spelling is untouched, and `identity_mismatch` still refuses a wrong
+surviving name).

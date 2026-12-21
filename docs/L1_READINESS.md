@@ -2828,3 +2828,27 @@ index keyed declarations by the file stem while the census chain walks the shipp
 native (`BindPort`) lost its return type. The emitter now aliases current -> shipped from the base's export
 records (`_rename_alias_rows`, `_alias_source_rows`, `_scope` owner matching), empty on the shipped dump;
 `docs/COMPILE.md` carries the tables and the `--check` fixtures, and nothing boots.
+
+
+## A class rename composes with every change-loop flag, and a second rename on a rebuilt base returns the shipped bytes (measured 2026-12-21)
+
+The rename compositions measured earlier on `IpDrv` covered a closing-group word, a modifier and a body
+edit. These are the other three change-loop flags beside a rename, a composition that spans two packages,
+and a rename on a base a previous build wrote (every run `tools/build.sh --target hybrid --emit`, every
+stage PASS, nothing boots; `docs/COMPILE.md` carries the table and the identity-check fixture):
+
+* rename + default (`IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'`): `IpDrv.u` 83,120 ->
+  **83,147** (`fed11f8e...`, +2 over the 83,145 rename-only control).
+* rename + drop (`IpDrv/TcpLink.var:SendFIFO`): **83,039** (`2c7c5d0d...`), exports 534 -> 532.
+* rename + add (`IpDrv/UdpGamespyQuery.var:ProbeCounter=decl`, a 24-byte line): **83,217** (`bba129bd...`).
+* cross-package: `Fire/WetTexture` -> `WetTextureX` with `--default-edit Editor/BrushBuilder.ToolTip='"Probe tip"'`
+  gives `Fire.u` 15,476 (`c99951f9...`) and `Editor.u` 457,508 (`ad025c29...`); the same rename with
+  `--drop Editor/BrushBuilder.var:ToolTip` gives `Editor.u` 457,428 (`02ead828...`).
+* second rename on the rename-only base (`IpDrv/UdpLinkX` -> `UdpLinkY`): 83,145 -> **83,145**
+  (`5f8b085f...`); renaming `UdpLinkX` back to the shipped `UdpLink` returns **83,120** sha
+  `669c831b...`, the shipped `IpDrv.u` byte for byte.
+
+The rename + drop first failed the drop's identity rows on the rename's own names (`record 16 is
+('UdpLinkX', '-', 'E:InternetLink', '-'), was ('UdpLink', '-', 'E:InternetLink', '-')`) and then the body
+half (`body udplink.class.bindport did not survive the drop`); `tools/uscript-package.py` now records the run's rename map (`renamed_classes`) and
+reads the written name table back through it (`_undo_renames`) in both checks, with a `--check` fixture.

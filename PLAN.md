@@ -26317,5 +26317,39 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `docs/UNKNOWNS.md` U78 addendum, this note.
 - **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the
   compositions are one package family (`IpDrv`); a rename composed with `extends` to a base that drops a
-  used ancestor stays refused at stage 5 (by name).
+  used ancestor stays refused at stage 5 (by name). *(Measured in the next note: a rename with
+  `--default-edit`/`--add`/`--drop`, a cross-package composition (`Fire`+`Editor`), and a second rename on
+  a rebuilt base; the rename + drop composition needed a rename-aware identity check.)*
 - **Gates.** `make ci`, `tools/uscript-emit.py --check`, the five builds and the rename-only control.
+
+
+### Execution notes (2026-12-21, a rename composes with a default edit, a drop and an add, and a second rename on a rebuilt base returns the shipped bytes)
+
+- **Task.** The previous note's `Not in this PR`: the compositions were one package family (`IpDrv`), and
+  the change loop had not been exercised a third round on a base it wrote. This measures the other three
+  change-loop flags beside a rename (`--default-edit`, `--drop`, `--add`), a composition that spans two
+  packages, and a second rename on a rebuilt base.
+- **Found.** The rename + drop composition failed stage 6: `verify_identity` compared the shipped table's
+  names with the written one and refused the rename's own rows (`record 16 is ('UdpLinkX', '-',
+  'E:InternetLink', '-'), was ('UdpLink', '-', 'E:InternetLink', '-')`); normalizing rows alone then failed
+  `verify_ref_identity` (`body udplink.class.bindport did not survive the drop`) because its body map is keyed by the owning class's spelling and its defaults
+  and subobject lookups find a class by name.
+- **The change.** `tools/uscript-package.py`: `apply_class_name_edits` and `apply_import_renames` record
+  the run's `renamed_classes` map (old -> new); `_undo_renames(names, renames)` rewrites the written name
+  table back to the shipped spelling at load in `verify_identity` and `verify_ref_identity` (a spelling the
+  map does not name stays as the file wrote it), and `--check` drives the undo plus the wrong-name refusal.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots; `IpDrv` runs
+  33-34 s): rename-only control 83,145 `3bd8e224...`; rename + default 83,147 `fed11f8e...`; rename + drop
+  83,039 `2c7c5d0d...` (exports 534 -> 532, 0 refused, 83 bodies / 965 operands verified) after the fix,
+  with the drop-only control 83,014 `47826620...`; rename + add 83,217 `bba129bd...`; cross-package
+  `Fire/WetTexture` rename + `Editor` default edit `Fire.u` 15,476 `c99951f9...`, `Editor.u` 457,508
+  `ad025c29...`; the same rename + `--drop Editor/BrushBuilder.var:ToolTip` `Editor.u` 457,428
+  `02ead828...`; second rename `IpDrv/UdpLinkX` -> `UdpLinkY` on the rename-only base 83,145 -> 83,145
+  `5f8b085f...`; rename back to the shipped `UdpLink` on that base 83,120 `669c831b...`, the shipped file
+  byte for byte. Repeated runs wrote the same sha256.
+- **Docs.** `docs/COMPILE.md` (closing section), `docs/L1_READINESS.md` (closing section),
+  `docs/UNKNOWNS.md` U78 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a rename
+  composed with `extends` to a base that drops a used ancestor stays refused at stage 5 (by name); the
+  cross-package composition is one pair (`Fire`+`Editor`).
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the nine runs (including the drop-only control).
