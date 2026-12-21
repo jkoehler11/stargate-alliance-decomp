@@ -10133,8 +10133,7 @@ def apply_group_cascade(pkg, kinds, blobs, st):
     for (cp, cc), fields in sorted(_GROUP_CASCADE.items()):
         if cp != pname:
             continue
-        ce = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
-                   and pkg.name(x["name"]).lower() == cc), None)
+        ce = cascade_class_export(pkg, cc, st)
         if ce is None:
             problems.append("%s: the group cascade names class %s, the package declares none" % (pname, cc))
             continue
@@ -10415,6 +10414,54 @@ def ancestor_declares(pkg, ce, fname, directory):
         if any(m.group(3).lower() == fname.lower() for m in ffr.DECL.finditer(text)):
             return True
         curpkg, cur = parent_pkg, parent
+
+
+def cascade_class_export(pkg, cc, st):
+    """The `Class` export a cascade CSV row names, matched through a rename the same run wrote.
+
+    `--flag-cascade`, `--group-cascade` and `--const-cascade` are planned from the shipped texts, so their
+    `class` column is the shipped spelling. A run that also renames the class has already rewritten the export
+    record's name index, and `apply_class_name_edits` records `st["class_name_alias"][new.lower()] = old`, so
+    either spelling names the record. `cc` is compared lower-cased (the CSV keys are folded).
+    """
+    alias = st.get("class_name_alias") or {}
+    cc = (cc or "").lower()
+    for x in pkg.exports:
+        if pkg.class_name_of(x) != "Class":
+            continue
+        cur = pkg.name(x["name"]).lower()
+        if cur == cc or (alias.get(cur) or "").lower() == cc:
+            return x
+    return None
+
+
+def tree_derived(old_text, tree_text, derive):
+    """`(edited, extra, error)`: apply a declaration edit to the class text the source tree carries.
+
+    A change loop that names one class in `--edit` *and* in `--drop` skips the tree half (`tools/build.sh`
+    leaves the tree as the edit file wrote it), so the declaration edit cuts the **edited** text. A drop-only
+    run's `--tree-drop` has already cut the tree, so its tree text equals the derivation from the shipped text
+    and is taken as it stands -- and a second drop on the same class cuts the text the first one left.
+    `derive(text)` returns `(edited, extra)` and raises `ValueError` for a text that does not carry the
+    declaration; the returned `error` is that message (None on success).
+    """
+    if tree_text is None or tree_text == old_text:
+        try:
+            edited, extra = derive(old_text)
+        except ValueError as exc:
+            return None, None, str(exc)
+        return edited, extra, None
+    try:
+        derived_old, extra_old = derive(old_text)
+    except ValueError:
+        derived_old, extra_old = None, None
+    if derived_old == tree_text:
+        return tree_text, extra_old, None
+    try:
+        edited, extra = derive(tree_text)
+    except ValueError as exc:
+        return None, None, str(exc)
+    return edited, extra, None
 
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
@@ -10740,18 +10787,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
-            drepairs = []
-            try:
-                edited, cut = drop_var_declaration(old_text, vname, repairs=drepairs)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+
+            def _drop_var_text(t, _vname=vname):
+                _rep = []
+                _ed, _cut = drop_var_declaration(t, _vname, repairs=_rep)
+                return _ed, (_cut, _rep)
+
+            edited, _extra, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                                _drop_var_text)
+            if _derr:
+                problems.append("%s.%s: %s" % (pname, cls_name, _derr))
                 continue
+            cut, drepairs = _extra
             if drepairs:
                 st["repl_repairs"] = dict(st.get("repl_repairs") or {}, **{cls_name.lower(): drepairs})
-            if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != edited:
-                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
-                                "declaration" % cls_name)
-                continue
             if new_texts is None:
                 new_texts = {}
             new_texts[cls_name.lower()] = edited
@@ -11004,15 +11053,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
-            try:
-                edited, cut = drop_delegate_declaration(old_text, dname)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (pname, cls_name, exc))
-                continue
-            if new_texts is not None and cls_name.lower() in new_texts \
-                    and new_texts[cls_name.lower()] != edited:
-                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
-                                "declaration" % cls_name)
+            edited, cut, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                              lambda t: drop_delegate_declaration(t, dname))
+            if _derr:
+                problems.append("%s.%s: %s" % (pname, cls_name, _derr))
                 continue
             if new_texts is None:
                 new_texts = {}
@@ -11159,15 +11203,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
-            try:
-                edited, cut = drop_enum_declaration(old_text, ename)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (pname, cls_name, exc))
-                continue
-            if new_texts is not None and cls_name.lower() in new_texts \
-                    and new_texts[cls_name.lower()] != edited:
-                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
-                                "declaration" % cls_name)
+            edited, cut, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                              lambda t: drop_enum_declaration(t, ename))
+            if _derr:
+                problems.append("%s.%s: %s" % (pname, cls_name, _derr))
                 continue
             if new_texts is None:
                 new_texts = {}
@@ -11315,15 +11354,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
-            try:
-                edited, cut = drop_struct_declaration(old_text, sname)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (pname, cls_name, exc))
-                continue
-            if new_texts is not None and cls_name.lower() in new_texts \
-                    and new_texts[cls_name.lower()] != edited:
-                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
-                                "declaration" % cls_name)
+            edited, cut, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                              lambda t: drop_struct_declaration(t, sname))
+            if _derr:
+                problems.append("%s.%s: %s" % (pname, cls_name, _derr))
                 continue
             if new_texts is None:
                 new_texts = {}
@@ -11463,15 +11497,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
-            try:
-                edited, cut = drop_const_declaration(old_text, cname_c)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (pname, cls_name, exc))
-                continue
-            if new_texts is not None and cls_name.lower() in new_texts \
-                    and new_texts[cls_name.lower()] != edited:
-                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
-                                "declaration" % cls_name)
+            edited, cut, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                              lambda t: drop_const_declaration(t, cname_c))
+            if _derr:
+                problems.append("%s.%s: %s" % (pname, cls_name, _derr))
                 continue
             if new_texts is None:
                 new_texts = {}
@@ -11623,14 +11652,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         middle = any(g != len(pkg.exports) for g in cascade)
         key = next((k for k in texts if k.lower() == cls_name.lower()), None)
         old_text = texts[key][0] if key else ""
-        try:
-            edited, cut = drop_declaration(old_text, fname, state=exp_state)
-        except ValueError as exc:
-            problems.append("%s.%s: %s" % (pname, cls_name, exc))
-            continue
-        if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != edited:
-            problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one declaration"
-                            % cls_name)
+        edited, cut, _derr = tree_derived(old_text, (new_texts or {}).get(cls_name.lower()),
+                                          lambda t: drop_declaration(t, fname, state=exp_state))
+        if _derr:
+            problems.append("%s.%s: %s" % (pname, cls_name, _derr))
             continue
         if new_texts is None:
             new_texts = {}
@@ -13535,8 +13560,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         for (cp, cc), (ob, nb) in sorted(_FLAG_CASCADE.items()):
             if cp != pkey:
                 continue
-            ce = next((x for x in pkg.exports if pkg.class_name_of(x) == "Class"
-                       and pkg.name(x["name"]).lower() == cc), None)
+            ce = cascade_class_export(pkg, cc, st)
             if ce is None:
                 problems.append("%s: the flag cascade names class %s, the package declares none" % (pname, cc))
                 continue
@@ -13560,8 +13584,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         for (cp, cc, cn, kind), (_oval, nval) in sorted(_CONST_CASCADE.items()):
             if cp not in (pkey, pkey + ".u") or kind != "var_dim":
                 continue
-            ce = next((x for x in pkg.exports if pkg.class_name_of(x) == "Class"
-                       and pkg.name(x["name"]).lower() == cc), None)
+            ce = cascade_class_export(pkg, cc, st)
             if ce is None:
                 problems.append("%s: the const cascade names class %s, the package declares none" % (pname, cc))
                 continue
