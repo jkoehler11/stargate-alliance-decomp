@@ -204,6 +204,7 @@ group_plan="$out/group-cascade.csv"
 super_edits="$out/super-edits.csv"
 rename_plan="$out/rename-cascade.csv"
 const_plan="$out/const-cascade.csv"
+decl_plan="$out/decl-edits.csv"
 cascade_pkgs=""
 system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
 if [ -n "$edits" ]; then
@@ -212,7 +213,7 @@ if [ -n "$edits" ]; then
     cascade_pkgs=$(python3 tools/uscript-package.py $cascade_specs \
         --flag-cascade-out "$cascade_plan" --group-cascade-out "$group_plan" \
         --super-edits-out "$super_edits" --rename-cascade-out "$rename_plan" \
-        --const-cascade-out "$const_plan" \
+        --const-cascade-out "$const_plan" --decl-edits-out "$decl_plan" \
         --dump "$system") || {
         # The planner's own FAIL line is its diagnosis (`refused the edit` alone names no class, no
         # declaration and no descendant) and it was captured into the variable and dropped.
@@ -504,6 +505,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     [ -s "$rename_plan" ] && rename_flag="--rename-cascade $rename_plan"
     const_flag=""
     [ -s "$const_plan" ] && const_flag="--const-cascade $const_plan"
+    decl_flag=""
+    [ -s "$decl_plan" ] && decl_flag="--decl-edits $decl_plan"
     if [ -n "$only_arg" ]; then
         # The change loop: one package's bodies are compiled (the walk over the whole tree is ~8 minutes, over one
         # package ~12 seconds), the other seventeen are placed from the shipped payloads by the writer's own
@@ -514,13 +517,13 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
         stage place-others python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" --only "$only_arg" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag $const_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag $const_flag $decl_flag
     else
         stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
             -o "$out/emit" --residue-out "$out/emit/res" $super_flag
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag $const_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag $const_flag $decl_flag
     fi
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
