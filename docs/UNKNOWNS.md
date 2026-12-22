@@ -9750,3 +9750,17 @@ emit has 0 residue rows and `DoNo` closes (285,884 -> 285,782 -> 285,884); `run_
 dir's differing bodies (`emit_differing_bodies`). Still not run: a full 590-declaration sweep -- the 311
 declarations of `Engine.u` and `StargateGame.u` cost 75 s and 184 s per spec one writer run at a time.
 Nothing boots.
+
+
+**Addendum (measured 2026-12-22, the sweep closes on the corpus).** `tools/uscript-package-sweep.py`
+(`make package-roundtrip-all`, `inventory/package_roundtrip_all.csv`, `--check` and `--check-doc` in `make ci`)
+ran the full sweep: **590 declarations, 392 closed, 198 refused, 0 differ** -- **368 of 368 `const`s** and
+**24 of 222 `enum`s** close byte for byte both ways. The 198 enums refuse in exactly two families: **144** are
+named by a `ByteProperty` whose type reference is the enum (`Core/Object.ESheerAxis` and
+`Engine/MultiPassMaterial.EOutputBlending` are two of them: both struct-owned), and **54** are declared inline
+on a `var`, which answers "drop the `var` instead". A `ByteProperty` reference is a type-reference cascade the
+writer does not write yet -- the drop would leave a declaration spelling a removed enum -- and the 54 inline
+ones are the `var`'s own. The cost that had stopped the sweep was `header-run.py`'s `shapes()` scanning each
+class text once per exported name (140 s of 194 s in a profile); the per-text index `_shape_index` takes one
+`Engine.u` spec from 161.6 s to 28.3 s and the whole 590 run is 12 min 11 s on eight workers. `docs/COMPILE.md`
+carries the table and the equivalence control (6,845 class-function pairs, 0 differences). Nothing boots.

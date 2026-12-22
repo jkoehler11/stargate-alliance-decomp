@@ -5565,3 +5565,263 @@ a full 590-declaration const/enum sweep is not measured here: the per-spec cost 
 packages is **75 s** for `Engine/Projectile.const:MAX_SPAWN_SOUNDS` and **184 s** for
 `StargateGame/BotEnemy.const:AVERAGECHARGETIME`, so the 311 declarations of those two packages alone would be
 about 9 hours at one spec per writer run.
+
+
+## The const/enum sweep closes on the corpus, and the writer's shape scan is indexed (measured 2026-12-22)
+
+The previous section left the full 590-declaration const/enum sweep unrun: one spec cost 75 s (`Engine.u`) and
+184 s (`StargateGame.u`), about 9 hours for those two packages alone. Two changes make it a 12-minute run, and
+the sweep then answers the population exactly.
+
+**The cost was `header-run.py`'s `shapes()` scanning each class text once per exported name.** `cProfile` on
+one `Engine/Projectile.const:MAX_SPAWN_SOUNDS` round trip (161.6 s wall) put **140 s of 194 s** in `shapes()`
+over 20,376 calls (6.9 ms each), each call running the four declaration patterns over the whole class text for
+one name. `tools/header-run.py` now builds `_shape_index(text)` once per class text -- each pattern run once
+and its matches keyed by lower-case name in the order the per-name filter appended them (`strict`, `delegate`,
+`loose`, `ignores`, `operator`) and deduped by `(kind, position)` -- and `shapes()` is one dict lookup;
+`state_spans()` gained the same per-text cache. The same round trip is **28.3 s** (and one `StargateGame.u` spec,
+`BotEnemy.const:AVERAGECHARGETIME`, is 19.6 s against the 184 s quoted before). The index returns the same
+candidate list: its `--check` runs a synthetic class holding every shape against the old per-name scan, and
+**6,845 class-function pairs** over `Engine`, `IpDrv`, `StargateMenus`, `Core` and `StargateGame` compare the
+old per-name scan with the index with **0 differences**; `header-run.py --check` reads the same 12,472-row
+baseline.
+
+**The sweep** (`tools/uscript-package-sweep.py`, `make package-roundtrip-all`, artifact
+`inventory/package_roundtrip_all.csv`, `--check` and `--check-doc` in `make ci`) runs
+`tools/uscript-package.py --roundtrip` for every `const` and `enum` the two censuses name
+(`inventory/const_exports.csv` 368 + `inventory/enum_exports.csv` 222 = **590**), in 105 chunks of up to six
+specs on eight worker processes, each chunk `--only` its package, against the fresh emit: **12 min 11 s** wall.
+Every row is one declaration with `drop->add` and `add->drop` whole-file comparisons.
+
+<!-- generated:roundtrip-all -->
+**392 of 590 `const`/`enum` declarations round-trip through the writer: 392 close byte for byte both ways, 198 refused by name, 0 differ.**
+
+| package | const closed / of | enum closed / of | refused | differs |
+|---|---:|---:|---:|---:|
+| `Core.u` | 9 / 9 | 4 / 5 | 1 | 0 |
+| `Editor.u` | - | 0 / 2 | 2 | 0 |
+| `Engine.u` | 88 / 88 | 11 / 122 | 111 | 0 |
+| `Fire.u` | - | 0 / 5 | 5 | 0 |
+| `GamePlay.u` | 3 / 3 | 0 / 4 | 4 | 0 |
+| `GUI.u` | 65 / 65 | 2 / 17 | 15 | 0 |
+| `IpDrv.u` | 1 / 1 | 3 / 13 | 10 | 0 |
+| `Sharpeffects.u` | - | 0 / 1 | 1 | 0 |
+| `StargateContent.u` | 64 / 64 | 0 / 13 | 13 | 0 |
+| `Stargateeffects.u` | 4 / 4 | - | 0 | 0 |
+| `StargateGame.u` | 72 / 72 | 2 / 29 | 27 | 0 |
+| `StargateMenus.u` | 9 / 9 | 0 / 1 | 1 | 0 |
+| `StargateVehicles.u` | 26 / 26 | 1 / 1 | 0 | 0 |
+| `UDebugMenu.u` | 2 / 2 | - | 0 | 0 |
+| `UWindow.u` | 25 / 25 | 1 / 9 | 8 | 0 |
+| **total** | **368 / 368** | **24 / 222** | **198** | **0** |
+
+| verdict | reason | count | declarations |
+|---|---|---:|---|
+| refused | `enum EPriority` is declared inline on `var SpawnPriority`; drop the `var` instead | 2 | `StargateGame/ACTION_SpawnSquad.enum:EPriority`, `StargateGame/IntelligentSpawner.enum:EPriority` |
+| refused | `enum ERenderStyle` is declared inline on `var Style`; drop the `var` instead | 2 | `Engine/Actor.enum:ERenderStyle`, `StargateGame/SGMenuInteraction.enum:ERenderStyle` |
+| refused | `enum ESurfaceTypes` is declared inline on `var SurfaceType`; drop the `var` instead | 2 | `Engine/Actor.enum:ESurfaceTypes`, `Engine/Material.enum:ESurfaceTypes` |
+| refused | `enum ETriggerType` is declared inline on `var TriggerType`; drop the `var` instead | 2 | `Engine/Trigger.enum:ETriggerType`, `GamePlay/TriggeredScript.enum:ETriggerType` |
+| refused | ACTION_PlaySGSound.enum PlayType is named by ByteProperty SoundType names it as its type; a record that names the enum keeps it | 1 | `StargateGame/ACTION_PlaySGSound.enum:PlayType` |
+| refused | ACTION_PlaySGSound.enum TranslateType is named by ByteProperty TranslationType names it as its type; a record that names the enum keeps it | 1 | `StargateGame/ACTION_PlaySGSound.enum:TranslateType` |
+| refused | ACTION_PlaySGSound.enum TranslationUser is named by ByteProperty Translator names it as its type; a record that names the enum keeps it | 1 | `StargateGame/ACTION_PlaySGSound.enum:TranslationUser` |
+| refused | ACTION_SetAlertness.enum EAlertnessType is named by ByteProperty Alertness names it as its type; a record that names the enum keeps it | 1 | `GamePlay/ACTION_SetAlertness.enum:EAlertnessType` |
+| refused | ACTION_SetCommandStatus.enum ESquadCommand is named by ByteProperty CommandToChange names it as its type; a record that names the enum keeps it | 1 | `StargateGame/ACTION_SetCommandStatus.enum:ESquadCommand` |
+| refused | Actor.enum EAffectType is named by ByteProperty AffectType names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EAffectType` |
+| refused | Actor.enum EDoubleClickDir is named by ByteProperty DoubleClickDir names it as its type, ByteProperty DoubleClickMove names it as its type, ByteProperty DoubleClickMove names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EDoubleClickDir` |
+| refused | Actor.enum EFilterState is named by ByteProperty StaticFilterState names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EFilterState` |
+| refused | Actor.enum EFlagState is named by ByteProperty FlagState names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EFlagState` |
+| refused | Actor.enum EForceType is named by ByteProperty ForceType names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EForceType` |
+| refused | Actor.enum EMsgBroadcastType is named by ByteProperty BroadcastType names it as its type, ByteProperty msgBroadcastType names it as its type, ByteProperty msgBroadcastType names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EMsgBroadcastType` |
+| refused | Actor.enum EMsgPriority is named by ByteProperty Priority names it as its type, ByteProperty Priority names it as its type, ByteProperty msgPriority names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EMsgPriority` |
+| refused | Actor.enum EMsgTone is named by ByteProperty Tone names it as its type, ByteProperty Tone names it as its type, ByteProperty Tone names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EMsgTone` |
+| refused | Actor.enum EMusicTransition is named by ByteProperty NewTransition names it as its type, ByteProperty NewTransition names it as its type, ByteProperty Transition names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:EMusicTransition` |
+| refused | Actor.enum ENetRole is named by ByteProperty Role names it as its type, ByteProperty RemoteRole names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:ENetRole` |
+| refused | Actor.enum ESoundOcclusion is named by ByteProperty SoundOcclusion names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:ESoundOcclusion` |
+| refused | Actor.enum ESoundSlot is named by ByteProperty Slot names it as its type, ByteProperty Slot names it as its type, ByteProperty Slot names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:ESoundSlot` |
+| refused | Actor.enum ETimeSliceGroup is named by ByteProperty TimeSliceGroup names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:ETimeSliceGroup` |
+| refused | Actor.enum ETravelType is named by ByteProperty TravelType names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:ETravelType` |
+| refused | Actor.enum eKillZType is named by ByteProperty KillType names it as its type, ByteProperty KillType names it as its type, ByteProperty KillType names it as its type; a record that names the enum keeps it | 1 | `Engine/Actor.enum:eKillZType` |
+| refused | AnnouncerQueueManager.enum EAPriority is named by ByteProperty Priority names it as its type, ByteProperty Priority names it as its type; a record that names the enum keeps it | 1 | `Engine/AnnouncerQueueManager.enum:EAPriority` |
+| refused | BeamEmitter.enum EBeamEndPointType is named by ByteProperty DetermineEndPointBy names it as its type; a record that names the enum keeps it | 1 | `Engine/BeamEmitter.enum:EBeamEndPointType` |
+| refused | BotBase.enum EScriptFollow is named by ByteProperty ScriptedCombat names it as its type; a record that names the enum keeps it | 1 | `StargateGame/BotBase.enum:EScriptFollow` |
+| refused | BotEnemy.enum ECoveredFire is named by ByteProperty HideAction names it as its type; a record that names the enum keeps it | 1 | `StargateGame/BotEnemy.enum:ECoveredFire` |
+| refused | BotEnemy.enum ESquadCover is named by ByteProperty SquadCoverState names it as its type, ByteProperty ReturnValue names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it | 1 | `StargateGame/BotEnemy.enum:ESquadCover` |
+| refused | ColorModifier.enum EColorInterpMode is named by ByteProperty ColorInterpMode names it as its type; a record that names the enum keeps it | 1 | `Engine/ColorModifier.enum:EColorInterpMode` |
+| refused | Combiner.enum EAlphaOperation is named by ByteProperty AlphaOperation names it as its type; a record that names the enum keeps it | 1 | `Engine/Combiner.enum:EAlphaOperation` |
+| refused | Combiner.enum EColorOperation is named by ByteProperty CombineOperation names it as its type; a record that names the enum keeps it | 1 | `Engine/Combiner.enum:EColorOperation` |
+| refused | Cond_WhenIntVar.enum EComparison is named by ByteProperty _Comparison names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Cond_WhenIntVar.enum:EComparison` |
+| refused | Controller.enum EAggroLevel is named by ByteProperty ReturnValue names it as its type; a record that names the enum keeps it | 1 | `Engine/Controller.enum:EAggroLevel` |
+| refused | CountTrigger.enum CountTriggerCondition is named by ByteProperty TriggerWhen names it as its type; a record that names the enum keeps it | 1 | `GamePlay/CountTrigger.enum:CountTriggerCondition` |
+| refused | Dir_SetIntVar.enum EVar is named by ByteProperty _Operation names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Dir_SetIntVar.enum:EVar` |
+| refused | FadeColor.enum EColorFadeType is named by ByteProperty ColorFadeType names it as its type; a record that names the enum keeps it | 1 | `Engine/FadeColor.enum:EColorFadeType` |
+| refused | FinalBlend.enum EFrameBufferBlending is named by ByteProperty FrameBufferBlending names it as its type; a record that names the enum keeps it | 1 | `Engine/FinalBlend.enum:EFrameBufferBlending` |
+| refused | FireTexture.enum DMode is named by ByteProperty DrawMode names it as its type; a record that names the enum keeps it | 1 | `Fire/FireTexture.enum:DMode` |
+| refused | FireTexture.enum ESpark is named by ByteProperty Type names it as its type, ByteProperty SparkType names it as its type; a record that names the enum keeps it | 1 | `Fire/FireTexture.enum:ESpark` |
+| refused | FractalTextureFactory.enum EResolution is named by ByteProperty Height names it as its type, ByteProperty Width names it as its type; a record that names the enum keeps it | 1 | `Editor/FractalTextureFactory.enum:EResolution` |
+| refused | GUI.enum EIconAlignment is named by ByteProperty Alignment names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:EIconAlignment` |
+| refused | GUI.enum EMenuRenderStyle is named by ByteProperty BackgroundRStyle names it as its type, ByteProperty TextStyle names it as its type, ByteProperty ImageRenderStyle names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:EMenuRenderStyle` |
+| refused | GUI.enum eIconPosition is named by ByteProperty Position names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eIconPosition` |
+| refused | GUI.enum eImgAlign is named by ByteProperty ImageAlign names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eImgAlign` |
+| refused | GUI.enum eImgStyle is named by ByteProperty ImageStyle names it as its type, ByteProperty BackgroundStyle names it as its type, ByteProperty ImgStyle names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eImgStyle` |
+| refused | GUI.enum eMenuState is named by ByteProperty MenuState names it as its type, ByteProperty NewState names it as its type, ByteProperty moreMenuState names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eMenuState` |
+| refused | GUI.enum eTextAlign is named by ByteProperty LabelJustification names it as its type, ByteProperty ComponentJustification names it as its type, ByteProperty TextAlign names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eTextAlign` |
+| refused | GUI.enum eTextCase is named by ByteProperty TextCase names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eTextCase` |
+| refused | GUI.enum eXControllerCodes is named by ByteProperty iCode names it as its type, ByteProperty buttonCode names it as its type, ByteProperty iCode names it as its type; a record that names the enum keeps it | 1 | `GUI/GUI.enum:eXControllerCodes` |
+| refused | GUIComponent.enum EAnimationType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIComponent.enum:EAnimationType` |
+| refused | GUIComponent.enum EClickSound is named by ByteProperty OnClickSound names it as its type, ByteProperty SoundType names it as its type, ByteProperty SoundType names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIComponent.enum:EClickSound` |
+| refused | GUIComponent.enum ELoopType is named by ByteProperty LoopAnimation names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIComponent.enum:ELoopType` |
+| refused | GUIComponent.enum ERelativeScaleType is named by ByteProperty ScalingType names it as its type, ByteProperty BoundingType names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIComponent.enum:ERelativeScaleType` |
+| refused | GUIScrollBar.enum ScrollBarDisplayState is named by ByteProperty showVertical names it as its type, ByteProperty showHorizontal names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIScrollBar.enum:ScrollBarDisplayState` |
+| refused | GUIScrollText.enum eScrollState is named by ByteProperty ScrollState names it as its type; a record that names the enum keeps it | 1 | `GUI/GUIScrollText.enum:eScrollState` |
+| refused | GameInfo.enum EMultiplayerMode is named by ByteProperty AllowedMPMode names it as its type; a record that names the enum keeps it | 1 | `Engine/GameInfo.enum:EMultiplayerMode` |
+| refused | GameProfile.enum EPlayerPos is named by ByteProperty retval names it as its type, ByteProperty PlayerPositions names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it | 1 | `Engine/GameProfile.enum:EPlayerPos` |
+| refused | GoaAutoTurretMK2Controller.enum FireState is named by ByteProperty _FireState names it as its type; a record that names the enum keeps it | 1 | `StargateContent/GoaAutoTurretMK2Controller.enum:FireState` |
+| refused | HaakenLeaderBot.enum EMindControlOrder is named by ByteProperty Order names it as its type; a record that names the enum keeps it | 1 | `StargateContent/HaakenLeaderBot.enum:EMindControlOrder` |
+| refused | HitEffectManager.enum EHitDirection is named by ByteProperty ShotDirection names it as its type, ByteProperty ShotDirection names it as its type, ByteProperty ShotDirection names it as its type; a record that names the enum keeps it | 1 | `StargateGame/HitEffectManager.enum:EHitDirection` |
+| refused | IceTexture.enum PanningType is named by ByteProperty PanningStyle names it as its type; a record that names the enum keeps it | 1 | `Fire/IceTexture.enum:PanningType` |
+| refused | IceTexture.enum TimingType is named by ByteProperty TimeMethod names it as its type; a record that names the enum keeps it | 1 | `Fire/IceTexture.enum:TimingType` |
+| refused | Interactions.enum EInputAction is named by ByteProperty Action names it as its type, ByteProperty Action names it as its type, ByteProperty Action names it as its type; a record that names the enum keeps it | 1 | `Engine/Interactions.enum:EInputAction` |
+| refused | Interactions.enum EInputKey is named by ByteProperty Key names it as its type, ByteProperty Key names it as its type, ByteProperty Key names it as its type; a record that names the enum keeps it | 1 | `Engine/Interactions.enum:EInputKey` |
+| refused | Interactions.enum EStreamFinishReason is named by ByteProperty Reason names it as its type, ByteProperty Reason names it as its type, ByteProperty Reason names it as its type; a record that names the enum keeps it | 1 | `Engine/Interactions.enum:EStreamFinishReason` |
+| refused | LevelInfo.enum EIMusicEndType is named by ByteProperty EndType names it as its type, ByteProperty EnumEndType names it as its type, ByteProperty EndType names it as its type; a record that names the enum keeps it | 1 | `Engine/LevelInfo.enum:EIMusicEndType` |
+| refused | LevelInfo.enum EIMusicState is named by ByteProperty DesiredState names it as its type, ByteProperty State names it as its type, ByteProperty SavedStateForTransit names it as its type; a record that names the enum keeps it | 1 | `Engine/LevelInfo.enum:EIMusicState` |
+| refused | LocalMessage.enum EStackMode is named by ByteProperty StackMode names it as its type, ByteProperty OutStackMode names it as its type; a record that names the enum keeps it | 1 | `Engine/LocalMessage.enum:EStackMode` |
+| refused | MasterServerClient.enum EClientToMaster is named by ByteProperty Command names it as its type; a record that names the enum keeps it | 1 | `IpDrv/MasterServerClient.enum:EClientToMaster` |
+| refused | MasterServerClient.enum EMOTDResponse is named by ByteProperty Command names it as its type; a record that names the enum keeps it | 1 | `IpDrv/MasterServerClient.enum:EMOTDResponse` |
+| refused | MasterServerClient.enum EQueryType is named by ByteProperty QueryType names it as its type; a record that names the enum keeps it | 1 | `IpDrv/MasterServerClient.enum:EQueryType` |
+| refused | MasterServerClient.enum EResponseInfo is named by ByteProperty ResponseInfo names it as its type; a record that names the enum keeps it | 1 | `IpDrv/MasterServerClient.enum:EResponseInfo` |
+| refused | MatSubAction.enum ESAStatus is named by ByteProperty Status names it as its type; a record that names the enum keeps it | 1 | `Engine/MatSubAction.enum:ESAStatus` |
+| refused | MaterialSequence.enum EMaterialSequenceAction is named by ByteProperty Action names it as its type; a record that names the enum keeps it | 1 | `Engine/MaterialSequence.enum:EMaterialSequenceAction` |
+| refused | MaterialSequence.enum EMaterialSequenceTriggerActon is named by ByteProperty TriggerAction names it as its type; a record that names the enum keeps it | 1 | `Engine/MaterialSequence.enum:EMaterialSequenceTriggerActon` |
+| refused | MovementMarker.enum EForcedUser is named by ByteProperty ForcedUser names it as its type; a record that names the enum keeps it | 1 | `StargateGame/MovementMarker.enum:EForcedUser` |
+| refused | MultiPassMaterial.enum EOutputBlending is named by ByteProperty ShaderOutputBlending names it as its type; a record that names the enum keeps it | 1 | `Engine/MultiPassMaterial.enum:EOutputBlending` |
+| refused | Object.enum ESheerAxis is named by ByteProperty SheerAxis names it as its type; a record that names the enum keeps it | 1 | `Core/Object.enum:ESheerAxis` |
+| refused | ParticleEmitter.enum EParticleCollisionSound is named by ByteProperty SpawningSound names it as its type, ByteProperty CollisionSound names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleCollisionSound` |
+| refused | ParticleEmitter.enum EParticleCoordinateSystem is named by ByteProperty CoordinateSystem names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleCoordinateSystem` |
+| refused | ParticleEmitter.enum EParticleDrawStyle is named by ByteProperty DrawStyle names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleDrawStyle` |
+| refused | ParticleEmitter.enum EParticleEffectAxis is named by ByteProperty EffectAxis names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleEffectAxis` |
+| refused | ParticleEmitter.enum EParticleMeshSpawning is named by ByteProperty MeshSpawning names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleMeshSpawning` |
+| refused | ParticleEmitter.enum EParticleRotationSource is named by ByteProperty UseRotationFrom names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleRotationSource` |
+| refused | ParticleEmitter.enum EParticleStartLocationShape is named by ByteProperty StartLocationShape names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleStartLocationShape` |
+| refused | ParticleEmitter.enum EParticleVelocityDirection is named by ByteProperty GetVelocityDirectionFrom names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:EParticleVelocityDirection` |
+| refused | ParticleEmitter.enum ESkelLocationUpdate is named by ByteProperty UseSkeletalLocationAs names it as its type; a record that names the enum keeps it | 1 | `Engine/ParticleEmitter.enum:ESkelLocationUpdate` |
+| refused | PixelShaderMaterial.enum EPixelShader is named by ByteProperty PixelShaderType names it as its type; a record that names the enum keeps it | 1 | `Engine/PixelShaderMaterial.enum:EPixelShader` |
+| refused | PixelShaderMaterial.enum EUniqueVertexShader is named by ByteProperty VertexShaderType names it as its type; a record that names the enum keeps it | 1 | `Engine/PixelShaderMaterial.enum:EUniqueVertexShader` |
+| refused | PlayInfo.enum EPlayInfoType is named by ByteProperty RenderType names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayInfo.enum:EPlayInfoType` |
+| refused | PlayerStats.enum ECharFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:ECharFloatStat` |
+| refused | PlayerStats.enum ECharIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:ECharIntStat` |
+| refused | PlayerStats.enum EIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:EIntStat` |
+| refused | PlayerStats.enum EMapFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:EMapFloatStat` |
+| refused | PlayerStats.enum EMapIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:EMapIntStat` |
+| refused | PlayerStats.enum EWeaponFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:EWeaponFloatStat` |
+| refused | PlayerStats.enum EWeaponIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it | 1 | `Engine/PlayerStats.enum:EWeaponIntStat` |
+| refused | ProgressTrigger.enum ProgressTriggerState is named by ByteProperty ProgState names it as its type, ByteProperty OldProgState names it as its type; a record that names the enum keeps it | 1 | `StargateGame/ProgressTrigger.enum:ProgressTriggerState` |
+| refused | Projector.enum EProjectorBlending is named by ByteProperty MaterialBlendingOp names it as its type, ByteProperty FrameBufferBlendingOp names it as its type; a record that names the enum keeps it | 1 | `Engine/Projector.enum:EProjectorBlending` |
+| refused | Roster_FemaleDoctor.enum DoctorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_FemaleDoctor.enum:DoctorFace` |
+| refused | Roster_SGC.enum SGCFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_SGC.enum:SGCFace` |
+| refused | Roster_SGCOfficer.enum SGCOfficerFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_SGCOfficer.enum:SGCOfficerFace` |
+| refused | Roster_Tokra.enum GenTokraFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_Tokra.enum:GenTokraFace` |
+| refused | Roster_Tokra_Councillor.enum CouncillorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_Tokra_Councillor.enum:CouncillorFace` |
+| refused | Roster_Tokra_CouncillorFemale.enum CouncillorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Roster_Tokra_CouncillorFemale.enum:CouncillorFace` |
+| refused | SE_AdvExplosiveMeshActor.enum MaterialSwitchType is named by ByteProperty MatSwitchType names it as its type; a record that names the enum keeps it | 1 | `Sharpeffects/SE_AdvExplosiveMeshActor.enum:MaterialSwitchType` |
+| refused | SGFormation.enum ECombatPosition is named by ByteProperty CombatPosition names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGFormation.enum:ECombatPosition` |
+| refused | SGFormation.enum EFollowUsePosition is named by ByteProperty FollowsUsePosition names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGFormation.enum:EFollowUsePosition` |
+| refused | SGInsetCameraTarget.enum EInsetPriority is named by ByteProperty Priority names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGInsetCameraTarget.enum:EInsetPriority` |
+| refused | SGInteraction.enum InteractionScriptPriority is named by ByteProperty ScriptPriority names it as its type; a record that names the enum keeps it | 1 | `Engine/SGInteraction.enum:InteractionScriptPriority` |
+| refused | SGInteraction.enum InteractionType is named by ByteProperty AppliesTo names it as its type; a record that names the enum keeps it | 1 | `Engine/SGInteraction.enum:InteractionType` |
+| refused | SGOrder.enum OrderState is named by ByteProperty Condition names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGOrder.enum:OrderState` |
+| refused | SGScreenBloom.enum EFilterType is named by ByteProperty filter names it as its type, ByteProperty FilterType names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGScreenBloom.enum:EFilterType` |
+| refused | SGScreenDOF.enum EDOFFocusType is named by ByteProperty FocusType names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGScreenDOF.enum:EDOFFocusType` |
+| refused | SGScreenMenuPause.enum EMenuPauseFadeMode is named by ByteProperty FadeMode names it as its type, ByteProperty LastFadeMode names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SGScreenMenuPause.enum:EMenuPauseFadeMode` |
+| refused | SavedGameInfo.enum ESavedGameType is named by ByteProperty Type names it as its type; a record that names the enum keeps it | 1 | `StargateMenus/SavedGameInfo.enum:ESavedGameType` |
+| refused | SceneSubtitles.enum ESST_Mode is named by ByteProperty Mode names it as its type, ByteProperty SubTitleMode names it as its type; a record that names the enum keeps it | 1 | `Engine/SceneSubtitles.enum:ESST_Mode` |
+| refused | ServerQueryClient.enum EPingCause is named by ByteProperty PingCause names it as its type, ByteProperty PingCause names it as its type, ByteProperty PingCause names it as its type; a record that names the enum keeps it | 1 | `IpDrv/ServerQueryClient.enum:EPingCause` |
+| refused | ServerQueryClient.enum EQueryInterfaceCommand is named by ByteProperty Command names it as its type; a record that names the enum keeps it | 1 | `IpDrv/ServerQueryClient.enum:EQueryInterfaceCommand` |
+| refused | SpriteEmitter.enum EParticleDirectionUsage is named by ByteProperty UseDirectionAs names it as its type; a record that names the enum keeps it | 1 | `Engine/SpriteEmitter.enum:EParticleDirectionUsage` |
+| refused | SquadAIBasic.enum EForceEnemyMode is named by ByteProperty ForceEnemyMode names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SquadAIBasic.enum:EForceEnemyMode` |
+| refused | SquadAIBasic.enum EFormationStatus is named by ByteProperty FormationStatus names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SquadAIBasic.enum:EFormationStatus` |
+| refused | SquadAISG.enum ESGTeamMembers is named by ByteProperty MemberToCommand names it as its type, ByteProperty NextTeamMember names it as its type, ByteProperty SGTeamMember names it as its type; a record that names the enum keeps it | 1 | `StargateGame/SquadAISG.enum:ESGTeamMembers` |
+| refused | StargatePawn.enum EDirection is named by ByteProperty direction names it as its type, ByteProperty SquadDirection names it as its type, ByteProperty HitDirection names it as its type; a record that names the enum keeps it | 1 | `StargateGame/StargatePawn.enum:EDirection` |
+| refused | StargateVoicePack.enum ECustomizeVoice is named by ByteProperty eCustomize names it as its type, ByteProperty eCustom names it as its type, ByteProperty eCustom names it as its type; a record that names the enum keeps it | 1 | `StargateGame/StargateVoicePack.enum:ECustomizeVoice` |
+| refused | StreamBase.enum EFileType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it | 1 | `Engine/StreamBase.enum:EFileType` |
+| refused | StreamBase.enum EStreamPlaylistType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty InType names it as its type; a record that names the enum keeps it | 1 | `Engine/StreamBase.enum:EStreamPlaylistType` |
+| refused | TeamScriptedSequence.enum ETeamGoalType is named by ByteProperty TeamGoalType names it as its type; a record that names the enum keeps it | 1 | `StargateGame/TeamScriptedSequence.enum:ETeamGoalType` |
+| refused | TerrainInfo.enum ESortOrder is named by ByteProperty DrawOrder names it as its type; a record that names the enum keeps it | 1 | `Engine/TerrainInfo.enum:ESortOrder` |
+| refused | TerrainInfo.enum ETexMapAxis is named by ByteProperty TextureMapAxis names it as its type; a record that names the enum keeps it | 1 | `Engine/TerrainInfo.enum:ETexMapAxis` |
+| refused | TexOscillator.enum ETexOscillationType is named by ByteProperty UOscillationType names it as its type, ByteProperty VOscillationType names it as its type; a record that names the enum keeps it | 1 | `Engine/TexOscillator.enum:ETexOscillationType` |
+| refused | TexOscillatorTriggered.enum ERetriggerAction is named by ByteProperty RetriggerAction names it as its type, ByteProperty RetriggerAction names it as its type; a record that names the enum keeps it | 1 | `Engine/TexOscillatorTriggered.enum:ERetriggerAction` |
+| refused | TexRotator.enum ETexRotationType is named by ByteProperty TexRotationType names it as its type; a record that names the enum keeps it | 1 | `Engine/TexRotator.enum:ETexRotationType` |
+| refused | TrailEmitter.enum ETrailLocation is named by ByteProperty TrailLocation names it as its type; a record that names the enum keeps it | 1 | `Engine/TrailEmitter.enum:ETrailLocation` |
+| refused | TrailEmitter.enum ETrailShadeType is named by ByteProperty TrailShadeType names it as its type; a record that names the enum keeps it | 1 | `Engine/TrailEmitter.enum:ETrailShadeType` |
+| refused | Train.enum ETrainType is named by ByteProperty TrainType names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Train.enum:ETrainType` |
+| refused | Train.enum TrainState is named by ByteProperty CurrentState names it as its type, ByteProperty NewState names it as its type; a record that names the enum keeps it | 1 | `StargateContent/Train.enum:TrainState` |
+| refused | UWindowBase.enum FrameHitTest is named by ByteProperty H names it as its type, ByteProperty H names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowBase.enum:FrameHitTest` |
+| refused | UWindowBase.enum MenuSound is named by ByteProperty S names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowBase.enum:MenuSound` |
+| refused | UWindowBase.enum MessageBoxButtons is named by ByteProperty Buttons names it as its type, ByteProperty Buttons names it as its type, ByteProperty Buttons names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowBase.enum:MessageBoxButtons` |
+| refused | UWindowBase.enum MessageBoxResult is named by ByteProperty EnterResult names it as its type, ByteProperty Result names it as its type, ByteProperty ESCResult names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowBase.enum:MessageBoxResult` |
+| refused | UWindowBase.enum TextAlign is named by ByteProperty Align names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowBase.enum:TextAlign` |
+| refused | UWindowLayoutBase.enum EHorizAlign is named by ByteProperty HAlign names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowLayoutBase.enum:EHorizAlign` |
+| refused | UWindowLayoutBase.enum EVerticalAlign is named by ByteProperty VAlign names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowLayoutBase.enum:EVerticalAlign` |
+| refused | UWindowWindow.enum WinMessage is named by ByteProperty Msg names it as its type, ByteProperty Msg names it as its type, ByteProperty Msg names it as its type; a record that names the enum keeps it | 1 | `UWindow/UWindowWindow.enum:WinMessage` |
+| refused | VoiceChatRoom.enum EJoinChatResult is named by ByteProperty Result names it as its type, ByteProperty ReturnValue names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it | 1 | `Engine/VoiceChatRoom.enum:EJoinChatResult` |
+| refused | WaterTexture.enum WDrop is named by ByteProperty Type names it as its type, ByteProperty DropType names it as its type; a record that names the enum keeps it | 1 | `Fire/WaterTexture.enum:WDrop` |
+| refused | `enum EAffect` is declared inline on `var Affect`; drop the `var` instead | 1 | `Engine/SceneManager.enum:EAffect` |
+| refused | `enum EAnimPosture` is declared inline on `var AnimationPosture`; drop the `var` instead | 1 | `StargateGame/ACTION_SetPosture.enum:EAnimPosture` |
+| refused | `enum EAttenFunc` is declared inline on `var mAttenFunc`; drop the `var` instead | 1 | `Engine/xEmitter.enum:EAttenFunc` |
+| refused | `enum EAttitude` is declared inline on `var AttitudeToPlayer`; drop the `var` instead | 1 | `Engine/Controller.enum:EAttitude` |
+| refused | `enum EBBEffect` is declared inline on `var BackBufferEffect`; drop the `var` instead | 1 | `Engine/PSBackBufferEffect.enum:EBBEffect` |
+| refused | `enum EBlurBlendMode` is declared inline on `var BlurBlendMode`; drop the `var` instead | 1 | `Engine/PSBlurMaterial.enum:EBlurBlendMode` |
+| refused | `enum EBumpType` is declared inline on `var BumpType`; drop the `var` instead | 1 | `Engine/Mover.enum:EBumpType` |
+| refused | `enum ECsgOper` is declared inline on `var CsgOper`; drop the `var` instead | 1 | `Engine/Brush.enum:ECsgOper` |
+| refused | `enum EDrawType` is declared inline on `var DrawType`; drop the `var` instead | 1 | `Engine/Actor.enum:EDrawType` |
+| refused | `enum EEmissiveBlendMode` is declared inline on `var EmissiveBlendMode`; drop the `var` instead | 1 | `Engine/PSEmissiveShader.enum:EEmissiveBlendMode` |
+| refused | `enum EEnvMapTransformType` is declared inline on `var EnvMapTransformType`; drop the `var` instead | 1 | `Engine/Texture.enum:EEnvMapTransformType` |
+| refused | `enum EFluidGridType` is declared inline on `var FluidGridType`; drop the `var` instead | 1 | `Engine/FluidSurfaceInfo.enum:EFluidGridType` |
+| refused | `enum EHingeType` is declared inline on `var KHingeType`; drop the `var` instead | 1 | `Engine/KHinge.enum:EHingeType` |
+| refused | `enum ELODSet` is declared inline on `var LODSet`; drop the `var` instead | 1 | `Engine/Texture.enum:ELODSet` |
+| refused | `enum ELandingStage` is declared inline on `var LandingStage`; drop the `var` instead | 1 | `StargateContent/GoaDropTurret.enum:ELandingStage` |
+| refused | `enum ELevelAction` is declared inline on `var LevelAction`; drop the `var` instead | 1 | `Engine/LevelInfo.enum:ELevelAction` |
+| refused | `enum ELightEffect` is declared inline on `var LightEffect`; drop the `var` instead | 1 | `Engine/Actor.enum:ELightEffect` |
+| refused | `enum ELightType` is declared inline on `var LightType`; drop the `var` instead | 1 | `Engine/Actor.enum:ELightType` |
+| refused | `enum ELineMode` is declared inline on `var InLineMode`; drop the `var` instead | 1 | `IpDrv/InternetLink.enum:ELineMode` |
+| refused | `enum ELinkMode` is declared inline on `var LinkMode`; drop the `var` instead | 1 | `IpDrv/InternetLink.enum:ELinkMode` |
+| refused | `enum ELinkState` is declared inline on `var LinkState`; drop the `var` instead | 1 | `IpDrv/TcpLink.enum:ELinkState` |
+| refused | `enum EMatAction` is declared inline on `var MatTriggerAction`; drop the `var` instead | 1 | `Engine/xMaterialController.enum:EMatAction` |
+| refused | `enum EMatTickFunc` is declared inline on `var MatTickFunc`; drop the `var` instead | 1 | `Engine/xMaterialController.enum:EMatTickFunc` |
+| refused | `enum EMeshLODDetailLevel` is declared inline on `var MeshLODDetailLevel`; drop the `var` instead | 1 | `Engine/LevelInfo.enum:EMeshLODDetailLevel` |
+| refused | `enum EMoverEncroachType` is declared inline on `var MoverEncroachType`; drop the `var` instead | 1 | `Engine/Mover.enum:EMoverEncroachType` |
+| refused | `enum EMoverGlideType` is declared inline on `var MoverGlideType`; drop the `var` instead | 1 | `Engine/Mover.enum:EMoverGlideType` |
+| refused | `enum ENetMode` is declared inline on `var NetMode`; drop the `var` instead | 1 | `Engine/LevelInfo.enum:ENetMode` |
+| refused | `enum EOutputBlending` is declared inline on `var OutputBlending`; drop the `var` instead | 1 | `Engine/Shader.enum:EOutputBlending` |
+| refused | `enum EPathStyle` is declared inline on `var PathStyle`; drop the `var` instead | 1 | `Engine/ActionMoveCamera.enum:EPathStyle` |
+| refused | `enum EPhysicsDetailLevel` is declared inline on `var PhysicsDetailLevel`; drop the `var` instead | 1 | `Engine/LevelInfo.enum:EPhysicsDetailLevel` |
+| refused | `enum EPhysics` is declared inline on `var Physics`; drop the `var` instead | 1 | `Engine/Actor.enum:EPhysics` |
+| refused | `enum EProcMeshType` is declared inline on `var ProcType`; drop the `var` instead | 1 | `Engine/xProcMesh.enum:EProcMeshType` |
+| refused | `enum EPuzzleType` is declared inline on `var PuzzleType`; drop the `var` instead | 1 | `GamePlay/PuzzleTrigger.enum:EPuzzleType` |
+| refused | `enum EReceiveMode` is declared inline on `var ReceiveMode`; drop the `var` instead | 1 | `IpDrv/InternetLink.enum:EReceiveMode` |
+| refused | `enum ESheetAxis` is declared inline on `var Axis`; drop the `var` instead | 1 | `Editor/SheetBuilder.enum:ESheetAxis` |
+| refused | `enum ESpecularExponent` is declared inline on `var Shininess`; drop the `var` instead | 1 | `Engine/PSBumpSpecular.enum:ESpecularExponent` |
+| refused | `enum ETexClampMode` is declared inline on `var UClampMode`; drop the `var` instead | 1 | `Engine/BitmapMaterial.enum:ETexClampMode` |
+| refused | `enum ETexCoordCount` is declared inline on `var TexCoordCount`; drop the `var` instead | 1 | `Engine/TexModifier.enum:ETexCoordCount` |
+| refused | `enum ETexCoordSrc` is declared inline on `var TexCoordSource`; drop the `var` instead | 1 | `Engine/TexModifier.enum:ETexCoordSrc` |
+| refused | `enum ETexEnvMapType` is declared inline on `var EnvMapType`; drop the `var` instead | 1 | `Engine/TexEnvMap.enum:ETexEnvMapType` |
+| refused | `enum ETextureFormat` is declared inline on `var Format`; drop the `var` instead | 1 | `Engine/BitmapMaterial.enum:ETextureFormat` |
+| refused | `enum EUV2Mode` is declared inline on `var UV2Mode`; drop the `var` instead | 1 | `Engine/Actor.enum:EUV2Mode` |
+| refused | `enum EVehicleSteerType` is declared inline on `var SteerType`; drop the `var` instead | 1 | `Engine/SVehicleWheel.enum:EVehicleSteerType` |
+| refused | `enum EWeatherType` is declared inline on `var WeatherType`; drop the `var` instead | 1 | `Engine/xWeatherEffect.enum:EWeatherType` |
+| refused | `enum ExParticleTypes` is declared inline on `var mParticleType`; drop the `var` instead | 1 | `Engine/xEmitter.enum:ExParticleTypes` |
+| refused | `enum ExSpawningTypes` is declared inline on `var mSpawningType`; drop the `var` instead | 1 | `Engine/xEmitter.enum:ExSpawningTypes` |
+<!-- /generated -->
+
+**What the sweep says.** **368 of 368 `const` declarations** drop and add back byte for byte both ways, and
+**24 of 222 `enum` declarations** do; **198 enums refuse, in exactly two families**: 144 are named by a
+`ByteProperty` whose type reference is the enum (the declaration still spells the enum's name), and 54 are
+declared inline on a `var` (`var() enum E X;`), which the writer answers by naming the `var` the drop should
+target. **No row `differs`**: no round trip wrote a file that did not close. Nothing was booted; a rebuilt
+package is the disc experiment's input (`docs/L1_READINESS.md`).
+
+**The `ByteProperty` family is a reference cascade, not a writer defect.** Dropping the enum leaves a
+`ByteProperty` record whose type reference names the removed export and a declaration (`var`, parameter,
+local or struct member) that spells the enum's name, so the drop refuses rather than writing an inconsistent
+package. The residual U81 named for `ESheerAxis` and `EOutputBlending` is this rule, now measured with its
+population.

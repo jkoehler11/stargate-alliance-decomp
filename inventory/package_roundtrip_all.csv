@@ -1,0 +1,591 @@
+package,class,kind,name,verdict,add_identical,drop_identical,shipped_bytes,dropped_bytes,added_bytes,sha_shipped,sha_dropped,sha_added,note
+Core.u,Object,const,MaxInt,closed,yes,yes,79165,79091,79165,82f52bc891658136,19ed8efcedb1fb65,82f52bc891658136,
+Core.u,Object,const,Pi,closed,yes,yes,79165,79077,79165,82f52bc891658136,34001d0e5a946ef0,82f52bc891658136,
+Core.u,Object,const,RF_NotForClient,closed,yes,yes,79165,79074,79165,82f52bc891658136,b46e1bbe5671d2d1,82f52bc891658136,
+Core.u,Object,const,RF_NotForEdit,closed,yes,yes,79165,79077,79165,82f52bc891658136,69dca8de088a4478,82f52bc891658136,
+Core.u,Object,const,RF_NotForServer,closed,yes,yes,79165,79074,79165,82f52bc891658136,b6565e6e6aa430ea,82f52bc891658136,
+Core.u,Object,const,RF_Public,closed,yes,yes,79165,79079,79165,82f52bc891658136,d8058286b0258a96,82f52bc891658136,
+Core.u,Object,const,RF_Standalone,closed,yes,yes,79165,79074,79165,82f52bc891658136,d34d9c6067fcb65a,82f52bc891658136,
+Core.u,Object,const,RF_Transactional,closed,yes,yes,79165,79072,79165,82f52bc891658136,82c32e7bc4a40308,82f52bc891658136,
+Core.u,Object,const,RF_Transient,closed,yes,yes,79165,79075,79165,82f52bc891658136,fe70ae16e9a048d7,82f52bc891658136,
+Engine.u,AccessControl,const,PROPNUM,closed,yes,yes,3090635,3090589,3090635,05de77060e7a6e8d,c82c24af31c34235,05de77060e7a6e8d,
+Engine.u,Actor,const,MAXSTEPHEIGHT,closed,yes,yes,3090635,3090560,3090635,05de77060e7a6e8d,7a51ea5052377f3a,05de77060e7a6e8d,
+Engine.u,Actor,const,MINFLOORZ,closed,yes,yes,3090635,3090570,3090635,05de77060e7a6e8d,b960f9f20a57dc3a,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGC_Default,closed,yes,yes,3090635,3090546,3090635,05de77060e7a6e8d,5238b7a7cbfd185f,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGC_None,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,269290ec06f39703,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGC_Sign,closed,yes,yes,3090635,3090549,3090635,05de77060e7a6e8d,05ee90d94f915c03,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGC_Voice,closed,yes,yes,3090635,3090550,3090635,05de77060e7a6e8d,ff566feb857b1ef6,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Action,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,29e4f2f3b2596699,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Await,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,486e8b2aaf47ba91,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Cancel,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,389e24cea79f7382,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Chat,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,595d9e266cd489c0,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Cloak,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,86632ef8ad530eb1,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Cover,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,1d43ef1e56aa568d,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Enemy,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,48542d5e38884d8c,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Fire,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,8253687d879b1593,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Generic,closed,yes,yes,3090635,3090547,3090635,05de77060e7a6e8d,bf035f0b6287ca00,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Health,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,0c7eb68163675c19,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Name,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,99fb5f021a8ad0b1,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_None,closed,yes,yes,3090635,3090552,3090635,05de77060e7a6e8d,26adfd6bf9907822,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_NonVerbal,closed,yes,yes,3090635,3090546,3090635,05de77060e7a6e8d,4bd05ac9e3d1076f,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Notify,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,af4baa171446eb5d,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_NotOk,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,aec5ec9a1cb99f50,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Ok,closed,yes,yes,3090635,3090558,3090635,05de77060e7a6e8d,2fc8d636f9cea599,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Order,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,c3e303861cde0305,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Perception,closed,yes,yes,3090635,3090544,3090635,05de77060e7a6e8d,7a331002a9e4876a,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Query,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,07c2594d491babb6,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Reply,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,378e72c29d420c28,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Request,closed,yes,yes,3090635,3090549,3090635,05de77060e7a6e8d,dcf821e9a9259527,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Status,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,bd3f8deb9c827965,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Tactic,closed,yes,yes,3090635,3090551,3090635,05de77060e7a6e8d,03fe1e449028b707,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Team,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,96badaa13ba32e9f,05de77060e7a6e8d,
+Engine.u,Actor,const,MSGT_Vehicle,closed,yes,yes,3090635,3090549,3090635,05de77060e7a6e8d,5bd837c69a9434dd,05de77060e7a6e8d,
+Engine.u,BroadcastHandler,const,PROPNUM,closed,yes,yes,3090635,3090589,3090635,05de77060e7a6e8d,215a822742295773,05de77060e7a6e8d,
+Engine.u,Controller,const,LATENT_MOVETO,closed,yes,yes,3090635,3090561,3090635,05de77060e7a6e8d,03b51fbf346eabc2,05de77060e7a6e8d,
+Engine.u,Controller,const,LATENT_MOVETOWARD,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,bedc17d5becd6496,05de77060e7a6e8d,
+Engine.u,GameInfo,const,GIPROPNUM,closed,yes,yes,3090635,3090569,3090635,05de77060e7a6e8d,9e46228c31a8b517,05de77060e7a6e8d,
+Engine.u,GameProfile,const,LINEUP_SIZE,closed,yes,yes,3090635,3090567,3090635,05de77060e7a6e8d,5c04785140105a97,05de77060e7a6e8d,
+Engine.u,GameProfile,const,NUM_LADDERS,closed,yes,yes,3090635,3090565,3090635,05de77060e7a6e8d,ac7cff78d2d724bb,05de77060e7a6e8d,
+Engine.u,GameProfile,const,NUM_POSITIONS,closed,yes,yes,3090635,3090563,3090635,05de77060e7a6e8d,ab846f3598295727,05de77060e7a6e8d,
+Engine.u,GameProfile,const,TEAM_SIZE,closed,yes,yes,3090635,3090571,3090635,05de77060e7a6e8d,5f7a069eb505aa8c,05de77060e7a6e8d,
+Engine.u,GameReplicationInfo,const,NUMTEAMS,closed,yes,yes,3090635,3090572,3090635,05de77060e7a6e8d,954d7d112556986a,05de77060e7a6e8d,
+Engine.u,GameReplicationInfo,const,PROPNUM,closed,yes,yes,3090635,3090589,3090635,05de77060e7a6e8d,776e32645c25b901,05de77060e7a6e8d,
+Engine.u,IMusicActor,const,IMTRANS_NONE,closed,yes,yes,3090635,3090565,3090635,05de77060e7a6e8d,541dc10c3306bf44,05de77060e7a6e8d,
+Engine.u,IMusicActor,const,IMTRANS_TOAMBIENT,closed,yes,yes,3090635,3090555,3090635,05de77060e7a6e8d,a02d838631204ac2,05de77060e7a6e8d,
+Engine.u,IMusicActor,const,IMTRANS_TOCOMBAT,closed,yes,yes,3090635,3090555,3090635,05de77060e7a6e8d,7b6103dda52b7442,05de77060e7a6e8d,
+Engine.u,IMusicActor,const,IMTRANS_TOSILENCE,closed,yes,yes,3090635,3090555,3090635,05de77060e7a6e8d,ec51883d83805fd3,05de77060e7a6e8d,
+Engine.u,IMusicActor,const,IMTRANS_TOTENSE,closed,yes,yes,3090635,3090559,3090635,05de77060e7a6e8d,5474b2ea5e9cc37d,05de77060e7a6e8d,
+Engine.u,KVehicle,const,FilterFrames,closed,yes,yes,3090635,3090561,3090635,05de77060e7a6e8d,211391bb77d38e3c,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,BRLadderIndex,closed,yes,yes,3090635,3090563,3090635,05de77060e7a6e8d,1bb03ae634d8e01d,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,ChampionshipLadderIndex,closed,yes,yes,3090635,3090541,3090635,05de77060e7a6e8d,6dcd113e3d06936f,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,CTFLadderIndex,closed,yes,yes,3090635,3090561,3090635,05de77060e7a6e8d,053b948c4e1892b7,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,DMLadderIndex,closed,yes,yes,3090635,3090563,3090635,05de77060e7a6e8d,8a4d8eeea73bf473,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,DOMLadderIndex,closed,yes,yes,3090635,3090561,3090635,05de77060e7a6e8d,1ca9edd44a820ab0,05de77060e7a6e8d,
+Engine.u,LadderInfo,const,TDMLadderIndex,closed,yes,yes,3090635,3090561,3090635,05de77060e7a6e8d,3bfc11ac7d53be21,05de77060e7a6e8d,
+Engine.u,Pawn,const,LEFTTURNCHANNEL,closed,yes,yes,3090635,3090559,3090635,05de77060e7a6e8d,91352afb6d531313,05de77060e7a6e8d,
+Engine.u,Pawn,const,PRIMARYMOVEMENTCHANNEL,closed,yes,yes,3090635,3090545,3090635,05de77060e7a6e8d,1d56ebaa082f2fe7,05de77060e7a6e8d,
+Engine.u,Pawn,const,RIGHTTURNCHANNEL,closed,yes,yes,3090635,3090557,3090635,05de77060e7a6e8d,0a6ab9910273bc2b,05de77060e7a6e8d,
+Engine.u,Pawn,const,SECONDARYMOVEMENTCHANNEL,closed,yes,yes,3090635,3090541,3090635,05de77060e7a6e8d,e9350c46f06a0bbf,05de77060e7a6e8d,
+Engine.u,Pawn,const,SECONDARYTORSOMOVEMENTCHANNEL,closed,yes,yes,3090635,3090529,3090635,05de77060e7a6e8d,7f147e9b34c6621f,05de77060e7a6e8d,
+Engine.u,Pawn,const,SPRINT_DROPOUT_SPEED,closed,yes,yes,3090635,3090547,3090635,05de77060e7a6e8d,f3c962c473604a6f,05de77060e7a6e8d,
+Engine.u,Pawn,const,TERTIARYMOVEMENTCHANNEL,closed,yes,yes,3090635,3090543,3090635,05de77060e7a6e8d,d6fa75dd1bcb424d,05de77060e7a6e8d,
+Engine.u,Pawn,const,TERTIARYTORSOMOVEMENTCHANNEL,closed,yes,yes,3090635,3090529,3090635,05de77060e7a6e8d,32b9125a6b397746,05de77060e7a6e8d,
+Engine.u,Pawn,const,TORSOIDLECHANNEL,closed,yes,yes,3090635,3090555,3090635,05de77060e7a6e8d,ca03592298a5fdb9,05de77060e7a6e8d,
+Engine.u,Pawn,const,TORSOMOVEMENTCHANNEL,closed,yes,yes,3090635,3090547,3090635,05de77060e7a6e8d,e770cf95fc54703e,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_ARROW,closed,yes,yes,3090635,3090575,3090635,05de77060e7a6e8d,2dd0971706fa8b42,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_SIZEALL,closed,yes,yes,3090635,3090571,3090635,05de77060e7a6e8d,80a74a734fa7b84b,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_SIZENESW,closed,yes,yes,3090635,3090569,3090635,05de77060e7a6e8d,501d8d5682e586e5,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_SIZENS,closed,yes,yes,3090635,3090573,3090635,05de77060e7a6e8d,cc7acba87ecddb5d,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_SIZENWSE,closed,yes,yes,3090635,3090569,3090635,05de77060e7a6e8d,5f131fd837ab4f7c,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_SIZEWE,closed,yes,yes,3090635,3090573,3090635,05de77060e7a6e8d,fbe3c1cd1f8ca960,05de77060e7a6e8d,
+Engine.u,Player,const,IDC_WAIT,closed,yes,yes,3090635,3090575,3090635,05de77060e7a6e8d,de78811ca89a1832,05de77060e7a6e8d,
+Engine.u,PlayerProfile,const,kMaxNumberOfPlayerProfiles,closed,yes,yes,3090635,3090538,3090635,05de77060e7a6e8d,fc60f84bd4c2f20e,05de77060e7a6e8d,
+Engine.u,PlayerProfile,const,kTransientProfile,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,89a38c933d408897,05de77060e7a6e8d,
+Engine.u,Projectile,const,MAX_IMPACT_SOUNDS,closed,yes,yes,3090635,3090553,3090635,05de77060e7a6e8d,80698bdca88c9c8a,05de77060e7a6e8d,
+Engine.u,Projectile,const,MAX_SPAWN_SOUNDS,closed,yes,yes,3090635,3090557,3090635,05de77060e7a6e8d,0a32894a10d80a8c,05de77060e7a6e8d,
+Engine.u,ScriptEvent,const,kCT_And,closed,yes,yes,3090635,3090577,3090635,05de77060e7a6e8d,aa85ba5f8a56b522,05de77060e7a6e8d,
+Engine.u,ScriptEvent,const,kCT_Normal,closed,yes,yes,3090635,3090571,3090635,05de77060e7a6e8d,606c97ba6b43d237,05de77060e7a6e8d,
+Engine.u,ScriptEvent,const,kCT_Or,closed,yes,yes,3090635,3090579,3090635,05de77060e7a6e8d,d2ee16b868727e26,05de77060e7a6e8d,
+Engine.u,Spline,const,mMaxTimes,closed,yes,yes,3090635,3090573,3090635,05de77060e7a6e8d,b7664c292eefce5c,05de77060e7a6e8d,
+Engine.u,StreamInteraction,const,INVALIDSONGHANDLE,closed,yes,yes,3090635,3090554,3090635,05de77060e7a6e8d,7af947b105a831c4,05de77060e7a6e8d,
+Engine.u,TestInfo,const,Lotus,closed,yes,yes,3090635,3090560,3090635,05de77060e7a6e8d,2d079d561975e270,05de77060e7a6e8d,
+Engine.u,TestInfo,const,Pie,closed,yes,yes,3090635,3090580,3090635,05de77060e7a6e8d,85b9157611f9b809,05de77060e7a6e8d,
+Engine.u,TestInfo,const,str,closed,yes,yes,3090635,3090588,3090635,05de77060e7a6e8d,6bfffb54ca67623e,05de77060e7a6e8d,
+Engine.u,VoiceChatReplicationInfo,const,NUMPROPS,closed,yes,yes,3090635,3090572,3090635,05de77060e7a6e8d,f3973d51759457fb,05de77060e7a6e8d,
+Engine.u,Weapon,const,MAX_FIRE_SOUNDS,closed,yes,yes,3090635,3090557,3090635,05de77060e7a6e8d,cac555585fb83ec2,05de77060e7a6e8d,
+Engine.u,XBoxPlayerInput,const,InputMax,closed,yes,yes,3090635,3090563,3090635,05de77060e7a6e8d,62f0663af5209505,05de77060e7a6e8d,
+Engine.u,XBoxPlayerInput,const,MaxFilterEntries,closed,yes,yes,3090635,3090560,3090635,05de77060e7a6e8d,f25bd72add4c55ed,05de77060e7a6e8d,
+Engine.u,XBoxPlayerInput,const,NumPresets,closed,yes,yes,3090635,3090572,3090635,05de77060e7a6e8d,e7b2ea9d1c97b0ad,05de77060e7a6e8d,
+GamePlay.u,PuzzleTrigger,const,MAX_CORRECT_MOVER,closed,yes,yes,334722,334644,334722,2ebb303e34c621a3,455500f895c29452,2ebb303e34c621a3,
+GamePlay.u,PuzzleTrigger,const,MAX_EVENT,closed,yes,yes,334722,334660,334722,2ebb303e34c621a3,68d14ca68e548b65,2ebb303e34c621a3,
+GamePlay.u,PuzzleTrigger,const,MAX_INCORRECT_MOVER,closed,yes,yes,334722,334638,334722,2ebb303e34c621a3,972173f0ad11ffe1,2ebb303e34c621a3,
+GUI.u,GameStartInfo,const,keyValueSeparator,closed,yes,yes,658290,658210,658290,74d028aa3a4038e4,44ffa1030487a5d9,74d028aa3a4038e4,
+GUI.u,GameStartInfo,const,pairSeparator,closed,yes,yes,658290,658220,658290,74d028aa3a4038e4,06514f49fd65f84a,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Abort,closed,yes,yes,658290,658226,658290,74d028aa3a4038e4,8f7a78df5a29ce33,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_AbortRetry,closed,yes,yes,658290,658217,658290,74d028aa3a4038e4,ea00f85c063f41de,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Cancel,closed,yes,yes,658290,658226,658290,74d028aa3a4038e4,5b5cab9d43de46f7,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Continue,closed,yes,yes,658290,658222,658290,74d028aa3a4038e4,481a3971cb08ed0e,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Ignore,closed,yes,yes,658290,658222,658290,74d028aa3a4038e4,26bf871cc41addab,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_No,closed,yes,yes,658290,658231,658290,74d028aa3a4038e4,f22a6b8567756029,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Ok,closed,yes,yes,658290,658233,658290,74d028aa3a4038e4,6b87f2065332a3a4,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_OkCancel,closed,yes,yes,658290,658222,658290,74d028aa3a4038e4,eda2e7785d4604c3,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Retry,closed,yes,yes,658290,658228,658290,74d028aa3a4038e4,7d9f5ee62e934967,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_Yes,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,bc8e0929944e5062,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_YesNo,closed,yes,yes,658290,658226,658290,74d028aa3a4038e4,a5220dc317cc3e0f,74d028aa3a4038e4,
+GUI.u,GUI,const,QBTN_YesNoCancel,closed,yes,yes,658290,658213,658290,74d028aa3a4038e4,bceba7f687103c19,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_BoundX,closed,yes,yes,658290,658212,658290,74d028aa3a4038e4,f900177863f99a42,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_BoundY,closed,yes,yes,658290,658212,658290,74d028aa3a4038e4,0d8e915c911c6255,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_Max,closed,yes,yes,658290,658213,658290,74d028aa3a4038e4,7450171e6acef432,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_None,closed,yes,yes,658290,658213,658290,74d028aa3a4038e4,96b3a1c0da0daab3,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_Propagate,closed,yes,yes,658290,658206,658290,74d028aa3a4038e4,3d96d24caf99fed5,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_PropagateSkip,closed,yes,yes,658290,658199,658290,74d028aa3a4038e4,5c0761028ee206b4,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_ScaleX,closed,yes,yes,658290,658212,658290,74d028aa3a4038e4,a56fd6fba240e252,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_ScaleY,closed,yes,yes,658290,658212,658290,74d028aa3a4038e4,81cf60fec69e4d08,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,CONVERT_SkipSelf,closed,yes,yes,658290,658208,658290,74d028aa3a4038e4,e6c57cadc800eac4,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,kColor,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,e0f341c02470b265,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,kMotion,closed,yes,yes,658290,658227,658290,74d028aa3a4038e4,ffd4843532b242bb,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,kSize,closed,yes,yes,658290,658231,658290,74d028aa3a4038e4,67b8ddd7a60c7637,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,NDIR_Count,closed,yes,yes,658290,658225,658290,74d028aa3a4038e4,a3db362e0d2e45ef,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,NDIR_Down,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,f8ce3af7f852f82c,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,NDIR_Left,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,e433fa7d8fc59620,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,NDIR_Right,closed,yes,yes,658290,658227,658290,74d028aa3a4038e4,7b52f38f07204642,74d028aa3a4038e4,
+GUI.u,GUIComponent,const,NDIR_Up,closed,yes,yes,658290,658233,658290,74d028aa3a4038e4,c2dfa0e91a270c3d,74d028aa3a4038e4,
+GUI.u,GUIController,const,TOTAL_LADDER_RUNGS,closed,yes,yes,658290,658210,658290,74d028aa3a4038e4,56c37d55785a3b2c,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_A,closed,yes,yes,658290,658246,658290,74d028aa3a4038e4,fa7d91498e9a109a,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_AltDown,closed,yes,yes,658290,658240,658290,74d028aa3a4038e4,0050c7579fb610bb,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_AltLeft,closed,yes,yes,658290,658240,658290,74d028aa3a4038e4,71c42ac0c082e9eb,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_AltRight,closed,yes,yes,658290,658237,658290,74d028aa3a4038e4,c9ecc1d1f297b62e,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_AltUp,closed,yes,yes,658290,658241,658290,74d028aa3a4038e4,8997801a357ce370,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_B,closed,yes,yes,658290,658246,658290,74d028aa3a4038e4,781c70262e3987a0,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Back,closed,yes,yes,658290,658242,658290,74d028aa3a4038e4,31d46b141ed39cfc,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Black,closed,yes,yes,658290,658243,658290,74d028aa3a4038e4,26883372e2d1ee0a,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Down,closed,yes,yes,658290,658244,658290,74d028aa3a4038e4,524d20f2a65f6c83,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Left,closed,yes,yes,658290,658244,658290,74d028aa3a4038e4,66b92c6b19bc8145,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_LeftThumb,closed,yes,yes,658290,658238,658290,74d028aa3a4038e4,96644cb3823a58b4,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_LeftTrigger,closed,yes,yes,658290,658237,658290,74d028aa3a4038e4,a3e60b6b9a96dbb1,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_PadDown,closed,yes,yes,658290,658240,658290,74d028aa3a4038e4,61c2d06842413925,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_PadLeft,closed,yes,yes,658290,658240,658290,74d028aa3a4038e4,d1ff9f8a7026ffab,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_PadRight,closed,yes,yes,658290,658239,658290,74d028aa3a4038e4,749b97d04e0e3cb1,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_PadUp,closed,yes,yes,658290,658240,658290,74d028aa3a4038e4,c35f7c149859d8dc,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Right,closed,yes,yes,658290,658243,658290,74d028aa3a4038e4,8d1504992e47cfa0,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_RightThumb,closed,yes,yes,658290,658237,658290,74d028aa3a4038e4,ac6682818269ef55,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_RightTrigger,closed,yes,yes,658290,658235,658290,74d028aa3a4038e4,6d0b857896a4302f,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Start,closed,yes,yes,658290,658241,658290,74d028aa3a4038e4,5a96d4a6a5483c03,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Up,closed,yes,yes,658290,658245,658290,74d028aa3a4038e4,6473749b622ccec0,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_White,closed,yes,yes,658290,658243,658290,74d028aa3a4038e4,8b3f3d746efae273,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_X,closed,yes,yes,658290,658246,658290,74d028aa3a4038e4,0add2db28774f7e5,74d028aa3a4038e4,
+GUI.u,GUIController,const,XC_Y,closed,yes,yes,658290,658246,658290,74d028aa3a4038e4,16f68172ad1874b3,74d028aa3a4038e4,
+GUI.u,GUIMessageBox,const,kHGutter,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,215d0a6ea7dab831,74d028aa3a4038e4,
+GUI.u,GUIMessageBox,const,kVGutter,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,654057d00b793674,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kDown,closed,yes,yes,658290,658237,658290,74d028aa3a4038e4,214b1cd32d0c12c8,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kHorizontal,closed,yes,yes,658290,658223,658290,74d028aa3a4038e4,06cdc88795e94c20,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kLeft,closed,yes,yes,658290,658237,658290,74d028aa3a4038e4,ef2bfbcffe2bd436,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kRight,closed,yes,yes,658290,658235,658290,74d028aa3a4038e4,6f631c0f593e882e,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kUp,closed,yes,yes,658290,658241,658290,74d028aa3a4038e4,ab46928a47e64d10,74d028aa3a4038e4,
+GUI.u,GUIScrollBar,const,kVertical,closed,yes,yes,658290,658229,658290,74d028aa3a4038e4,08e8844d399d77da,74d028aa3a4038e4,
+GUI.u,GUIStyles,const,NumberOfFonts,closed,yes,yes,658290,658221,658290,74d028aa3a4038e4,8a7568e2c3f12f05,74d028aa3a4038e4,
+IpDrv.u,MasterServerUplink,const,MSUPROPNUM,closed,yes,yes,83120,83055,83120,669c831bcdc0b4dd,074af6e6f6cd6692,669c831bcdc0b4dd,
+StargateContent.u,C4Mission,const,MAX_EVENT,closed,yes,yes,1743988,1743941,1743988,e0cb6bc4726f5c75,1957e3d5ba423958,e0cb6bc4726f5c75,
+StargateContent.u,C4Mission,const,MAX_FOV,closed,yes,yes,1743988,1743920,1743988,e0cb6bc4726f5c75,8df9e2b48d7ff4ce,e0cb6bc4726f5c75,
+StargateContent.u,C4Mission,const,MIN_FOV,closed,yes,yes,1743988,1743924,1743988,e0cb6bc4726f5c75,a301e1f22ceb28b4,e0cb6bc4726f5c75,
+StargateContent.u,CrystalTunnelLayer,const,NUM_PIECES,closed,yes,yes,1743988,1743920,1743988,e0cb6bc4726f5c75,b8654b548ca86861,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringPawn,const,ANIM_MAX_FRAME,closed,yes,yes,1743988,1743908,1743988,e0cb6bc4726f5c75,8b294d78a55243aa,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringPawn,const,MAX_EVENT,closed,yes,yes,1743988,1743941,1743988,e0cb6bc4726f5c75,bdfb478f8b15dee9,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringPawn,const,MAX_SYMBOL,closed,yes,yes,1743988,1743922,1743988,e0cb6bc4726f5c75,c0e22182ae3d2f26,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringPawn,const,SPAWN_EFFECT_DELAY,closed,yes,yes,1743988,1743904,1743988,e0cb6bc4726f5c75,420e4d8699362fca,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringProjectile,const,MAX_ROTSPEED,closed,yes,yes,1743988,1743908,1743988,e0cb6bc4726f5c75,707697894c5891b7,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringProjectile,const,ROTACCEL_TIME,closed,yes,yes,1743988,1743914,1743988,e0cb6bc4726f5c75,66e8f9fad3cc0bbe,e0cb6bc4726f5c75,
+StargateContent.u,DecipheringProjectile,const,TARGET_RADIUS,closed,yes,yes,1743988,1743910,1743988,e0cb6bc4726f5c75,a7cb6b2ca68af52f,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeapon,const,BOT_FIRE_DELAY,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,d792c0cfbeacabeb,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeapon,const,CHARGE_ANIM_TIME,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,be58fcd77094c36b,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeapon,const,MAX_CHARGE,closed,yes,yes,1743988,1743922,1743988,e0cb6bc4726f5c75,bda1b3cf2236a79f,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeapon,const,RAPIDFIRE_ANIMSPEED,closed,yes,yes,1743988,1743902,1743988,e0cb6bc4726f5c75,38680a9591ff9cbf,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeaponProjectileAlt,const,FINDTARGET_DELAY,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,ef3bef34beb2a917,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeaponProjectileAlt,const,ROTSPEED_PITCH,closed,yes,yes,1743988,1743930,1743988,e0cb6bc4726f5c75,72ec4f77ffde0e58,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeaponProjectileAlt,const,ROTSPEED_YAW,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,7b4627eb6fb2b51d,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeaponProjectileAlt,const,SEEK_FORWARD,closed,yes,yes,1743988,1743912,1743988,e0cb6bc4726f5c75,577b67a372fc305e,e0cb6bc4726f5c75,
+StargateContent.u,ExtreniteWeaponProjectileAlt,const,SEEK_RADIUS,closed,yes,yes,1743988,1743914,1743988,e0cb6bc4726f5c75,fc14a5bd098526eb,e0cb6bc4726f5c75,
+StargateContent.u,GoaAutoTurret,const,TWEEN_TIME,closed,yes,yes,1743988,1743918,1743988,e0cb6bc4726f5c75,f3d65e2b494c30bd,e0cb6bc4726f5c75,
+StargateContent.u,GoauldRibbonProjectile,const,FADE_IN_TIME,closed,yes,yes,1743988,1743914,1743988,e0cb6bc4726f5c75,eae65bed7bee6d34,e0cb6bc4726f5c75,
+StargateContent.u,GoauldRibbonProjectile,const,FADE_OUT_TIME,closed,yes,yes,1743988,1743912,1743988,e0cb6bc4726f5c75,dad65ac91105ffb8,e0cb6bc4726f5c75,
+StargateContent.u,GoauldRibbonProjectile,const,MAX_DISTORTION_AMOUNT,closed,yes,yes,1743988,1743894,1743988,e0cb6bc4726f5c75,4845ee6a7d261a50,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,AnimSimSleepTime,closed,yes,yes,1743988,1743904,1743988,e0cb6bc4726f5c75,095d1d460bf6c9f7,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,APPROX_THROW_ANIM_TIME,closed,yes,yes,1743988,1743890,1743988,e0cb6bc4726f5c75,7b535c3fca71d4ee,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,GrenadeSkinIndex,closed,yes,yes,1743988,1743912,1743988,e0cb6bc4726f5c75,e420fd881643ee73,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,MAX_ARC_POINTS,closed,yes,yes,1743988,1743912,1743988,e0cb6bc4726f5c75,e7407e43ea1fb57e,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,NUM_STEPS_PER_POINT,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,7fe49b46afd9c8f8,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,PathStepTimeIncrement,closed,yes,yes,1743988,1743894,1743988,e0cb6bc4726f5c75,724f579962a4fb19,e0cb6bc4726f5c75,
+StargateContent.u,GRENADE,const,PinSkinIndex,closed,yes,yes,1743988,1743918,1743988,e0cb6bc4726f5c75,b7368115ffb22cbd,e0cb6bc4726f5c75,
+StargateContent.u,HaakenPod,const,COUNTDOWN_INCREMENTS,closed,yes,yes,1743988,1743896,1743988,e0cb6bc4726f5c75,43967fb914548b77,e0cb6bc4726f5c75,
+StargateContent.u,HaakenPod,const,DOOR_PITCH_MAX,closed,yes,yes,1743988,1743900,1743988,e0cb6bc4726f5c75,34919e6a2f24d213,e0cb6bc4726f5c75,
+StargateContent.u,HaakenPod,const,DOOR_PITCH_UPDATE_RATE,closed,yes,yes,1743988,1743892,1743988,e0cb6bc4726f5c75,f7cf5870301855ae,e0cb6bc4726f5c75,
+StargateContent.u,HaakenPod,const,NUM_DOORS,closed,yes,yes,1743988,1743926,1743988,e0cb6bc4726f5c75,2f0cf4a42fd90a67,e0cb6bc4726f5c75,
+StargateContent.u,HackingPanelGadget,const,LOCK_ANIM_FRAME,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,a13598ce9544347a,e0cb6bc4726f5c75,
+StargateContent.u,HackingPanelGadget,const,SCAN_ANIM_FRAME,closed,yes,yes,1743988,1743908,1743988,e0cb6bc4726f5c75,4f78cca783f871ff,e0cb6bc4726f5c75,
+StargateContent.u,HackingPawn,const,MAX_EVENT,closed,yes,yes,1743988,1743941,1743988,e0cb6bc4726f5c75,45df36d6f119676d,e0cb6bc4726f5c75,
+StargateContent.u,HackingPawn,const,NUM_HACKPANEL_GADGETS,closed,yes,yes,1743988,1743927,1743988,e0cb6bc4726f5c75,7bea8b9274e6ff41,e0cb6bc4726f5c75,
+StargateContent.u,HackingPawnForBot,const,MAX_EVENT,closed,yes,yes,1743988,1743941,1743988,e0cb6bc4726f5c75,f041ad70edd2e9cf,e0cb6bc4726f5c75,
+StargateContent.u,HackingPawnForBot,const,NUM_HACKPANEL_GADGETS,closed,yes,yes,1743988,1743927,1743988,e0cb6bc4726f5c75,f95e1ebb3ce451a4,e0cb6bc4726f5c75,
+StargateContent.u,HANDOFLIGHT,const,DETECT_ENEMY_DELAY,closed,yes,yes,1743988,1743910,1743988,e0cb6bc4726f5c75,30889f16e685a6ed,e0cb6bc4726f5c75,
+StargateContent.u,HandOfLight_AstralSenseParticle,const,ROTSPEED_PITCH,closed,yes,yes,1743988,1743928,1743988,e0cb6bc4726f5c75,bd0c1b7e6c62f42c,e0cb6bc4726f5c75,
+StargateContent.u,HandOfLight_AstralSenseParticle,const,ROTSPEED_YAW,closed,yes,yes,1743988,1743930,1743988,e0cb6bc4726f5c75,38e2b29729d00ecd,e0cb6bc4726f5c75,
+StargateContent.u,HandOfLight_AstralSenseParticle,const,UPDATETARGET_DELAY,closed,yes,yes,1743988,1743900,1743988,e0cb6bc4726f5c75,65308f967414da32,e0cb6bc4726f5c75,
+StargateContent.u,JaffaBotHeavy,const,MINTWEENDASHTIME,closed,yes,yes,1743988,1743910,1743988,e0cb6bc4726f5c75,ecb18f47eb44e144,e0cb6bc4726f5c75,
+StargateContent.u,JaffaBotHeavy,const,MINTWEENSNIPETIME,closed,yes,yes,1743988,1743910,1743988,e0cb6bc4726f5c75,ac71feec363cfdc9,e0cb6bc4726f5c75,
+StargateContent.u,LCDScreen,const,UV_OFFSET,closed,yes,yes,1743988,1743920,1743988,e0cb6bc4726f5c75,f542f0c80dd8f667,e0cb6bc4726f5c75,
+StargateContent.u,M10_SuperSoldierBattleManager,const,MAX_EVENT,closed,yes,yes,1743988,1743939,1743988,e0cb6bc4726f5c75,f7f8c276bea256b4,e0cb6bc4726f5c75,
+StargateContent.u,M10_SuperSoldierBattleManager,const,MAX_GATE,closed,yes,yes,1743988,1743928,1743988,e0cb6bc4726f5c75,e43003846ef70a7b,e0cb6bc4726f5c75,
+StargateContent.u,MindControlLinkEmitter,const,NUM_EMITTERS,closed,yes,yes,1743988,1743918,1743988,e0cb6bc4726f5c75,5fa65d7e490ef9a6,e0cb6bc4726f5c75,
+StargateContent.u,SGC_SecurityDoor,const,MAX_NODES_TO_CHECK,closed,yes,yes,1743988,1743904,1743988,e0cb6bc4726f5c75,302a204668b56b7e,e0cb6bc4726f5c75,
+StargateContent.u,SNIPERRIFLE,const,FIRE_ANIM_LENGTH,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,0cb75efa5b513ddd,e0cb6bc4726f5c75,
+StargateContent.u,StaffCannonGun,const,CHARGE_ANIM_TIME,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,f90a39ab5be003d5,e0cb6bc4726f5c75,
+StargateContent.u,STAFFWEAPON,const,BOT_FIRE_DELAY,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,8c8063935bef930e,e0cb6bc4726f5c75,
+StargateContent.u,STAFFWEAPON,const,CHARGE_ANIM_TIME,closed,yes,yes,1743988,1743932,1743988,e0cb6bc4726f5c75,15846c8f42350c06,e0cb6bc4726f5c75,
+StargateContent.u,StaffWeaponAttachment,const,MELEEDASH_KNOCKBACK_SPEED,closed,yes,yes,1743988,1743884,1743988,e0cb6bc4726f5c75,e2fd6a5ff10dabe2,e0cb6bc4726f5c75,
+StargateContent.u,STINGER,const,BOT_FIRE_DELAY,closed,yes,yes,1743988,1743930,1743988,e0cb6bc4726f5c75,75b9c83e55ccb93e,e0cb6bc4726f5c75,
+StargateContent.u,STINGER,const,FULLCHARGE_TIME,closed,yes,yes,1743988,1743910,1743988,e0cb6bc4726f5c75,3c167de83320036a,e0cb6bc4726f5c75,
+StargateContent.u,SuperSoldierBot,const,SS_RUN_DIST,closed,yes,yes,1743988,1743918,1743988,e0cb6bc4726f5c75,428bb137afab5a98,e0cb6bc4726f5c75,
+StargateContent.u,SuperSoldierBot,const,SUPERPUNCH_RANGE,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,7ddc7846aa4239be,e0cb6bc4726f5c75,
+StargateContent.u,SuperSoldierBot,const,USE_GUN_RADIUS_MAX,closed,yes,yes,1743988,1743898,1743988,e0cb6bc4726f5c75,ff38818726c1d486,e0cb6bc4726f5c75,
+StargateContent.u,SuperSoldierBot,const,USE_GUN_RADIUS_MIN,closed,yes,yes,1743988,1743900,1743988,e0cb6bc4726f5c75,6cc2f736f52d0850,e0cb6bc4726f5c75,
+StargateContent.u,Train,const,ANIM_LOOP_FRAME,closed,yes,yes,1743988,1743906,1743988,e0cb6bc4726f5c75,d1860719b831bbc9,e0cb6bc4726f5c75,
+Stargateeffects.u,RingTransportEmitter,const,DEFAULT_HEIGHT,closed,yes,yes,131482,131402,131482,d7dad2fa45f0360d,c03c908f730f9c0a,d7dad2fa45f0360d,
+Stargateeffects.u,RingTransportEmitter,const,HEIGHT_SCALAR,closed,yes,yes,131482,131406,131482,d7dad2fa45f0360d,109387eb2ab6d5fc,d7dad2fa45f0360d,
+Stargateeffects.u,RingTransportEmitter,const,SPAWN_GLOW_HEIGHT_OFFSET,closed,yes,yes,131482,131380,131482,d7dad2fa45f0360d,8bcd0fd4a8504952,d7dad2fa45f0360d,
+Stargateeffects.u,RingTransportEmitter,const,SPAWN_GLOW_TIME_OFFSET,closed,yes,yes,131482,131386,131482,d7dad2fa45f0360d,ae2e236282e3f211,d7dad2fa45f0360d,
+StargateGame.u,BotBase,const,TACTICALMOVEDIST,closed,yes,yes,3031678,3031599,3031678,89d9f93c37717648,d6abf1fa5552b639,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,AVERAGECHARGETIME,closed,yes,yes,3031678,3031595,3031678,89d9f93c37717648,2f27c25ef231bc9e,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,AVERAGETIMEBETWEENCHARGE,closed,yes,yes,3031678,3031579,3031678,89d9f93c37717648,ed0f62c64afdb090,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MAXLOCATIONFUZZ,closed,yes,yes,3031678,3031601,3031678,89d9f93c37717648,45b2ab61c3a67506,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MAXMELLEEDIST,closed,yes,yes,3031678,3031601,3031678,89d9f93c37717648,06cae3ddf13a9b57,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MAXPREFEREDVEHICLEDIST,closed,yes,yes,3031678,3031582,3031678,89d9f93c37717648,6558ef8348d8476c,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MAXSTAKEOUTDIST,closed,yes,yes,3031678,3031597,3031678,89d9f93c37717648,1ebb33051aedaff2,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MAXVEHICLECHARGEDIST,closed,yes,yes,3031678,3031587,3031678,89d9f93c37717648,bf6f22ea2e295bab,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,MINSTRAFEDIST,closed,yes,yes,3031678,3031624,3031678,89d9f93c37717648,e0674e38b8d64815,89d9f93c37717648,
+StargateGame.u,BotEnemy,const,TURNTIME_180,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,c0a4a4f8e2256b0d,89d9f93c37717648,
+StargateGame.u,BotLite,const,MAXTACTICALDIST,closed,yes,yes,3031678,3031597,3031678,89d9f93c37717648,53090f232a042842,89d9f93c37717648,
+StargateGame.u,BotLite,const,MINSTRAFEDIST,closed,yes,yes,3031678,3031622,3031678,89d9f93c37717648,13f1a466dacacad5,89d9f93c37717648,
+StargateGame.u,BotSG,const,ENEMYLOCATIONFUZZ,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,41653a9b355a2df8,89d9f93c37717648,
+StargateGame.u,BotSG,const,FORMATIONOFFSETDIST,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,1b49eba33d5b7d3d,89d9f93c37717648,
+StargateGame.u,BotSG,const,FORMATIONRESTRANGE,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,f6b70ca3693d9e72,89d9f93c37717648,
+StargateGame.u,BotSG,const,LOSTENEMYREMOVALTIME,closed,yes,yes,3031678,3031591,3031678,89d9f93c37717648,26fca0fcc9cf4563,89d9f93c37717648,
+StargateGame.u,BotSG,const,MINBUFFERDIST,closed,yes,yes,3031678,3031603,3031678,89d9f93c37717648,beac4d488d1d3c19,89d9f93c37717648,
+StargateGame.u,BotSG,const,MINMOVEMARKERDIST,closed,yes,yes,3031678,3031591,3031678,89d9f93c37717648,41e9bd7ded533678,89d9f93c37717648,
+StargateGame.u,BotSG,const,TACTICALHEIGHTADVANTAGE,closed,yes,yes,3031678,3031583,3031678,89d9f93c37717648,fefbddf7da925899,89d9f93c37717648,
+StargateGame.u,DestroyableObjective,const,NUM_DAMAGE_STATES,closed,yes,yes,3031678,3031599,3031678,89d9f93c37717648,b2b8b47ddd34f9a3,89d9f93c37717648,
+StargateGame.u,GameHud,const,MAX_SG1_MEMBERS,closed,yes,yes,3031678,3031601,3031678,89d9f93c37717648,f77e1d33a8a3db4f,89d9f93c37717648,
+StargateGame.u,HitEffectManager,const,COS_45,closed,yes,yes,3031678,3031621,3031678,89d9f93c37717648,0002c293d07fbb21,89d9f93c37717648,
+StargateGame.u,HitEffectManager,const,NUM_HIT_DIRECTIONS,closed,yes,yes,3031678,3031597,3031678,89d9f93c37717648,0c4c7dec6ebbd44e,89d9f93c37717648,
+StargateGame.u,LevelGameRules,const,NUMTEAMS,closed,yes,yes,3031678,3031628,3031678,89d9f93c37717648,dee0e320e5621270,89d9f93c37717648,
+StargateGame.u,SGFormation,const,MAX_OCCUPANTS,closed,yes,yes,3031678,3031602,3031678,89d9f93c37717648,5f9669cf08dd54d6,89d9f93c37717648,
+StargateGame.u,ShieldBelt,const,MAX_ABSORB_SOUNDS,closed,yes,yes,3031678,3031599,3031678,89d9f93c37717648,e3bec5886d7b18bc,89d9f93c37717648,
+StargateGame.u,SquadAIBasic,const,FRIENDLYWARNDIST,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,d5ff4f370e0b0ffb,89d9f93c37717648,
+StargateGame.u,SquadAIBasic,const,MAXSEPERATIONDIST,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,3cbed8c37c829f4f,89d9f93c37717648,
+StargateGame.u,SquadAISG,const,CoverUpdateTime,closed,yes,yes,3031678,3031601,3031678,89d9f93c37717648,01ed1d87d5390392,89d9f93c37717648,
+StargateGame.u,SquadMenu,const,MAX_MEMBERS,closed,yes,yes,3031678,3031613,3031678,89d9f93c37717648,41a7ea86747a16c5,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_ArmorKiller,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,528306bc2661c7ee,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Energy,closed,yes,yes,3031678,3031602,3031678,89d9f93c37717648,d6187b456652337d,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Explosive,closed,yes,yes,3031678,3031599,3031678,89d9f93c37717648,e46760567aeb1215,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Fatal,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,766f30dd0df17f67,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Heavy,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,933a1e25f5520cbe,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Light,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,5d78f977b7aa8549,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_Medium,closed,yes,yes,3031678,3031604,3031678,89d9f93c37717648,bd41e65e863e3365,89d9f93c37717648,
+StargateGame.u,StargateArmor,const,DAMAGE_None,closed,yes,yes,3031678,3031606,3031678,89d9f93c37717648,38e158d2fe9198fe,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,AIMCHANNEL,closed,yes,yes,3031678,3031611,3031678,89d9f93c37717648,c3dc9a3a3560c69a,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,BACKWARD_IDX,closed,yes,yes,3031678,3031609,3031678,89d9f93c37717648,6c099524b4349086,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,COS_45,closed,yes,yes,3031678,3031623,3031678,89d9f93c37717648,a5098c9ad29342d9,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,COWERCHANNEL,closed,yes,yes,3031678,3031607,3031678,89d9f93c37717648,a4f271309708420b,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,FALLINGCHANNEL,closed,yes,yes,3031678,3031603,3031678,89d9f93c37717648,b874f82f5699b9ff,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,FIRINGBLENDBONE,closed,yes,yes,3031678,3031579,3031678,89d9f93c37717648,5ca54e9f7321801b,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,FIRINGCHANNEL,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,c34c4eb54bbc6cf2,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,FORWARD_IDX,closed,yes,yes,3031678,3031611,3031678,89d9f93c37717648,35d4733238b6f5f9,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,IDLE_IDX,closed,yes,yes,3031678,3031615,3031678,89d9f93c37717648,fcdd557ab87a3ff3,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,LEFT_STRAFE_BACK_IDX,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,7181e9e959d78992,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,LEFT_STRAFE_IDX,closed,yes,yes,3031678,3031603,3031678,89d9f93c37717648,3f643445c9f0d88f,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,LEFT_TURN_IDX,closed,yes,yes,3031678,3031607,3031678,89d9f93c37717648,0c945bf457ec264d,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,RESTINGPOSECHANNEL,closed,yes,yes,3031678,3031595,3031678,89d9f93c37717648,66da6964d3f531fa,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,RIGHT_STRAFE_BACK_IDX,closed,yes,yes,3031678,3031591,3031678,89d9f93c37717648,e61fc669016b60b7,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,RIGHT_STRAFE_IDX,closed,yes,yes,3031678,3031601,3031678,89d9f93c37717648,3632a2457662116e,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,RIGHT_TURN_IDX,closed,yes,yes,3031678,3031605,3031678,89d9f93c37717648,07a6950bac17440b,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,TAKEHITCHANNEL,closed,yes,yes,3031678,3031603,3031678,89d9f93c37717648,110491b42de4bb3f,89d9f93c37717648,
+StargateGame.u,StargatePawn,const,TWEEN_TIME,closed,yes,yes,3031678,3031621,3031678,89d9f93c37717648,ccd06315d2cdd8b6,89d9f93c37717648,
+StargateGame.u,StargatePlayer,const,MAX_FIRE_PITCH,closed,yes,yes,3031678,3031604,3031678,89d9f93c37717648,7b4b45856d09ff7c,89d9f93c37717648,
+StargateGame.u,StargateVehicle,const,MAX_ENGINESOUNDS,closed,yes,yes,3031678,3031600,3031678,89d9f93c37717648,cb0161bcfd778fdb,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MIN_CLEAR_FIRE_DIST,closed,yes,yes,3031678,3031593,3031678,89d9f93c37717648,cba71c12df562680,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MODE_Auto,closed,yes,yes,3031678,3031629,3031678,89d9f93c37717648,d9eb0b01d442f30b,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MODE_Burst,closed,yes,yes,3031678,3031611,3031678,89d9f93c37717648,09bb6aba8b632b27,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MODE_Grenade,closed,yes,yes,3031678,3031611,3031678,89d9f93c37717648,9ca68afdd8230034,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MODE_Melee,closed,yes,yes,3031678,3031627,3031678,89d9f93c37717648,9035ac42f7a5319d,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,MODE_Single,closed,yes,yes,3031678,3031610,3031678,89d9f93c37717648,6dc0e93e0e4bd274,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,TWEEN_TIME,closed,yes,yes,3031678,3031623,3031678,89d9f93c37717648,d0c561debc7d36ca,89d9f93c37717648,
+StargateGame.u,StargateWeapon,const,ZOOM_TIME,closed,yes,yes,3031678,3031611,3031678,89d9f93c37717648,ae243dd0feb3c6fd,89d9f93c37717648,
+StargateGame.u,StoryModeGame,const,NUMTEAMS,closed,yes,yes,3031678,3031629,3031678,89d9f93c37717648,15da74aa0dceacfc,89d9f93c37717648,
+StargateGame.u,TeamDeathMatch,const,NUMTEAMS,closed,yes,yes,3031678,3031629,3031678,89d9f93c37717648,64003dfd0e3fb720,89d9f93c37717648,
+StargateGame.u,TransportRings,const,NUM_RINGS,closed,yes,yes,3031678,3031617,3031678,89d9f93c37717648,85df28a9caa61690,89d9f93c37717648,
+StargateGame.u,TransportRings,const,RING_LAG_TIME,closed,yes,yes,3031678,3031600,3031678,89d9f93c37717648,e0dbcf5c18381308,89d9f93c37717648,
+StargateGame.u,TransportRings,const,RING_SEPARATION_DISTANCE,closed,yes,yes,3031678,3031581,3031678,89d9f93c37717648,744819b103c2204c,89d9f93c37717648,
+StargateGame.u,TransportRings,const,RING_TRAVEL_TIME,closed,yes,yes,3031678,3031598,3031678,89d9f93c37717648,a4b5a8b08ba9058d,89d9f93c37717648,
+StargateMenus.u,InGameScoreboard,const,numRows,closed,yes,yes,285884,285822,285884,773c6f97158e9c3e,1c9b18dd6bc6fa84,773c6f97158e9c3e,
+StargateMenus.u,ObjectivesPanel,const,COLUMN_INDENT,closed,yes,yes,285884,285805,285884,773c6f97158e9c3e,f2a377f14f8551bb,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kAccent,closed,yes,yes,285884,285826,285884,773c6f97158e9c3e,28175db20e32acff,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kBackspace,closed,yes,yes,285884,285820,285884,773c6f97158e9c3e,6b2fdaebed3ca9c5,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kCapsLock,closed,yes,yes,285884,285822,285884,773c6f97158e9c3e,dc36b9d6a0be9259,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kDone,closed,yes,yes,285884,285830,285884,773c6f97158e9c3e,0b519ca60604eb46,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kNumberOfShiftKeys,closed,yes,yes,285884,285802,285884,773c6f97158e9c3e,867743e2daeb18cd,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kShift,closed,yes,yes,285884,285828,285884,773c6f97158e9c3e,c676946562473686,773c6f97158e9c3e,
+StargateMenus.u,VirtualKeyboardPanel,const,kSpace,closed,yes,yes,285884,285828,285884,773c6f97158e9c3e,85fdcd28a6c0660b,773c6f97158e9c3e,
+StargateVehicles.u,AlkeshBomber,const,ALKESH_NUMBOMBINGBAY,closed,yes,yes,498874,498790,498874,e7a9540e6fa33e46,dd052448c8a6cc4f,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomber,const,ALKESH_NUMENGINES,closed,yes,yes,498874,498819,498874,e7a9540e6fa33e46,718370fb5a33e504,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomber,const,ALKESH_NUMSUBPARTS,closed,yes,yes,498874,498792,498874,e7a9540e6fa33e46,e516fb77241cde7a,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,BOMB_INDEX,closed,yes,yes,498874,498808,498874,e7a9540e6fa33e46,f3c34e6210e5f235,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,BOMBING_DEST_REACHED_DIST_SQD,closed,yes,yes,498874,498754,498874,e7a9540e6fa33e46,3832d696934c4f50,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,BOMBING_RUN_STATE_NAME,closed,yes,yes,498874,498764,498874,e7a9540e6fa33e46,48f03937dc22f6f4,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,CANNON_INDEX,closed,yes,yes,498874,498806,498874,e7a9540e6fa33e46,88d11c78a6950ae2,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,CHASING_STATE_NAME,closed,yes,yes,498874,498776,498874,e7a9540e6fa33e46,38253e47779ba0a5,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,GROUND_ATTACK_STATE_NAME,closed,yes,yes,498874,498756,498874,e7a9540e6fa33e46,1ef23341cc78b9eb,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,LANDING_STATE_NAME,closed,yes,yes,498874,498802,498874,e7a9540e6fa33e46,50c1a3c66319757b,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,ORDERED_LANDING_STATE_NAME,closed,yes,yes,498874,498780,498874,e7a9540e6fa33e46,4b296b39b36e00f8,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,SEARCHING_STATE_NAME,closed,yes,yes,498874,498770,498874,e7a9540e6fa33e46,4400fa02be01761a,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshBomberBot,const,TRANSPORT_STATE_NAME,closed,yes,yes,498874,498746,498874,e7a9540e6fa33e46,ee839722e4c3bcbd,e7a9540e6fa33e46,
+StargateVehicles.u,AlkeshEngine,const,ALKESH_NUMENGINES,closed,yes,yes,498874,498817,498874,e7a9540e6fa33e46,a05664ac0dd150d9,e7a9540e6fa33e46,
+StargateVehicles.u,GoauldDroneBot,const,PURSUIT_SEARCH_RADIUS,closed,yes,yes,498874,498782,498874,e7a9540e6fa33e46,a73ee6a9e7d1d085,e7a9540e6fa33e46,
+StargateVehicles.u,GoauldDroneBot,const,TACTICAL_MOVE_DIST,closed,yes,yes,498874,498788,498874,e7a9540e6fa33e46,1e4289472e4f909c,e7a9540e6fa33e46,
+StargateVehicles.u,HoverCraft,const,BACK_OFF_DISTANCE,closed,yes,yes,498874,498811,498874,e7a9540e6fa33e46,d56046b4576b848b,e7a9540e6fa33e46,
+StargateVehicles.u,HoverCraft,const,CHASE_DISTANCE,closed,yes,yes,498874,498807,498874,e7a9540e6fa33e46,a225ab7f30142d01,e7a9540e6fa33e46,
+StargateVehicles.u,Semektet,const,BACK_OFF_DISTANCE,closed,yes,yes,498874,498811,498874,e7a9540e6fa33e46,fd1f3064d266426a,e7a9540e6fa33e46,
+StargateVehicles.u,Semektet,const,CHASE_DISTANCE,closed,yes,yes,498874,498807,498874,e7a9540e6fa33e46,c78eee1325d724e7,e7a9540e6fa33e46,
+StargateVehicles.u,SemektetMortarGun,const,MaxTrace,closed,yes,yes,498874,498798,498874,e7a9540e6fa33e46,ac4214a78f4a0e0d,e7a9540e6fa33e46,
+StargateVehicles.u,SemektetMortarGun,const,PathStepTimeIncrement,closed,yes,yes,498874,498778,498874,e7a9540e6fa33e46,2661b74dac05cd3b,e7a9540e6fa33e46,
+StargateVehicles.u,StargateHover,const,BANK_CHANNEL,closed,yes,yes,498874,498804,498874,e7a9540e6fa33e46,1cc991959ba08bed,e7a9540e6fa33e46,
+StargateVehicles.u,StargateHover,const,THRUST_CHANNEL,closed,yes,yes,498874,498802,498874,e7a9540e6fa33e46,82bf66743f6eb3dc,e7a9540e6fa33e46,
+StargateVehicles.u,TeltakBot,const,LANDING_STATE_NAME,closed,yes,yes,498874,498802,498874,e7a9540e6fa33e46,53b35629174acae6,e7a9540e6fa33e46,
+StargateVehicles.u,TeltakBot,const,ORDERED_LANDING_STATE_NAME,closed,yes,yes,498874,498780,498874,e7a9540e6fa33e46,55f15213daa86fdf,e7a9540e6fa33e46,
+UDebugMenu.u,UDebugBlueLookAndFeel,const,BRSIZEBORDER,closed,yes,yes,402839,402767,402839,fa3550f4a5b94d0c,756cd8b577f702c7,fa3550f4a5b94d0c,
+UDebugMenu.u,UDebugBlueLookAndFeel,const,SIZEBORDER,closed,yes,yes,402839,402775,402839,fa3550f4a5b94d0c,cdaeccb94ffd21a2,fa3550f4a5b94d0c,
+UWindow.u,UWindowBase,const,F_Bold,closed,yes,yes,652275,652222,652275,86be67e1d361ac79,8f8b87e36c017f07,86be67e1d361ac79,
+UWindow.u,UWindowBase,const,F_Large,closed,yes,yes,652275,652220,652275,86be67e1d361ac79,791ce7a20dd42401,86be67e1d361ac79,
+UWindow.u,UWindowBase,const,F_LargeBold,closed,yes,yes,652275,652212,652275,86be67e1d361ac79,4ff762d2bc01b96b,86be67e1d361ac79,
+UWindow.u,UWindowBase,const,F_Normal,closed,yes,yes,652275,652218,652275,86be67e1d361ac79,ae2fa48d188b73b7,86be67e1d361ac79,
+UWindow.u,UWindowProgressBar,const,BlockWidth,closed,yes,yes,652275,652213,652275,86be67e1d361ac79,5765720c6da303ec,86be67e1d361ac79,
+UWindow.u,UWindowWin95LookAndFeel,const,BRSIZEBORDER,closed,yes,yes,652275,652204,652275,86be67e1d361ac79,ab7a07b8fe71fadf,86be67e1d361ac79,
+UWindow.u,UWindowWin95LookAndFeel,const,SIZEBORDER,closed,yes,yes,652275,652212,652275,86be67e1d361ac79,0ff4acc2a2dbcfc0,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_Change,closed,yes,yes,652275,652213,652275,86be67e1d361ac79,5eb6bd573dcbc2f8,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_Click,closed,yes,yes,652275,652215,652275,86be67e1d361ac79,25c3b465c2177d6e,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_Created,closed,yes,yes,652275,652212,652275,86be67e1d361ac79,b1a5bc2bb9dd5c32,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_DoubleClick,closed,yes,yes,652275,652202,652275,86be67e1d361ac79,c302312de40702bb,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_Enter,closed,yes,yes,652275,652215,652275,86be67e1d361ac79,cfec7e31b2fe3785,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_EnterPressed,closed,yes,yes,652275,652202,652275,86be67e1d361ac79,d96050ff97389307,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_Exit,closed,yes,yes,652275,652217,652275,86be67e1d361ac79,378fe72ca5d9939b,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_HelpChanged,closed,yes,yes,652275,652202,652275,86be67e1d361ac79,644e374b44bc7e0a,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_LMouseDown,closed,yes,yes,652275,652204,652275,86be67e1d361ac79,3f21ca8146c28ebe,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_MClick,closed,yes,yes,652275,652213,652275,86be67e1d361ac79,c211aec51ee3fcb5,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_MouseEnter,closed,yes,yes,652275,652204,652275,86be67e1d361ac79,1b94e2003feb7ea2,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_MouseLeave,closed,yes,yes,652275,652206,652275,86be67e1d361ac79,65512145d214d4d5,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_MouseMove,closed,yes,yes,652275,652208,652275,86be67e1d361ac79,f5ebe0206dbbd2b9,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_RClick,closed,yes,yes,652275,652213,652275,86be67e1d361ac79,51a45a1bc009dbe1,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_WheelDownPressed,closed,yes,yes,652275,652190,652275,86be67e1d361ac79,296e0a7d25dcd47c,86be67e1d361ac79,
+UWindow.u,UWindowWindow,const,DE_WheelUpPressed,closed,yes,yes,652275,652196,652275,86be67e1d361ac79,26b9b667e3185bbf,86be67e1d361ac79,
+UWindow.u,WindowConsole,const,MaxLines,closed,yes,yes,652275,652231,652275,86be67e1d361ac79,ee10c4fb28d8ede6,86be67e1d361ac79,
+UWindow.u,WindowConsole,const,TextMsgSize,closed,yes,yes,652275,652207,652275,86be67e1d361ac79,374d0d24cb0aac6c,86be67e1d361ac79,
+Core.u,Object,enum,EAxis,closed,yes,yes,79165,79076,79165,82f52bc891658136,76a6db5bcca636a0,82f52bc891658136,
+Core.u,Object,enum,ECamOrientation,closed,yes,yes,79165,78971,79165,82f52bc891658136,60e743e38622f7b1,82f52bc891658136,
+Core.u,Object,enum,EDetailMode,closed,yes,yes,79165,79057,79165,82f52bc891658136,01e7420abf68dce5,82f52bc891658136,
+Core.u,Object,enum,EDrawPivot,closed,yes,yes,79165,78900,79165,82f52bc891658136,80ac4c4fcb0ae050,82f52bc891658136,
+Core.u,Object,enum,ESheerAxis,refused,,,,,,,,,drop refused: Object.enum ESheerAxis is named by ByteProperty SheerAxis names it as its type; a record that names the enum keeps it
+Editor.u,FractalTextureFactory,enum,EResolution,refused,,,,,,,,,"drop refused: FractalTextureFactory.enum EResolution is named by ByteProperty Height names it as its type, ByteProperty Width names it as its type; a record that names the enum keeps it"
+Editor.u,SheetBuilder,enum,ESheetAxis,refused,,,,,,,,,`enum ESheetAxis` is declared inline on `var Axis`; drop the `var` instead
+Engine.u,ActionMoveCamera,enum,EPathStyle,refused,,,,,,,,,`enum EPathStyle` is declared inline on `var PathStyle`; drop the `var` instead
+Engine.u,Actor,enum,EAffectType,refused,,,,,,,,,drop refused: Actor.enum EAffectType is named by ByteProperty AffectType names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,EDoubleClickDir,refused,,,,,,,,,"drop refused: Actor.enum EDoubleClickDir is named by ByteProperty DoubleClickDir names it as its type, ByteProperty DoubleClickMove names it as its type, ByteProperty DoubleClickMove names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,EDrawType,refused,,,,,,,,,`enum EDrawType` is declared inline on `var DrawType`; drop the `var` instead
+Engine.u,Actor,enum,EFilterState,refused,,,,,,,,,drop refused: Actor.enum EFilterState is named by ByteProperty StaticFilterState names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,EFlagState,refused,,,,,,,,,drop refused: Actor.enum EFlagState is named by ByteProperty FlagState names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,EForceType,refused,,,,,,,,,drop refused: Actor.enum EForceType is named by ByteProperty ForceType names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,eKillZType,refused,,,,,,,,,"drop refused: Actor.enum eKillZType is named by ByteProperty KillType names it as its type, ByteProperty KillType names it as its type, ByteProperty KillType names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,ELightEffect,refused,,,,,,,,,`enum ELightEffect` is declared inline on `var LightEffect`; drop the `var` instead
+Engine.u,Actor,enum,ELightType,refused,,,,,,,,,`enum ELightType` is declared inline on `var LightType`; drop the `var` instead
+Engine.u,Actor,enum,EMsgBroadcastType,refused,,,,,,,,,"drop refused: Actor.enum EMsgBroadcastType is named by ByteProperty BroadcastType names it as its type, ByteProperty msgBroadcastType names it as its type, ByteProperty msgBroadcastType names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,EMsgPriority,refused,,,,,,,,,"drop refused: Actor.enum EMsgPriority is named by ByteProperty Priority names it as its type, ByteProperty Priority names it as its type, ByteProperty msgPriority names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,EMsgTone,refused,,,,,,,,,"drop refused: Actor.enum EMsgTone is named by ByteProperty Tone names it as its type, ByteProperty Tone names it as its type, ByteProperty Tone names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,EMusicTransition,refused,,,,,,,,,"drop refused: Actor.enum EMusicTransition is named by ByteProperty NewTransition names it as its type, ByteProperty NewTransition names it as its type, ByteProperty Transition names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,ENetRole,refused,,,,,,,,,"drop refused: Actor.enum ENetRole is named by ByteProperty Role names it as its type, ByteProperty RemoteRole names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,EPhysics,refused,,,,,,,,,`enum EPhysics` is declared inline on `var Physics`; drop the `var` instead
+Engine.u,Actor,enum,ERenderStyle,refused,,,,,,,,,`enum ERenderStyle` is declared inline on `var Style`; drop the `var` instead
+Engine.u,Actor,enum,ESoundOcclusion,refused,,,,,,,,,drop refused: Actor.enum ESoundOcclusion is named by ByteProperty SoundOcclusion names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,ESoundSlot,refused,,,,,,,,,"drop refused: Actor.enum ESoundSlot is named by ByteProperty Slot names it as its type, ByteProperty Slot names it as its type, ByteProperty Slot names it as its type; a record that names the enum keeps it"
+Engine.u,Actor,enum,ESurfaceTypes,refused,,,,,,,,,`enum ESurfaceTypes` is declared inline on `var SurfaceType`; drop the `var` instead
+Engine.u,Actor,enum,ETimeSliceGroup,refused,,,,,,,,,drop refused: Actor.enum ETimeSliceGroup is named by ByteProperty TimeSliceGroup names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,ETravelType,refused,,,,,,,,,drop refused: Actor.enum ETravelType is named by ByteProperty TravelType names it as its type; a record that names the enum keeps it
+Engine.u,Actor,enum,EUV2Mode,refused,,,,,,,,,`enum EUV2Mode` is declared inline on `var UV2Mode`; drop the `var` instead
+Engine.u,Actor,enum,WeaponID,closed,yes,yes,3090635,3090327,3090635,05de77060e7a6e8d,c117fa71c6665583,05de77060e7a6e8d,
+Engine.u,AnnouncerQueueManager,enum,EAPriority,refused,,,,,,,,,"drop refused: AnnouncerQueueManager.enum EAPriority is named by ByteProperty Priority names it as its type, ByteProperty Priority names it as its type; a record that names the enum keeps it"
+Engine.u,BeamEmitter,enum,EBeamEndPointType,refused,,,,,,,,,drop refused: BeamEmitter.enum EBeamEndPointType is named by ByteProperty DetermineEndPointBy names it as its type; a record that names the enum keeps it
+Engine.u,BitmapMaterial,enum,ETexClampMode,refused,,,,,,,,,`enum ETexClampMode` is declared inline on `var UClampMode`; drop the `var` instead
+Engine.u,BitmapMaterial,enum,ETextureFormat,refused,,,,,,,,,`enum ETextureFormat` is declared inline on `var Format`; drop the `var` instead
+Engine.u,Brush,enum,ECsgOper,refused,,,,,,,,,`enum ECsgOper` is declared inline on `var CsgOper`; drop the `var` instead
+Engine.u,ColorModifier,enum,EColorInterpMode,refused,,,,,,,,,drop refused: ColorModifier.enum EColorInterpMode is named by ByteProperty ColorInterpMode names it as its type; a record that names the enum keeps it
+Engine.u,Combiner,enum,EAlphaOperation,refused,,,,,,,,,drop refused: Combiner.enum EAlphaOperation is named by ByteProperty AlphaOperation names it as its type; a record that names the enum keeps it
+Engine.u,Combiner,enum,EColorOperation,refused,,,,,,,,,drop refused: Combiner.enum EColorOperation is named by ByteProperty CombineOperation names it as its type; a record that names the enum keeps it
+Engine.u,Controller,enum,EAggroLevel,refused,,,,,,,,,drop refused: Controller.enum EAggroLevel is named by ByteProperty ReturnValue names it as its type; a record that names the enum keeps it
+Engine.u,Controller,enum,EAttitude,refused,,,,,,,,,`enum EAttitude` is declared inline on `var AttitudeToPlayer`; drop the `var` instead
+Engine.u,FadeColor,enum,EColorFadeType,refused,,,,,,,,,drop refused: FadeColor.enum EColorFadeType is named by ByteProperty ColorFadeType names it as its type; a record that names the enum keeps it
+Engine.u,FinalBlend,enum,EFrameBufferBlending,refused,,,,,,,,,drop refused: FinalBlend.enum EFrameBufferBlending is named by ByteProperty FrameBufferBlending names it as its type; a record that names the enum keeps it
+Engine.u,FluidSurfaceInfo,enum,EFluidGridType,refused,,,,,,,,,`enum EFluidGridType` is declared inline on `var FluidGridType`; drop the `var` instead
+Engine.u,GameInfo,enum,EMultiplayerMode,refused,,,,,,,,,drop refused: GameInfo.enum EMultiplayerMode is named by ByteProperty AllowedMPMode names it as its type; a record that names the enum keeps it
+Engine.u,GameProfile,enum,EPlayerPos,refused,,,,,,,,,"drop refused: GameProfile.enum EPlayerPos is named by ByteProperty retval names it as its type, ByteProperty PlayerPositions names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it"
+Engine.u,Interactions,enum,EInputAction,refused,,,,,,,,,"drop refused: Interactions.enum EInputAction is named by ByteProperty Action names it as its type, ByteProperty Action names it as its type, ByteProperty Action names it as its type; a record that names the enum keeps it"
+Engine.u,Interactions,enum,EInputKey,refused,,,,,,,,,"drop refused: Interactions.enum EInputKey is named by ByteProperty Key names it as its type, ByteProperty Key names it as its type, ByteProperty Key names it as its type; a record that names the enum keeps it"
+Engine.u,Interactions,enum,EStreamFinishReason,refused,,,,,,,,,"drop refused: Interactions.enum EStreamFinishReason is named by ByteProperty Reason names it as its type, ByteProperty Reason names it as its type, ByteProperty Reason names it as its type; a record that names the enum keeps it"
+Engine.u,KHinge,enum,EHingeType,refused,,,,,,,,,`enum EHingeType` is declared inline on `var KHingeType`; drop the `var` instead
+Engine.u,LevelInfo,enum,EIMusicEndType,refused,,,,,,,,,"drop refused: LevelInfo.enum EIMusicEndType is named by ByteProperty EndType names it as its type, ByteProperty EnumEndType names it as its type, ByteProperty EndType names it as its type; a record that names the enum keeps it"
+Engine.u,LevelInfo,enum,EIMusicState,refused,,,,,,,,,"drop refused: LevelInfo.enum EIMusicState is named by ByteProperty DesiredState names it as its type, ByteProperty State names it as its type, ByteProperty SavedStateForTransit names it as its type; a record that names the enum keeps it"
+Engine.u,LevelInfo,enum,ELevelAction,refused,,,,,,,,,`enum ELevelAction` is declared inline on `var LevelAction`; drop the `var` instead
+Engine.u,LevelInfo,enum,EMeshLODDetailLevel,refused,,,,,,,,,`enum EMeshLODDetailLevel` is declared inline on `var MeshLODDetailLevel`; drop the `var` instead
+Engine.u,LevelInfo,enum,ENetMode,refused,,,,,,,,,`enum ENetMode` is declared inline on `var NetMode`; drop the `var` instead
+Engine.u,LevelInfo,enum,EPhysicsDetailLevel,refused,,,,,,,,,`enum EPhysicsDetailLevel` is declared inline on `var PhysicsDetailLevel`; drop the `var` instead
+Engine.u,LocalMessage,enum,EStackMode,refused,,,,,,,,,"drop refused: LocalMessage.enum EStackMode is named by ByteProperty StackMode names it as its type, ByteProperty OutStackMode names it as its type; a record that names the enum keeps it"
+Engine.u,Material,enum,ESurfaceTypes,refused,,,,,,,,,`enum ESurfaceTypes` is declared inline on `var SurfaceType`; drop the `var` instead
+Engine.u,MaterialSequence,enum,EMaterialSequenceAction,refused,,,,,,,,,drop refused: MaterialSequence.enum EMaterialSequenceAction is named by ByteProperty Action names it as its type; a record that names the enum keeps it
+Engine.u,MaterialSequence,enum,EMaterialSequenceTriggerActon,refused,,,,,,,,,drop refused: MaterialSequence.enum EMaterialSequenceTriggerActon is named by ByteProperty TriggerAction names it as its type; a record that names the enum keeps it
+Engine.u,MatSubAction,enum,ESAStatus,refused,,,,,,,,,drop refused: MatSubAction.enum ESAStatus is named by ByteProperty Status names it as its type; a record that names the enum keeps it
+Engine.u,MeshObject,enum,EAnimCompressMethod,closed,yes,yes,3090635,3090336,3090635,05de77060e7a6e8d,7f9d2adc050e8407,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EBoneTranslationMethod,closed,yes,yes,3090635,3090236,3090635,05de77060e7a6e8d,3855c5e7ee995b9d,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EImpDrawMode,closed,yes,yes,3090635,3090535,3090635,05de77060e7a6e8d,d308ab2ab36fdcef,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EImpLightMode,closed,yes,yes,3090635,3090416,3090635,05de77060e7a6e8d,cdb344c40f2c5405,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EImpSpaceMode,closed,yes,yes,3090635,3090487,3090635,05de77060e7a6e8d,4885a2aa364e5e8e,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EMeshHardwareStreamDesired,closed,yes,yes,3090635,3090279,3090635,05de77060e7a6e8d,82104280485092a9,05de77060e7a6e8d,
+Engine.u,MeshObject,enum,EMeshSectionMethod,closed,yes,yes,3090635,3090059,3090635,05de77060e7a6e8d,3b58419106ca2e13,05de77060e7a6e8d,
+Engine.u,Mover,enum,EBumpType,refused,,,,,,,,,`enum EBumpType` is declared inline on `var BumpType`; drop the `var` instead
+Engine.u,Mover,enum,EMoverEncroachType,refused,,,,,,,,,`enum EMoverEncroachType` is declared inline on `var MoverEncroachType`; drop the `var` instead
+Engine.u,Mover,enum,EMoverGlideType,refused,,,,,,,,,`enum EMoverGlideType` is declared inline on `var MoverGlideType`; drop the `var` instead
+Engine.u,MultiPassMaterial,enum,EOutputBlending,refused,,,,,,,,,drop refused: MultiPassMaterial.enum EOutputBlending is named by ByteProperty ShaderOutputBlending names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EBlendMode,closed,yes,yes,3090635,3090167,3090635,05de77060e7a6e8d,4c957139129f5aa0,05de77060e7a6e8d,
+Engine.u,ParticleEmitter,enum,EParticleCollisionSound,refused,,,,,,,,,"drop refused: ParticleEmitter.enum EParticleCollisionSound is named by ByteProperty SpawningSound names it as its type, ByteProperty CollisionSound names it as its type; a record that names the enum keeps it"
+Engine.u,ParticleEmitter,enum,EParticleCoordinateSystem,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleCoordinateSystem is named by ByteProperty CoordinateSystem names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleDrawStyle,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleDrawStyle is named by ByteProperty DrawStyle names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleEffectAxis,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleEffectAxis is named by ByteProperty EffectAxis names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleMeshSpawning,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleMeshSpawning is named by ByteProperty MeshSpawning names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleRotationSource,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleRotationSource is named by ByteProperty UseRotationFrom names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleStartLocationShape,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleStartLocationShape is named by ByteProperty StartLocationShape names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,EParticleVelocityDirection,refused,,,,,,,,,drop refused: ParticleEmitter.enum EParticleVelocityDirection is named by ByteProperty GetVelocityDirectionFrom names it as its type; a record that names the enum keeps it
+Engine.u,ParticleEmitter,enum,ESkelLocationUpdate,refused,,,,,,,,,drop refused: ParticleEmitter.enum ESkelLocationUpdate is named by ByteProperty UseSkeletalLocationAs names it as its type; a record that names the enum keeps it
+Engine.u,PixelShaderMaterial,enum,EnumFixedVertexFunction,closed,yes,yes,3090635,3089859,3090635,05de77060e7a6e8d,b3252627b31ffdf2,05de77060e7a6e8d,
+Engine.u,PixelShaderMaterial,enum,EPixelShader,refused,,,,,,,,,drop refused: PixelShaderMaterial.enum EPixelShader is named by ByteProperty PixelShaderType names it as its type; a record that names the enum keeps it
+Engine.u,PixelShaderMaterial,enum,EUniqueVertexShader,refused,,,,,,,,,drop refused: PixelShaderMaterial.enum EUniqueVertexShader is named by ByteProperty VertexShaderType names it as its type; a record that names the enum keeps it
+Engine.u,PlayerStats,enum,ECharFloatStat,refused,,,,,,,,,"drop refused: PlayerStats.enum ECharFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,ECharIntStat,refused,,,,,,,,,"drop refused: PlayerStats.enum ECharIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,EIntStat,refused,,,,,,,,,"drop refused: PlayerStats.enum EIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,EMapFloatStat,refused,,,,,,,,,"drop refused: PlayerStats.enum EMapFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,EMapIntStat,refused,,,,,,,,,"drop refused: PlayerStats.enum EMapIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,EWeaponFloatStat,refused,,,,,,,,,"drop refused: PlayerStats.enum EWeaponFloatStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayerStats,enum,EWeaponIntStat,refused,,,,,,,,,"drop refused: PlayerStats.enum EWeaponIntStat is named by ByteProperty Stat names it as its type, ByteProperty Stat names it as its type; a record that names the enum keeps it"
+Engine.u,PlayInfo,enum,EPlayInfoType,refused,,,,,,,,,drop refused: PlayInfo.enum EPlayInfoType is named by ByteProperty RenderType names it as its type; a record that names the enum keeps it
+Engine.u,Projector,enum,EProjectorBlending,refused,,,,,,,,,"drop refused: Projector.enum EProjectorBlending is named by ByteProperty MaterialBlendingOp names it as its type, ByteProperty FrameBufferBlendingOp names it as its type; a record that names the enum keeps it"
+Engine.u,PSBackBufferEffect,enum,EBBEffect,refused,,,,,,,,,`enum EBBEffect` is declared inline on `var BackBufferEffect`; drop the `var` instead
+Engine.u,PSBlurMaterial,enum,EBlurBlendMode,refused,,,,,,,,,`enum EBlurBlendMode` is declared inline on `var BlurBlendMode`; drop the `var` instead
+Engine.u,PSBumpSpecular,enum,ESpecularExponent,refused,,,,,,,,,`enum ESpecularExponent` is declared inline on `var Shininess`; drop the `var` instead
+Engine.u,PSEmissiveShader,enum,EEmissiveBlendMode,refused,,,,,,,,,`enum EEmissiveBlendMode` is declared inline on `var EmissiveBlendMode`; drop the `var` instead
+Engine.u,SceneManager,enum,EAffect,refused,,,,,,,,,`enum EAffect` is declared inline on `var Affect`; drop the `var` instead
+Engine.u,SceneSubtitles,enum,ESST_Mode,refused,,,,,,,,,"drop refused: SceneSubtitles.enum ESST_Mode is named by ByteProperty Mode names it as its type, ByteProperty SubTitleMode names it as its type; a record that names the enum keeps it"
+Engine.u,SGInteraction,enum,InteractionScriptPriority,refused,,,,,,,,,drop refused: SGInteraction.enum InteractionScriptPriority is named by ByteProperty ScriptPriority names it as its type; a record that names the enum keeps it
+Engine.u,SGInteraction,enum,InteractionType,refused,,,,,,,,,drop refused: SGInteraction.enum InteractionType is named by ByteProperty AppliesTo names it as its type; a record that names the enum keeps it
+Engine.u,Shader,enum,EOutputBlending,refused,,,,,,,,,`enum EOutputBlending` is declared inline on `var OutputBlending`; drop the `var` instead
+Engine.u,SpriteEmitter,enum,EParticleDirectionUsage,refused,,,,,,,,,drop refused: SpriteEmitter.enum EParticleDirectionUsage is named by ByteProperty UseDirectionAs names it as its type; a record that names the enum keeps it
+Engine.u,StreamBase,enum,EFileType,refused,,,,,,,,,"drop refused: StreamBase.enum EFileType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it"
+Engine.u,StreamBase,enum,EStreamPlaylistType,refused,,,,,,,,,"drop refused: StreamBase.enum EStreamPlaylistType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty InType names it as its type; a record that names the enum keeps it"
+Engine.u,SurfaceInfo,enum,ESurfaceTypes,closed,yes,yes,3090635,3089782,3090635,05de77060e7a6e8d,1d056ccc794423be,05de77060e7a6e8d,
+Engine.u,SVehicleWheel,enum,EVehicleSteerType,refused,,,,,,,,,`enum EVehicleSteerType` is declared inline on `var SteerType`; drop the `var` instead
+Engine.u,TerrainInfo,enum,ESortOrder,refused,,,,,,,,,drop refused: TerrainInfo.enum ESortOrder is named by ByteProperty DrawOrder names it as its type; a record that names the enum keeps it
+Engine.u,TerrainInfo,enum,ETexMapAxis,refused,,,,,,,,,drop refused: TerrainInfo.enum ETexMapAxis is named by ByteProperty TextureMapAxis names it as its type; a record that names the enum keeps it
+Engine.u,TexEnvMap,enum,ETexEnvMapType,refused,,,,,,,,,`enum ETexEnvMapType` is declared inline on `var EnvMapType`; drop the `var` instead
+Engine.u,TexModifier,enum,ETexCoordCount,refused,,,,,,,,,`enum ETexCoordCount` is declared inline on `var TexCoordCount`; drop the `var` instead
+Engine.u,TexModifier,enum,ETexCoordSrc,refused,,,,,,,,,`enum ETexCoordSrc` is declared inline on `var TexCoordSource`; drop the `var` instead
+Engine.u,TexOscillator,enum,ETexOscillationType,refused,,,,,,,,,"drop refused: TexOscillator.enum ETexOscillationType is named by ByteProperty UOscillationType names it as its type, ByteProperty VOscillationType names it as its type; a record that names the enum keeps it"
+Engine.u,TexOscillatorTriggered,enum,ERetriggerAction,refused,,,,,,,,,"drop refused: TexOscillatorTriggered.enum ERetriggerAction is named by ByteProperty RetriggerAction names it as its type, ByteProperty RetriggerAction names it as its type; a record that names the enum keeps it"
+Engine.u,TexRotator,enum,ETexRotationType,refused,,,,,,,,,drop refused: TexRotator.enum ETexRotationType is named by ByteProperty TexRotationType names it as its type; a record that names the enum keeps it
+Engine.u,Texture,enum,EEnvMapTransformType,refused,,,,,,,,,`enum EEnvMapTransformType` is declared inline on `var EnvMapTransformType`; drop the `var` instead
+Engine.u,Texture,enum,ELODSet,refused,,,,,,,,,`enum ELODSet` is declared inline on `var LODSet`; drop the `var` instead
+Engine.u,TrailEmitter,enum,ETrailLocation,refused,,,,,,,,,drop refused: TrailEmitter.enum ETrailLocation is named by ByteProperty TrailLocation names it as its type; a record that names the enum keeps it
+Engine.u,TrailEmitter,enum,ETrailShadeType,refused,,,,,,,,,drop refused: TrailEmitter.enum ETrailShadeType is named by ByteProperty TrailShadeType names it as its type; a record that names the enum keeps it
+Engine.u,Trigger,enum,ETriggerType,refused,,,,,,,,,`enum ETriggerType` is declared inline on `var TriggerType`; drop the `var` instead
+Engine.u,VoiceChatRoom,enum,EJoinChatResult,refused,,,,,,,,,"drop refused: VoiceChatRoom.enum EJoinChatResult is named by ByteProperty Result names it as its type, ByteProperty ReturnValue names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it"
+Engine.u,xEmitter,enum,EAttenFunc,refused,,,,,,,,,`enum EAttenFunc` is declared inline on `var mAttenFunc`; drop the `var` instead
+Engine.u,xEmitter,enum,ExParticleTypes,refused,,,,,,,,,`enum ExParticleTypes` is declared inline on `var mParticleType`; drop the `var` instead
+Engine.u,xEmitter,enum,ExSpawningTypes,refused,,,,,,,,,`enum ExSpawningTypes` is declared inline on `var mSpawningType`; drop the `var` instead
+Engine.u,xMaterialController,enum,EMatAction,refused,,,,,,,,,`enum EMatAction` is declared inline on `var MatTriggerAction`; drop the `var` instead
+Engine.u,xMaterialController,enum,EMatTickFunc,refused,,,,,,,,,`enum EMatTickFunc` is declared inline on `var MatTickFunc`; drop the `var` instead
+Engine.u,xProcMesh,enum,EProcMeshType,refused,,,,,,,,,`enum EProcMeshType` is declared inline on `var ProcType`; drop the `var` instead
+Engine.u,xWeatherEffect,enum,EWeatherType,refused,,,,,,,,,`enum EWeatherType` is declared inline on `var WeatherType`; drop the `var` instead
+Fire.u,FireTexture,enum,DMode,refused,,,,,,,,,drop refused: FireTexture.enum DMode is named by ByteProperty DrawMode names it as its type; a record that names the enum keeps it
+Fire.u,FireTexture,enum,ESpark,refused,,,,,,,,,"drop refused: FireTexture.enum ESpark is named by ByteProperty Type names it as its type, ByteProperty SparkType names it as its type; a record that names the enum keeps it"
+Fire.u,IceTexture,enum,PanningType,refused,,,,,,,,,drop refused: IceTexture.enum PanningType is named by ByteProperty PanningStyle names it as its type; a record that names the enum keeps it
+Fire.u,IceTexture,enum,TimingType,refused,,,,,,,,,drop refused: IceTexture.enum TimingType is named by ByteProperty TimeMethod names it as its type; a record that names the enum keeps it
+Fire.u,WaterTexture,enum,WDrop,refused,,,,,,,,,"drop refused: WaterTexture.enum WDrop is named by ByteProperty Type names it as its type, ByteProperty DropType names it as its type; a record that names the enum keeps it"
+GamePlay.u,ACTION_SetAlertness,enum,EAlertnessType,refused,,,,,,,,,drop refused: ACTION_SetAlertness.enum EAlertnessType is named by ByteProperty Alertness names it as its type; a record that names the enum keeps it
+GamePlay.u,CountTrigger,enum,CountTriggerCondition,refused,,,,,,,,,drop refused: CountTrigger.enum CountTriggerCondition is named by ByteProperty TriggerWhen names it as its type; a record that names the enum keeps it
+GamePlay.u,PuzzleTrigger,enum,EPuzzleType,refused,,,,,,,,,`enum EPuzzleType` is declared inline on `var PuzzleType`; drop the `var` instead
+GamePlay.u,TriggeredScript,enum,ETriggerType,refused,,,,,,,,,`enum ETriggerType` is declared inline on `var TriggerType`; drop the `var` instead
+GUI.u,GUI,enum,eEditMask,closed,yes,yes,658290,658139,658290,74d028aa3a4038e4,0715316b130612cf,74d028aa3a4038e4,
+GUI.u,GUI,enum,EIconAlignment,refused,,,,,,,,,drop refused: GUI.enum EIconAlignment is named by ByteProperty Alignment names it as its type; a record that names the enum keeps it
+GUI.u,GUI,enum,eIconPosition,refused,,,,,,,,,drop refused: GUI.enum eIconPosition is named by ByteProperty Position names it as its type; a record that names the enum keeps it
+GUI.u,GUI,enum,eImgAlign,refused,,,,,,,,,drop refused: GUI.enum eImgAlign is named by ByteProperty ImageAlign names it as its type; a record that names the enum keeps it
+GUI.u,GUI,enum,eImgStyle,refused,,,,,,,,,"drop refused: GUI.enum eImgStyle is named by ByteProperty ImageStyle names it as its type, ByteProperty BackgroundStyle names it as its type, ByteProperty ImgStyle names it as its type; a record that names the enum keeps it"
+GUI.u,GUI,enum,EMenuRenderStyle,refused,,,,,,,,,"drop refused: GUI.enum EMenuRenderStyle is named by ByteProperty BackgroundRStyle names it as its type, ByteProperty TextStyle names it as its type, ByteProperty ImageRenderStyle names it as its type; a record that names the enum keeps it"
+GUI.u,GUI,enum,eMenuState,refused,,,,,,,,,"drop refused: GUI.enum eMenuState is named by ByteProperty MenuState names it as its type, ByteProperty NewState names it as its type, ByteProperty moreMenuState names it as its type; a record that names the enum keeps it"
+GUI.u,GUI,enum,ePageAlign,closed,yes,yes,658290,658102,658290,74d028aa3a4038e4,957b62b3935ea183,74d028aa3a4038e4,
+GUI.u,GUI,enum,eTextAlign,refused,,,,,,,,,"drop refused: GUI.enum eTextAlign is named by ByteProperty LabelJustification names it as its type, ByteProperty ComponentJustification names it as its type, ByteProperty TextAlign names it as its type; a record that names the enum keeps it"
+GUI.u,GUI,enum,eTextCase,refused,,,,,,,,,drop refused: GUI.enum eTextCase is named by ByteProperty TextCase names it as its type; a record that names the enum keeps it
+GUI.u,GUI,enum,eXControllerCodes,refused,,,,,,,,,"drop refused: GUI.enum eXControllerCodes is named by ByteProperty iCode names it as its type, ByteProperty buttonCode names it as its type, ByteProperty iCode names it as its type; a record that names the enum keeps it"
+GUI.u,GUIComponent,enum,EAnimationType,refused,,,,,,,,,"drop refused: GUIComponent.enum EAnimationType is named by ByteProperty Type names it as its type, ByteProperty Type names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it"
+GUI.u,GUIComponent,enum,EClickSound,refused,,,,,,,,,"drop refused: GUIComponent.enum EClickSound is named by ByteProperty OnClickSound names it as its type, ByteProperty SoundType names it as its type, ByteProperty SoundType names it as its type; a record that names the enum keeps it"
+GUI.u,GUIComponent,enum,ELoopType,refused,,,,,,,,,drop refused: GUIComponent.enum ELoopType is named by ByteProperty LoopAnimation names it as its type; a record that names the enum keeps it
+GUI.u,GUIComponent,enum,ERelativeScaleType,refused,,,,,,,,,"drop refused: GUIComponent.enum ERelativeScaleType is named by ByteProperty ScalingType names it as its type, ByteProperty BoundingType names it as its type, ByteProperty Type names it as its type; a record that names the enum keeps it"
+GUI.u,GUIScrollBar,enum,ScrollBarDisplayState,refused,,,,,,,,,"drop refused: GUIScrollBar.enum ScrollBarDisplayState is named by ByteProperty showVertical names it as its type, ByteProperty showHorizontal names it as its type; a record that names the enum keeps it"
+GUI.u,GUIScrollText,enum,eScrollState,refused,,,,,,,,,drop refused: GUIScrollText.enum eScrollState is named by ByteProperty ScrollState names it as its type; a record that names the enum keeps it
+IpDrv.u,InternetLink,enum,ELineMode,refused,,,,,,,,,`enum ELineMode` is declared inline on `var InLineMode`; drop the `var` instead
+IpDrv.u,InternetLink,enum,ELinkMode,refused,,,,,,,,,`enum ELinkMode` is declared inline on `var LinkMode`; drop the `var` instead
+IpDrv.u,InternetLink,enum,EReceiveMode,refused,,,,,,,,,`enum EReceiveMode` is declared inline on `var ReceiveMode`; drop the `var` instead
+IpDrv.u,MasterServerClient,enum,EClientToMaster,refused,,,,,,,,,drop refused: MasterServerClient.enum EClientToMaster is named by ByteProperty Command names it as its type; a record that names the enum keeps it
+IpDrv.u,MasterServerClient,enum,EMOTDResponse,refused,,,,,,,,,drop refused: MasterServerClient.enum EMOTDResponse is named by ByteProperty Command names it as its type; a record that names the enum keeps it
+IpDrv.u,MasterServerClient,enum,EQueryType,refused,,,,,,,,,drop refused: MasterServerClient.enum EQueryType is named by ByteProperty QueryType names it as its type; a record that names the enum keeps it
+IpDrv.u,MasterServerClient,enum,EResponseInfo,refused,,,,,,,,,drop refused: MasterServerClient.enum EResponseInfo is named by ByteProperty ResponseInfo names it as its type; a record that names the enum keeps it
+IpDrv.u,MasterServerUplink,enum,EHeartbeatType,closed,yes,yes,83120,82982,83120,669c831bcdc0b4dd,90ba894e060a82cf,669c831bcdc0b4dd,
+IpDrv.u,MasterServerUplink,enum,EMasterToServer,closed,yes,yes,83120,82821,83120,669c831bcdc0b4dd,0c18d15efcd5001e,669c831bcdc0b4dd,
+IpDrv.u,MasterServerUplink,enum,EServerToMaster,closed,yes,yes,83120,82909,83120,669c831bcdc0b4dd,e3cdb43fd79f9943,669c831bcdc0b4dd,
+IpDrv.u,ServerQueryClient,enum,EPingCause,refused,,,,,,,,,"drop refused: ServerQueryClient.enum EPingCause is named by ByteProperty PingCause names it as its type, ByteProperty PingCause names it as its type, ByteProperty PingCause names it as its type; a record that names the enum keeps it"
+IpDrv.u,ServerQueryClient,enum,EQueryInterfaceCommand,refused,,,,,,,,,drop refused: ServerQueryClient.enum EQueryInterfaceCommand is named by ByteProperty Command names it as its type; a record that names the enum keeps it
+IpDrv.u,TcpLink,enum,ELinkState,refused,,,,,,,,,`enum ELinkState` is declared inline on `var LinkState`; drop the `var` instead
+Sharpeffects.u,SE_AdvExplosiveMeshActor,enum,MaterialSwitchType,refused,,,,,,,,,drop refused: SE_AdvExplosiveMeshActor.enum MaterialSwitchType is named by ByteProperty MatSwitchType names it as its type; a record that names the enum keeps it
+StargateContent.u,Cond_WhenIntVar,enum,EComparison,refused,,,,,,,,,drop refused: Cond_WhenIntVar.enum EComparison is named by ByteProperty _Comparison names it as its type; a record that names the enum keeps it
+StargateContent.u,Dir_SetIntVar,enum,EVar,refused,,,,,,,,,drop refused: Dir_SetIntVar.enum EVar is named by ByteProperty _Operation names it as its type; a record that names the enum keeps it
+StargateContent.u,GoaAutoTurretMK2Controller,enum,FireState,refused,,,,,,,,,drop refused: GoaAutoTurretMK2Controller.enum FireState is named by ByteProperty _FireState names it as its type; a record that names the enum keeps it
+StargateContent.u,GoaDropTurret,enum,ELandingStage,refused,,,,,,,,,`enum ELandingStage` is declared inline on `var LandingStage`; drop the `var` instead
+StargateContent.u,HaakenLeaderBot,enum,EMindControlOrder,refused,,,,,,,,,drop refused: HaakenLeaderBot.enum EMindControlOrder is named by ByteProperty Order names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_FemaleDoctor,enum,DoctorFace,refused,,,,,,,,,drop refused: Roster_FemaleDoctor.enum DoctorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_SGC,enum,SGCFace,refused,,,,,,,,,drop refused: Roster_SGC.enum SGCFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_SGCOfficer,enum,SGCOfficerFace,refused,,,,,,,,,drop refused: Roster_SGCOfficer.enum SGCOfficerFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_Tokra,enum,GenTokraFace,refused,,,,,,,,,drop refused: Roster_Tokra.enum GenTokraFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_Tokra_Councillor,enum,CouncillorFace,refused,,,,,,,,,drop refused: Roster_Tokra_Councillor.enum CouncillorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Roster_Tokra_CouncillorFemale,enum,CouncillorFace,refused,,,,,,,,,drop refused: Roster_Tokra_CouncillorFemale.enum CouncillorFace is named by ByteProperty FaceType names it as its type; a record that names the enum keeps it
+StargateContent.u,Train,enum,ETrainType,refused,,,,,,,,,drop refused: Train.enum ETrainType is named by ByteProperty TrainType names it as its type; a record that names the enum keeps it
+StargateContent.u,Train,enum,TrainState,refused,,,,,,,,,"drop refused: Train.enum TrainState is named by ByteProperty CurrentState names it as its type, ByteProperty NewState names it as its type; a record that names the enum keeps it"
+StargateGame.u,ACTION_PlaySGSound,enum,PlayType,refused,,,,,,,,,drop refused: ACTION_PlaySGSound.enum PlayType is named by ByteProperty SoundType names it as its type; a record that names the enum keeps it
+StargateGame.u,ACTION_PlaySGSound,enum,TranslateType,refused,,,,,,,,,drop refused: ACTION_PlaySGSound.enum TranslateType is named by ByteProperty TranslationType names it as its type; a record that names the enum keeps it
+StargateGame.u,ACTION_PlaySGSound,enum,TranslationUser,refused,,,,,,,,,drop refused: ACTION_PlaySGSound.enum TranslationUser is named by ByteProperty Translator names it as its type; a record that names the enum keeps it
+StargateGame.u,ACTION_SetCommandStatus,enum,ESquadCommand,refused,,,,,,,,,drop refused: ACTION_SetCommandStatus.enum ESquadCommand is named by ByteProperty CommandToChange names it as its type; a record that names the enum keeps it
+StargateGame.u,ACTION_SetPosture,enum,EAnimPosture,refused,,,,,,,,,`enum EAnimPosture` is declared inline on `var AnimationPosture`; drop the `var` instead
+StargateGame.u,ACTION_SpawnSquad,enum,EPriority,refused,,,,,,,,,`enum EPriority` is declared inline on `var SpawnPriority`; drop the `var` instead
+StargateGame.u,BotBase,enum,EScriptFollow,refused,,,,,,,,,drop refused: BotBase.enum EScriptFollow is named by ByteProperty ScriptedCombat names it as its type; a record that names the enum keeps it
+StargateGame.u,BotEnemy,enum,EAlarmSearch,closed,yes,yes,3031678,3031538,3031678,89d9f93c37717648,079803a7360c4904,89d9f93c37717648,
+StargateGame.u,BotEnemy,enum,ECoveredFire,refused,,,,,,,,,drop refused: BotEnemy.enum ECoveredFire is named by ByteProperty HideAction names it as its type; a record that names the enum keeps it
+StargateGame.u,BotEnemy,enum,ESquadCover,refused,,,,,,,,,"drop refused: BotEnemy.enum ESquadCover is named by ByteProperty SquadCoverState names it as its type, ByteProperty ReturnValue names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it"
+StargateGame.u,CommandInterface,enum,InteractionType,closed,yes,yes,3031678,3031507,3031678,89d9f93c37717648,39796ad84d9d0d3f,89d9f93c37717648,
+StargateGame.u,HitEffectManager,enum,EHitDirection,refused,,,,,,,,,"drop refused: HitEffectManager.enum EHitDirection is named by ByteProperty ShotDirection names it as its type, ByteProperty ShotDirection names it as its type, ByteProperty ShotDirection names it as its type; a record that names the enum keeps it"
+StargateGame.u,IntelligentSpawner,enum,EPriority,refused,,,,,,,,,`enum EPriority` is declared inline on `var SpawnPriority`; drop the `var` instead
+StargateGame.u,MovementMarker,enum,EForcedUser,refused,,,,,,,,,drop refused: MovementMarker.enum EForcedUser is named by ByteProperty ForcedUser names it as its type; a record that names the enum keeps it
+StargateGame.u,ProgressTrigger,enum,ProgressTriggerState,refused,,,,,,,,,"drop refused: ProgressTrigger.enum ProgressTriggerState is named by ByteProperty ProgState names it as its type, ByteProperty OldProgState names it as its type; a record that names the enum keeps it"
+StargateGame.u,SGFormation,enum,ECombatPosition,refused,,,,,,,,,drop refused: SGFormation.enum ECombatPosition is named by ByteProperty CombatPosition names it as its type; a record that names the enum keeps it
+StargateGame.u,SGFormation,enum,EFollowUsePosition,refused,,,,,,,,,drop refused: SGFormation.enum EFollowUsePosition is named by ByteProperty FollowsUsePosition names it as its type; a record that names the enum keeps it
+StargateGame.u,SGInsetCameraTarget,enum,EInsetPriority,refused,,,,,,,,,drop refused: SGInsetCameraTarget.enum EInsetPriority is named by ByteProperty Priority names it as its type; a record that names the enum keeps it
+StargateGame.u,SGMenuInteraction,enum,ERenderStyle,refused,,,,,,,,,`enum ERenderStyle` is declared inline on `var Style`; drop the `var` instead
+StargateGame.u,SGOrder,enum,OrderState,refused,,,,,,,,,drop refused: SGOrder.enum OrderState is named by ByteProperty Condition names it as its type; a record that names the enum keeps it
+StargateGame.u,SGScreenBloom,enum,EFilterType,refused,,,,,,,,,"drop refused: SGScreenBloom.enum EFilterType is named by ByteProperty filter names it as its type, ByteProperty FilterType names it as its type; a record that names the enum keeps it"
+StargateGame.u,SGScreenDOF,enum,EDOFFocusType,refused,,,,,,,,,drop refused: SGScreenDOF.enum EDOFFocusType is named by ByteProperty FocusType names it as its type; a record that names the enum keeps it
+StargateGame.u,SGScreenMenuPause,enum,EMenuPauseFadeMode,refused,,,,,,,,,"drop refused: SGScreenMenuPause.enum EMenuPauseFadeMode is named by ByteProperty FadeMode names it as its type, ByteProperty LastFadeMode names it as its type; a record that names the enum keeps it"
+StargateGame.u,SquadAIBasic,enum,EForceEnemyMode,refused,,,,,,,,,drop refused: SquadAIBasic.enum EForceEnemyMode is named by ByteProperty ForceEnemyMode names it as its type; a record that names the enum keeps it
+StargateGame.u,SquadAIBasic,enum,EFormationStatus,refused,,,,,,,,,drop refused: SquadAIBasic.enum EFormationStatus is named by ByteProperty FormationStatus names it as its type; a record that names the enum keeps it
+StargateGame.u,SquadAISG,enum,ESGTeamMembers,refused,,,,,,,,,"drop refused: SquadAISG.enum ESGTeamMembers is named by ByteProperty MemberToCommand names it as its type, ByteProperty NextTeamMember names it as its type, ByteProperty SGTeamMember names it as its type; a record that names the enum keeps it"
+StargateGame.u,StargatePawn,enum,EDirection,refused,,,,,,,,,"drop refused: StargatePawn.enum EDirection is named by ByteProperty direction names it as its type, ByteProperty SquadDirection names it as its type, ByteProperty HitDirection names it as its type; a record that names the enum keeps it"
+StargateGame.u,StargateVoicePack,enum,ECustomizeVoice,refused,,,,,,,,,"drop refused: StargateVoicePack.enum ECustomizeVoice is named by ByteProperty eCustomize names it as its type, ByteProperty eCustom names it as its type, ByteProperty eCustom names it as its type; a record that names the enum keeps it"
+StargateGame.u,TeamScriptedSequence,enum,ETeamGoalType,refused,,,,,,,,,drop refused: TeamScriptedSequence.enum ETeamGoalType is named by ByteProperty TeamGoalType names it as its type; a record that names the enum keeps it
+StargateMenus.u,SavedGameInfo,enum,ESavedGameType,refused,,,,,,,,,drop refused: SavedGameInfo.enum ESavedGameType is named by ByteProperty Type names it as its type; a record that names the enum keeps it
+StargateVehicles.u,AlkeshBomber,enum,AlkeshSubPart,closed,yes,yes,498874,498578,498874,e7a9540e6fa33e46,90155ed3fb4ae9f5,e7a9540e6fa33e46,
+UWindow.u,UWindowBase,enum,FrameHitTest,refused,,,,,,,,,"drop refused: UWindowBase.enum FrameHitTest is named by ByteProperty H names it as its type, ByteProperty H names it as its type, ByteProperty ReturnValue names it as its type; a record that names the enum keeps it"
+UWindow.u,UWindowBase,enum,MenuSound,refused,,,,,,,,,drop refused: UWindowBase.enum MenuSound is named by ByteProperty S names it as its type; a record that names the enum keeps it
+UWindow.u,UWindowBase,enum,MessageBoxButtons,refused,,,,,,,,,"drop refused: UWindowBase.enum MessageBoxButtons is named by ByteProperty Buttons names it as its type, ByteProperty Buttons names it as its type, ByteProperty Buttons names it as its type; a record that names the enum keeps it"
+UWindow.u,UWindowBase,enum,MessageBoxResult,refused,,,,,,,,,"drop refused: UWindowBase.enum MessageBoxResult is named by ByteProperty EnterResult names it as its type, ByteProperty Result names it as its type, ByteProperty ESCResult names it as its type; a record that names the enum keeps it"
+UWindow.u,UWindowBase,enum,PropertyCondition,closed,yes,yes,652275,652081,652275,86be67e1d361ac79,4d12b8f1330eca41,86be67e1d361ac79,
+UWindow.u,UWindowBase,enum,TextAlign,refused,,,,,,,,,drop refused: UWindowBase.enum TextAlign is named by ByteProperty Align names it as its type; a record that names the enum keeps it
+UWindow.u,UWindowLayoutBase,enum,EHorizAlign,refused,,,,,,,,,drop refused: UWindowLayoutBase.enum EHorizAlign is named by ByteProperty HAlign names it as its type; a record that names the enum keeps it
+UWindow.u,UWindowLayoutBase,enum,EVerticalAlign,refused,,,,,,,,,drop refused: UWindowLayoutBase.enum EVerticalAlign is named by ByteProperty VAlign names it as its type; a record that names the enum keeps it
+UWindow.u,UWindowWindow,enum,WinMessage,refused,,,,,,,,,"drop refused: UWindowWindow.enum WinMessage is named by ByteProperty Msg names it as its type, ByteProperty Msg names it as its type, ByteProperty Msg names it as its type; a record that names the enum keeps it"

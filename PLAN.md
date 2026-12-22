@@ -26771,3 +26771,32 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   that starts with a string is destroyed by `~FString` too.
 - **Open.** The other `TMap` methods where the clients disagree, and the destructors of elements known only by size.
 - **Measured.** **14,112 of 17,632 (80.04%)** named, 13,366 (75.8%) without source file labels and slot placeholders.
+
+
+### Execution notes (2026-12-22, the const/enum round-trip sweep closes on the corpus, and the writer's shape scan is indexed)
+
+- **Task.** U81's residual: the full 590-declaration const/enum round-trip sweep was unrun (one spec 75-184 s,
+  ~9 h for `Engine.u` and `StargateGame.u` alone).
+- **Found.** `tools/header-run.py`'s `shapes()` re-scanned each class text for every exported name: `cProfile`
+  on one `Engine/Projectile.const:MAX_SPAWN_SOUNDS` round trip put **140 s of 194 s** in `shapes()` over 20,376
+  calls (6.9 ms each), and that was the sweep's cost, not the writer's.
+- **The change.** `tools/header-run.py`: `_shape_index(text)` builds each pattern's matches once per class text,
+  keyed by lower-case name in the order the per-name filter appended them and deduped by `(kind, position)`;
+  `shapes()` is one lookup, `state_spans()` cached per text, and a new `_shapes_selftest()` in `--check` compares
+  the index with the old per-name scan over a synthetic class holding every shape (incl. the `ignores` list and
+  an operator declaration). New `tools/uscript-package-sweep.py` runs `tools/uscript-package.py --roundtrip` for
+  every `const`/`enum` in the two censuses in parallel chunks (`--only` each package), writes
+  `inventory/package_roundtrip_all.csv`, and has dump-free `--check`/`--check-doc`; `Makefile` gains
+  `package-roundtrip-all` and the `--check-doc` ci line.
+- **Measured.** One spec `Engine/Projectile.const:MAX_SPAWN_SOUNDS` **161.6 s -> 28.3 s**; `--only` on
+  `StargateGame/BotEnemy.const:AVERAGECHARGETIME` **19.6 s** against the 184 s quoted before; 6,845
+  class-function pairs over `Engine`, `IpDrv`, `StargateMenus`, `Core` and `StargateGame` compare old scan vs
+  index with **0 differences**; the 590-declaration sweep ran **12 min 11 s** on 8 workers: **392 closed** (368
+  of 368 `const`, 24 of 222 `enum`), **198 refused**, **0 differ** -- the refusals are 144 enums named by a
+  `ByteProperty` type reference and 54 declared inline on a `var` (drop the `var`).
+- **Docs.** `docs/COMPILE.md` (generated block from the artifact), `docs/L1_READINESS.md`, `docs/UNKNOWNS.md`
+  U81 addendum, this note.
+- **Not in this PR.** An enum drop does not cascade its `ByteProperty` type references (144 enums, including the
+  two struct-owned `ESheerAxis`/`EOutputBlending`); nothing boots (the disc experiment is the runtime stream's
+  instrument).
+- **Gates.** `make ci`, `header-run.py --check`, `uscript-package-sweep.py --check`, the 590-row artifact.
