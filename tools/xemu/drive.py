@@ -481,7 +481,7 @@ class FocusElsewhere(Exception):
     """Raised instead of sending XTEST keys into a window that is not the emulator."""
 
 
-STEPS = ("shot", "key", "xkey", "type", "xtype", "wait", "activate", "raise", "noise", "cpu", "monitor",
+STEPS = ("shot", "key", "xkey", "type", "xtype", "wait", "activate", "raise", "noise", "cpu", "ram", "monitor",
          "focus", "gkey", "pad", "watch", "brk", "console")
 
 PAD = None          # the virtual pad, when a step needs one (created before xemu starts, see vpad.py)
@@ -647,6 +647,40 @@ def watch_address(stop):
     """
     match = WATCH_STOP.search(stop or b"")
     return int(match.group(1), 16) if match else None
+
+
+def guest_ram(group, size=0x8000000, cr3=0xF000):
+    """The guest's physical memory, read out of the emulator process `group` leads, or None.
+
+    The monitor's `pmemsave` can hang xemu for good: 3 of 12 boots stopped 53 MB in (measured 2026-12-22). This read takes
+    no lock of the emulator. The RAM is the mapping of its size in which the page directory at `cr3` maps itself at
+    0xC0000000, as the Xbox kernel sets it up.
+    """
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.getpgid(int(pid)) != group:
+                continue
+            with open("/proc/%s/maps" % pid) as fh:
+                spans = [[int(x, 16) for x in line.split()[0].split("-")] for line in fh if " rw-p " in line]
+            with open("/proc/%s/mem" % pid, "rb", 0) as mem:
+                for low, high in spans:
+                    if not size <= high - low < size + 0x400000:
+                        continue
+                    for base in range(low, high - size + 1, 0x1000):
+                        mem.seek(base + cr3 + 0x300 * 4)
+                        entry = int.from_bytes(mem.read(4), "little")
+                        if entry & 1 and entry & 0xFFFFF000 == cr3:
+                            mem.seek(base)
+                            out = bytearray()
+                            while len(out) < size:
+                                part = mem.read(size - len(out))
+                                if not part:
+                                    return None
+                                out += part
+                            return bytes(out)
+        except (OSError, ValueError):
+            continue
+    return None
 
 
 def load_vpad():
@@ -1165,6 +1199,15 @@ def main():
                     % (index, status.get("return", {}).get("status"), len(eips), kernel,
                        " ".join("0x%08x" % e if e is not None else "?" for e in eips)))
                 continue
+            if name == "ram":
+                blob = guest_ram(proc.pid)
+                if blob is None:
+                    say("FAIL: step %d: the guest's memory was not found in the emulator's process" % index)
+                    return 3
+                with open(value, "wb") as fh:
+                    fh.write(blob)
+                say("step %d: ram, %d bytes" % (index, len(blob)))
+                continue
             if name == "watch":
                 if not args.gdb:
                     say("FAIL: a watch= step needs --gdb, so there is a stub to attach to")
@@ -1670,6 +1713,11 @@ def main():
                 os.killpg(proc.pid, 9)
             except OSError:
                 proc.kill()
+        time.sleep(1)
+        try:
+            os.killpg(proc.pid, 9)      # the wrapper is gone, and an AppRun that hangs ignores the first signal
+        except OSError:
+            pass
         if PAD is not None:
             PAD.close()
         # Do not leave the desktop user's focus on a machine that is about to be killed.

@@ -79,6 +79,33 @@ What it does not claim:
 * **Nothing was loaded.** A byte-identical round trip is not a package the game will accept; that needs a compiler and
   xemu.
 
+## Payloads that name their own place in the file (2026-12-22)
+
+A re-laid package can read back perfectly and still kill the game. The loader does not read the pixels of a texture when
+it loads the texture: they are in a `TLazyArray`, which starts with the position of its own end **in the file**, so the
+loader can seek over it. A writer that moves such a payload has to rewrite that position. `tools/pkg-write.py` did not
+until 2026-12-22, and its read-back check asked for the shipped bytes, so it could not see it.
+
+    make lazy-arrays      # tools/lazy-arrays.py, inventory/lazy_arrays.csv
+
+The field is `position + 4 + width(count) + count * element size`. Read from the end of the payload backwards:
+
+| class | element | behind the last array | between two | payloads that fit |
+|---|---|---|---|---|
+| `Texture` | 1 byte | 10 bytes | 10 bytes | 5,014 of 5,014 |
+| `Sound` | 1 byte | 0 | one array | 3,054 of 3,054 |
+| `StaticMesh` | 84, 132 or 204 bytes | 9 or 10 bytes | one array | 3,642 of 3,679 |
+
+* **95 of these payloads are in the script packages**, in seven of the 18: `Editor`, `Engine`, `GamePlay`,
+  `StargateContent`, `UDebugMenu`, `UPreview` and `UWindow`. All 95 fit. `StargateGame.u` has none, which is why the tests
+  that moved every payload of it passed (`docs/L1_READINESS.md`).
+* **Refused, not guessed.** A payload of these classes whose arrays are not found stops the writer. `SkeletalMesh` has
+  lazy arrays too, but I have not read their order, so it is never moved; no script package has one.
+* **Chance matches are real.** Without the rule for the end of the payload, one static mesh of `Editor.u` had a second
+  match in its triangles after a move, and rewriting that would have damaged it.
+* **`VertMesh`** (4 in the script packages) shows no such field with an element size two of them share. `M00` loads from a
+  disc with all four moved.
+
 ## What this does *not* say
 
 * **Payloads are not written.** The export data (properties, `ScriptText`, bytecode) is copied, not generated. A
@@ -86,8 +113,8 @@ What it does not claim:
 * **The package summary is copied, not modelled.** GUID, generations, engine version, compression flags and the
   fields this project has never needed are carried through verbatim. A writer that had to *invent* a package would
   need those next, and nothing here measures them yet.
-* **Nothing was loaded by the engine.** A byte-identical table is not a package the game accepts; that needs the
-  rebuild path and xemu.
+* **A byte-identical table is not a package the game accepts.** That is measured in the emulator: `docs/REBUILD.md`,
+  *The game runs from rebuilt packages*.
 
 ## Why this matters for the estimate
 

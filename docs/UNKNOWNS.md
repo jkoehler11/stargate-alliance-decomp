@@ -9719,6 +9719,18 @@ its own declaration fields lifts from `cascade_rows_for` to the two own writers 
 expression-valued consts and struct-member/dimension cascade rows (0 in corpus); nothing boots.
 
 
+## U82. Whether the game runs from a whole set of rebuilt packages -- answered (measured 2026-12-22)
+
+**Observed.** The first disc with three edited packages died at the splash screen. The same disc with only `Engine.u`
+edited died too; `StargateMenus.u` and `StargateGame.u` alone did not kill it.
+
+**Measured.** `Engine.u` has nine textures. A texture's mips are lazy arrays, each with the file position of its own end,
+and the writer moved them without rewriting it. With the positions rewritten the same edits run
+(`docs/PACKAGE_WRITER.md`, `inventory/lazy_arrays.csv`, `docs/REBUILD.md`).
+
+**Still open.** 37 of 3,679 static meshes do not fit the rule, all in asset packages, and the arrays of a skeletal mesh are
+not read. The writer refuses to move both.
+
 ## U81. A relocated table's records carried a packed offset, and a mid-table name round trip rotated the table -- answered (measured 2026-12-22)
 
 **Observed.** A drop-then-add round trip of a mid-table `const`/`enum` differed by the name table's rotation

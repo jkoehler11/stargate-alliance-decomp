@@ -27,6 +27,7 @@ Standalone, for a hand-driven run under `play.sh`, commands on stdin:
     python3 tools/xemu/vpad.py --tap down --hold 0.2
 """
 import argparse
+import os
 import sys
 import time
 
@@ -37,7 +38,9 @@ except ImportError:  # the container has no evdev; only the desktop creates a pa
     e = None
 
 NAME = "SG1 virtual pad"
-VENDOR, PRODUCT, VERSION, BUS = 0x1209, 0x0001, 0x0001, 0x0003
+# Every xemu on the machine sees every pad and picks its own by GUID, which holds the product number: runs at the same
+# time each need another one (`SG1_VPAD`, 1 to 255).
+VENDOR, PRODUCT, VERSION, BUS = 0x1209, int(os.environ.get("SG1_VPAD", "1")) & 0xFF, 0x0001, 0x0003
 # SDL indexes buttons in the order the device declares them, so BTN_A..BTN_THUMBR are b0..b10 with no gaps
 # (no C, no Z, no TL2/TR2 here). The d-pad is the two hats, not BTN_DPAD_*: SDL maps whichever the device has,
 # and a real pad has hats.
@@ -45,7 +48,7 @@ BUTTONS = {"a": 0x130, "b": 0x131, "x": 0x133, "y": 0x134, "white": 0x136, "blac
            "back": 0x13A, "start": 0x13B, "guide": 0x13C, "lstick": 0x13D, "rstick": 0x13E}
 HATS = {"up": (0x11, -1), "down": (0x11, 1), "left": (0x10, -1), "right": (0x10, 1)}  # (code, ABS_HAT value)
 
-GUID = "030015c6091200000100000001000000"
+GUID = "030015c609120000%02x00000001000000" % PRODUCT
 # Measured off the live device (`SDL_GetGamepadMappingForID`), then pinned: the axes are a0..a3 in the order
 # declared above, and the hats are h0.1/h0.2/h0.4/h0.8 for up/right/down/left.
 SDL_MAPPING = (GUID + ",SG1 virtual pad,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,"

@@ -19,7 +19,7 @@ A release is cut from `main` only after its milestone's exit criteria are met �
 | B | scripts decompiled | all classes decompile to readable source and the tree is complete | partial |
 | C | scripts compile | the tree compiles with a UE2 build of the same generation | **met by the project front end** |
 | D | bytecode match | recompiled bytecode matches the original function for function | not started |
-| E | playable rebuild | a rebuilt package set boots and plays a mission in the emulator | not started |
+| E | playable rebuild | a rebuilt package set boots and plays a mission in the emulator | partial |
 | F | asset-complete rebuild | rebuilt packages plus original assets reproduce the build | not started |
 
 **Why A is met:** every committed artifact has a target or tool that regenerates it — 13 `make` targets and
@@ -41,15 +41,18 @@ rebuild byte-identically from the emitter's payloads (`inventory/package_emit.cs
 changed length, a declaration added or cut, a struct/enum/state/defaults edit); a boot of a package this tree wrote
 is milestone E's experiment, not this one's.
 
-**D through F are not started.** Bytecode match needs the comparator run against a rebuild (3.7); E and F depend
-on that and on a booted disc. The asset export (5.1) is partial (339 of 399 packages, `docs/STATUS.md`) and is what
+**Why E is partial:** a disc on which all 18 script packages differ from the shipped ones boots, shows three edits on the
+screen and loads all 61 campaign maps (`docs/REBUILD.md`, `inventory/rebuild_boot.csv`). No mission has been
+played to its end on it.
+
+**D and F are not started.** Bytecode match needs the comparator run against a rebuild (3.7). The asset export (5.1) is partial (339 of 399 packages, `docs/STATUS.md`) and is what
 F additionally needs.
 
 ## What goes in a release body
 
 The generator emits three things, in this order: the milestone's exit criteria, a table of measured state
 with the artifact each number came from, and the checks a reader can run. It also states what the release
-is *not* — no game data, and no booted rebuild until E lands. That last paragraph is not boilerplate: it
+is *not* — no game data, and no playable rebuild until E lands. That last paragraph is not boilerplate: it
 is the difference between a reader trusting the numbers and a reader discovering later that "52.54% named"
 does not imply anything is playable.
 

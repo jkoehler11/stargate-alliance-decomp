@@ -1,11 +1,11 @@
-# The rebuild pipeline: seven stages proven, one blocked, and no `ucc` in the loop
+# The rebuild pipeline: the game runs from packages this project builds, and no `ucc` is in the loop
 
 PLAN 6.1 asks for `tools/build.sh` → compile → repack → place. This is that script, and the interesting
 result is not that it runs: it is *which* stages run. All seven run today — the four container and input stages,
 `write-check-data` and `package-check`, and **`compile` + `repack` through this project's own front end**
 (`tools/uscript-emit.py` → `tools/uscript-package.py`), which is behind `--emit` because the emit is an ~8-minute
-walk over the corpus. `boot` is the one stage that stays SKIP, because it needs a disc and the runtime instrument,
-not another tool here.
+walk over the corpus. `boot` stays SKIP in the script, because it needs a disc image and an emulator:
+`tools/xemu/rebuild-boot.py` does it (*The game runs from rebuilt packages*, below).
 
 A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, or a few, so stages 5-6 run with
 `--only` over those packages alone and the run takes **32 seconds** for one package against ~11 minutes, writing the same bytes the
@@ -42,7 +42,49 @@ blocks with no reference among them; `docs/UNKNOWNS.md` U55) --
 (`verify_ref_identity`, 1,659 operands in 333 bodies on `make package-midremove`), all survivors
 naming the same object as before; a body that still calls the removed record by index is refused by its name. A declaration that takes arguments owns records — its parameters and its return value are exports of their own — and the cut takes the whole chain in one pass and renumbers once against the removed set (**9,335 of 12,472** `Function` exports own **24,508** records, `inventory/function_children.csv`; `make package-cascade`, `SGPageBase.InitComponent` losing exports 5, 762 and 765 with **16 of 18** packages byte-identical as the control). `--edit PACKAGE/CLASS=FILE` makes that an input: the edited package is a **named expected diff** at `package-check` and the manifest, every other package must still be the source's own bytes, and the run is deterministic under the edit (**17 identical, 1 expected edit**, `docs/COMPILE.md`). A declaration the corpus does not carry is written too: `--roundtrip-new` has the emitter compile its body from the text (`--compile-tree`, two passes -- the record with the bare trailer first; `--body` is kept for a script the tree does not spell) and appends its **name entry** (the flags word measured over 37,094 names, `inventory/name_flags.csv`), and add-then-drop returns the shipped `StargateMenus.u` byte for byte (**1,016 -> 1,017 -> 1,016** names, 1,809 -> 1,810 -> 1,809 exports) — and four shapes of it now round-trip byte for byte: a declaration inside a `state` body (anchored at the end of the state), a *new* state declaration overriding a name the class also spells, one taking arguments and a local (four exports, three appended names taken back by the drop's tail pop; 285,884 bytes both ways), and four emitter-compiled bodies (`DoAnswer` `return 42;`, a parameter read/write, an `assert` whose operand is the text's own line, and a local + float literal + `if`; `docs/COMPILE.md`), `make package-newdecl`, `inventory/package_newdecl.csv`. A declaration that was cut out goes back at **the offset the cut started** (`--before @OFFSET`, which `--roundtrip` passes), not in front of the next declaration's name: a comment banner between two declarations moved that anchor by its own length, and **twelve of twelve** sampled declarations drop and add back byte for byte (`make package-children`; the last two were an insertion anchor and a relink that read a record's *owner* by list index -- both writer bugs, `docs/COMPILE.md`) |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
-| 8 | `boot` | the rebuilt image boots | **blocked on a disc, not on a stage**: 1-7 run, so what it needs is an HDD image built from the packages this pipeline writes plus the runtime instrument (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
+| 8 | `boot` | the rebuilt packages run | **proven** outside the script: `tools/xemu/rebuild-boot.py` puts them on a copy of the disc and loads maps (the next section) |
+
+## The game runs from rebuilt packages (measured 2026-12-22)
+
+    tools/build.sh --target hybrid --emit --edit ... --add ...
+    make rebuild-boot REBUILT=build/rebuild/<UTC>/workdir/System ISO=sg1.iso BIOS=... HDD=... EEPROM=... MAPS=10-70 JOBS=3
+
+**The edits.** Three classes in three packages, compiled from edited `.uc` files in one run:
+
+| package | edit | on the screen |
+|---|---|---|
+| `StargateMenus.u` | `MainMenu.InitComponent`: another, longer text in front of the build stamp | title: `Rebuilt from source: Dec 15 2005 ...` |
+| `Engine.u` | `MissionObjective.Trigger`: `"New Objective"` becomes `"Rebuilt Objective"` | `M00`: `Rebuilt Objective : Open the door for the doctor` |
+| `StargateGame.u` | `GameHud`: two **new** functions, and a call to one of them from `PostRender` | `M00`: `REBUILT HUD pawns 8 health 500` |
+
+The last line is a function the game never had. It has parameters, locals, a return value and a `foreach` over the pawns
+of the level, and the count on the screen went from 8 to 7 between two frames. The shipped disc in the same setup shows
+`Build:` and `New Objective`, and no third line.
+
+**It did not work at first, for two reasons no offline check had seen.**
+
+1. The disc died at the splash screen, and `Engine.u` alone was enough. The textures in it say where in the file their
+   pixels end, and the writer moved them without changing that (`docs/PACKAGE_WRITER.md`). So before this date every
+   edit that moved a payload in one of seven packages gave a package the game cannot load, although it read back
+   correctly.
+2. A new function and a call to it could not be in one edit. The first pass wants a body for every existing function, and
+   the caller has none until the new function has a record. The caller now keeps its shipped body in the first pass and is
+   compiled in the second.
+
+**The campaign.** For `inventory/rebuild_boot.csv` I also moved every payload of the other 15 packages, with one unused
+name at the end of the name table, so all 18 packages on that disc differ from the shipped ones. **All 61
+campaign maps load**, 48 of them on the first boot, 11 on the second and two on the third. In no boot of that run did a
+wrong map come up; nearly all of the repeated boots were needed because the map list did not open.
+The frames without a HUD are the same six as on the shipped disc (`inventory/map_frames.csv`: five cutscenes, and `M10B` with
+its `Mission failed` page).
+
+**Which map is checked, not assumed.** The list takes one press for two when the machine is busy. In a first run with four
+emulators at once every index "loaded", and many had loaded another map: index 52 showed the frame of `M17B` instead of
+`M17A`. That run is not used. Now `tools/xemu/loaded-map.py` reads the name of the loaded level out of the guest's memory, a
+map counts only when it is the map asked for, and anything else is booted again.
+
+**What this does not say.** A map counts when its first frame draws, the guest is running and its level is in memory.
+Nobody has played a mission through on a rebuilt disc. The 15 other packages carry their shipped bodies, which the emitter reproduces byte for byte.
 
 ## A State export's own pair moves with the text too (measured 2026-12-15)
 

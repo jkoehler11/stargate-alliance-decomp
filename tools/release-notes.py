@@ -94,7 +94,7 @@ def main():
         "",
         "No game data is included. The script tree compiles through this project's own front end",
         "(`tools/uscript-emit.py`); a stock UE2 `ucc` cannot read this build's packages (`docs/COMPILER.md`).",
-        "No disc built from this tree has been booted (milestone E), and the asset export (PLAN 5.1) is partial.",
+        "A disc with rebuilt packages loads the campaign maps, but no mission has been played through on it (milestone E), and the asset export (PLAN 5.1) is partial.",
         "",
         "## Checking it yourself",
         "",

@@ -147,6 +147,9 @@ recorded as a writer defect for a few hours.
 reader, which is not the same claim as xemu accepting them. That is the next experiment, and it needs the ISO rebuilt with
 the changed package rather than another parser.
 
+> **2026-12-22:** the open experiment of this page, a disc with a whole rebuilt `System/`, has been run. The game plays from
+> it: `docs/REBUILD.md`, *The game runs from rebuilt packages*. The sentences "nothing boots" below were true when written.
+
 ## The load test: the game boots with a body this project wrote (measured 2026-11-22)
 
 Everything above is this project's reader agreeing with itself. This section is the other question — whether the game

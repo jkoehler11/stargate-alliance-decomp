@@ -70,6 +70,25 @@ Two things this settles:
    needed — the debug flash alone still showed the insert-disc prompt with the unpatched image, and the
    patched image alone did not boot under the retail flash.
 
+## Booting without a window, several at once (2026-12-22)
+
+`gamescope --backend headless -W 1280 -H 960 -- python3 tools/xemu/drive.py ...` gives xemu a display of its own with the
+real GPU. Nothing shows on the desktop, the focus stays where it is, and `import` and `xdotool` work as before. For runs
+side by side each needs
+
+* its own HDD overlay (`qemu-img create -f qcow2 -b hdd.qcow2 -F qcow2 run.qcow2`): xemu locks the image, and it also
+  writes to it, so give it a base image only through an overlay;
+* its own pad (`SG1_VPAD=2`): every xemu sees every pad and picks one by GUID.
+
+**Which map is loaded** is in the guest's memory: a `Level` object lies in a package with the name of the map file.
+`tools/xemu/loaded-map.py --ram DUMP` prints it from a dump in a few seconds. Take the dump with
+`drive.py --step=ram=FILE`, which reads the memory of the emulator's process: the monitor's `pmemsave` hung xemu for good in
+3 of 12 boots, each time 53 to 54 MB in. The number of `pad=down` presses
+does not prove it: with several emulators at once a press of 0.35 s often moved the list by two.
+
+`tools/xemu/rebuild-boot.py` does both. It also swaps files inside a copy of the disc image instead of building the image
+from a tree, which takes seconds and needs no `extract-xiso`.
+
 ## Reading guest memory: the GDB stub (used for `GNatives`)
 
 xemu exposes a QEMU-style GDB stub with `-s` (port 1234), which is how the native dispatch table was

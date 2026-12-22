@@ -43,6 +43,8 @@ echo "dump: $SG1_DUMP"
 
 # 1. the tree. `cp -a` keeps the dump's modes; the copy is made readable for extract-xiso in step 2.
 cp -a "$SG1_DUMP/." "$tree/" || { echo "copying the dump failed" >&2; exit 3; }
+# A pristine dump is read-only and `cp -a` copies that too, so the replacement below could not write into this copy.
+chmod -R u+w "$tree"
 
 # 2. the replacements, each proven on both sides
 record="$WORK/iso-tree/$stamp.overlay.tsv"
