@@ -204,6 +204,33 @@ def emit_residue_reasons(emit_dir):
     return out
 
 
+def emit_differing_bodies(emit_dir):
+    """`{"pkg/class.function": bytes_ours}` for the bodies the emitter compiled to bytes other than the shipped.
+
+    The emitter files a body it could not reproduce in `res/residue.csv` with its `ours` bytes; `emit_bodies`
+    writes those over the shipped payload, which is what an edit wants and what a round trip of the *shipped*
+    tree must not have. Returned so a round trip can name the body instead of reporting a defect in the
+    round trip (`docs/COMPILE.md`, 2026-12-22).
+    """
+    path = os.path.join(emit_dir, "res", "residue.csv")
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            ours = (row.get("ours") or "").strip()
+            if not (row.get("function") or "").strip() or not ours:
+                continue
+            key = "%s/%s%s.%s" % (row["package"].strip().lower().replace(".u", ""), row["class"].strip(),
+                                  ("." + row["state"].strip()) if (row.get("state") or "").strip() else "",
+                                  row["function"].strip())
+            try:
+                out[key] = bytes.fromhex(ours)
+            except ValueError:
+                out[key] = b"?"
+    return out
+
+
 def emit_state_codes(emit_dir):
     """`{(package, class, state): (script bytes, wide size, label-table offset or None)}` from `state_code_emit.csv`.
 
@@ -440,6 +467,35 @@ PRIM_KIND = {"byte": "ByteProperty", "int": "IntProperty", "bool": "BoolProperty
              "string": "StrProperty", "name": "NameProperty"}
 PROP_FRONT = 3          # `[0][0][Next]`: a property payload's front carries no name (tools/property-record.py)
 PARM_BITS = 0x80 | 0x100 | 0x10 | 0x20 | 0x400 | 0x1 | 0x800
+
+
+def front_any(pkg, record, pay):
+    """`(vals, end, prop, symbol)`: a record's front, where it ends, and how it was read.
+
+    A property/`Enum`/`Const` front is the three-value `[0][0][Next]` shape (`prop_front`); a named front is
+    its kind's length (`front_at`). An operator `Function`'s sixth front value is its **symbol**'s name index
+    rather than the record's, so `front_at`'s name check refuses it and the values are read raw at the kind's
+    length (`symbol=True`): a table move that skipped it left its `Super`/`Next`/`Children` slots stale
+    (`Core/Object.const:Pi`'s drop->add differed in `Not_PreBool`'s `Next` for two bytes). Only the slots in
+    front of the last one are export references for a symbol front, because the last is a name index.
+    """
+    kind = pkg.class_name_of(record) if getattr(pkg, "class_name_of", None) else None
+    if kind and (kind in PROPERTY_KINDS or kind in ("PointerProperty", "Enum", "Const")):
+        vals, end = prop_front(pay)
+        return vals, end, True, False
+    try:
+        vals, end = front_at(pay, record["name"], front_len(pkg, record))
+        return vals, end, False, False
+    except ValueError:
+        pass
+    n = front_len(pkg, record) or 0
+    vals, off = [], 0
+    for _ in range(n):
+        v, off = sd.read_index(pay, off)
+        vals.append(v)
+    if not vals:
+        raise ValueError("the payload carries no %d-value front" % n)
+    return vals, off, False, True
 
 
 def prop_front(payload, values=PROP_FRONT):
@@ -1294,18 +1350,13 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
         # An `Enum`/`Const`/`PointerProperty` front is the same three-value `[0][0][Next]` front a property
         # carries (no name in it): leaving those out of the prop test left their `Next` links stale by one
         # per record removed below them, and an `--at` relocate then shifted them again.
-        knd_f = pkg.class_name_of(e) if getattr(pkg, "class_name_of", None) else None
-        prop = bool(knd_f and (knd_f in PROPERTY_KINDS or knd_f in ("PointerProperty", "Enum", "Const")))
         try:
-            if prop:
-                # A property's front is `[0][0][Next]` and carries no name, so the name-anchored reader cannot
-                # find its end -- which is why a property's link used to be counted in `fronts_unread` and left
-                # stale by a middle removal. `prop_front` reads the three values the census measured.
-                vals, _end = prop_front(pay)
-            else:
-                vals, _end = front_at(pay, e["name"], front_len(pkg, e))
-        except (ValueError, IndexError):
-            # A `TextBuffer` front is nine zero bytes and no name at all: nothing in it names an export.
+            # A property/`Enum`/`Const` front is `[0][0][Next]` with no name in it (`prop_front`); a named front
+            # is its kind's length; an operator `Function`'s sixth value is its symbol's name index, read raw
+            # (`front_any`). A `TextBuffer` front is nine zero bytes and no name at all: nothing in it names an
+            # export, so it is counted in `fronts_unread` and left.
+            vals, _end, prop, _symbol = front_any(pkg, e, pay)
+        except (ValueError, IndexError, sd.Refused, struct.error):
             st["fronts_unread"] += 1
             continue
         changes = {}
@@ -1320,7 +1371,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             elif v > 0 and shift(v) != v:
                 changes[i] = shift(v)
         if changes:
-            if prop:
+            if prop or _symbol:
                 rekeyed[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
                                        + pay[_end:])
             else:
@@ -1574,13 +1625,13 @@ def relocate_records(pkg, blobs, positions, st):
         knd = pkg.class_name_of(e)
         # An `Enum`/`Const` front is the same three-value `[0][0][Next]` property front (no name in it), so
         # `locate_property`'s named-kind test left their `Next` links stale when `--at` moved a record.
-        prop = (locate_property(pkg, e) or knd in ("PointerProperty", "Enum", "Const")
-                or knd in PROPERTY_KINDS)
         try:
-            vals, end = prop_front(pay) if prop else front_at(pay, e["name"], front_len(pkg, e))
-        except (ValueError, IndexError):
+            vals, end, prop, symbol = front_any(pkg, e, pay)
+        except (ValueError, IndexError, sd.Refused, struct.error):
             st["fronts_unread"] += 1
             continue
+        if symbol:
+            st["fronts_symbol"] = st.get("fronts_symbol", 0) + 1
         span = list(range(len(vals))) if prop else list(range(max(0, len(vals) - 1)))
         changes = {}
         for i in span:
@@ -1588,7 +1639,7 @@ def relocate_records(pkg, blobs, positions, st):
             if v > 0 and mapping.get(v, v) != v:
                 changes[i] = mapping[v]
         if changes:
-            if prop:
+            if prop or symbol:
                 blobs[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
                                      + pay[end:])
             else:
@@ -7986,9 +8037,24 @@ def add_const_export(pkg, kinds, blobs, hit, cls_name, cname, cdecl, new_text, p
 
 
 def enum_declaration_export(pkg, kinds, hit, ename):
-    """The class's `Enum` export named `ename` (a standalone declaration's `Enum` is a member of the class)."""
-    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
+    """The class's `Enum` export named `ename`: a member of the class's chain, or of a `Struct` the class declares.
+
+    A `struct Scale { enum ESheerAxis { ... } ... }` in the class text compiles the `Enum` record with the
+    **`Struct`** as its `Outer`, not the class (`Core.Object` 62, `Engine.MaterialPassItem` 2 of 222 `Enum`
+    exports in the corpus), so a class-only match answered "no Enum export" for a declaration the class text
+    spells (`docs/UNKNOWNS.md` U81).
+    """
+    hits = [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
             and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == ename.lower()]
+    if hits:
+        return hits
+    out = []
+    for st in pkg.exports:
+        if kinds.get(st["index"] + 1) != "Struct" or st["outer"] != hit["index"] + 1:
+            continue
+        out.extend(e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
+                   and e["outer"] == st["index"] + 1 and pkg.name(e["name"]).lower() == ename.lower())
+    return out
 
 
 def const_declaration_export(pkg, kinds, hit, cname):
@@ -11467,7 +11533,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 problems.append("%s carries %d `Enum` exports named %s" % (cls_name, len(hite), ename))
                 continue
             exp = hite[0]
-            decl_owner = hit
+            # An `Enum` inside a `struct` block is a member of that `Struct` record's chain, not the class's:
+            # the owner whose `Children` head and member links are relinked is the record the enum's `Outer`
+            # names. Both corpus rows (`ESheerAxis`, `EOutputBlending`) sit in structs.
+            decl_owner = hit if exp["outer"] == hit["index"] + 1 else pkg.exports[exp["outer"] - 1]
+            head_slot = 3 if pkg.class_name_of(decl_owner) == "Class" else 4
             cascade = {exp["index"] + 1}
             frontier = [exp["index"] + 1]
             while frontier:
@@ -11557,11 +11627,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
                     except (ValueError, IndexError, sd.Refused, struct.error):
                         continue
-                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                    if len(tvals) <= head_slot or tvals[head_slot] not in cascade:
                         continue
-                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                    blobs[target["index"]] = set_front(pay, target["name"], {head_slot: survivor(tvals[head_slot])},
                                                        front_len(pkg, target))
-                    slot = 3
+                    slot = head_slot
                 else:
                     nxt = member_next(pkg, blobs, target, tk)
                     if nxt not in cascade:
@@ -14981,6 +15051,18 @@ def run_roundtrip(args, bodies, conflicts):
         return 2
     global PROPERTY_WORDS
     PROPERTY_WORDS = load_type_words(getattr(args, "type_words", None))
+    # A body the emitter found differing from the shipped bytes lands in `res/residue.csv` and the writer
+    # writes it over the shipped payload (`emit_bodies`), so an emit dir made from an *edited* tree (or an
+    # older one, e.g. `$WORK/full-emit` from 2026-12-15 whose `MainMenu.InitComponent` carried a `Build: X`
+    # literal the shipped body does not) turns every round trip of that package into a false "does not
+    # close". Name the residue before the table so the report is read as "the emit dir is not the shipped
+    # tree's" rather than as a round-trip defect (`docs/COMPILE.md` 2026-12-22).
+    _residue = emit_differing_bodies(args.emit_dir)
+    _rn = sorted(_residue)
+    if _residue:
+        print("note: the emit dir carries %d body(ies) that differ from the shipped bytes (%s%s); a round "
+              "trip closes only against an emit of the shipped tree"
+              % (len(_residue), ", ".join(_rn[:5]), " ..." if len(_rn) > 5 else ""))
     rows, bad = [], 0
     for path in paths:
         pname = os.path.basename(path)
@@ -15194,6 +15276,9 @@ def run_roundtrip(args, bodies, conflicts):
                                                  st2.get("exports_after", 0))
             if added != shipped or again != dropped:
                 row["note"] = "round trip does not close"
+                if _residue:
+                    row["note"] += (" (the emit dir carries %d body(ies) the emitter found differing from the "
+                                    "shipped bytes: %s)" % (len(_residue), ", ".join(_rn[:3])))
                 bad += 1
             rows.append(row)
             print("%s %s%s.%s: %d -> %d -> %d bytes; drop->add %s, add->drop %s"
@@ -15713,6 +15798,58 @@ def check(_args):
             print("FAIL uscript-package: a front whose earlier value is the name index is not read at its kind's length")
             return 1
         print("ok   uscript-package: a front is read at its kind's length, so a value equal to the name index ends nothing")
+
+        # An operator `Function`'s sixth front value is its symbol's **name** index, so the name check refuses
+        # it: a table move or a removal below it has to read the six values raw and shift only `Super`/`Next`/
+        # `Children` (slots 0/2/4), leaving the symbol index alone (`Core/Object.const:Pi` round trip).
+        import types as _t2
+
+        class _OpPk(_t2.SimpleNamespace):
+            def name(self, i):
+                return self.names[i][0] if 0 <= i < len(self.names) else "?"
+
+            def class_name_of(self, e):
+                return self._kinds.get(e["index"] + 1)
+
+        onames = [("n%d" % i, 0) for i in range(13)]
+        oex = [row(0, 9), row(1, 10), row(2, 11), row(3, 12)]
+        opk = _OpPk(names=onames, exports=oex, imports=[], data=b"",
+                    _kinds={1: "Function", 2: "Function", 3: "Function", 4: "Const"})
+        oblobs = {0: front([0, 0, 4, 0, 3, 2]) + b"\x00" * 8,     # operator: Next 4, Children 3, symbol 2
+                  1: front([0, 0, 4, 0, 0, 10]) + b"\x00" * 8,
+                  2: front([0, 0, 0, 0, 0, 11]) + b"\x00" * 8,
+                  3: front([0, 0, 0]) + b"\x01\x02\x03"}
+        st_r = Stats()
+        relocate_records(opk, oblobs, [1], st_r)
+        ov, _oe, _op, osym = front_any(opk, opk.exports[1], oblobs[1])
+        if ov != [0, 0, 1, 0, 4, 2] or not osym:
+            print("FAIL uscript-package: a relocated operator front read %s (want Next 1, Children 4, symbol 2)" % (ov,))
+            return 1
+        okeep = [row(0, 9), row(4, 5), row(5, 6), row(6, 7), row(7, 11), row(8, 12)]
+        orow = [row(0, 9), row(1, 5), row(2, 6), row(3, 7), row(4, 10), row(5, 11), row(6, 12), row(7, 13),
+                row(8, 14)]
+        orow[4]["class"] = -1
+        orow[7]["class"] = -1
+        orow[8]["class"] = -1
+        opk2 = _OpPk(names=onames, exports=orow, imports=[], data=b"",
+                     _kinds={1: "Const", 2: "Const", 3: "Function", 4: "Const", 5: "Const",
+                             6: "Function", 7: "Function"})
+        oblobs2 = {0: b"\x00" * 9, 1: b"\x00" * 9, 2: b"\x00" * 9, 3: b"\x00" * 9,
+                   4: front([0, 0, 8, 0, 7, 2]) + b"\x00" * 8,
+                   5: front([0, 0, 0, 0, 0, 11]) + b"\x00" * 8,
+                   6: front([0, 0, 0, 0, 0, 12]) + b"\x00" * 8,
+                   7: front([0, 0, 0, 0, 0, 13]) + b"\x00" * 8,
+                   8: front([0, 0, 0, 0, 0, 14]) + b"\x00" * 8}
+        keep2 = [e for e in orow if e["index"] + 1 not in (2, 3)]
+        opk2.exports = keep2
+        kr, oprob = renumber_after_removal(opk2,
+                                           {k: v for k, v in oblobs2.items() if k + 1 not in (2, 3)},
+                                           {2, 3}, Stats())
+        ov2, _e2, _p2, _s2 = front_any(opk2, keep2[2], kr[2])
+        if oprob or ov2 != [0, 0, 6, 0, 5, 2]:
+            print("FAIL uscript-package: an operator front after a removal read %s (%s)" % (ov2, oprob))
+            return 1
+        print("ok   uscript-package: an operator front's symbol index is read raw and its links shift with the table")
 
         # A compiled defaults stream spliced after a drop is in the shipped numbering and has to move with the
         # table: the splice calls the same shift, and a width change or a reference to a removed record refuses.
@@ -17344,6 +17481,24 @@ def check(_args):
             or split_decl_spec("Probe.struct:Range2")[3] != "struct:Range2"):
         print("FAIL uscript-package: struct_spec reads %r" % (struct_spec("struct:Range2"),))
         return 1
+    _epk = types.SimpleNamespace(
+        names=[("Cls", 0), ("Scale", 0), ("ESheerAxis", 0), ("EDetailMode", 0)],
+        exports=[
+            {"index": 0, "name": 0, "outer": 0, "class": 0, "super": 0, "size": 0, "offset": 0, "flags": 0},
+            {"index": 1, "name": 1, "outer": 1, "class": 0, "super": 0, "size": 0, "offset": 0, "flags": 0},
+            {"index": 2, "name": 2, "outer": 2, "class": 0, "super": 0, "size": 0, "offset": 0, "flags": 0},
+            {"index": 3, "name": 3, "outer": 1, "class": 0, "super": 0, "size": 0, "offset": 0, "flags": 0}],
+        imports=[],
+        _kinds={1: "Class", 2: "Struct", 3: "Enum", 4: "Enum"})
+    _epk.name = lambda i: _epk.names[i][0] if 0 <= i < len(_epk.names) else "?"
+    _ekinds = _epk._kinds
+    _ehit = _epk.exports[0]
+    _got_struct = [e["index"] + 1 for e in enum_declaration_export(_epk, _ekinds, _ehit, "ESheerAxis")]
+    _got_class = [e["index"] + 1 for e in enum_declaration_export(_epk, _ekinds, _ehit, "EDetailMode")]
+    if _got_struct != [3] or _got_class != [4]:
+        print("FAIL uscript-package: an enum inside a struct resolved to %r / %r" % (_got_struct, _got_class))
+        return 1
+    print("ok   uscript-package: an enum the class text declares inside a struct is found through the Struct record")
     if (enum_spec("enum:EMode") != "EMode" or enum_spec("var:Count") is not None
             or enum_spec("delegate:OnDone") is not None
             or split_decl_spec("Probe.enum:EMode")[3] != "enum:EMode"):
