@@ -4,7 +4,7 @@
 `tools/class-record-element.py` closes the record on 291 classes by restarting the array grammar at the located
 array's tail and then walking `UClass::Serialize`'s remaining fields -- up to two name arrays and the config name --
 to the defaults start. `docs/NATIVE_VM.md` reads those fields as `TArray<FName>`: a compact count, then two compact
-indices per element, because `FUN_0003d160` writes each element through archive vtable **`+0x1c`, the name method**.
+indices per element, because `TArray_FName_Serialize` writes each element through archive vtable **`+0x1c`, the name method**.
 
 This tool measures the bytes instead of naming them, on every row where a second array parses (`second_count` in the
 element table):

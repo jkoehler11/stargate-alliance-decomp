@@ -470,7 +470,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005174a0,plain-only,unclassified,2,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel"
 0x005174a8,plain-only,dtor-only,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
 0x00517588,plain-only,unclassified,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
-0x00517778,plain-only,ctor-and-dtor,9,,4,6,6,0,,0/4,FVertexPool,dtor,FVertexPool,,,,owner-unnamed,"caller classes FVertexPool, none with a table of its own"
+0x00517778,plain-only,ctor-and-dtor,9,,4,6,6,0,,0/4,,,,,,,callers-unnamed,"callers FCameraSceneNode_Render, FPlayerSceneNode_Render, FUN_00418e70"
 0x00517860,plain-only,dtor-only,30,RenderResource,1,4,4,0,,0/1,IndexBuffer|SkinVertexBuffer|VertexStreamBase,dtor,RenderResource,0x00517860,,class,control-class,"3 caller class(es), dca RenderResource"
 0x005178d8,plain-only,dtor-only,32,VertexStreamBase,1,6,6,0,,0/1,VertexBuffer|VertexStreamCOLOR|VertexStreamPosNormTex|VertexStreamUV|VertexStreamVECTOR,dtor,VertexStreamBase,0x005178d8,,class,control-class,"5 caller class(es), dca VertexStreamBase"
 0x00517a18,named,ctor-and-dtor,30,IndexBuffer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_IndexBuffer
@@ -536,9 +536,9 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051bc70,plain-only,installed-by-ctor,6,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0023a8f0
 0x0051bc88,plain-only,installed-by-ctor,6,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0023a8f0
 0x0051bca0,plain-only,unclassified,6,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_0023a9e0, FUN_0023c110"
-0x0051bf18,at-least,ctor-and-dtor,2,,3,5,5,0,,0/3,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
+0x0051bf18,at-least,ctor-and-dtor,2,,3,4,4,0,,0/3,,,,,,,callers-unnamed,"callers FUN_0023ba40, FUN_00241ad0, TArray_Size312_Serialize"
 0x0051bf20,at-least,ctor-and-dtor,2,,2,1,1,0,,0/2,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
-0x0051bf28,at-least,ctor-and-dtor,2,,2,1,1,0,,0/2,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
+0x0051bf28,at-least,ctor-and-dtor,2,,2,2,2,0,,0/2,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
 0x0051bf30,named,ctor-and-dtor,31,AnimNotify_Sound,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_AnimNotify_Sound
 0x0051c040,named,ctor-and-dtor,39,MeshAnimation,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MeshAnimation
 0x0051c188,named,ctor-and-dtor,98,SkeletalMeshInstance,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_SkeletalMeshInstance
@@ -550,7 +550,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051d3a0,named,ctor-and-dtor,41,SpriteEmitter,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_SpriteEmitter
 0x0051d444,plain-only,unclassified,9,,1,0,0,0,,0/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
 0x0051d7c4,plain-only,installed-by-ctor,9,,1,2,2,0,,0/1,StaticMesh,ctor,StaticMesh,0x0051dd28,,,second-table,"its only caller class is StaticMesh, whose own table is 0x0051dd28"
-0x0051d7e8,plain-only,installed-by-ctor,9,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0024efb0, UStaticMesh_PostEditChange"
+0x0051d7e8,plain-only,installed-by-ctor,9,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers TArray_FStaticMeshUVStream_Serialize, UStaticMesh_PostEditChange"
 0x0051d80c,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,StaticMesh,ctor,StaticMesh,0x0051dd28,,,second-table,"its only caller class is StaticMesh, whose own table is 0x0051dd28"
 0x0051d830,at-least,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_00263650
 0x0051d854,at-least,ctor-and-dtor,2,,2,2,2,0,,0/2,StaticMesh,dtor,StaticMesh,0x0051dd28,,,second-table,"its only caller class is StaticMesh, whose own table is 0x0051dd28"

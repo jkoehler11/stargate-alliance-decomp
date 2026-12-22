@@ -470,7 +470,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x005174a0,2,2,,no,,1,1,0,0,0,0,0,,,,,,,,,0x001e2669,FBspDrawList_AddNode,
 0x005174a8,18,18,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001e051c 0x001e0895,FBspLightDrawList_Render FUN_001e04e0,
 0x00517588,18,18,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001e057d 0x001e08f6,FBspLightDrawList_Render FUN_001e04e0,
-0x00517778,9,9,,no,,4,4,0,0,0,0,0,,,,,,,,,0x001eaa49 0x001eab9a 0x001ead1d 0x00418e83,FUN_001eaa40 FUN_00418e70 UpdateVertexPools dtor_FVertexPool,
+0x00517778,9,9,,no,,4,4,0,0,0,0,0,,,,,,,,,0x001eaa49 0x001eab9a 0x001ead1d 0x00418e83,FUN_001eaa40 FUN_00418e70 UpdateVertexPools deleting_dtor_FVertexPool,
 0x00517860,30,30,,yes,RenderResource,1,1,0,0,0,0,0,,,,,,,,,0x001ead7f,dtor_RenderResource,
 0x005178d8,32,32,,yes,VertexStreamBase,1,1,0,0,0,0,0,,,,,,,,,0x001eadff,dtor_VertexStreamBase,
 0x00517a18,30,30,,yes,IndexBuffer,2,2,0,0,0,0,0,,,,,,,,,0x001ec2ac 0x001ec30f,ctor_IndexBuffer dtor_IndexBuffer,
@@ -528,17 +528,17 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x0051b0e4,6,6,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0023a997,FUN_0023a8f0,
 0x0051b100,30,30,,yes,Animation,2,2,0,0,0,0,0,,,,,,,,,0x002205ea 0x0022064f,ctor_Animation dtor_Animation,
 0x0051b178,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x002272e4,FUN_00226820,
-0x0051bc08,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00238311 0x0023b7e0 0x0023d706,FUN_002382f0 FUN_0023b700 ctor_SkeletalMesh,0x0051c310:SkeletalMesh
-0x0051bc10,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x002383a1 0x0023b844 0x0023d6a6,FUN_00238380 FUN_0023b700 ctor_SkeletalMesh,0x0051c310:SkeletalMesh
-0x0051bc18,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00239cb1 0x0023b810,FUN_00239c90 FUN_0023b700,
+0x0051bc08,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00238311 0x0023b7e0 0x0023d706,FUN_0023b700 TLazyArray_Size12_dtor ctor_SkeletalMesh,0x0051c310:SkeletalMesh
+0x0051bc10,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x002383a1 0x0023b844 0x0023d6a6,FUN_0023b700 TLazyArray_FVector_dtor ctor_SkeletalMesh,0x0051c310:SkeletalMesh
+0x0051bc18,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00239cb1 0x0023b810,FUN_0023b700 TLazyArray_Size8_dtor,
 0x0051bc20,11,11,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00239e2a,ctor_FAnimMeshVertexStream,
 0x0051bc4c,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0023a14a,FUN_0023a140,
 0x0051bc70,6,6,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0023a2a6,FUN_0023a2a0,
 0x0051bc88,6,6,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0023a596,FUN_0023a590,
 0x0051bca0,6,6,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0023a963,FUN_0023a8f0,
-0x0051bf18,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0023ad71 0x0023b7b0 0x0023d766,FUN_0023ad50 FUN_0023b700 ctor_SkeletalMesh,0x0051c310:SkeletalMesh
-0x0051bf20,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0023b371 0x0023d6d6,FUN_0023b350 ctor_SkeletalMesh,0x0051c310:SkeletalMesh
-0x0051bf28,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0023b4c1 0x0023d736,FUN_0023b4a0 ctor_SkeletalMesh,0x0051c310:SkeletalMesh
+0x0051bf18,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0023ad71 0x0023b7b0 0x0023d766,FUN_0023b700 TLazyArray_Size8_dtor ctor_SkeletalMesh,0x0051c310:SkeletalMesh
+0x0051bf20,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0023b371 0x0023d6d6,TLazyArray_Size4_dtor ctor_SkeletalMesh,0x0051c310:SkeletalMesh
+0x0051bf28,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0023b4c1 0x0023d736,TLazyArray_Size12_dtor ctor_SkeletalMesh,0x0051c310:SkeletalMesh
 0x0051bf30,31,31,,yes,AnimNotify_Sound,2,2,0,0,0,0,0,,,,,,,,,0x0023bb3a 0x0023bb9f,ctor_AnimNotify_Sound dtor_AnimNotify_Sound,
 0x0051c040,39,39,,yes,MeshAnimation,2,2,0,0,0,0,0,,,,,,,,,0x0022ca7c 0x0023cf8f,ctor_MeshAnimation dtor_MeshAnimation,
 0x0051c188,98,98,,yes,SkeletalMeshInstance,2,2,0,0,0,0,0,,,,,,,,,0x0023d1a0 0x0023d4bf,ctor_SkeletalMeshInstance dtor_SkeletalMeshInstance,
@@ -553,7 +553,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x0051d7e8,9,9,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024e23a 0x002505c5,FUN_0024e230 UStaticMesh_Build,
 0x0051d80c,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0024e33a,FUN_0024e330,
 0x0051d830,9,9,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024b4e2 0x0024b4fa,ctor_StaticMesh,0x0051dd28:StaticMesh
-0x0051d854,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024b5a4 0x0024e4f1,FUN_0024e4d0 ctor_StaticMesh,0x0051dd28:StaticMesh
+0x0051d854,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024b5a4 0x0024e4f1,TLazyArray_FStaticMeshTriangle_dtor ctor_StaticMesh,0x0051dd28:StaticMesh
 0x0051d860,123,123,,yes,DecoCollideActor,2,2,0,0,0,0,0,,,,,,,,,0x0024e91a 0x0024e97f,ctor_DecoCollideActor dtor_DecoCollideActor,
 0x0051da50,123,123,,yes,StaticMeshActor,2,2,0,0,0,0,0,,,,,,,,,0x0024e9ba 0x0024ea1f,ctor_StaticMeshActor dtor_StaticMeshActor,
 0x0051dc40,30,30,,yes,StaticMeshInstance,2,2,0,0,0,0,0,,,,,,,,,0x0024ee66 0x0024eeef,ctor_StaticMeshInstance dtor_StaticMeshInstance,

@@ -77,7 +77,7 @@ def read_index(buf, off):
 
 
 def walk_names(buf, p, stop, nnames):
-    """A compact count, then that many ONE-compact elements (`FUN_0003d160`'s file stream)."""
+    """A compact count, then that many ONE-compact elements (`TArray_FName_Serialize`'s file stream)."""
     if p < 0 or p >= stop:
         return None
     try:

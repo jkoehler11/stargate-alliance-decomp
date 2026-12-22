@@ -510,7 +510,7 @@ def smi_tail(tail, ps, colours=None):
 
     The element is 20 bytes in memory and its three members are serialised in order: a compact index at `+0`
     (`[archive+0x18]`, the slot `inventory/archive_slots.csv` measures as `reference`), a `TArray<BYTE>` at `+4`
-    (12 bytes: `FUN_0001aed0` writes the compact count and then the bytes), and a raw dword at `+0x10`
+    (12 bytes: `TArray_unsignedchar_Serialize` writes the compact count and then the bytes), and a raw dword at `+0x10`
     (`FUN_00037110`, a four-byte `Serialize`). So a record's body is
     `[compact export index][compact length][that many bytes][dword flag]`, and the flag is **0 or 1** in this
     corpus -- the dword is not a constant, and the 790 payloads an earlier reading counted as a residue are
@@ -572,7 +572,7 @@ def terrain_colours(tail, ps):
     """A `TerrainInfo`'s native terrain record -> the vertex-colour count of the array it ends with.
 
     `ATerrainInfo::Serialize` (`0x00273e80`, decompiled from the kept Ghidra project) ends, for a package
-    version above `0x74`, with `FUN_001f7df0(Ar, this+0x1404)` -- the **same** `TArray<FColor>` writer
+    version above `0x74`, with `TArray_FColor_Serialize(Ar, this+0x1404)` -- the **same** `TArray<FColor>` writer
     `UStaticMeshInstance`'s colour record uses (`[compact count][4 bytes per colour]`, each colour read and
     written one byte at a time). So the terrain record's last member is the terrain's own per-vertex colour
     array, and its count sits immediately before the colours.

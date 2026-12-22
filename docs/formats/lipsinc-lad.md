@@ -40,11 +40,11 @@ stages is one leaf of the grammar:
 | stage | what it serialises | which section |
 |---|---|---|
 | `FUN_00037110` ×2 | four raw bytes each | `0x00`, `0x04`: version `2`, `2` |
-| `TArray_FString_Serialize` (element `FUN_00058850`) | an array of strings | `0x08`: the channel table, `n` names |
+| `TArray_FString_Serialize` (element `FString_Serialize`) | an array of strings | `0x08`: the channel table, `n` names |
 | `FUN_000bc470` (record `FUN_000b1bf0`) | an array of `{u32, array of 32-byte records}`; a record is a tag, a position and a quaternion | the pose block: 20 frames × `n` records |
 | `FUN_000bcb60` | an array of `{u32, bone names, pose array, name}` | the clip section |
 | `TArray_Size72_Serialize` (`0xbcd30`) | an array of `{u32, name, Map.Anim, u32, f32, f32, key block}` | the track table |
-| `FUN_00037110`, `FUN_00058850` ×3 | a `u32` and three strings | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
+| `FUN_00037110`, `FString_Serialize` ×3 | a `u32` and three strings | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
 
 and the file is
 
@@ -378,7 +378,7 @@ All 2,231 blocks parse, none refused, and the blocks consume exactly the key byt
 
 **2,231 blocks, 58,006 groups, 263,900 keys, 4,572,880 key bytes** — the same 4.36 MiB the track table counted, now
 attributed to a structure. A group is not anonymous in the schema: `FUN_000bc330` reads each one as a **28-byte
-record** — a `u32` tag, a 12-byte `FString` **name** and a 12-byte `TArray` of keys (`FUN_00058850` and
+record** — a `u32` tag, a 12-byte `FString` **name** and a 12-byte `TArray` of keys (`FString_Serialize` and
 `FUN_000bb650`) — so the `u8 0` at offset 4 is that name's count byte and the varint after it is the array's
 count, in the same encoding every string in the file uses. **All 58,006 names are empty** (`named` in
 `inventory/lipsinc_keys.csv`, `--check` refuses a row that says otherwise): the one field that could name a curve

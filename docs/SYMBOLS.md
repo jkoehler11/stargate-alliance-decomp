@@ -490,7 +490,6 @@ return).
 <!-- generated:thunk-targets -->
 | terminal target | thunks that reach it | shape the target's first instruction shows |
 |---|---:|---|
-| `0x0001b310` | 2 | body |
 | `0x001d4d10` | 1 | body |
 | `0x002c4ee0` | 1 | body |
 | `0x0032fc55` | 1 | vcall: `call [reg+0x24]`, then return |
@@ -507,7 +506,7 @@ return).
 | `0x004a0416` | 1 | body |
 | `0x004a0e0a` | 1 | body |
 
-**16 distinct targets** behind the 18 unnamed thunk rows: body 12, chain-jump 1, vcall 1, adjustor 1, call-forward 1.
+**15 distinct targets** behind the 16 unnamed thunk rows: body 11, chain-jump 1, vcall 1, adjustor 1, call-forward 1.
 <!-- /generated:thunk-targets -->
 
 The five non-`body` shapes are **compiler furniture that never had a name in the source**: a chain hop

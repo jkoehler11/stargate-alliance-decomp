@@ -426,7 +426,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00076420,132,FUN_00076420,,? (global),,,refused: a template or several names
 0x000764b0,121,FUN_000764b0,,"TMapBase<UObject*,FTraceRouteRecord>::Set (global)",,,refused: a template or several names
 0x00076530,124,FUN_00076530,,"TMapBase<UObject*,FTraceRouteRecord>::Add (global)",,,refused: a template or several names
-0x000767c0,110,FUN_000767c0,,TArray<FRegistryObjectInfo>::Remove (global),dtor_FRegistryObjectInfo (global),TArray<FRegistryObjectInfo>::Remove (global),refused: the clients disagree
+0x000767c0,110,FUN_000767c0,,TArray<FRegistryObjectInfo>::Remove (global),,TArray<FRegistryObjectInfo>::Remove (global),refused: a template or several names
 0x00076880,174,FUN_00076880,,"TMapBase<int,FString>::Set (global)",,"TMapBase<int,FString>::Set (global)",refused: a template or several names
 0x00076930,190,FUN_00076930,,"TMultiMap<FString,FString>::Num (global)",,"TMultiMap<FString,FString>::Num (global)",refused: a template or several names
 0x00076bc0,68,FUN_00076bc0,,,? (global),? (global),refused: the clients disagree
@@ -977,7 +977,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000f6a30,163,FUN_000f6a30,,,? (global),,refused: a template or several names
 0x000f6ae0,93,FUN_000f6ae0,ctor_FMutatorRecord,ctor_FMutatorRecord (global),,,"refused: 3236 alone, global"
 0x000f6b40,87,FUN_000f6b40,ctor_FWeaponRecord,ctor_FWeaponRecord (global),,,"refused: 3236 alone, global"
-0x000f6bf0,154,FUN_000f6bf0,ctor_FMapRecord,ctor_FMapRecord (global),ctor_FMapRecord (global),,named: 3236 and 3204
+0x000f6bf0,154,FUN_000f6bf0,dtor_FMapRecord,ctor_FMapRecord (global),ctor_FMapRecord (global),,read in the code
 0x000f6db0,180,FUN_000f6db0,ctor_FGameRecord,,ctor_FGameRecord (global),,"refused: 3204 alone, global"
 0x000f6fb0,430,FUN_000f6fb0,ctor_FMutatorRecord,ctor_FMutatorRecord (global),,ctor_FMutatorRecord (global),refused: 3236 and mac
 0x000f7160,559,FUN_000f7160,ctor_FMapRecord,,,ctor_FMapRecord (global),"refused: mac alone, global"
@@ -995,9 +995,9 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000f84d0,146,FUN_000f84d0,,TArray<FWeaponRecord>::operator= (global),,TArray<FWeaponRecord>::operator= (global),refused: a template or several names
 0x000f8570,110,FUN_000f8570,,TArray<FVehicleRecord>::Remove (global),,,refused: a template or several names
 0x000f85e0,65,FUN_000f85e0,,TArray<FVehicleRecord>::Empty (global),,TArray<FVehicleRecord>::Empty (global),refused: a template or several names
-0x000f8630,159,FUN_000f8630,,TArray<FVehicleRecord>::operator= (global),,TArray<FVehicleRecord>::operator= (global),refused: a template or several names
+0x000f8630,159,FUN_000f8630,,TArray<FVehicleRecord>::operator= (global),ctor_FVehicleRecord (global),TArray<FVehicleRecord>::operator= (global),refused: the clients disagree
 0x000f86d0,110,FUN_000f86d0,,TArray<FCrosshairRecord>::Remove (global),,,refused: a template or several names
-0x000f8740,159,FUN_000f8740,,TArray<FCrosshairRecord>::operator= (global),,TArray<FCrosshairRecord>::operator= (local),refused: a template or several names
+0x000f8740,159,FUN_000f8740,,TArray<FCrosshairRecord>::operator= (global),ctor_FCrosshairRecord (local),TArray<FCrosshairRecord>::operator= (local),refused: the clients disagree
 0x000f8850,71,FUN_000f8850,,TArray<FGameRecord>::Empty (global),,TArray<FGameRecord>::Empty (global),refused: a template or several names
 0x000f88a0,167,FUN_000f88a0,,TArray<FGameRecord>::operator= (global),,TArray<FGameRecord>::operator= (global),refused: a template or several names
 0x000f89c0,65,FUN_000f89c0,,TArray<FAnnouncerRecord>::Empty (global),,TArray<FAnnouncerRecord>::Empty (global),refused: a template or several names
@@ -1572,7 +1572,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001c9960,85,Cast_AInfo,,,? (global),,refused: a template or several names
 0x001c99c0,85,Cast_UArrayProperty,,,? (global),,refused: a template or several names
 0x001c9a20,121,FUN_001c9a20,,? (local),,,refused: a template or several names
-0x001c9af0,142,FUN_001c9af0,ctor_FPlayInfoData,ctor_FPlayInfoData (global),ctor_FPlayInfoData (global),ctor_FPlayInfoData (global),named: all three clients
+0x001c9af0,142,FUN_001c9af0,dtor_FPlayInfoData,ctor_FPlayInfoData (global),ctor_FPlayInfoData (global),ctor_FPlayInfoData (global),read in the code
 0x001c9b80,189,FUN_001c9b80,,? (global),? (global),,refused: the clients disagree
 0x001c9c40,575,FUN_001c9c40,ctor_FPlayInfoData,ctor_FPlayInfoData (local),,,"refused: 3236 alone, local"
 0x001ca120,150,Core_UnTemplate,,TArray<FPlayInfoData>::Remove (local),,,refused: a template or several names
@@ -1642,7 +1642,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001ea4a0,92,FUN_001ea4a0,,? (global),__nw (global),,refused: the clients disagree
 0x001ea580,274,FUN_001ea580,FLightingTables_SetupTable,FLightingTables_SetupTable (global),,,"refused: 3236 alone, global"
 0x001ea6a0,916,Engine_UnRenderLight,ctor_FLightingTables,ctor_FLightingTables (global),,,"refused: 3236 alone, global"
-0x001eab90,48,FUN_001eab90,dtor_FVertexPool,dtor_FVertexPool (global),dtor_FVertexPool (global),,named: 3236 and 3204
+0x001eab90,48,FUN_001eab90,deleting_dtor_FVertexPool,dtor_FVertexPool (global),dtor_FVertexPool (global),,read in the code
 0x001eabf0,24,FUN_001eabf0,FVertexPool_SetClient,FVertexPool_SetClient (order),,FVertexPool_SetClient (local),"named: 3236 and mac, order"
 0x001eac10,161,FUN_001eac10,GetVertexPool,GetVertexPool (global),GetVertexPool (global),GetVertexPool (global),named: all three clients
 0x001eacc0,146,FUN_001eacc0,UpdateVertexPools,UpdateVertexPools (global),UpdateVertexPools (global),UpdateVertexPools (global),named: all three clients

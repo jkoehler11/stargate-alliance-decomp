@@ -8,7 +8,7 @@ image's executable sections for `E8 rel32` whose target is one of the two record
 arguments the call is handed.
 
 * `FUN_0003d900` -- 12-byte records (one object reference plus two dwords), and
-* `FUN_0003d160` -- a compact count and that many one- or two-byte pairs.
+* `TArray_FName_Serialize` -- a compact count and that many one- or two-byte pairs.
 
 **The frame is stack-accounted, not read off the pushes nearest the call.** MSVC stages an argument of the *next*
 call before it issues the current one: the push lands under the current call's own arguments, the callee pops only

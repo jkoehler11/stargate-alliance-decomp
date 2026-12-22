@@ -6,7 +6,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0001ab60,TArray_Size4_copy_ctor,Engine+0x33420,,0x00244860,"same, two rounds",no stock name
 0x0001b120,TArray_Size12_Remove,Engine+0x8df10,,0x0010d250,same,no stock name
 0x0001b260,,??0FString@@QAE@PBG@Z,ctor_FString,UCommandlet_Main,same,refused: name taken
-0x0001b310,,??1FString@@QAE@XZ,,UObject_execSwitch,same,no stock name
+0x0001b310,dtor_FString,??1FString@@QAE@XZ,,UObject_execSwitch,same,no stock name
 0x0001b4a0,,??0FString@@AAE@HPBG@Z,ctor_FString,FString_Mid,same,refused: name taken
 0x0001b600,,??0UMatSubAction@@QAE@XZ,ctor_MatSubAction,UMatSubAction_InternalConstructor,same,named
 0x0001b6a0,,??0USubActionCameraEffect@@QAE@XZ,ctor_SubActionCameraEffect,USubActionCameraEffect_InternalConstructor,same,named
@@ -58,14 +58,14 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000372e0,appBitsCpy,Core+0x1b030,,FBitWriter_Serialize,"same, two rounds",no stock name
 0x00038d70,,??0UField@@QAE@PAV0@@Z,ctor_Field,ctor_Property,same,named
 0x0003ad20,,??0UClass@@QAE@XZ,ctor_Class,UClass_InternalConstructor,same,named
-0x0003cb90,,Core+0xb5d0,,UStructProperty_Identical,"same, two rounds",no stock name
-0x0003d160,,Core+0x216b0,,ULinker_Serialize,not shown,no stock name
+0x0003cb90,TFieldFlagIterator_UProperty_IterateToNext,Core+0xb5d0,,UStructProperty_Identical,"same, two rounds",no stock name
+0x0003d160,TArray_FName_Serialize,Core+0x216b0,,ULinker_Serialize,not shown,no stock name
 0x0003d560,,??0UStruct@@IAE@XZ,ctor_Struct,UStruct_InternalConstructor,same,named
 0x0003d5b0,,??0UFunction@@IAE@XZ,ctor_Function,UFunction_InternalConstructor,same,named
 0x0003d6a0,,??0UState@@IAE@XZ,ctor_State,UState_InternalConstructor,same,named
 0x0003d6f0,,??0UConst@@IAE@XZ,ctor_Const,UConst_InternalConstructor,same,named
 0x0003edc0,,Core+0x22fe0,,UPackageMap_ObjectToIndex,"same, two rounds",no stock name
-0x0003ee60,,Engine+0x8dca0,,0x0010d250,"same, two rounds",no stock name
+0x0003ee60,TMap_UObjectPtr_int_Rehash,Engine+0x8dca0,,0x0010d250,"same, two rounds",no stock name
 0x0003ef60,TArray_Size4_dtor,Core+0x143e0,,UPackageMap_Destroy,same,no stock name
 0x0003f280,TArray_Size12_dtor,Core+0x14520,,UPackageMap_Destroy,same,no stock name
 0x0003f560,TMap_Size12_dtor,Core+0x16910,,UPackageMap_Destroy,same,no stock name
@@ -103,7 +103,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000574d0,,?Logf@FOutputDevice@@QAAXPBGZZ,FOutputDevice_Logf,UExporter_ExportToArchive,not shown,refused: name taken
 0x00058010,,?Localize@@YAPBGPBG000H@Z,Localize,UObject_execLocalize,not shown,named
 0x00058740,,?appFromAnsi@@YAPBGPBDPAGH@Z,appFromAnsi,UObject_execStringConst,"same, two rounds",named
-0x00058850,,??6@YAAAVFArchive@@AAV0@AAVFString@@@Z,,UConst_Serialize,not shown,no stock name
+0x00058850,FString_Serialize,??6@YAAAVFArchive@@AAV0@AAVFString@@@Z,,UConst_Serialize,not shown,no stock name
 0x00058a30,appAssertFailed,?appFailAssert@@YAXPBD0H@Z,appFailAssert,UExporter_ExportToArchive,same,keeps its label
 0x00059180,,?Printf@FString@@SA?AV1@PBGZZ,FString_Printf,UStruct_FunctionMD5,not shown,named
 0x0005bed0,,??0FName@@QAE@PBGW4EFindName@@@Z,ctor_FName,UObject_Rename,not shown,named
@@ -124,13 +124,13 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00066cb0,,??0UPackage@@QAE@XZ,ctor_Package,UPackage_InternalConstructor,same,named
 0x00067310,Core_UnObjBas,?GetReferencers@UObject@@SAXPAV1@AAV?$TArray@PAVUObject@@@@@Z,UObject_GetReferencers,UObject_execGetReferencers,not shown,keeps its label
 0x00069a40,,??0UTextBufferFactory@@QAE@XZ,ctor_TextBufferFactory,UTextBufferFactory_InternalConstructor,same,named
-0x00074500,,Engine+0x1ee110,,FStatGraph_AddDataPoint,not shown,no stock name
-0x000745a0,,Engine+0xde0e0,,UCacheManager_execIs2003Content,"same, two rounds",no stock name
+0x00074500,TMap_FString_int_Find,Engine+0x1ee110,,FStatGraph_AddDataPoint,not shown,no stock name
+0x000745a0,TArray_FString_FindItemIndex,Engine+0xde0e0,,UCacheManager_execIs2003Content,"same, two rounds",no stock name
 0x00075640,,?eventMain@UCommandlet@@QAEHABVFString@@@Z,UCommandlet_eventMain,UCommandlet_Main,same,named
 0x00075fe0,,??0ULinker@@IAE@XZ,ctor_Linker,ULinker_InternalConstructor,not shown,named
 0x00077400,ReadToken,Core+0x57e60,,UBoolProperty_ImportText,not shown,no stock name
 0x0007b0c0,,??0UProperty@@QAE@XZ,ctor_Property,ctor_StrProperty,same,named
-0x0007d760,,Engine+0x131880,,USkeletalMeshInstance_AnimIsInGroup,"same, two rounds",no stock name
+0x0007d760,TArray_FName_FindItem,Engine+0x131880,,USkeletalMeshInstance_AnimIsInGroup,"same, two rounds",no stock name
 0x0007d960,,??0UByteProperty@@QAE@XZ,ctor_ByteProperty,UByteProperty_InternalConstructor,same,named
 0x0007da10,,??0UIntProperty@@QAE@XZ,ctor_IntProperty,UIntProperty_InternalConstructor,same,named
 0x0007da40,,??0UPointerProperty@@QAE@XZ,ctor_PointerProperty,UPointerProperty_InternalConstructor,same,named
@@ -309,7 +309,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00108600,,??0UFileChannel@@QAE@XZ,ctor_FileChannel,UFileChannel_InternalConstructor,same,named
 0x00109ab0,,??0UActorChannel@@QAE@XZ,ctor_ActorChannel,UActorChannel_InternalConstructor,same,named
 0x0010d090,,??0UVoiceChannel@@QAE@XZ,ctor_VoiceChannel,UVoiceChannel_InternalConstructor,same,named
-0x0010d250,,Engine+0xf7dd0,,UActorChannel_SetClosingFlag,"same, two rounds",no stock name
+0x0010d250,TMap_AActorPtr_UActorChannelPtr_Remove,Engine+0xf7dd0,,UActorChannel_SetClosingFlag,"same, two rounds",no stock name
 0x0010ffa0,,??0UNetConnection@@QAE@XZ,ctor_NetConnection,ctor_TcpipConnection,not shown,refused: name taken
 0x00110f20,,?eventClientSetViewTarget@APlayerController@@QAEXPAVAActor@@@Z,APlayerController_eventClientSetViewTarget,APlayerController_GetViewTarget,same,named
 0x00110f50,,??0UPlayerInput@@IAE@XZ,ctor_PlayerInput,UPlayerInput_InternalConstructor,same,named
@@ -332,7 +332,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0012d940,,??0AFluidSurfaceOscillator@@QAE@XZ,ctor_FluidSurfaceOscillator,AFluidSurfaceOscillator_InternalConstructor,not shown,named
 0x0012d9e0,,??0AFluidSurfaceInfo@@IAE@XZ,ctor_FluidSurfaceInfo,AFluidSurfaceInfo_InternalConstructor,not shown,named
 0x0012dcd0,,??0UFont@@QAE@XZ,ctor_Font,UFont_InternalConstructor,same,named
-0x0012e0f0,,Engine+0x3a450,,ctor_Font,"same, two rounds",no stock name
+0x0012e0f0,TMap_wchar_t_wchar_t_Rehash,Engine+0x3a450,,ctor_Font,"same, two rounds",no stock name
 0x001318a0,,??0UPolys@@QAE@XZ,ctor_Polys,UPolys_InternalConstructor,same,named
 0x00136310,,??0UGameEngine@@QAE@XZ,ctor_GameEngine,UGameEngine_InternalConstructor,not shown,named
 0x00148d70,,??0AMaplistManagerBase@@IAE@XZ,ctor_MaplistManagerBase,AMaplistManagerBase_InternalConstructor,not shown,named

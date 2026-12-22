@@ -1852,3 +1852,38 @@ Control for the types: 40 of the 42 have the same element size in the Linux clie
 ```sh
 make array-names SG1_DUMP=<dump root> EMU_PYTHON=<python with unicorn> APPLY=1
 ```
+
+## The other template methods, and the functions of elements
+
+`tools/template-names.py` names what the emulator run leaves: `TMap`, `TMultiMap`, `TFieldIterator`, `FindObject<T>`, `TLazyArray`, and the array methods with
+the element's own code inside. It also names the destructor and the serializer an element type's array methods call.
+
+The names from the clients are inferred. The clients 3236 and Mac must agree on both the template and the method. They are right on every method that the
+emulator run had found too, except `TArray::Remove`: they give that name to destructors with a `Remove` inside, so it is not used. Constructors are not
+used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and it copies a struct with several strings.
+
+<!-- generated:template-names -->
+95 functions named.
+
+| rule | named | control right | control wrong |
+|---|---:|---:|---:|
+| two clients agree on the template and the method | 53 | 39 | 0 |
+| the class it asks for | 4 |  |  |
+| a lazy array: class table, archive and array | 23 |  |  |
+| called by the array methods of the type | 15 |  |  |
+
+| template | methods named |
+|---|---|
+| `FindObject` | `FindObject` 4 |
+| `TArray` | `FindItem` 1, `FindItemIndex` 1, `Pop` 1, `Serialize` 19 |
+| `TFieldFlagIterator` | `IterateToNext` 1 |
+| `TFieldIterator` | `IterateToNext` 6 |
+| `TLazyArray` | `Load` 9, `Serialize` 2, `Unload` 6, `dtor` 9 |
+| `TMapBase` | `Add` 2, `Find` 1, `FindRef` 2, `Rehash` 6, `Remove` 3, `Set` 2 |
+| `TMultiMap` | `FindPair` 1, `MultiFind` 1, `MultiRemove` 1, `Num` 1, `RemovePair` 1 |
+| elements | `Serialize` 8, `dtor` 7 |
+<!-- /generated:template-names -->
+
+```sh
+make template-names SG1_DUMP=<dump root> APPLY=1
+```

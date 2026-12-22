@@ -1003,7 +1003,7 @@ Three writers say otherwise, read from the bodies under `$WORK/module-export/Cor
 |---|---|---|
 | `FUN_000637e0` | a count: a raw 4-byte integer (`0x00037110`) **only when both the loading and the saving flag are clear**, otherwise an `FCompactIndex` built byte by byte through `0x00037040` | in a cooked package -- a *saving* archive -- **every array count in the record is compact** |
 | `FUN_0003d900` | the 12-byte-record array: the count, then per record one **object reference** (archive vtable `+0x18`) and two 4-byte dwords (`0x00037110`, `0x000370e0`) | a record is **9 bytes** when its reference is one byte long |
-| `FUN_0003d160` | the two "dword" arrays: the count, then each element through archive vtable **`+0x1c`, the *name* method** -- the one `UStruct::Serialize` uses for `FriendlyName` | they are `TArray<FName>`, **one compact index per element** (`tools/archive-slots.py`), **not** `n x 4 bytes` |
+| `TArray_FName_Serialize` | the two "dword" arrays: the count, then each element through archive vtable **`+0x1c`, the *name* method** -- the one `UStruct::Serialize` uses for `FriendlyName` | they are `TArray<FName>`, **one compact index per element** (`tools/archive-slots.py`), **not** `n x 4 bytes` |
 | `FUN_000394c0` (`UState::Serialize`) | runs before `UClass`'s own fields: `0x000371d0` writes **8** bytes at `+0x80` and again at `+0x88`, `0x00037080` writes **2** at **`+0x94`**, `0x000370e0` writes **4** at **`+0x90`** (the pushes are cdecl: the second-to-last is the field, and the pointer left on the stack is written second -- `tools/state-members.py`) | **22 bytes** the field table did not have |
 
 **The stride-9 unit has an owner.** The residue's repeated 4-byte value at a stride of 9 (`docs/CLASS_DEFAULTS.md`,
@@ -1323,7 +1323,7 @@ whose records it fills", read from its `push count; call operator new` pair. Tha
 itself, and it does not allocate anything: a direct-call census of the image (`python3 tools/call-census.py
 --target 0x3d900 --names`) finds **one** `E8` site for that function in 6.2 MB, `0x3a8a6`, inside `0x0003a800`,
 and there the archive and the class object's own member are pushed -- `this + 0x4d0`, with `this + 0x4dc` handed
-to the `FUN_0003d160` call that follows at `0x3a8af`. `FUN_0003d900` writes that member in place: `FUN_000637e0`
+to the `TArray_FName_Serialize` call that follows at `0x3a8af`. `FUN_0003d900` writes that member in place: `FUN_000637e0`
 on the `TArray`'s `Num` word first, then one element per unit through archive vtable `+0x18` (an object reference)
 and two raw dwords. The same census puts `0x3d160` at **7** call sites -- `0x3a8af` and `0x3a904` (the `+0x4dc`
 array and, on version > `0x62`, `+0x4f4`), `0x500a1`, `0x172fe4`, `0x22d53f`/`0x22d54c` and `0x66a93` in
@@ -1522,7 +1522,7 @@ the parse at 46 is two all-null records ending at 65, the parse at 65 is two rec
 index and an import index) ending at 85, and a three-element name array fills 85..92.
 
 **Two readings, and the writer's body rules one out.** A second array of the writer's shape needs a second writer, and
-`UClass::Serialize` has exactly one call to `FUN_0003d900` (`0x3a8a6`); its other array writers are `FUN_0003d160` on
+`UClass::Serialize` has exactly one call to `FUN_0003d900` (`0x3a8a6`); its other array writers are `TArray_FName_Serialize` on
 `+0x4dc` (`0x3a8af`) and on `+0x4f4` (`0x3a904` above the `0x63` gate), and those stride **four** bytes and write one
 `FName` per element through the archive's `+0x1c` method. So the all-null field in front of the array is a member the
 record's field list does not carry, and the array's head is one field later than the prefix walk assumed on those 336
@@ -1546,7 +1546,7 @@ small non-negative value and a *signed reference*; that is the shape of a
 reference into the package's import table, and it is not an `FName` duplicate number, which is an unsigned counter.
 The reading above -- these bytes as the two `TArray<FName>`s, a compact count and two compact *name indices* per
 element -- has no term that can be negative, so it is corrected here: the tail is a value/reference pair list, and the
-signed term is why it cannot be what `FUN_0003d160` writes through `+0x1c`.
+signed term is why it cannot be what `TArray_FName_Serialize` writes through `+0x1c`.
 
 **On most packages the same bytes come back for every class.** The tail's digest is identical across all 51 rows of
 `Stargateeffects`, all 6 of `StargateGame`, 123 of 149 `Sharpeffects`, 5 of 6 `Engine` and 7 of 12 `GamePlay`, and it
@@ -1556,7 +1556,7 @@ last bytes of the gap are package-level -- which is the fact a "the record's fie
 
 **And the writer is not the one the page names.** `UClass::Serialize` pushes three pointers at `0x3a897`
 (`this+0x4dc`, `this+0x4d0`, the archive); `FUN_0003d900`'s body reads only the archive and `this+0x4d0`, and the
-third push is still on the stack when `0x3a8ab`'s `ADD ESP,0x8` leaves it there, so `+0x4dc` is `FUN_0003d160`'s second
+third push is still on the stack when `0x3a8ab`'s `ADD ESP,0x8` leaves it there, so `+0x4dc` is `TArray_FName_Serialize`'s second
 argument at `0x3a8af` and never reaches the first callee at all. One expression, two callees, one of the two arguments
 passed to both -- which is why the per-call mapping in the field table is right and the pair list still has no writer
 inside `UClass::Serialize`.
@@ -2072,14 +2072,14 @@ group anchor, and reports it in eight columns (`arr_start`, `arr_count`, `arr_re
 `UClass::Serialize`'s four `0x370e0` calls end at `0x3a894` and the array begins at `0x3a897`, with nothing between
 them, so on a front that closes the count is the next byte after `+0x4ac`.
 
-* **The count is a compact index, not a dword.** `FUN_0003d900` (the record array) and `FUN_0003d160` (both
+* **The count is a compact index, not a dword.** `FUN_0003d900` (the record array) and `TArray_FName_Serialize` (both
   `TArray<FName>`) write their `Num` through `FUN_000637e0`, the archive's index codec: the first byte carries six
   bits, a `0x40` continuation and the `0x80` sign; every following byte carries seven bits with `0x80` continuing,
   up to five bytes; the raw-dword path (`0x37110`) is taken only when **both** archive flag dwords at `+0x10` and
   `+0x14` are zero, which never holds while saving; the loading path asserts the value round-trips
   (`L"Mismatch: %08X %08X"`, `0x574d0`). So the array's **reservation in memory** is `Num*0xc` at `0x3d91e` -- a
   twelve-byte element, the reference and its two dwords -- and a count of 64 or more needs **two** bytes on disk;
-  the `count*4` at `0x3d177` belongs to `FUN_0003d160`, the build's other array, not to this one.
+  the `count*4` at `0x3d177` belongs to `TArray_FName_Serialize`, the build's other array, not to this one.
 * **The element is 9 to 13 bytes.** Of the 1,181 fronts whose array reads, the widest reference is 1 byte on 38
   rows, **2 on 1,026** and **3 on 117**; the element is a reference plus the two dwords `0x3d900` streams after it,
   so a bound of nine bytes an element is a lower bound. That bound is what refuted the "residue is the array's head"
@@ -2135,7 +2135,7 @@ reproduce byte for byte.
 
 The writer's element is a 12-byte in-memory struct, which is what makes the disk element 9 to 13 bytes: `0x3d90e`
 reserves `Num*0xc` before `FUN_0003d900` streams each element as one reference plus two dwords. The `count*4`
-reservation at `0x3d177` is **not** this array's: it belongs to `FUN_0003d160`, the build's second array (raw
+reservation at `0x3d177` is **not** this array's: it belongs to `TArray_FName_Serialize`, the build's second array (raw
 four-byte elements, called on `+0x4f4` from version 99).
 
     make class-record-front
@@ -2697,7 +2697,7 @@ Three consequences, all from the listing:
 - **There is no unowned tail.** Between the `+0x4f4` call and the defaults buffer the body writes nothing, so the
   6-to-9-byte list `tools/class-record-tail.py` measures sits at the position of the **last field it writes**, the
   version-gated `+0x4f4` name array -- count 3 plus three two-byte elements on the 219 three-pair rows, which is the
-  shape `FUN_0003d160` writes. It is a field, not free bytes before the defaults block.
+  shape `TArray_FName_Serialize` writes. It is a field, not free bytes before the defaults block.
 - **The 27-byte gap before a defaults start is those three fields.** On the rows where the list is 7 bytes the middle
   is 20 bytes on 198 of 219 classes, and `first_count` is 2 on every one of them, so the 20 bytes are the `+0x4dc`
   array and the 8-byte config name. Their split is not measured -- that is the next read, not a claim.
@@ -2793,7 +2793,7 @@ build (Engine: 17,980 exports against 10,406 names), so "resolves inside the tab
 class enrichment is the part that does.
 
 **And the reader does not pack it.** `0x0003a800`'s listing calls `FUN_0003d900` -- the 12-byte-record writer --
-**once**, at `0x3a8a6`, and calls `FUN_0003d160` (count plus one- and two-byte pairs) twice, at `0x3a8af` and
+**once**, at `0x3a8a6`, and calls `TArray_FName_Serialize` (count plus one- and two-byte pairs) twice, at `0x3a8af` and
 `0x3a904`. A 20-byte middle is two 12-byte records, which `0x3d160`'s element grammar cannot produce, so the second
 array is not written by this body: either the located array is not the member `+0x4d0` names, or a second member of
 the same element type sits beside it and is packed elsewhere (a version-gated or load-side path). Naming it is the
@@ -2810,7 +2810,7 @@ callee is handed. A site is kept only when a forward decode from a start offset 
 | writer | sites | argument frames | member displacements |
 |---|---|---|---|
 | `FUN_0003d900` (12-byte records) | **1** -- `0x3a8a6` in `Core_UnClass` | 2 (`archive`, `&array`) | `+0x4d0`, leaving `+0x4dc` staged |
-| `FUN_0003d160` (name array) | 7 | 2 on six, 1 on `0x172fe4` | `+0x4dc` (`0x3a8af`, staged), `+0x4f4` (`0x3a904`), `+0x70` (`0x500a1`), `+0x2ec`/`+0x2f8` (`0x22d53f`/`0x22d54c`); `0x66a93` takes its first argument from the stack |
+| `TArray_FName_Serialize` (name array) | 7 | 2 on six, 1 on `0x172fe4` | `+0x4dc` (`0x3a8af`, staged), `+0x4f4` (`0x3a904`), `+0x70` (`0x500a1`), `+0x2ec`/`+0x2f8` (`0x22d53f`/`0x22d54c`); `0x66a93` takes its first argument from the stack |
 
 **There is no second call site into the record writer.** The corpus's second array is 361 classes of the same
 12-byte element grammar, and the image contains exactly one call that can produce one -- so "a second member of the
@@ -2837,7 +2837,7 @@ and the window is what says so.
 
 **Both bodies are the same shape, which is what makes the offsets readable.** `FUN_0003d900` reserves
 `count*0xc` bytes through the archive's slot `+0x14`, writes the count with `FUN_000637e0`, then per 12-byte element
-calls the archive's `+0x18` with the reference and its two dwords; `FUN_0003d160` reserves `count*4`, writes the
+calls the archive's `+0x18` with the reference and its two dwords; `TArray_FName_Serialize` reserves `count*4`, writes the
 count the same way, then per element calls the archive's `+0x1c` -- the name method -- which is why its file elements
 are one and two bytes. Both `return param_1`.
 
@@ -2854,13 +2854,13 @@ index of 1-5 bytes, an array of `n` names spans **at most `1 + 5n` bytes**, and 
 
 What this leaves open is the middle's **encoding**, not its owner: both grammars in the corpus fit its bytes -- a
 compact count and twelve-byte records on 361 classes, a compact count and one-field names on 414 -- and neither parse
-closes the gap at its position, so the field is written by `FUN_0003d160` in a shape the corpus's parse of
-`FUN_0003d160` does not model. What the width *does* decide is which of the two the middle cannot be.
+closes the gap at its position, so the field is written by `TArray_FName_Serialize` in a shape the corpus's parse of
+`TArray_FName_Serialize` does not model. What the width *does* decide is which of the two the middle cannot be.
 
 ### The gap does not decompose in the reader's own field order either
 
 `tools/class-record-gap.py` (`make class-record-gap`, `inventory/class_record_gap.csv`, `--check` in `make ci`)
-re-reads each class's gap the way the reader writes it: the `+0x4dc` names (`FUN_0003d160`: a compact count and that
+re-reads each class's gap the way the reader writes it: the `+0x4dc` names (`TArray_FName_Serialize`: a compact count and that
 many **single-field** names, the width `tools/archive-slots.py` measures), the config name (two compact fields), then
 the `+0x4f4` names, requiring the last to end exactly on the defaults start. **3 of 549 classes close**, against a
 control of **14** for the same three-part parse started one to eight bytes later -- so chance, and the reading is
@@ -2874,7 +2874,7 @@ middle's leading byte is not a name count: two twelve-byte records of `3+3+3` an
 only reading of the corpus's commonest middle that the measured element widths allow.
 
 So two grammars fit the middle's bytes and neither accounts for its position, which is why naming the writer did not
-name the field. The next instrument is the element width `FUN_0003d160` reserves -- `count*4` through archive slot
+name the field. The next instrument is the element width `TArray_FName_Serialize` reserves -- `count*4` through archive slot
 `+0x14`, then one name call per element -- read against the middle's leading byte, rather than another grammar over
 the same bytes.
 
@@ -3000,10 +3000,10 @@ fields, and its listing and decompiled form agree on it:
 | `FUN_000370e0(archive, +0x498)` | one dword (`Serialize(ptr,4)` on the proxy) |
 | `FUN_000370e0(archive, +0x4a0 .. +0x4ac)` | four dwords -- 20 bytes |
 | `FUN_0003d900(archive, +0x4d0)` | the 12-byte-record array: a compact count, then count x (compact reference, dword, dword) |
-| `FUN_0003d160(archive, +0x4dc)` | `TArray<FName>`: a compact count, one compact field per element |
+| `TArray_FName_Serialize(archive, +0x4dc)` | `TArray<FName>`: a compact count, one compact field per element |
 | `slot[+0x18](&+0x4b0)` | one object reference, `ClassWithin` |
 | `slot[+0x1c](&+0x4b4)` | one `FName`, the config name |
-| `FUN_0003d160(archive, +0x4f4)` | the second name array, version > `0x62` only |
+| `TArray_FName_Serialize(archive, +0x4f4)` | the second name array, version > `0x62` only |
 | `slot[+0x98](...)` | the defaults buffer |
 
 So the pair at `+0x4b0`/`+0x4b4` is written **after** both arrays, not in front of them -- which is why every reading

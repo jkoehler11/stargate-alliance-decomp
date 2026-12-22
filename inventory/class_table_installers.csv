@@ -108,7 +108,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x005174a0,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
 0x005174a8,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspLightDrawList_Render, FUN_001e04e0); shared family - (0)"
 0x00517588,18,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspLightDrawList_Render, FUN_001e04e0); shared family - (0)"
-0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_00418e70, UpdateVertexPools, dtor_FVertexPool); shared family - (0)"
+0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_00418e70, UpdateVertexPools, deleting_dtor_FVertexPool); shared family - (0)"
 0x00517e88,5,2,,,,plain-only,"plain 2; stores by 2 bodies (Core_UnTemplate, DrawSortedSection); shared family - (0)"
 0x00517ff0,9,5,,,,plain-only,"plain 5; stores by 5 bodies (Engine_UnRenderUtil, FUN_001f1f10, FUN_001f42c0, FUN_001f4330); shared family - (0)"
 0x00518080,18,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FSolidColorTexture); shared family - (0)
@@ -127,17 +127,17 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x0051b0cc,6,5,,,,plain-only,"plain 5; stores by 5 bodies (Core_UnTemplate, FUN_00238020, FUN_0023a8f0, FUN_0023c110); shared family - (0)"
 0x0051b0e4,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a8f0); shared family - (0)
 0x0051b178,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00226820); shared family - (0)
-0x0051bc08,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_002382f0, FUN_0023b700, ctor_SkeletalMesh); shared family - (0)"
-0x0051bc10,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_00238380, FUN_0023b700, ctor_SkeletalMesh); shared family - (0)"
-0x0051bc18,2,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00239c90, FUN_0023b700); shared family - (0)"
+0x0051bc08,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_0023b700, TLazyArray_Size12_dtor, ctor_SkeletalMesh); shared family - (0)"
+0x0051bc10,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_0023b700, TLazyArray_FVector_dtor, ctor_SkeletalMesh); shared family - (0)"
+0x0051bc18,2,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0023b700, TLazyArray_Size8_dtor); shared family - (0)"
 0x0051bc20,11,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FAnimMeshVertexStream); shared family - (0)
 0x0051bc4c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a140); shared family - (0)
 0x0051bc70,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a2a0); shared family - (0)
 0x0051bc88,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a590); shared family - (0)
 0x0051bca0,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a8f0); shared family - (0)
-0x0051bf18,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_0023ad50, FUN_0023b700, ctor_SkeletalMesh); shared family - (0)"
-0x0051bf20,2,2,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (FUN_0023b350, ctor_SkeletalMesh); shared family - (0)"
-0x0051bf28,2,2,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (FUN_0023b4a0, ctor_SkeletalMesh); shared family - (0)"
+0x0051bf18,2,3,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 2; stores by 3 bodies (FUN_0023b700, TLazyArray_Size8_dtor, ctor_SkeletalMesh); shared family - (0)"
+0x0051bf20,2,2,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (TLazyArray_Size4_dtor, ctor_SkeletalMesh); shared family - (0)"
+0x0051bf28,2,2,ctor_SkeletalMesh,at-least-SkeletalMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (TLazyArray_Size12_dtor, ctor_SkeletalMesh); shared family - (0)"
 0x0051d238,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002454c0); shared family - (0)
 0x0051d300,9,1,,,,plain-only,plain 1; stores by 1 bod (USparkEmitter_RenderParticles); shared family - (0)
 0x0051d37c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00247d90); shared family - (0)
@@ -146,7 +146,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x0051d7e8,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0024e230, UStaticMesh_Build); shared family - (0)"
 0x0051d80c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0024e330); shared family - (0)
 0x0051d830,9,1,ctor_StaticMesh,at-least-StaticMesh,,at-least,ctor 1; stores by 1 bod (ctor_StaticMesh); shared family - (0)
-0x0051d854,2,2,ctor_StaticMesh,at-least-StaticMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (FUN_0024e4d0, ctor_StaticMesh); shared family - (0)"
+0x0051d854,2,2,ctor_StaticMesh,at-least-StaticMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (TLazyArray_FStaticMeshTriangle_dtor, ctor_StaticMesh); shared family - (0)"
 0x0051ec98,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x0051f6d8,5,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x0051f6ec,5,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)

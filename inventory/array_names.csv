@@ -328,9 +328,9 @@ address,size,method,element_size,element_call,name,verdict
 0x001c54e0,174,dtor,136,,TArray_Size136_dtor,named
 0x001c5590,171,dtor,16,,TArray_Size16_dtor,named
 0x001c5640,171,dtor,12,,TArray_Size12_dtor,named
-0x001ca120,150,Remove,104,0x001c9af0,TArray_Size104_Remove,named
-0x001ca1c0,65,Empty,104,0x001c9af0,TArray_Size104_Empty,named
-0x001ca400,110,dtor,104,0x001c9af0,TArray_Size104_dtor,named
+0x001ca120,150,Remove,104,0x001c9af0,TArray_FPlayInfoData_Remove,named
+0x001ca1c0,65,Empty,104,0x001c9af0,TArray_FPlayInfoData_Empty,named
+0x001ca400,110,dtor,104,0x001c9af0,TArray_FPlayInfoData_dtor,named
 0x001d0960,171,dtor,29,,TArray_Size29_dtor,named
 0x001d0a10,171,dtor,38,,TArray_Size38_dtor,named
 0x001d3b40,118,copy_ctor,2,,TArray_Size2_copy_ctor,named

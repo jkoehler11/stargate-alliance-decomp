@@ -35,7 +35,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004c85b0,0x004c85b0,12,0x00025150,FUN_00025150,45,mapped,,no,,,,,mapped-unnamed
 0x004c85b0,0x004c85b0,13,0x00018ff0,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,14,0x00027020,,,gap,body,,,,,,gap-head
-0x004c85b0,0x004c85b0,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,appStrchr FUN_0001b260 FString_InStr FString_Left TArray_Size2_Assign FUN_0001b310,FUN FString TArray,..\,0x004c8db8,mapped-named
+0x004c85b0,0x004c85b0,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,appStrchr FUN_0001b260 FString_InStr FString_Left TArray_Size2_Assign dtor_FString,FUN FString TArray dtor,..\,0x004c8db8,mapped-named
 0x004c85b0,0x004c85b0,16,0x00019000,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,17,0x00018b60,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,18,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
@@ -46,21 +46,21 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004c85b0,0x004c85b0,23,0x00018bc0,FUN_00018bc0,5,stub,,,,,,,stub
 0x004c85b0,0x004c85b0,24,0x00018bd0,FUN_00018bd0,5,stub,,,,,,,stub
 0x004c8db8,0x004c8db8,0,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x004c8db8,0x004c8db8,1,0x0001d290,FUN_0001d290,1082,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateFileA@28 FArray_Realloc,FUN FArray TArray,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,2,0x0001d6d0,FUN_0001d6d0,1048,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN FArray TArray,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,3,0x0001ddc0,FUN_0001ddc0,818,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateFileA@28 FArray_Realloc,FUN FArray TArray,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,4,0x0001e8f0,FUN_0001e8f0,791,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,1,0x0001d290,FUN_0001d290,1082,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateFileA@28 FArray_Realloc,FUN FArray TArray dtor,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,2,0x0001d6d0,FUN_0001d6d0,1048,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 dtor_FString,FUN dtor FArray TArray,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,3,0x0001ddc0,FUN_0001ddc0,818,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateFileA@28 FArray_Realloc,FUN FArray TArray dtor,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,4,0x0001e8f0,FUN_0001e8f0,791,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 dtor_FString,FUN dtor,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,5,0x0001a870,FUN_0001a870,171,mapped,,no,appToAnsi FUN_0007e160 __chkstk FUN_0007e120 _GetFileAttributesA@4 FUN_00057440,FUN,Error reading attributes for '%s',,mapped-unnamed
-0x004c8db8,0x004c8db8,6,0x0001e100,FUN_0001e100,2024,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN FArray TArray,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,7,0x0001ec10,FUN_0001ec10,1673,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _MoveFileA@8 FArray_Realloc,FUN FArray TArray,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,6,0x0001e100,FUN_0001e100,2024,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 dtor_FString,FUN dtor FArray TArray,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,7,0x0001ec10,FUN_0001ec10,1673,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _MoveFileA@8 FArray_Realloc,FUN FArray TArray dtor,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,8,0x00034200,NullRenderDevice_member_0xb8_vt24,7,stub,,,,,,,stub
 0x004c8db8,0x004c8db8,9,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
-0x004c8db8,0x004c8db8,10,0x0001f2a0,FUN_0001f2a0,481,mapped,,no,Core_FFileManagerGeneric FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateDirectoryA@8,Core FUN,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,11,0x00024c80,FUN_00024c80,490,mapped,,no,Core_FFileManagerGeneric FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _RemoveDirectoryA@4,Core FUN,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,12,0x00024e70,FUN_00024e70,724,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _FindFirstFileA@8 FArray_Realloc,FUN FArray TArray,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,10,0x0001f2a0,FUN_0001f2a0,481,mapped,,no,Core_FFileManagerGeneric FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateDirectoryA@8,Core FUN dtor,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,11,0x00024c80,FUN_00024c80,490,mapped,,no,Core_FFileManagerGeneric FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _RemoveDirectoryA@4,Core FUN dtor,D:\,,mapped-unnamed
+0x004c8db8,0x004c8db8,12,0x00024e70,FUN_00024e70,724,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _FindFirstFileA@8 FArray_Realloc,FUN FArray TArray dtor,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,13,0x0001a7e0,,,gap,body,,,,,,gap-head
 0x004c8db8,0x004c8db8,14,0x0001c4f0,,,gap,body,,,,,,gap-head
-0x004c8db8,0x004c8db8,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,appStrchr FUN_0001b260 FString_InStr FString_Left TArray_Size2_Assign FUN_0001b310,FUN FString TArray,..\,0x004c85b0,mapped-named
+0x004c8db8,0x004c8db8,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,appStrchr FUN_0001b260 FString_InStr FString_Left TArray_Size2_Assign dtor_FString,FUN FString TArray dtor,..\,0x004c85b0,mapped-named
 0x004c8db8,0x004c8db8,16,0x0001a800,,,gap,body,,,,,,gap-head
 0x004c8db8,0x004c8db8,17,0x00018b60,,,outside,,,,,,,outside
 0x004c8db8,0x004c8db8,18,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
@@ -89,7 +89,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d0ec8,0x004d0ec8,1,0x00027cd0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,2,0x00027d30,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,3,0x00027f20,FUN_00027f20,96,mapped,,no,__chkstk FUN_000dbcc0,FUN,,,mapped-unnamed
-0x004d0ec8,0x004d0ec8,4,0x00029800,FUN_00029800,243,mapped,,no,FConfigCacheIni_Find FUN_0001b260 FUN_00028dc0 FUN_0001b310 FUN_00029900 appStrncpy,FConfigCacheIni FUN,,,mapped-unnamed
+0x004d0ec8,0x004d0ec8,4,0x00029800,FUN_00029800,243,mapped,,no,FConfigCacheIni_Find FUN_0001b260 FUN_00028dc0 dtor_FString FUN_00029900 appStrncpy,FConfigCacheIni FUN dtor,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,5,0x00027ca0,FUN_00027ca0,46,mapped,,no,appStaticString1024,,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,6,0x000299a0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,7,0x00029b10,,,gap,body,,,,,,gap-head
@@ -574,13 +574,13 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051bc70,0x0051bc70,2,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051bc70,0x0051bc70,3,0x0023a2d0,FUN_0023a2d0,3,stub,,,,,,,stub
 0x0051bc70,0x0051bc70,4,0x0023a320,,,gap,body,,,,,,gap-head
-0x0051bc70,0x0051bc70,5,0x0023a470,FUN_0023a470,46,mapped,,no,FUN_0023a4a0 FUN_000a7a30 TArray_unsignedshort_Serialize,FUN TArray,,,mapped-unnamed
+0x0051bc70,0x0051bc70,5,0x0023a470,FUN_0023a470,46,mapped,,no,FUN_0023a4a0 TArray_FVector_Serialize TArray_unsignedshort_Serialize,FUN TArray,,,mapped-unnamed
 0x0051bc88,0x0051bc88,0,0x0023a5c0,,,gap,island,,,,,,gap-head
 0x0051bc88,0x0051bc88,1,0x0023a5f0,,,gap,body,,,,,,gap-head
 0x0051bc88,0x0051bc88,2,0x0023a5d0,,,outside,,,,,,,outside
 0x0051bc88,0x0051bc88,3,0x00223de0,FUN_00223de0,957,mapped,,no,FUN_00220020 FUN_000b19b0,FUN,,,mapped-unnamed
 0x0051bc88,0x0051bc88,4,0x0023a630,,,gap,body,,,,,,gap-head
-0x0051bc88,0x0051bc88,5,0x0023a6e0,FUN_0023a6e0,46,mapped,,no,FUN_0023a710 FUN_000a7a30 TArray_unsignedshort_Serialize,FUN TArray,,,mapped-unnamed
+0x0051bc88,0x0051bc88,5,0x0023a6e0,FUN_0023a6e0,46,mapped,,no,FUN_0023a710 TArray_FVector_Serialize TArray_unsignedshort_Serialize,FUN TArray,,,mapped-unnamed
 0x0051bca0,0x0051bca0,0,0x0023a800,,,gap,island,,,,,,gap-head
 0x0051bca0,0x0051bca0,1,0x0023a820,,,gap,body,,,,,,gap-head
 0x0051bca0,0x0051bca0,2,0x0023a810,,,gap,body,,,,,,gap-head
@@ -784,14 +784,14 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052cefc,0x0052cefc,2,0x002c7000,FUN_002c7000,62,mapped,,no,_closesocket@4,,,,mapped-unnamed
 0x0052cefc,0x0052cefc,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052ef14,mapped-named
 0x0052cefc,0x0052cefc,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 ctor_FIpAddr,FUN thunk ctor,RecvFrom returned SOCKET_ERROR %d,0x0052ef14,mapped-named
-0x0052cefc,0x0052cefc,5,0x002c6590,FUdpLink_SendTo,220,mapped,,yes,FUN_002d84b0 FUN_00419346 FIpAddr_GetString thunk__GetLastError@0 FUN_000574d0 FUN_0001b310,FUN FIpAddr thunk,SendTo: %s returned %d: %d,0x0052ef14,mapped-named
+0x0052cefc,0x0052cefc,5,0x002c6590,FUdpLink_SendTo,220,mapped,,yes,FUN_002d84b0 FUN_00419346 FIpAddr_GetString thunk__GetLastError@0 FUN_000574d0 dtor_FString,FUN FIpAddr thunk dtor,SendTo: %s returned %d: %d,0x0052ef14,mapped-named
 0x0052cefc,0x0052cefc,6,0x003e5501,__purecall,20,pure,,,,,,,pure
 0x0052d3e8,0x0052d3e8,0,0x002c7250,FTcpLink_HasBudgetToRecv,33,mapped,,yes,,,,,mapped-named
 0x0052d3e8,0x0052d3e8,1,0x002c3db0,FInternetLink_NetworkError,12,mapped,,yes,,,,0x0052cefc 0x0052ef14,mapped-named
 0x0052d3e8,0x0052d3e8,2,0x002c7240,,,gap,island,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,3,0x002c7280,FTcpLink_HasSendPending,52,mapped,,yes,,,,,mapped-named
 0x0052d3e8,0x0052d3e8,4,0x002c72e0,deleting_dtor_FTcpLink,33,mapped,,yes,FUN_002c6230,FUN,,,mapped-named
-0x0052d3e8,0x0052d3e8,5,0x002c62c0,FTcpLink_Send,387,mapped,,yes,FUN_0041932c thunk__GetLastError@0 FSocketData_GetString FUN_000574d0 FUN_0001b310 FArray_Realloc,FUN thunk FSocketData FArray,!!Send() got SOCKET_ERROR %d for %s,,mapped-named
+0x0052d3e8,0x0052d3e8,5,0x002c62c0,FTcpLink_Send,387,mapped,,yes,FUN_0041932c thunk__GetLastError@0 FSocketData_GetString FUN_000574d0 dtor_FString FArray_Realloc,FUN thunk FSocketData dtor,!!Send() got SOCKET_ERROR %d for %s,,mapped-named
 0x0052d3e8,0x0052d3e8,6,0x002c5600,FTcpLink_Recv,133,mapped,,yes,appAssertFailed FArray_Remove,FArray,,,mapped-named
 0x0052d3e8,0x0052d3e8,7,0x002c5690,FTcpLink_PeekData,21,mapped,,yes,,,,,mapped-named
 0x0052d3e8,0x0052d3e8,8,0x002c72c0,FTcpLink_DataAvailable,18,mapped,,yes,,,,,mapped-named
@@ -840,7 +840,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052ef14,0x0052ef14,2,0x002cdc00,FUN_002cdc00,33,mapped,,no,thunk_FUN_002c4ee0,thunk,,,mapped-unnamed
 0x0052ef14,0x0052ef14,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 ctor_FIpAddr,FUN thunk ctor,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-named
-0x0052ef14,0x0052ef14,5,0x002c6590,FUdpLink_SendTo,220,mapped,,yes,FUN_002d84b0 FUN_00419346 FIpAddr_GetString thunk__GetLastError@0 FUN_000574d0 FUN_0001b310,FUN FIpAddr thunk,SendTo: %s returned %d: %d,0x0052cefc,mapped-named
+0x0052ef14,0x0052ef14,5,0x002c6590,FUdpLink_SendTo,220,mapped,,yes,FUN_002d84b0 FUN_00419346 FIpAddr_GetString thunk__GetLastError@0 FUN_000574d0 dtor_FString,FUN FIpAddr thunk dtor,SendTo: %s returned %d: %d,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,6,0x000bd380,ULodMeshInstance_GetMeshVerts,3,stub,,,,,,,stub
 0x0052ef14,0x0052ef14,7,0x002cdc30,FUN_002cdc30,130,mapped,,no,FUN_002c6670 FUN_00037040 FUN_00037110 FUN_002c6760 TArray_unsignedchar_dtor,FUN TArray,,,mapped-unnamed
 0x0053a194,0x0053a194,0,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
@@ -859,7 +859,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0053d660,0x0053d660,3,0x000bd350,FUN_000bd350,8,stub,,,,,,,stub
 0x0053d6fc,0x0053d6fc,0,0x0032a490,FUN_0032a490,33,mapped,,no,FUN_0032a200,FUN,,0x0053d590 0x0053d660 0x0053d73c,mapped-unnamed
 0x0053d6fc,0x0053d6fc,1,0x00329e90,,,outside,,,,,,,outside
-0x0053d6fc,0x0053d6fc,2,0x00326760,XboxLive_XboxLiveMatchMaking,428,mapped,,yes,FUN_0042beac appAssertFailed FUN_0042beb7 FUN_000572d0 FUN_0001b260 FUN_0001b310,FUN,,,mapped-named
+0x0053d6fc,0x0053d6fc,2,0x00326760,XboxLive_XboxLiveMatchMaking,428,mapped,,yes,FUN_0042beac appAssertFailed FUN_0042beb7 FUN_000572d0 FUN_0001b260 dtor_FString,FUN dtor,,,mapped-named
 0x0053d6fc,0x0053d6fc,3,0x00329fc0,,,gap,body,,,,,,gap-head
 0x0053d73c,0x0053d73c,0,0x0032a490,FUN_0032a490,33,mapped,,no,FUN_0032a200,FUN,,0x0053d590 0x0053d660 0x0053d6fc,mapped-unnamed
 0x0053d73c,0x0053d73c,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d590 0x0053d7fc 0x0053e3dc 0x0053ec54,mapped-unnamed

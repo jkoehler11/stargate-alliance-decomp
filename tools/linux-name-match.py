@@ -81,6 +81,9 @@ CORRECTED = {
     0x135700: ("MatchViewportsToActors", "logs its own name; UGameEngine::Serialize is slot 11 of the class table"),
     0x2CBC10: ("dtor_FServerQueryLink_Array", "destroys an array member; the deleting destructor is slot 0 of the class table"),
     0x32C2F0: ("UXboxClient_ShutdownAfterError", "logs its own name"),
+    0xF6BF0: ("dtor_FMapRecord", "the array methods call it to destroy an element; it only destroys eight strings"),
+    0x1C9AF0: ("dtor_FPlayInfoData", "the array methods call it to destroy an element; it only destroys strings"),
+    0x1EAB90: ("deleting_dtor_FVertexPool", "frees the object when its flag asks for it"),
     0x295960: ("TArray_Size36_new", "adds an element of 36 bytes to the array it is given; the caller asserts on List and passes it on"),
 }
 TAG = "matched with the Linux and Mac clients of UT2004"

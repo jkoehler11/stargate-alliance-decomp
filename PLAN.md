@@ -26758,3 +26758,16 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   reference cascade; nothing boots (the disc experiment is the runtime stream's instrument).
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the round-trip rows above.
 
+### Execution notes (2026-12-21, the other template methods and the functions of elements)
+
+- **Task.** PLAN 4.8: what `tools/array-names.py` left of the templates: `TMap`, iterators, lazy arrays, array methods with the element's code inside.
+- **The change.** `tools/template-names.py` has four rules: the clients 3236 and Mac agree on template and method (53 functions), `TLazyArray` by its
+  class table (23), the destructor or serializer an element type's array methods call (15), and `FindObject<T>` by the class it asks for (4).
+- **Control.** The clients are right on all 39 methods the emulator run had found too, without `TArray::Remove`: there they are wrong on 19 of 22,
+  because destructors contain a `Remove`. That method and constructors are not used. `0x22540`, a constructor of `TArray<FString>` to both clients, copies a
+  struct with several strings.
+- **Corrected.** `ctor_FMapRecord` and `ctor_FPlayInfoData` are destructors, and `dtor_FVertexPool` is the deleting destructor.
+- **Guard.** `tools/array-names.py` takes an element's class from its destructor only when all elements that use the destructor have one size. A struct
+  that starts with a string is destroyed by `~FString` too.
+- **Open.** The other `TMap` methods where the clients disagree, and the destructors of elements known only by size.
+- **Measured.** **14,112 of 17,632 (80.04%)** named, 13,366 (75.8%) without source file labels and slot placeholders.

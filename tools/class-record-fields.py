@@ -12,7 +12,7 @@ they actually write (`$WORK/module-export/Core/`, never committed):
 * `FUN_0003d900` serialises the 12-byte-record array: the count, then per record one **object reference** (archive
   vtable `+0x18`) and two 4-byte dwords (`0x00037110`, `0x000370e0`). A record is 9 bytes when the reference is one
   byte long, which is the stride-9 unit the last run measured in the residue but could not name.
-* `FUN_0003d160` serialises the two "dword" arrays: the count, then each element through archive vtable **`+0x1c`
+* `TArray_FName_Serialize` serialises the two "dword" arrays: the count, then each element through archive vtable **`+0x1c`
   -- the *name* method** (what `UStruct::Serialize` uses for `FriendlyName`). They are `TArray<FName>`, so an
   element is two compact indices, not four bytes.
 * `FUN_000394c0` (`UState::Serialize`) runs before `UClass`'s own fields and writes **8 + 8 + 2 + 4** bytes at

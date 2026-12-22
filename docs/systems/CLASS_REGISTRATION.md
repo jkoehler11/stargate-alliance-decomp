@@ -587,7 +587,7 @@ the interface's default, not an unimplemented slot.
 
 **The 49 member tables are interface vtables, and their slot 0 is not a class slot.** All 492 class tables the class-map census covers (489 of them named by the registration path) share one slot-0 body, `0x00062650`; none of the 49 member tables carry it, and their slot-0 values are 36 distinct bodies. A class dispatch table starts with the entry every class table starts with; an interface object's table starts with its own first method, which is why no slot here can be named `<Class>_vt<slot>`.
 
-**292 slots resolve to 115 distinct bodies, and 27 slots land outside the symbol map.** 24 slots are `__purecall`, 127 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 127 carry a real name in the map rather than a `FUN_` row, and 138 are `FUN_` rows the map covers.
+**292 slots resolve to 115 distinct bodies, and 27 slots land outside the symbol map.** 24 slots are `__purecall`, 127 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 141 carry a real name in the map rather than a `FUN_` row, and 124 are `FUN_` rows the map covers.
 **1 of the 27 slots outside the map are bodies U40's gap rule decodes** -- that is, **1 of the 269 gap bodies U40 counts in an unnamed table's slot are in these 49 member tables** and the rest are in the plain-only ones -- and the remaining 26 slots outside the map are bodies neither the map nor the padding rule reaches, so those interface methods are code nothing has decoded yet.
 
 **25 of the 49 tables fall into 7 families, and the widest is the 22-slot one.** `0x004fc35c`: 6 tables at 8 slots, varying 0, 1, 2, 3, 4, 5, 6, 7. `0x004c7860`: 5 tables at 22 slots, varying 0, 1, 4, 6, 7, 8, 9, 10, 11, 15, 16, 17. `0x004d03b8`: 4 tables at 1 slot, varying nothing. `0x004d03bc`: 4 tables at 2 slots, varying nothing. `0x004c7854`: 2 tables at 2 slots, varying nothing. `0x004c93c8`: 2 tables at 2 slots, varying nothing. `0x004d0314`: 2 tables at 1 slot, varying nothing.
@@ -669,8 +669,8 @@ Stubs a store names (the body each handler/thunk belongs to):
 | stub | kind | target | operand | stored by | body |
 |---|---|---|---|---|---|
 | `0x003f28b8` | eh-handler | `0x003e559e` | `0x00576210` | `0x0001a922` | `TArray_Size2_dtor+22` |
-| `0x003f28f7` | eh-handler | `0x003e559e` | `0x005763c0` | `0x0001adf2` | `FUN_0001adf0` |
-| `0x003f2918` | eh-handler | `0x003e559e` | `0x0057642c` | `0x0001b312` | `FUN_0001b310+1` |
+| `0x003f28f7` | eh-handler | `0x003e559e` | `0x005763c0` | `0x0001adf2` | `TLazyArray_unsignedchar_dtor` |
+| `0x003f2918` | eh-handler | `0x003e559e` | `0x0057642c` | `0x0001b312` | `dtor_FString+1` |
 | `0x003f2943` | eh-handler | `0x003e559e` | `0x005764b0` | `0x0001b572` | `dtor_MatSubAction` |
 | `0x003f2958` | eh-handler | `0x003e559e` | `0x005764d4` | `0x0001b622` | `dtor_SubActionCameraEffect` |
 | `0x003f2983` | eh-handler | `0x003e559e` | `0x00576548` | `0x0001b812` | `dtor_ScriptedAction` |
@@ -831,13 +831,13 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 | population | tables | installer body called directly (`E8`) | of those, only from a body the map does not cover | a caller class names the owner | no `E8` caller | no installer body |
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
-| at-least | 37 | 36 | 0 | 13 | 1 | 0 |
-| plain-only | 205 | 196 | 8 | 37 | 9 | 0 |
+| at-least | 37 | 36 | 0 | 12 | 1 | 0 |
+| plain-only | 205 | 196 | 8 | 36 | 9 | 0 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 36 are built inside a class's own constructor -- 15 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 172 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
+**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 15 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 20 by a single class whose own table is a different address, a second table that class builds. 174 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
 
 **11 tables have no `E8` caller. On 2 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
@@ -973,11 +973,11 @@ has a measured size. What none of the three is, is a class name: they say which 
 | 0x00517ff0 | -- | 0x4 | [0x7b940c] | FUN_001f1f10 |
 | 0x005181a8 | -- | 0x1c | [[esp+0x14]] | ctor_FRawColorStream |
 | 0x0051b0e4 | -- | 0x4 | [ebp+0x58] | FUN_0023a8f0 |
-| 0x0051bc08 | -- | 0x138 | [[esp+0x14]] | FUN_002382f0 |
-| 0x0051bc10 | -- | 0x138 | [[esp+0x14]] | FUN_00238380 |
-| 0x0051bc18 | -- | 0x138 | [[esp+0x14]] | FUN_00239c90 |
+| 0x0051bc08 | -- | 0x138 | [[esp+0x14]] | TLazyArray_Size12_dtor |
+| 0x0051bc10 | -- | 0x138 | [[esp+0x14]] | TLazyArray_FVector_dtor |
+| 0x0051bc18 | -- | 0x138 | [[esp+0x14]] | TLazyArray_Size8_dtor |
 | 0x0051bca0 | -- | 0x4 | [ebp+0x58] | FUN_0023a8f0 |
-| 0x0051bf18 | -- | 0x138 | [[esp+0x14]] | FUN_0023ad50 |
+| 0x0051bf18 | -- | 0x138 | [[esp+0x14]] | TLazyArray_Size8_dtor |
 | 0x0051d7e8 | -- | 0x20 | [[esp+0x14]] | FUN_0024e230 |
 | 0x0051f6d8 | -- | 0x4 | [[esp+0x14]+0x410] | Core_UnObjBas |
 | 0x0051f6ec | -- | 0x4 | [[esp+0x14]+0x410] | Core_UnObjBas |
@@ -1631,8 +1631,8 @@ before it is a question.
 | what the slot bodies are | tables | slots |
 |---|---|---|
 | `callee-file` | 41 | 525 |
-| `assert-only` | 9 | 91 |
-| `mapped-no-name` | 136 | 1534 |
+| `assert-only` | 8 | 87 |
+| `mapped-no-name` | 137 | 1538 |
 | `unmapped-only` | 38 | 319 |
 | `no-body` | 8 | 50 |
 
@@ -1643,8 +1643,8 @@ before it is a question.
 | the 86 representatives | families |
 |---|---|
 | `callee-file` | 10 |
-| `assert-only` | 7 |
-| `mapped-no-name` | 41 |
+| `assert-only` | 6 |
+| `mapped-no-name` | 42 |
 | `unmapped-only` | 25 |
 | `no-body` | 3 |
 

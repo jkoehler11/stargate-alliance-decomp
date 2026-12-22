@@ -49,7 +49,7 @@ MARK = ("<!-- generated:array-names -->", "<!-- /generated:array-names -->")
 COLUMNS = ["address", "size", "method", "element_size", "element_call", "name", "verdict"]
 TAG = "run in an emulator it does what the method of TArray does"
 NAMED, RIGHT, WRONG = "named", "control: right", "control: wrong"
-TEMPLATE = re.compile(r"TArray_\w+?_(Add|AddZeroed|Empty|Remove|dtor|new|AddItem|AddUniqueItem|Serialize|Assign|copy_ctor)$")
+TEMPLATE = re.compile(r"T(?:Array|Map)_\w+?_(Add|AddZeroed|Empty|Remove|dtor|new|AddItem|AddUniqueItem|Serialize|Assign|copy_ctor)$")
 FSTRING_DTOR = 0x1B310
 CLIENTS = os.path.join(lv.ROOT, "inventory", "linux_names.csv")
 CLIENT = re.compile(r"TArray<(\w+\*?)>::(\S+) \(")
@@ -529,10 +529,13 @@ def generate(args):
             code = xbe.read_va(va, 5)
             va = va + 5 + struct.unpack("<i", code[1:])[0] if code[0] == 0xE9 else 0
         return va
-    types = client_types(rows)
+    types, sizes = client_types(rows), collections.defaultdict(set)
+    for r in rows:
+        sizes[r["element_call"]].add(r["element_size"])
     for r in rows:
         call = destructor(int(r["element_call"] or "0", 16)) if r["method"] in ("Remove", "Empty", "dtor", "TMap_dtor", "Assign") else 0
-        named = re.match(r"dtor_(F\w+)$", functions.get(call, ("",))[0])
+        # a struct that starts with a string is destroyed by the string's destructor too, so a class must have one size, and FString 12 bytes
+        named = re.match(r"dtor_(F\w+)$", functions.get(call, ("",))[0]) if call != FSTRING_DTOR and len(sizes[r["element_call"]]) == 1 else None
         r["element"] = "FString" if call == FSTRING_DTOR and r["element_size"] == 12 else types.get(r["address"]) or (named[1] if named else "Size%s" % r["element_size"])
         kind, method = ("TMap", "dtor") if r["method"] == "TMap_dtor" else ("TArray", r["method"])
         r["name"] = method if method == "FArray_Add" else "%s_%s_%s" % (kind, r["element"], method)
@@ -613,7 +616,15 @@ def main():
     rows = generate(args)
     lv.write_csv(args.out, COLUMNS, [{k: r[k] for k in COLUMNS} for r in rows])
     if args.apply:
-        rn.apply([dict(r, verdict=rn.NAMED) for r in rows if r["verdict"] == NAMED], {}, args, evidence)
+        done = [r for r in rows if r["verdict"] == NAMED]
+        # a name this tool gave before gives way to a better one, such as the element's type for its size
+        now = {r["address"]: (r["known"], r["name"]) for r in done if r["known"] != r["name"] and TEMPLATE.match(r["known"])}
+        for path, at in ((args.functions, 1), (args.overrides, 1), (rn.lm.BOUNDARIES, 2)):
+            def renamed(cells, at=at):
+                old, new = now.get(cells[0].lower(), ("", ""))
+                return ",".join(cells[:at] + [new] + cells[at + 1:]) if new and cells[at] == old else None
+            rn.edit_rows(path, renamed)
+        rn.apply([dict(r, verdict=rn.NAMED) for r in done], {}, args, evidence)
     if args.write_doc:
         lv.doc_block(args.write_doc, report(lv.read_csv(args.out)), MARK)
     return 0

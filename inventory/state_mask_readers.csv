@@ -204,9 +204,9 @@ site,0x0003c481,-,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],edi  (StateFlag
 site,0x0003c487,-,0x94,WORD,mov,store,"mov WORD PTR [esi+0x94],di  (LabelTableOffset)",unmapped
 site,0x0003ca44,UClass_Link,0x84,DWORD,call,vtable,call DWORD PTR [eax+0x84]  (ProbeMask.hi),aligned
 site,0x0003cb5c,UClass_Link,0x80,BYTE,test,bit-test,"test BYTE PTR [eax+0x80],0x40  (ProbeMask.lo)",aligned
-site,0x0003cbce,FUN_0003cb90,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
-site,0x0003dd95,FUN_0003dd30,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x0003de45,FUN_0003dde0,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0003cbce,TFieldFlagIterator_UProperty_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
+site,0x0003dd95,TFieldIterator_UField_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0003de45,TFieldIterator_UStruct_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0003e106,UPackageMap_CopyLinkers,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0003e11d,UPackageMap_CopyLinkers,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
 site,0x0003e253,UPackageMap_IndexToObject,0x88,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x88]  (IgnoreMask.lo)",aligned
@@ -257,7 +257,7 @@ site,0x0004c68b,UObject_ProcessEvent,0x8a,WORD,movzx,load,"movzx ecx,WORD PTR [e
 site,0x0004c6b0,UObject_ProcessEvent,0x8a,WORD,movzx,load,"movzx ecx,WORD PTR [ebx+0x8a]  (?)",aligned
 site,0x0004c70c,UObject_ProcessEvent,0x80,DWORD,mov,load,"mov eax,DWORD PTR [ebx+0x80]  (ProbeMask.lo)",aligned
 site,0x0004eb1e,FUN_0004eae0,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
-site,0x0004ec35,FUN_0004ebd0,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0004ec35,TFieldIterator_UProperty_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0004f2bf,UStruct_StructCompare,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
 site,0x0004fbb4,-,0x88,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x88]  (IgnoreMask.lo)",unmapped
 site,0x0004fc04,-,0x88,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x88]  (IgnoreMask.lo)",unmapped
@@ -481,7 +481,7 @@ site,0x0007c658,UDelegateProperty_ImportText,0x89,BYTE,cmp,compare,"cmp dl,BYTE 
 site,0x0007c694,UDelegateProperty_ImportText,0x89,BYTE,mov,load,"mov al,BYTE PTR [esi+0x89]  (?)",aligned
 site,0x0007c6df,UDelegateProperty_ImportText,0x89,BYTE,movzx,load,"movzx ecx,BYTE PTR [esi+0x89]  (?)",aligned
 site,0x0007d6bd,UBoolProperty_Link,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
-site,0x0007d745,FUN_0007d6e0,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0007d745,TFieldIterator_UFunction_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0007f644,appPlatformInit,0x8c,DWORD,mov,load,"mov eax,DWORD PTR [edx+0x8c]  (IgnoreMask.hi)",aligned
 site,0x0007ffd7,dtor_new,0x88,-,lea,address,"lea ecx,[esi+0x88]  (IgnoreMask.lo)",aligned
 site,0x00081b8f,FUN_00081b70,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
@@ -1798,8 +1798,8 @@ site,0x0014daa4,UInput_Exec,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (L
 site,0x0014e220,UInput_StaticInitInput,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x0014e3f8,UInput_StaticInitInput,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x0014e42f,UInput_StaticInitInput,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x0014e4e5,FUN_0014e480,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x0014e565,FUN_0014e500,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0014e4e5,TFieldIterator_UByteProperty_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x0014e565,TFieldIterator_UFloatProperty_IterateToNext,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0015038d,FUN_00150320,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
 site,0x00150443,FUN_00150400,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x00150504,FUN_001504a0,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned

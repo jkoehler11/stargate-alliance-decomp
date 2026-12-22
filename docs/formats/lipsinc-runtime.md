@@ -30,11 +30,11 @@ is the parse: a chain of stages, each handed the object and writing at a fixed o
 | stage | what it is | the object | the file |
 |---|---|---|---|
 | `FUN_00037110` ×2 | a 4-byte scalar | `+0x00`, `+0x14` | `0x00`/`0x04`: version `2`, `2` |
-| `TArray_FString_Serialize` | an array of strings, element `FUN_00058850` | `+0x18` | `0x08`: the channel table |
+| `TArray_FString_Serialize` | an array of strings, element `FString_Serialize` | `+0x18` | `0x08`: the channel table |
 | `FUN_000bc470` | an array of `{u32, array of 32-byte records}`, record `FUN_000b1bf0` | — | the pose block: 20 frames × one record per channel |
 | `FUN_000bcb60` | an array of clips `{u32, bone names, pose array, name}` | — | the clip section |
 | `TArray_Size72_Serialize` (`0xbcd30`) | an array of tracks `{u32, name, Map.Anim, u32, f32, f32, key block}` | — | the track table |
-| `FUN_00037110`, `FUN_00058850` ×3 | a `u32` and three strings | `+0x60`…`+0x7c` | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
+| `FUN_00037110`, `FString_Serialize` ×3 | a `u32` and three strings | `+0x60`…`+0x7c` | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
 
 which **is** the file, in order, so the stages are no longer five variables in one equation: `tools/lad-parse.py`
 (`make lipsinc-parse`, `inventory/lipsinc_parse.csv`) replays exactly this sequence and all eight `.lad` files end on
@@ -42,7 +42,7 @@ their last byte (docs/formats/lipsinc-lad.md). The leaves it calls are as explic
 the **7-bit count reader** every array uses (bit `0x40` = a second byte, `<< 6`; bit `0x80` = a sign) and it re-encodes
 what it read on the save path, logging `Mismatch: %08X %08X` when the two disagree; `FUN_00037040`, `FUN_00037080` and
 `FUN_00037110` are one-, two- and four-byte raw reads through the archive's `Serialize(void*, length)`; and
-`FUN_00058850` is one string, its count signed: a negative count means two-byte characters.
+`FString_Serialize` is one string, its count signed: a negative count means two-byte characters.
 
 ## The channel table is linked to bones by name
 
@@ -119,7 +119,7 @@ what makes LTF/LBP authoring-side rather than a second branch of the load path.
   `FUN_00037170`, which are the same 48 bytes, so the image cannot tell a `u32` from a `float` here.
 * **A group has a name, and the corpus leaves it empty.** `FUN_000bc330` is the key block's reader, and it
   reads each group as a **28-byte record**: a `u32` tag, a 12-byte `FString` and a 12-byte `TArray` of keys
-  (through `FUN_00058850` and `FUN_000bb650`). On disk the empty name is the single `0` byte the format notes
+  (through `FString_Serialize` and `FUN_000bb650`). On disk the empty name is the single `0` byte the format notes
   called a flag, and all **58,006** groups carry it — so the one field that could name a curve is unused in this
   corpus, and "which weight slot is which bone" cannot be answered from the file.
 * **What the clip record's `u32 2` and the track header's `160.0`/`220.0` mean.** `FUN_000bc620` reads the pair

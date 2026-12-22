@@ -9,10 +9,10 @@ which its listing and decompiled form agree on:
     FUN_000370e0(archive, +0x498)             ; one dword, `Serialize(ptr,4)` on the archive proxy
     FUN_000370e0(archive, +0x4a0 .. +0x4ac)   ; four dwords -> 20 bytes
     FUN_0003d900(archive, +0x4d0)             ; count, then count x (compact reference, dword, dword)
-    FUN_0003d160(archive, +0x4dc)             ; TArray<FName>: a compact count, one compact field per element
+    TArray_FName_Serialize(archive, +0x4dc)             ; TArray<FName>: a compact count, one compact field per element
     archive->slot[+0x18](&+0x4b0)             ; one object reference, `0x00038bc0`
     archive->slot[+0x1c](&+0x4b4)             ; one FName, `0x00038bf0`
-    FUN_0003d160(archive, +0x4f4)             ; the second name array, version > 0x62 only
+    TArray_FName_Serialize(archive, +0x4f4)             ; the second name array, version > 0x62 only
     slot[+0x98](...)                          ; the defaults buffer
 
 The pair at `+0x4b0`/`+0x4b4` is therefore written **after** both arrays, not in front of them, and the two slots
@@ -117,7 +117,7 @@ def walk_array(buf, p):
 
 
 def walk_names(buf, p):
-    """`FUN_0003d160`: a compact count, then that many one-field names."""
+    """`TArray_FName_Serialize`: a compact count, then that many one-field names."""
     if p < 0 or p >= len(buf):
         return None
     try:
