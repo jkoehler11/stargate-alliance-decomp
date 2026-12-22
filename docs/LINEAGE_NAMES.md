@@ -286,6 +286,30 @@ A body with a source label such as `Engine_UnActor` keeps it, because the module
 | InternalConstructor tests its argument and goes to one constructor | 467 | 0 | 0 |
 <!-- /generated:class-macro-names -->
 
+## Overrides of a named method
+
+The alignment above names an override when the stock DLL gives the slot a name. Many base methods got their names later, from
+exception labels and from the Linux and Mac clients, and their overrides kept placeholders: slot 35 of every actor is `Tick`, but
+the map still said `xProcMesh_vt35`.
+
+`tools/slot-override-names.py` closes that. A *family* is one slot of the highest class that has it, with every class below. All
+its bodies are one method, so a body with a name is a witness for the others. A body the linker folded into several slots or
+unrelated classes is no witness and gets no name. Names from this tool, and the overrides the alignment named, are no witnesses
+either. The control asks every witness's name of the other witnesses of its family.
+
+<!-- generated:slot-override-names -->
+| verdict | functions |
+|---|---:|
+| control: right | 617 |
+| named | 354 |
+<!-- /generated:slot-override-names -->
+
+The first run found a wrong name in the map: `UGameEngine_Serialize` was on `0x00135700`, which shares a string with the stock
+method. That function logs `MatchViewportsToActors`, and the Mac client has a private function of that name. It is corrected in
+`tools/linux-name-match.py`, and the body the table holds at slot 11, `0x00132240`, has the name now.
+
+`docs/STATUS.md` counts a placeholder such as `DeathGlider_vt124` as a name, so its share does not move when one gets its real name.
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,
@@ -307,4 +331,5 @@ Reproduce:
 make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226>            # artifacts and this page
 make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226> APPLY=1    # and the names
 make lineage-ut2004-names SG1_DUMP=<dump root> UT2004=<unpacked patch>/UT2004-Patch APPLY=1
+make slot-override-names SG1_DUMP=<dump root> APPLY=1
 ```

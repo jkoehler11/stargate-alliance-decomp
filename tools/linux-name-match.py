@@ -78,6 +78,7 @@ CORRECTED = {
     0x121350: ("UEngine_InitAudio", "the module is no part of the name"),
     0x32C220: ("UXboxClient_NewViewport", "makes a UXboxViewport; USDLClient::NewViewport in the clients"),
     0x397E10: ("McdGeometryInstanceGetTransformPtr", "between the other functions of McdGeometryInstance; MeFModel is elsewhere"),
+    0x135700: ("MatchViewportsToActors", "logs its own name; UGameEngine::Serialize is slot 11 of the class table"),
     0x32C2F0: ("UXboxClient_ShutdownAfterError", "logs its own name"),
 }
 TAG = "matched with the Linux and Mac clients of UT2004"
