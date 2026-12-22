@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 915 |
-| differs | 172 |
+| agrees | 948 |
+| differs | 184 |
 | emptied | 10 |
 | filled | 0 |
-| no evidence | 2341 |
-| **paired** | **3438** |
+| no evidence | 2398 |
+| **paired** | **3540** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 911 | 174 | 10 | 0 | 2338 |
-| the game against 3236 | 913 | 171 | 10 | 0 | 2339 |
-| the game against 3270 | 910 | 176 | 10 | 0 | 2337 |
-| the game against 3323 | 906 | 179 | 10 | 0 | 2338 |
-| the game against 3339 | 902 | 182 | 10 | 0 | 2339 |
-| the game against 3355 | 901 | 183 | 10 | 0 | 2339 |
-| the game against 3369 | 897 | 187 | 10 | 0 | 2339 |
-| the game against 3236, the function next in size | 15 | 1358 | 10 | 2 | 2052 |
+| the game against 3204 | 943 | 187 | 10 | 0 | 2395 |
+| the game against 3236 | 946 | 183 | 10 | 0 | 2396 |
+| the game against 3270 | 943 | 188 | 10 | 0 | 2394 |
+| the game against 3323 | 938 | 192 | 10 | 0 | 2395 |
+| the game against 3339 | 934 | 195 | 10 | 0 | 2396 |
+| the game against 3355 | 933 | 196 | 10 | 0 | 2396 |
+| the game against 3369 | 929 | 200 | 10 | 0 | 2396 |
+| the game against 3236, the function next in size | 15 | 1413 | 10 | 2 | 2099 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,8 +113,8 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 30 | 67 | 30 |
-| float | 23 | 23 | 11 |
+| string | 32 | 71 | 30 |
+| float | 27 | 24 | 12 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -125,8 +125,12 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | 29, 52 | 25, 30, 40, 60, 62, 91, 150, 300 | `AFlyingPathNode_addReachSpecs` |
 | 26 | 91 | `AMover_AddMyMarker` |
 | 52 | 60 | `ANavigationPoint_addReachSpecs` |
+| 2400 | 5000 | `APawn_CheckDetour` |
+| 72, 100 | 40, 120 | `APawn_ReachedDestination` |
 | 720000, 1.44e+06 | 3.125e+06, 6.25e+06 | `APawn_actorReachable` |
+| 1e-08, 0.9, 720000, 1.44e+06 | 3.125e+06, 6.25e+06, 1.25e+07 | `APawn_findPathToward` |
 | 0.51, 200 | 0.6, 300, 999 | `APawn_moveToward` |
+| 44 | 91 | `APawn_swimReachable` |
 | 0.0001, 100 | 1e-06 | `ASceneManager_GetActionPctFromScenePct` |
 | 80 | 25 | `FPathBuilder_newPath` |
 | 16384, 32768, 65535 | 64.5, 128, 255 | `UD3DRenderDevice_UpdateGamma` |
@@ -167,19 +171,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 309 | 67 | 125 |
-| differs | 34 | 42 | 28 |
+| agrees | 319 | 73 | 126 |
+| differs | 40 | 45 | 29 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 487 | 94 | 1029 |
-| **all** | **830** | **207** | **1183** |
+| no evidence | 502 | 97 | 1039 |
+| **all** | **861** | **219** | **1195** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 828 | 360 | 209 | 1180 |
-| the game against 3236 | 830 | 360 | 207 | 1180 |
-| the game against 3270 | 828 | 359 | 209 | 1180 |
-| the game against 3369 | 825 | 355 | 212 | 1180 |
-| the game against 3236, the next function of the class | 201 | 27 | 869 | 894 |
+| the game against 3204 | 860 | 381 | 220 | 1192 |
+| the game against 3236 | 861 | 380 | 219 | 1192 |
+| the game against 3270 | 859 | 379 | 221 | 1192 |
+| the game against 3369 | 856 | 375 | 224 | 1192 |
+| the game against 3236, the next function of the class | 204 | 26 | 902 | 913 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -187,7 +191,7 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
 | stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
-Fields only the game declares, in functions 3236 has: 70 fields, 43 functions.
+Fields only the game declares, in functions 3236 has: 73 fields, 45 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -207,7 +211,7 @@ Fields only the game declares, in functions 3236 has: 70 fields, 43 functions.
 | `GUIStyles` | `ScaleX`, `ScaleY` | `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor`, `UGUIStyles_TextSize` |
 | `LevelInfo` | `bMatineeSkipActive` | `ASceneManager_Tick` |
 | `ParticleEmitter` | `DeferredParticleLocations` | `UParticleEmitter_UpdateParticles`, `UParticleEmitter_execSpawnParticle` |
-| `Pawn` | `AnimationSetID`, `ForceCrouchTime`, `LastBaseVelocity`, `OldCurrPathVec`, `SuperJumpZ`, `bCanSuperJump`, `bForceRotateToDesired`, `bIsPassive`, `bIsSniping`, `bIsSprinting`, `bMustCrouch`, `bMustWalk`, `bSpecificReachedDestCheck`, `bWantsToStealth` | `AController_execMoveToward`, `APawn_GetOptimizedRepList`, `APawn_SetBase`, `APawn_SuggestJumpVelocity`, `APawn_TickSpecial`, `APawn_moveToward`, `APawn_performPhysics`, `APawn_physFalling`, `APawn_processHitWall` |
+| `Pawn` | `AnimationSetID`, `ForceCrouchTime`, `LastBaseVelocity`, `OldCurrPathVec`, `ReachedDestCheckRadius`, `SprintPct`, `SuperJumpZ`, `bCanSuperJump`, `bForceRotateToDesired`, `bIsPassive`, `bIsSniping`, `bIsSprinting`, `bMustCrouch`, `bMustWalk`, `bSpecificReachedDestCheck`, `bStrictReachedDest`, `bWantsToStealth` | `AController_execMoveToward`, `APawn_GetOptimizedRepList`, `APawn_ReachedDestination`, `APawn_SetBase`, `APawn_SuggestJumpVelocity`, `APawn_TickSpecial`, `APawn_calcVelocity`, `APawn_moveToward`, `APawn_performPhysics`, `APawn_physFalling`, `APawn_processHitWall` |
 | `PlayerController` | `SceneReplicationInfo` | `APlayerController_GetOptimizedRepList` |
 | `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
 | `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
@@ -290,36 +294,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 149 | 31 | 10 | 725 |
-| constants differ | 2 | 0 | 0 | 180 |
-| no constants, fields agree | 231 | 51 | 5 | 200 |
-| no constants, fields differ | 1 | 1 | 1 | 91 |
-| neither | 1311 | 75 | 35 | 339 |
-| **all** | 1694 | 158 | 51 | 1535 |
+| constants agree | 153 | 31 | 10 | 754 |
+| constants differ | 2 | 0 | 0 | 192 |
+| no constants, fields agree | 235 | 53 | 5 | 209 |
+| no constants, fields differ | 1 | 1 | 1 | 94 |
+| neither | 1326 | 77 | 35 | 361 |
+| **all** | 1717 | 162 | 51 | 1610 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 833 |
-| too many paths | 377 |
-| stack not followed | 222 |
-| instruction not modelled | 66 |
-| switch | 37 |
+| unequal | 857 |
+| too many paths | 403 |
+| stack not followed | 243 |
+| instruction not modelled | 69 |
+| switch | 38 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 100 | 0 |  |
+| links with the known partners hidden | 107 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 50 | 2736 |
+| the next function of the class, three steps or fewer |  | 50 | 2830 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 175 |
+| pairs whose constants differ |  | 1 | 187 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
-| functions linked by a call from a proven body | 632 |
+| functions linked by a call from a proven body | 638 |
 |---|---:|
-| named | 489 |
-| no stock name | 127 |
-| refused: name taken | 8 |
-| keeps its label | 8 |
+| named | 494 |
+| no stock name | 131 |
+| keeps its label | 7 |
+| refused: name taken | 6 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|

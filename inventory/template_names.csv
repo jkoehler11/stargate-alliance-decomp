@@ -7,12 +7,18 @@ address,size,rule,template,type,method,name,verdict
 0x0001fd50,65,clients,TArray,FString,Empty,TArray_FString_Empty,control: right
 0x0001fda0,159,clients,TArray,FString,operator=,TArray_FString_Assign,control: right
 0x000285c0,178,clients,TMapBase,"FString,FConfigSection",Rehash,TMap_FString_FConfigSection_Rehash,named
+0x000286c0,65,clients,TArray,"TMapBase<FString,FConfigFile>::TPair",Empty,TArray_Size48_Empty,control: right
+0x00028710,136,clients,TMapBase,"FString,FConfigFile",Remove,TMap_FString_FConfigFile_Remove,named
+0x00028dc0,147,clients,TMapBase,"FString,FConfigSection",Find,TMap_FString_FConfigSection_Find,named
 0x00028e60,127,clients,TMapBase,"FString,FString",Add,TMap_FString_FString_Add,named
+0x00028f90,159,clients,TMapBase,"FString,FConfigSection",Set,TMap_FString_FConfigSection_Set,named
 0x00029030,99,clients,TArray,"TMapBase<FString,FString>::TPair",operator=,TArray_Size28_Assign,control: right
 0x00029160,65,clients,TArray,"TMapBase<FString,FString>::TPair",Empty,TArray_Size28_Empty,control: right
+0x000291b0,130,clients,TMapBase,"FString,FConfigSection",Add,TMap_FString_FConfigSection_Add,named
 0x000292c0,134,clients,TArray,"TMapBase<FString,FString>::TPair",TArray,TArray_Size28_copy_ctor,control: right
 0x00029350,65,clients,TArray,"TMapBase<FString,FConfigSection>::TPair",Empty,TArray_Size36_Empty,control: right
 0x000294d0,102,clients,TArray,"TMapBase<FString,FConfigSection>::TPair",operator=,TArray_Size36_Assign,control: right
+0x00029900,146,clients,TMapBase,"FString,FString",Find,TMap_FString_FString_Find,named
 0x00029ed0,136,clients,TMapBase,"FString,FConfigSection",Remove,TMap_FString_FConfigSection_Remove,named
 0x00035b60,265,clients,TArray,FString,Serialize,TArray_FString_Serialize,control: right
 0x0003cb90,88,clients,TFieldFlagIterator,"UProperty,(EClassFlags)32768",IterateToNext,TFieldFlagIterator_UProperty_IterateToNext,named
@@ -72,7 +78,7 @@ address,size,rule,template,type,method,name,verdict
 0x00148ec0,209,clients,TMapBase,"FString,FString",Set,TMap_FString_FString_Set,named
 0x0014e480,126,clients,TFieldIterator,UByteProperty,IterateToNext,TFieldIterator_UByteProperty_IterateToNext,named
 0x0014e500,126,clients,TFieldIterator,UFloatProperty,IterateToNext,TFieldIterator_UFloatProperty_IterateToNext,named
-0x00162250,95,clients,TArray,int,AddUniqueItem,TArray_Size4_AddUniqueItem,control: right
+0x00162250,95,clients,TArray,FProjectorRenderInfo*,AddUniqueItem,TArray_Size4_AddUniqueItem,control: right
 0x00162cd0,283,clients,TArray,"TMapBase<FString,FString>::TPair",Serialize,TArray_TPair_FString_FString_Serialize,named
 0x00168940,222,clients,TArray,unsignedshort,Serialize,TArray_unsignedshort_Serialize,control: right
 0x00170f50,62,class,,UShader,FindObject,FindObject_UShader,named
@@ -110,6 +116,7 @@ address,size,rule,template,type,method,name,verdict
 0x0023b500,69,lazy,TLazyArray,Size12,Load,TLazyArray_Size12_Load,named
 0x0023c3b0,353,clients,TArray,AnalogTrack,Serialize,TArray_AnalogTrack_Serialize,named
 0x0023c590,251,clients,TArray,FMeshAnimSeq,Serialize,TArray_FMeshAnimSeq_Serialize,control: right
+0x00249400,178,clients,TMapBase,"FString,FString",Rehash,TMap_FString_FString_Rehash,named
 0x00249900,188,element,,FStaticMeshVertex,Serialize,FStaticMeshVertex_Serialize,named
 0x0024a260,853,element,,FStaticMeshTriangle,Serialize,FStaticMeshTriangle_Serialize,named
 0x0024cba0,209,clients,TArray,FStaticMeshTriangle,TArray,TArray_Size260_copy_ctor,control: right

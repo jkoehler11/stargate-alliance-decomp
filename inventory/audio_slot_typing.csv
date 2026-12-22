@@ -3,8 +3,8 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x00150240,0x00150180,FUN_00150180,(unnamed),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
 0x00184c10,0x00184bd0,FUN_00184bd0,(unnamed),object-head,field,"mov eax,[esi]",,,,,,,,field-of-holder,
 0x001db1f8,0x001daed0,FPlayerSceneNode_Render,Engine,object-head,field,"mov eax,[ecx]",,,,,,,,field-of-holder,
-0x002cf1f4,0x002cf1b0,FUN_002cf1b0,(unnamed),object-head,field,"mov eax,[ecx]",,,,,,,,field-of-holder,
-0x002cfa2e,0x002cf970,FUN_002cf970,(unnamed),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
+0x002cf1f4,0x002cf1b0,FMasterServerUplinkLink_FindClient,(other named),object-head,field,"mov eax,[ecx]",,,,,,,,field-of-holder,
+0x002cfa2e,0x002cf970,FMasterServerUplinkLink_CheckRefresh,(other named),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
 0x002cfc91,0x002cfc20,FMasterServerUplinkLink_CheckOutstandingChallenges,(other named),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
 0x002ed14b,0x002ecfb0,UGUITabControl_Draw,Gui,object-head,field,"mov edx,[ecx]",,GUITabControl,0x00536e30,0x002ecfb0,UGUITabControl_Draw,,,field-of-holder,
 0x002fded0,0x002fdcf0,GUIController_vt35,Gui,object-head,field,"mov edx,[edi]",,GUIController,0x00538d50,0x002f7e10,UGUIController_NativeKeyType,,,field-of-holder,yes
@@ -13,10 +13,10 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x001466f8,0x0013be80,Core_UnClass,Core,object-head,field,"mov edx,[ecx]",+0x11c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x11c,yes
 0x002520b1,0x00251f90,UStaticMesh_LineCheck,Engine,object-head,field,"mov eax,[esi]",+0x120,StaticMesh,0x0051dd28,0x00251f90,UStaticMesh_LineCheck,,,field-of-holder+0x120,
 0x0007d689,0x0007d670,UBoolProperty_Link,Core,object-head,field,"mov eax,[ecx]",+0x18,BoolProperty,0x004d1958,0x00038e30,UField_MergeBools,,,field-of-holder+0x18,yes
-0x0008b87f,0x0008b420,FUN_0008b420,(unnamed),object-head,field,"mov edx,[ecx]",+0x264,,,,,,,field-of-holder+0x264,
+0x0008b87f,0x0008b420,AxWeatherEffect_UpdateViewer,Engine,object-head,field,"mov edx,[ecx]",+0x264,,,,,,,field-of-holder+0x264,
 0x0008bd5c,0x0008b8b0,AxWeatherEffect_Tick,Engine,object-head,field,"mov edx,[ecx]",+0x264,xWeatherEffect,0x004e3568,0x000c53c0,AActor_IsJoinedTo,,,field-of-holder+0x264,
 0x0008c97d,0x0008c5e0,AxWeatherEffect_Spawned,Engine,object-head,field,"mov eax,[ecx]",+0x264,xWeatherEffect,0x004e3568,0x000c53c0,AActor_IsJoinedTo,,,field-of-holder+0x264,
-0x001a7799,0x001a7660,FUN_001a7660,(unnamed),object-head,field,"mov edx,[ecx]",+0x264,,,,,,,field-of-holder+0x264,
+0x001a7799,0x001a7660,AActor_GetNetBuoyancy,Engine,object-head,field,"mov edx,[ecx]",+0x264,,,,,,,field-of-holder+0x264,
 0x002ed1c5,0x002ecfb0,UGUITabControl_Draw,Gui,object-head,field,"mov edx,[ecx]",+0x268,GUITabControl,0x00536e30,0x002ecfb0,UGUITabControl_Draw,,,field-of-holder+0x268,
 0x002f6033,0x002f6020,FUN_002f6020,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
 0x002f6061,0x002f6050,FUN_002f6050,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
@@ -82,7 +82,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0020e9f2,0x0020e9a0,AActor_execIsJoinedTo,Engine,object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
 0x002eca56,0x002ec9e0,UGUIScrollingPanel_execRender,Gui,object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
 0x002f2d55,0x002f2cb0,UGUIMenuOption_execDraw,Gui,object-head,this,"mov eax,[edi]",,,,,,,,receiver-this,
-0x001583ce,0x00156ee0,Engine_UnLevAct,Engine,object-head,unknown,"mov edx,[ebx]",+0x0,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,receiver-unknown,
+0x001583ce,0x00156ee0,ULevel_MoveActor,Engine,object-head,unknown,"mov edx,[ebx]",+0x0,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,receiver-unknown,
 0x001f001e,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov eax,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f029f,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f0331,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes

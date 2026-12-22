@@ -6,7 +6,7 @@ array,0x0005282e,LinkerLoadGame_vt31,address 0x006c2188,"mov ecx,0x006c2188"
 array,0x0005283e,LinkerLoadGame_vt31,read 0x006c2188,"mov eax,ds:0x006c2188"
 array,0x0005310e,LinkerLoad_vt31,address 0x006c2188,"mov ecx,0x006c2188"
 array,0x0005311e,LinkerLoad_vt31,read 0x006c2188,"mov eax,ds:0x006c2188"
-array,0x000635a6,FUN_000635a0,read 0x006c2188,"mov ecx,ds:0x006c2188"
+array,0x000635a6,UObject_GetLoader,read 0x006c2188,"mov ecx,ds:0x006c2188"
 array,0x00066431,UObject_BeginLoad,read 0x006c2188,"mov eax,ds:0x006c2188"
 array,0x00066612,UObject_EndLoad,read 0x006c2188,"mov ecx,ds:0x006c2188"
 array,0x00069c32,UObject_StaticExit,address 0x006c2188,"mov ecx,0x006c2188"
@@ -128,7 +128,7 @@ flag,0x0010ac92,UActorChannel_ReceivedBunch,dword,opcode f7 80 disp32 0x498
 flag,0x0010ae4b,UActorChannel_ReceivedBunch,dword,opcode f7 81 disp32 0x498
 flag,0x0010b553,UActorChannel_ReplicateActor,dword,opcode f7 80 disp32 0x498
 flag,0x00128381,AActor_CheckForErrors,dword,opcode 8b 88 disp32 0x498
-flag,0x001598ad,Engine_UnLevAct,dword,opcode f7 83 disp32 0x498
+flag,0x001598ad,ULevel_SpawnActor,dword,opcode f7 83 disp32 0x498
 flag,0x00173390,UMeshEmitter_Initialize,dword,opcode 8b 86 disp32 0x498
 flag,0x0017372e,UMeshEmitter_RenderParticles,dword,opcode 8b 85 disp32 0x498
 flag,0x00173839,UMeshEmitter_RenderParticles,dword,opcode 8b 85 disp32 0x498

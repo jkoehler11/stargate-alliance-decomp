@@ -2,7 +2,7 @@
 """Where an ancestor's tuning section sits -- and therefore which file the class-chain loop must open.
 
 `tools/tweak-loader.py` settled that a section is visible only inside the file it was parsed from, and the
-query `FUN_00029800(section, out, ?, key, filename)` (243 bytes, `ret 0x14`) carries the *file* as an argument:
+query `FConfigCacheIni_GetString(section, out, ?, key, filename)` (243 bytes, `ret 0x14`) carries the *file* as an argument:
 per-file is what the caller decides, per call. Its only direct caller in the image is the `cache.ini` reader
 (`FUN_0014b430`, site `0x14b574`, `"%s\\\\cache.ini"` at `0x4fd210` and the section literal `Cache` at `0x4dca50`),
 so the class-config loop reaches a sibling entry -- and the shape of *that* loop is what this tool measures from

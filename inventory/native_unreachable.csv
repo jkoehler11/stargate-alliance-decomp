@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19794;map=17632;pad=2162;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2856;named_lib=2549;named_file=51;named_other=256;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106089 data dword, 2442 immediate"
+census,-,-,population=19796;map=17646;pad=2150;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2861;named_lib=2549;named_file=51;named_other=261;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106093 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -548,9 +548,9 @@ body,0x063550,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any secti
 body,0x063a60,Core_UnObj,start=map size=0xc6 in=0 self=0 aligned=yes,no edge in any section
 body,0x063b30,Core_UnObj,start=map size=0xc3 in=0 self=0 aligned=yes,no edge in any section
 body,0x0654a0,FUN_000654a0,start=map size=0x226 in=0 self=0 aligned=yes,no edge in any section
-body,0x0656d0,FUN_000656d0,start=map size=0x226 in=0 self=0 aligned=yes,no edge in any section
-body,0x065b30,FUN_00065b30,start=map size=0x227 in=0 self=0 aligned=yes,no edge in any section
-body,0x065d60,FUN_00065d60,start=map size=0x227 in=0 self=0 aligned=yes,no edge in any section
+body,0x0656d0,UObject_FindStructProperty,start=map size=0x226 in=0 self=0 aligned=yes,no edge in any section
+body,0x065b30,UObject_FindIntProperty,start=map size=0x227 in=0 self=0 aligned=yes,no edge in any section
+body,0x065d60,UObject_FindPointerProperty,start=map size=0x227 in=0 self=0 aligned=yes,no edge in any section
 body,0x0679c0,-,start=pad size=0xc0 in=1 self=0 aligned=yes,0x067a9c call from 0x067a80
 body,0x067a80,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x0695c0,-,start=pad size=0xc0 in=0 self=0 aligned=yes,no edge in any section
@@ -818,7 +818,7 @@ body,0x130650,-,start=pad size=0xb0 in=0 self=0 aligned=yes,no edge in any secti
 body,0x130700,FPoly_Finalize,start=map size=0x441 in=0 self=0 aligned=yes,no edge in any section
 body,0x130c60,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any section
 body,0x130cc0,-,start=pad size=0x3e0 in=0 self=0 aligned=yes,no edge in any section
-body,0x1310a0,FUN_001310a0,start=map size=0x1ec in=0 self=0 aligned=yes,no edge in any section
+body,0x1310a0,FPoly_DoesLineIntersect,start=map size=0x1ec in=0 self=0 aligned=yes,no edge in any section
 body,0x131410,-,start=pad size=0x180 in=0 self=0 aligned=yes,no edge in any section
 body,0x131590,FPoly_InsertVertex,start=map size=0x186 in=0 self=0 aligned=yes,no edge in any section
 body,0x1322f0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
@@ -870,7 +870,7 @@ body,0x187b60,FUN_00187b60,start=map size=0x13b in=0 self=0 aligned=yes,no edge 
 body,0x187f40,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x18f790,FUN_0018f790,start=map size=0x6c in=5 self=0 aligned=yes,0x191f95 call from 0x191310; 0x193df5 call from 0x193aa0; 0x193fae call from 0x193aa0
 body,0x18f800,FUN_0018f800,start=map size=0xb3 in=12 self=0 aligned=yes,0x191698 call from 0x191310; 0x191b1d call from 0x191310; 0x191c60 call from 0x191310
-body,0x18f8c0,FUN_0018f8c0,start=map size=0x13d in=3 self=0 aligned=yes,0x1914bf call from 0x191310; 0x19193f call from 0x191310; 0x1919df call from 0x191310
+body,0x18f8c0,FPathBuilder_TestWalk,start=map size=0x13d in=3 self=0 aligned=yes,0x1914bf call from 0x191310; 0x19193f call from 0x191310; 0x1919df call from 0x191310
 body,0x18fa00,FUN_0018fa00,start=map size=0x2fb in=2 self=0 aligned=yes,0x191511 call from 0x191310; 0x19267d call from 0x191310
 body,0x18fd00,-,start=pad size=0xc0 in=0 self=0 aligned=yes,no edge in any section
 body,0x18fdc0,FPathBuilder_undefinePaths,start=map size=0x125 in=1 self=0 aligned=yes,0x192a8e call from 0x192a80

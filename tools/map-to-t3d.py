@@ -635,7 +635,7 @@ def terrain_body(tail, ps, colours):
     `this+0x1358` and `this+0x1388` -- 0x30 = 48 bytes apart -- and `FUN_0021f140`, which writes each one,
     is twelve four-byte writes (`param+0x00` .. `param+0x2c`). So the last four dwords the earlier reading
     called "the tail" (`[0][0][0][float]`) are the *fourth vector of the second frame*, and the tail proper
-    is the two dwords at `this+0x1334`/`this+0x1338` -- the grid `FUN_0026bda0` indexes the vertex array
+    is the two dwords at `this+0x1334`/`this+0x1338` -- the grid `ATerrainInfo_UpdateVertices` indexes the vertex array
     with (`[+0x1334] * row + col`). Both readings close on 66 of 66 exports; this one is the one the code
     writes, and `frames` carries the two frames' twelve floats each.
 

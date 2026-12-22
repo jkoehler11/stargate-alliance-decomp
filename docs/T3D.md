@@ -709,7 +709,7 @@ members, and the exported payloads close on it exactly:
 | records | compact count + 24 bytes each | two triangle normals per vertex: **313,344** records |
 | frame | 48 bytes | the terrain's grid-to-world frame, twelve floats (`FUN_0021f140`) |
 | inverse | 48 bytes | the same frame inverted, twelve floats (`FUN_000541f0`) |
-| grid | two int32 | the vertex grid's width and height -- the two ints `FUN_0026bda0` indexes the positions with |
+| grid | two int32 | the vertex grid's width and height -- the two ints `ATerrainInfo_UpdateVertices` indexes the positions with |
 | colours | compact count + 4 bytes each | the `TArray<FColor>` the previous section measured |
 
 **The stretch after the record array is 48 + 48 + 8, not 80 + 24.** The first reading of this chain split it as
@@ -720,7 +720,7 @@ bytes apart; `FUN_0021f140`, the writer called once per member, is twelve four-b
 param+0x1c, param+0x20][param+0x24, param+0x28, param+0x2c]`; and the dwords the old reading called the tail's
 `[0][0][0][float]` are the **fourth vector of the second frame** -- its `(0, 0, 1/scale-z)`. The tail proper is
 the two dwords at `this+0x1334`/`this+0x1338`, written after the frames by two plain four-byte serializations,
-and they are the terrain's grid: `FUN_0026bda0` addresses the position array with `[+0x1334] * row + col` and
+and they are the terrain's grid: `ATerrainInfo_UpdateVertices` addresses the position array with `[+0x1334] * row + col` and
 sizes it to `[+0x1334] * [+0x1338]`. So `U33`'s "tail float" is not a tail member at all -- it is the inverse
 frame's z scale, and it is `4.571` on `CTF-Abydos` because that map's forward z scale is `0.2188`.
 
@@ -764,7 +764,7 @@ inverse[11]*frame[11] == 1`, and `inverse[0] == -frame[0]*frame[3]`, likewise fo
 `frame[7]` and the z offset against `frame[11]`. `frame_inverse` is that test and it is a gate: a payload whose
 second frame is not the first one's inverse fails the census.
 
-**The frame is a grid-to-world map, and it is the one the vertex array is built with.** `FUN_0026bda0` walks the
+**The frame is a grid-to-world map, and it is the one the vertex array is built with.** `ATerrainInfo_UpdateVertices` walks the
 grid, takes the height sample from `Engine_UnTerrain(col, row)`, subtracts the frame's translation and scales
 each axis: `world.x = (grid.x - frame[0]) * frame[3]`, and the same for y and z, so the x and y scales are world
 units per cell and the z scale is world units per height sample. The terrain's positions are exactly that
@@ -789,7 +789,7 @@ scale) -- three census columns, all read back by `--check` with no dump.
 
 `TArray_Size24_Serialize` (`0x277ec0`) is the array writer: `Preload(count*0x18, max*0x18)`, then the compact count, then `FUN_00263c10`
 per element, and `FUN_00263c10` is six four-byte writes at `param+0x00`..`param+0x14`. The element is two
-`FVector`s, and `FUN_0026bda0` writes both: for the vertex at `(col, row)` it takes the three neighbouring
+`FVector`s, and `ATerrainInfo_UpdateVertices` writes both: for the vertex at `(col, row)` it takes the three neighbouring
 positions, takes their cross product (`FUN_001cb420`), normalises it, and stores it at element `index-1`'s first
 vector and, from the other pair of neighbours, its second vector. A degenerate cross product is stored as
 `(0, 0, 0)` rather than skipped. So each vertex carries the normal of **both triangles it belongs to** -- which

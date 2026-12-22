@@ -59,28 +59,28 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: all three clients | 1494 |
-| refused: a template or several names | 305 |
-| refused: the clients disagree | 196 |
-| refused: mac alone, global | 163 |
-| refused: 3236 and mac | 140 |
-| named: 3236 and 3204 | 104 |
-| named: 3204 and mac | 67 |
-| refused: 3236 alone, global | 67 |
-| refused: 3204 alone, global | 64 |
+| named: all three clients | 1503 |
+| refused: a template or several names | 312 |
+| refused: the clients disagree | 197 |
+| refused: mac alone, global | 161 |
+| refused: 3236 and mac | 134 |
+| named: 3236 and 3204 | 105 |
+| named: 3204 and mac | 68 |
+| refused: 3236 alone, global | 68 |
 | known before | 62 |
-| differs from the map: all three clients | 60 |
+| refused: 3204 alone, global | 62 |
+| differs from the map: all three clients | 61 |
 | read in the code | 32 |
 | refused: the name is taken | 31 |
-| refused: 3236 alone, local | 28 |
-| refused: mac alone, local | 26 |
-| named: 3236 and mac, order | 19 |
+| refused: 3236 alone, local | 27 |
+| refused: mac alone, local | 25 |
+| named: 3236 and mac, order | 20 |
 | refused: 3204 alone, local | 18 |
 | differs from the map: mac alone, global | 13 |
 | named: 3236 alone, order | 13 |
 | refused: a class of the Linux build | 13 |
 | differs from the map: 3236 and 3204 | 12 |
-| differs from the map: 3204 alone, global | 9 |
+| differs from the map: 3204 alone, global | 11 |
 | differs from the map: 3236 alone, global | 8 |
 | differs from the map: 3236 and mac, order | 8 |
 | differs from the map: 3236 and mac | 7 |
@@ -99,24 +99,65 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 123 | 5 |
-| 3204 alone, local | 68 | 1 |
-| 3204 alone, order | 31 | 0 |
-| 3204 and mac | 70 | 0 |
+| 3204 alone, global | 132 | 4 |
+| 3204 alone, local | 83 | 4 |
+| 3204 alone, order | 35 | 0 |
+| 3204 and mac | 72 | 0 |
 | 3204 and mac, order | 3 | 0 |
-| 3236 alone, global | 28 | 9 |
-| 3236 alone, local | 33 | 10 |
-| 3236 alone, order | 49 | 1 |
-| 3236 and 3204 | 54 | 1 |
-| 3236 and 3204, order | 26 | 0 |
-| 3236 and mac | 127 | 7 |
-| 3236 and mac, order | 34 | 0 |
-| all three clients | 751 | 6 |
-| mac alone, global | 74 | 9 |
-| mac alone, local | 18 | 2 |
-| mac alone, order | 37 | 0 |
-| the clients disagree | 0 | 89 |
+| 3236 alone, global | 26 | 9 |
+| 3236 alone, local | 35 | 9 |
+| 3236 alone, order | 39 | 1 |
+| 3236 and 3204 | 53 | 2 |
+| 3236 and 3204, order | 39 | 0 |
+| 3236 and mac | 118 | 7 |
+| 3236 and mac, order | 35 | 0 |
+| all three clients | 754 | 8 |
+| mac alone, global | 78 | 8 |
+| mac alone, local | 21 | 1 |
+| mac alone, order | 40 | 0 |
+| the clients disagree | 0 | 88 |
 <!-- /generated:linux-names -->
+
+## By neighbours
+
+The matcher above follows the order of calls, and needs a caller both builds have. `tools/client-neighbours.py` asks another question: which function of
+the client 3236 has the same callers, the same callees and the same strings? A rare neighbour counts more than a common one. The match must be the best
+one from both sides, by a clear margin, and the sizes must be in proportion. One shared neighbour is enough only when the matcher above had
+seen the same name. Names found this way are neighbours in the next round.
+
+The control hides the name of each function whose name did not come from a client. Most of the wrong ones below are one function under two spellings.
+
+The control is kinder than the real task, because a function that already has a name tends to have named neighbours. So I also read the matches
+with little evidence, and six of the first run were wrong. They led to these rules:
+
+* A method must fit the class tables. `APawn_UpdateInAir` was offered for `0x15b280`, which is in the table of every actor.
+* Without a second opinion from the matcher above, one kind of evidence is not enough, however often it occurs. `UObject_IsA` was offered for
+  `0x19320`, which has 22 of its callers and is the step of an object iterator. `0x67280`, `0x11d460` and `0x2f9020` were wrong with it.
+* `0xab1e0` and `0x1e0420` pass every rule and are still wrong. `MISTAKEN` in the tool says why.
+
+All 36 names given on neighbours alone were compared with the client's callers, callees and strings. Of the others, those with one kind of
+evidence or at most two shared neighbours were compared too. The rest were not read.
+
+<!-- generated:client-neighbours -->
+| rule | named | control right | control wrong |
+|---|---:|---:|---:|
+| neighbours and strings alone | 36 | 352 | 1 |
+| and linux-name-match had the same name | 88 | 118 | 10 |
+
+| control, wrong or another spelling | in the map | this tool |
+|---|---|---|
+| `0x0004a220` | `execAtEqual_StrStr` | `UObject_execAtEqual_StringString` |
+| `0x00058a30` | `appAssertFailed` | `appFailAssert` |
+| `0x0007eef0` | `ctor_new` | `ctor_System` |
+| `0x00086490` | `ctor_xEmitter` | `ctor_AxEmitter` |
+| `0x0008b160` | `ctor_xProcMesh` | `ctor_AxProcMesh` |
+| `0x0008d7d0` | `ctor_xWeatherEffect` | `ctor_AxWeatherEffect` |
+| `0x00171520` | `Cast_UActionMoveCamera` | `FMatineeTools_GetNextMovementAction` |
+| `0x002224e0` | `USkeletalMeshInstance_LinkMeshBonesToMesh` | `LinkMeshBonesToMesh` |
+| `0x002dd450` | `_inflateEnd` | `z_inflateEnd` |
+| `0x002dd5a0` | `_inflateInit_` | `z_inflateInit_` |
+| `0x002dd5c0` | `_inflate` | `z_inflate` |
+<!-- /generated:client-neighbours -->
 
 ## Names that were wrong
 
@@ -134,8 +175,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 406 functions still have only a label and 340
-only a slot placeholder such as `Factory_vt30`, so 13,366 of 17,632 (75.8%) have a name of their own. That includes 486 array methods named
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 376 functions still have only a label and 328
+only a slot placeholder such as `Factory_vt30`, so 13,528 of 17,646 (76.7%) have a name of their own. That includes 486 array methods named
 after the size of the element, such as `TArray_Size24_Empty` (`docs/NATIVE_NOTES.md`); several functions can share such a name.
 
 ## More builds do not help

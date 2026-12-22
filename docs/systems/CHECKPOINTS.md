@@ -936,7 +936,7 @@ table: the field belongs to the class, and the object is whatever the record nam
 | `0x0005283e` | LinkerLoadGame_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x0005310e` | LinkerLoad_vt31 | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0005311e` | LinkerLoad_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
-| `0x000635a6` | FUN_000635a0 | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
+| `0x000635a6` | UObject_GetLoader | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
 | `0x00066431` | UObject_BeginLoad | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x00066612` | UObject_EndLoad | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
 | `0x00069c32` | UObject_StaticExit | address 0x006c2188 | `mov ecx,0x006c2188` |
@@ -1079,7 +1079,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 
 | mask | name | at | in |
 |---:|---|---|---|
-| `0x1` | Abstract | `0x0015975f` | Engine_UnLevAct |
+| `0x1` | Abstract | `0x0015975f` | ULevel_SpawnActor |
 | `0x1` | Abstract | `0x0006c96b` | UObject_StaticAllocateObject |
 | `0x1` | Abstract | `0x002840a6` | UTrailEmitter_SetInitialPointColor |
 | `0x4` | Config | `0x0006a293` | FUN_0006a260 |
@@ -1103,9 +1103,9 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x200000` | Instanced | `0x000786b2` | UObjectProperty_Serialize |
 | `0x400000` | HideDropDown | `0x0020c3f0` | AActor_execShouldBeHidden |
 | `0x1000000` | ParseConfig | `0x0003aaba` | UClass_Serialize |
-| `0x4000000` | Exported | `0x001598ad` | Engine_UnLevAct |
 | `0x4000000` | Exported | `0x00073d3a` | FUN_00073cf0 |
 | `0x4000000` | Exported | `0x00076660` | FUN_000765c0 |
+| `0x4000000` | Exported | `0x001598ad` | ULevel_SpawnActor |
 | `0x4000000` | Exported | `0x000490a1` | UObject_GotoState |
 | `0x4000000` | Exported | `0x00062535` | UObject_MarkForSaveGame |
 | `0x4000000` | Exported | `0x0006ca8b` | UObject_StaticAllocateObject |
@@ -1470,7 +1470,7 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `appStrnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `KInitActorKarma`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `TArray_Size4_dtor`, `FArray_Realloc`, `TArray_Size2_dtor`, `FUN_000574d0`, `dtor_FString`, `FUN_000574d0`
+* calls (46): `appStrnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FOutputDevice_Logf`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FOutputDevice_Logf`, `KInitLevelKarma`, `KInitActorKarma`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FOutputDevice_Logf`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FOutputDevice_Logf`, `UObject_ResetLoaders`, `TArray_Size4_dtor`, `FArray_Realloc`, `TArray_Size2_dtor`, `FOutputDevice_Logf`, `dtor_FString`, `FOutputDevice_Logf`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
@@ -1482,7 +1482,7 @@ asserts belong to where the map does.
 
 `FUN_001347d0` (`0x001347d0`)
 
-* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `dtor_FString`, `dtor_FString`
+* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FOutputDevice_Logf`, `FUN_0001b260`, `FUN_001be7d0`, `dtor_FString`, `dtor_FString`
 * literals (3): `defaultdevice`, `%s%s`, `[VL:DELGAME]: Deleting save game: %s`
 * slots (1): `[edx+0x10]` x1
 
@@ -1497,7 +1497,7 @@ asserts belong to where the map does.
 
 `UObject_FindFunctionChecked` (`0x00062ff0`)
 
-* calls (7): `UObject_FindObjectField`, `appStaticString1024`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `thunk__wcscpy`, `FUN_000574d0`
+* calls (7): `UObject_FindObjectField`, `appStaticString1024`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `thunk__wcscpy`, `FOutputDevice_Logf`
 * literals (2): `None`, `Failed to find function %s in %s`
 
 `UObject_IsValid` (`0x00063cb0`)
@@ -1613,7 +1613,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x000f9548` | Engine_UnCamera | Engine | store | 4 | - | `inc [esi+0xa0]` |
 | `0x00109acc` | ctor_ActorChannel | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00127933` | FUN_001278a0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
-| `0x00159a1b` | Engine_UnLevAct | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
+| `0x00159a1b` | ULevel_SpawnActor | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
 | `0x0016929b` | ctor_LodMesh | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x0017a7a8` | FUN_0017a780 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
 | `0x001f6cae` | Engine_UnRenderUtil | Engine | store | 4 | - | `mov [edx+0xa0],ecx` |

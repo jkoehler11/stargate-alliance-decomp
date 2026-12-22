@@ -56,7 +56,6 @@ KMeshProps,Engine,0x000a5845,UKMeshProps_GetPrivateStaticClass,Engine,assert,1,u
 Language,Core,0x00066d96,ULanguage_GetPrivateStaticClass,Core,assert,1,unanimous
 Level,Engine,0x00161e0c,ULevel_GetPrivateStaticClass,Engine,assert,1,unanimous
 LevelBase,Engine,0x0015c989,ULevelBase_GetPrivateStaticClass,Engine,assert,1,unanimous
-Level_member_0x28,,,,,,0,no-site
 Linker,Core,0x000696f9,ULinker_GetPrivateStaticClass,Core,assert,1,unanimous
 LinkerLoad,Core,0x000697b9,ULinkerLoad_GetPrivateStaticClass,Core,assert,1,unanimous
 LinkerLoadGame,Core,0x00069879,Core_UnObj,Core,assert,1,unanimous

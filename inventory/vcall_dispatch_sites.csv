@@ -21,7 +21,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x002cf14b,.text,19,0x4c,eax,0x002cf100,FUN_002cf100
 0x002cf3e2,.text,19,0x4c,edx,0x002cf290,FMasterServerUplinkLink_ClientAuthFailed
 0x002cf95b,.text,19,0x4c,eax,0x002cf900,FUN_002cf900
-0x002cfaa6,.text,19,0x4c,edx,0x002cf970,FUN_002cf970
+0x002cfaa6,.text,19,0x4c,edx,0x002cf970,FMasterServerUplinkLink_CheckRefresh
 0x002cff9b,.text,19,0x4c,edx,0x002cfc20,FMasterServerUplinkLink_CheckOutstandingChallenges
 0x00331247,.text,19,0x4c,eax,0x0033122a,?CanRecordVoiceMailForPort@CFeatureContext@UIXNamespace@@UAGHK@Z
 0x00331279,.text,19,0x4c,eax,0x0033124e,?CanPlayVoiceMailForPort@CFeatureContext@UIXNamespace@@UAGHK@Z
@@ -46,8 +46,8 @@ site_va,section,slot,disp,reg,function_va,function
 0x00058670,.text,20,0x50,edx,0x00058580,appExit
 0x00058dd2,.text,20,0x50,eax,0x00058d60,FUN_00058d60
 0x000592eb,.text,20,0x50,eax,0x00059250,appLoadFileToString
-0x000596bb,.text,20,0x50,edx,0x00059650,FUN_00059650
-0x0005979b,.text,20,0x50,edx,0x00059650,FUN_00059650+0x14b
+0x000596bb,.text,20,0x50,edx,0x00059650,appCheckPackageFileGUID
+0x0005979b,.text,20,0x50,edx,0x00059650,appCheckPackageFileGUID+0x14b
 0x000598ed,.text,20,0x50,edx,0x000597f0,FUN_000597f0
 0x0006dfc8,.text,20,0x50,edi,0x0006df00,Core_UnObj
 0x0006f57d,.text,20,0x50,esi,0x0006f4b0,Core_UnObjBas

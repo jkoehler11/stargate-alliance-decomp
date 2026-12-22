@@ -49,14 +49,14 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x005172ec,1,5,0,0,1,0x005172ec,anonymous,,5,,0,0,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x005172ec anonymous
 0x00517428,1,2,0,0,1,0x00517428,anonymous,,2,,1,2,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x00517428 anonymous
 0x00517444,2,9,0,0,2,0x00517444,anonymous,,9,,1,1,,yes,anonymous,2 table(s) of 9 slot(s); rep 0x00517444 anonymous
-0x0051748c,1,2,0,0,1,0x0051748c,anonymous,,2,,4,4,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x0051748c anonymous
+0x0051748c,1,2,0,0,1,0x0051748c,anonymous,,2,,4,3,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x0051748c anonymous
 0x005174a0,1,2,0,0,1,0x005174a0,anonymous,,2,,1,2,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x005174a0 anonymous
 0x00517778,1,9,0,0,1,0x00517778,anonymous,,9,0x24,4,6,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517778 anonymous
 0x00517e88,1,5,0,0,1,0x00517e88,anonymous,,5,,2,2,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x00517e88 anonymous
 0x00517ff0,1,9,0,0,1,0x00517ff0,anonymous,,9,,5,5,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517ff0 anonymous
 0x00518080,1,18,0,0,1,0x00518080,anonymous,,18,,1,16,,yes,anonymous,1 table(s) of 18 slot(s); rep 0x00518080 anonymous
 0x005180c8,1,15,0,0,1,0x005180c8,anonymous,,15,0x2c,2,9,,yes,anonymous,1 table(s) of 15 slot(s); rep 0x005180c8 anonymous
-0x00518104,1,7,0,0,1,0x00518104,anonymous,,7,0x1c,1,StaticMesh|TerrainSector,,yes,anonymous,1 table(s) of 7 slot(s); rep 0x00518104 anonymous
+0x00518104,1,7,0,0,1,0x00518104,anonymous,,7,0x1c,1,FStaticLODModel|StaticMesh|TerrainSector,,yes,anonymous,1 table(s) of 7 slot(s); rep 0x00518104 anonymous
 0x00518120,1,5,0,0,1,0x00518120,anonymous,,5,,1,0,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x00518120 anonymous
 0x00518160,1,9,0,0,1,0x00518160,anonymous,,9,,3,30,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00518160 anonymous
 0x00518184,1,9,0,0,1,0x00518184,anonymous,,9,0xb8,2,23,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00518184 anonymous
@@ -71,7 +71,7 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x0051bc10,1,2,0,1,0,0x0051bc10,member,SkeletalMesh@0x108/0x134,2,,3,SkeletalMesh,,no,member-held,1 table(s) of 2 slot(s); rep 0x0051bc10 member-held
 0x0051bc18,1,2,0,1,0,0x0051bc18,member,unowned@0xf0,2,,2,4,,no,member-held,1 table(s) of 2 slot(s); rep 0x0051bc18 member-held
 0x0051bc20,1,11,0,0,1,0x0051bc20,anonymous,,11,,1,VertMesh,,yes,anonymous,1 table(s) of 11 slot(s); rep 0x0051bc20 anonymous
-0x0051bc4c,1,9,0,0,1,0x0051bc4c,anonymous,,9,,1,SkeletalMeshInstance,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x0051bc4c anonymous
+0x0051bc4c,1,9,0,0,1,0x0051bc4c,anonymous,,9,,1,FStaticLODModel|SkeletalMeshInstance,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x0051bc4c anonymous
 0x0051bc70,1,6,0,0,1,0x0051bc70,anonymous,,6,,1,1,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051bc70 anonymous
 0x0051bc88,1,6,0,0,1,0x0051bc88,anonymous,,6,,1,1,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051bc88 anonymous
 0x0051bca0,1,6,0,0,1,0x0051bca0,anonymous,,6,,1,2,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051bca0 anonymous
@@ -97,9 +97,9 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x0052c2b8,2,5,0,0,2,0x0052c2b8,anonymous,,5,,3,3,,yes,anonymous,2 table(s) of 5 slot(s); rep 0x0052c2b8 anonymous
 0x0052c498,2,5,0,0,2,0x0052c498,anonymous,,5,0x38,3,3,,yes,anonymous,2 table(s) of 5 slot(s); rep 0x0052c498 anonymous
 0x0052cefc,2,7,0,0,2,0x0052cefc,anonymous,,7,,4,4,,yes,anonymous,2 table(s) of 7 slot(s); rep 0x0052cefc anonymous
-0x0052d3e8,3,25,0,0,3,0x0052d3e8,anonymous,,25,,2,5,,yes,anonymous,3 table(s) of 25 slot(s); rep 0x0052d3e8 anonymous
+0x0052d3e8,3,25,0,0,3,0x0052d3e8,anonymous,,25,,2,FMasterServerUplinkLink,,yes,anonymous,3 table(s) of 25 slot(s); rep 0x0052d3e8 anonymous
 0x0052d7d0,1,24,0,0,1,0x0052d7d0,anonymous,,24,,1,1,,yes,anonymous,1 table(s) of 24 slot(s); rep 0x0052d7d0 anonymous
-0x0052ef14,3,8,0,0,3,0x0052ef14,anonymous,,8,,1,1,,yes,anonymous,3 table(s) of 8 slot(s); rep 0x0052ef14 anonymous
+0x0052ef14,3,8,0,0,3,0x0052ef14,anonymous,,8,,1,FMasterServerUplinkLink,,yes,anonymous,3 table(s) of 8 slot(s); rep 0x0052ef14 anonymous
 0x0053a194,1,5,0,0,1,0x0053a194,anonymous,,5,,1,1,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x0053a194 anonymous
 0x0053d58c,1,1,0,0,1,0x0053d58c,anonymous,,1,,1,1,,yes,anonymous,1 table(s) of 1 slot(s); rep 0x0053d58c anonymous
 0x0053d590,7,4,0,0,7,0x0053d590,anonymous,,4,0x1c 0x20 0x24 0x28,18,18,,yes,anonymous,7 table(s) of 4 slot(s); rep 0x0053d590 anonymous

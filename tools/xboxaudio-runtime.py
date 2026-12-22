@@ -634,7 +634,7 @@ def selftest():
     row = counter_row(pump)
     assert row and "+0x18c" in row[3] and "0x007b5dfc" in row[3] and "sub" in row[3], row
 
-    names = {0x4a20e0: "_DirectSoundCreate@12", 0x33e2cd: "_CreateFileA@28", 0x574d0: "FUN_000574d0"}
+    names = {0x4a20e0: "_DirectSoundCreate@12", 0x33e2cd: "_CreateFileA@28", 0x574d0: "FOutputDevice_Logf"}
     assert [n for _, _, n in api_calls([(1, "call 0x4a20e0"), (2, "call 0x574d0")], names.get)] \
         == ["_DirectSoundCreate@12"]
 

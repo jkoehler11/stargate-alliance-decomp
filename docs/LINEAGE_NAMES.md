@@ -301,7 +301,7 @@ either. The control asks every witness's name of the other witnesses of its fami
 | verdict | functions |
 |---|---:|
 | control: right | 619 |
-| named | 356 |
+| named | 361 |
 <!-- /generated:slot-override-names -->
 
 The first run found a wrong name in the map: `UGameEngine_Serialize` was on `0x00135700`, which shares a string with the stock
@@ -329,18 +329,20 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 <!-- generated:plain-class-names -->
 | verdict | functions |
 |---|---:|
-| added | 82 |
+| added | 91 |
 | control: right | 18 |
-| named | 33 |
-| refused: another table holds the body | 35 |
+| named | 32 |
+| refused: an overload | 1 |
+| refused: another table holds the body | 37 |
 | refused: the end is not certain | 1 |
 
 | class | table | found by | named | added to the map |
 |---|---|---|---:|---:|
-| `FArchiveFileWriter` | `0x004c9858` | slot 15 | 9 | 1 |
+| `FBitWriter` | `0x004c9038` | slot 1 3 | 5 | 0 |
+| `FArchiveFileWriter` | `0x004c9858` | slot 15 | 5 | 1 |
 | `FFileManagerArc` | `0x004d0d80` | slot 0 1 12 | 0 | 3 |
+| `FConfigCacheIni` | `0x004d0ec8` | slot 4 13 | 3 | 14 |
 | `FCollisionHash` | `0x004ebb00` | slot 3 | 4 | 7 |
-| `FCollisionOctree` | `0x005124a4` | slot 4 11 | 5 | 5 |
 | `FLevelSceneNode` | `0x00516fd4` | slot 2 | 1 | 0 |
 | `FCameraSceneNode` | `0x005170f4` | slot 2 | 1 | 0 |
 | `FVertexPool` | `0x00517778` | constructor | 5 | 0 |

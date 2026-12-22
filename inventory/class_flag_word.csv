@@ -112,8 +112,8 @@ access,0x0010ac92,UActorChannel_ReceivedBunch,"dword test [eax+0x498],0x80000",a
 access,0x0010ae4b,UActorChannel_ReceivedBunch,"dword test [ecx+0x498],0x20000",aligned
 access,0x0010b553,UActorChannel_ReplicateActor,"dword test [eax+0x498],0x10000",aligned
 access,0x00128381,AActor_CheckForErrors,"dword mov ecx,[eax+0x498]",aligned
-access,0x0015975f,Engine_UnLevAct,"byte test [ebx+0x498],0x1",aligned
-access,0x001598ad,Engine_UnLevAct,"dword test [ebx+0x498],0x4000000",aligned
+access,0x0015975f,ULevel_SpawnActor,"byte test [ebx+0x498],0x1",aligned
+access,0x001598ad,ULevel_SpawnActor,"dword test [ebx+0x498],0x4000000",aligned
 access,0x0015cd1b,ULevel_UpdateTime,"address lea edx,[eax+0x498]",aligned
 access,0x00173390,UMeshEmitter_Initialize,"dword mov eax,[esi+0x498]",aligned
 access,0x0017372e,UMeshEmitter_RenderParticles,"dword mov eax,[ebp+0x498]",aligned

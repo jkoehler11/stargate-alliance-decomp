@@ -1037,7 +1037,7 @@ inside an instruction's encoding an `E8` is not a call). None of these is named:
 |---|---:|---|
 | `FUN_00463864` | 909 | `55 8B EC 83 EC 54` prologue, then dense x87 (`D9`, `D8`, `DC`) and one call to `FUN_003e8542` (21 B) |
 | `FUN_002b5c20` | 1,676 | `0F 31` (**RDTSC**) early in the body; calls `FUN_002af230` (2,711 B) twice plus 13–15-byte helpers |
-| `FUN_00229390` | 7,428 | MSVC SEH prologue (`6A FF`, `64 A1 00 00 00 00`), a second `0F 31`, and repeated calls to `FUN_000574d0` (112 B), `FUN_002419e0` (229 B), `FUN_00055ed0` (37 B) |
+| `FUN_00229390` | 7,428 | MSVC SEH prologue (`6A FF`, `64 A1 00 00 00 00`), a second `0F 31`, and repeated calls to `FOutputDevice_Logf` (112 B), `FUN_002419e0` (229 B), `FUN_00055ed0` (37 B) |
 | `FUN_002bc350` | 5,000 | D3D state calls: `_D3DDevice_SetRenderState_FillMode`, `_ZEnable`, `_CullMode`, and `@D3DDevice_SetRenderState_Simple` many times |
 
 Four readings:
@@ -1863,11 +1863,11 @@ emulator run had found too, except `TArray::Remove`: they give that name to dest
 used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and it copies a struct with several strings.
 
 <!-- generated:template-names -->
-95 functions named.
+101 functions named.
 
 | rule | named | control right | control wrong |
 |---|---:|---:|---:|
-| two clients agree on the template and the method | 53 | 39 | 0 |
+| two clients agree on the template and the method | 59 | 40 | 0 |
 | the class it asks for | 4 |  |  |
 | a lazy array: class table, archive and array | 23 |  |  |
 | called by the array methods of the type | 15 |  |  |
@@ -1879,7 +1879,7 @@ used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and
 | `TFieldFlagIterator` | `IterateToNext` 1 |
 | `TFieldIterator` | `IterateToNext` 6 |
 | `TLazyArray` | `Load` 9, `Serialize` 2, `Unload` 6, `dtor` 9 |
-| `TMapBase` | `Add` 2, `Find` 1, `FindRef` 2, `Rehash` 6, `Remove` 3, `Set` 2 |
+| `TMapBase` | `Add` 3, `Find` 3, `FindRef` 2, `Rehash` 7, `Remove` 4, `Set` 3 |
 | `TMultiMap` | `FindPair` 1, `MultiFind` 1, `MultiRemove` 1, `Num` 1, `RemovePair` 1 |
 | elements | `Serialize` 8, `dtor` 7 |
 <!-- /generated:template-names -->

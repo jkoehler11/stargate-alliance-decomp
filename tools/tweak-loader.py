@@ -6,7 +6,7 @@ already end in a dot, composes `D:\\System\\` + the name with every `_` rewritte
 site `0x288fb`), takes the two stock names `System`/`User` from the profile directory member instead (`+0x24`),
 and parses the result into a table keyed by the **composed path** (`0x29400`), whose sections are hashed inside
 that file's own record (`0x28dc0`, 0x24-byte section records). The query path proves the test is per file, not
-corpus-wide: `FUN_00029800(file, section, ...)` calls the reader for one file (`0x2982a`) and then looks the
+corpus-wide: `FConfigCacheIni_GetString(file, section, ...)` calls the reader for one file (`0x2982a`) and then looks the
 section up in *that* file's map (`0x29852`), so a section is only visible inside the file it was parsed from.
 
 So a section's reachability is decided by its class's `config(...)` name, and this tool joins the two committed

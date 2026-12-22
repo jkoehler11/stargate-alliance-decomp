@@ -3,7 +3,7 @@
 
 PLAN 2.5aa found that the object at `[0x005fbed4]` runs on a 21-entry vtable at `0x004d0ec8`,
 installed by its own constructors (`mov [esi],0x4d0ec8` at `0x27c63` and `0x2a1cf`), and that
-slot 4 is the per-file query `FUN_00029800(section, out, ?, key, filename)` (`ret 0x14`). A
+slot 4 is the per-file query `FConfigCacheIni_GetString(section, out, ?, key, filename)` (`ret 0x14`). A
 virtual call is `call [reg+slot*4]`, so an address census cannot list its callers -- but the
 *interface* is readable from the image alone: how many arguments each slot's body pops, whether it
 reaches the file reader, and whether anything outside the vtable calls it at all.

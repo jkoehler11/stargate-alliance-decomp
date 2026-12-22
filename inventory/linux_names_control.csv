@@ -1,18 +1,18 @@
 pairs,right,wrong
-"3204 alone, global",123,5
-"3204 alone, local",68,1
-"3204 alone, order",31,0
-3204 and mac,70,0
+"3204 alone, global",132,4
+"3204 alone, local",83,4
+"3204 alone, order",35,0
+3204 and mac,72,0
 "3204 and mac, order",3,0
-"3236 alone, global",28,9
-"3236 alone, local",33,10
-"3236 alone, order",49,1
-3236 and 3204,54,1
-"3236 and 3204, order",26,0
-3236 and mac,127,7
-"3236 and mac, order",34,0
-all three clients,751,6
-"mac alone, global",74,9
-"mac alone, local",18,2
-"mac alone, order",37,0
-the clients disagree,0,89
+"3236 alone, global",26,9
+"3236 alone, local",35,9
+"3236 alone, order",39,1
+3236 and 3204,53,2
+"3236 and 3204, order",39,0
+3236 and mac,118,7
+"3236 and mac, order",35,0
+all three clients,754,8
+"mac alone, global",78,8
+"mac alone, local",21,1
+"mac alone, order",40,0
+the clients disagree,0,88
