@@ -104,6 +104,82 @@ So the game modules are generated glue plus a handful of bodies. The gameplay it
 (Phase 3) and in engine modules — consistent with the earlier finding that Perception moved hot script
 classes into C++ and left the rest as bytecode.
 
+**Corrected 2026-12-21.** The 43 functions are only those with an assert or a registration that names a source file. By address the two modules
+are the run `0x30be20..0x323470`: 332 functions, 91,520 bytes. 139 of them (64,954 bytes) are not registration, constructors, destructors, event
+stubs or native lookups. They fly the ships, drive the cars, draw the camera effects and orders, and rate cover for the bots.
+
+### The last functions without a name (2026-12-21)
+
+`inventory/function_modules.csv` files every unnamed function under `(unnamed)`, so a count of unnamed functions in these modules was always zero.
+By address, 52 had no name.
+I read them, and `tools/game-names.py` holds the names with facts a run checks against the image (`make game-names`). The origin `ours` marks a name
+that only says what the body does.
+
+* The game reads `.arc` archives with Epic's `FFileManagerArc`, a file manager compiled into the game module. The Mac client has the same class
+  with its methods in the same order.
+* **The native order menu is dead code.** Three functions draw a menu `Order <name> to:` or `Order SG1 to:` with a ring of icons picked by the
+  mouse. Nothing in the image refers to them, and `StargateHUD.DrawOrdersHud`, the script's way in, is a bare `ret`.
+* `USGScreenBloom::SelectFilter` ignores the filter the script asks for and goes to the next one.
+
+<!-- generated:game-names -->
+52 functions: 10 stock, 6 script, 36 ours.
+
+| address | bytes | name | origin | what it does |
+|---|---:|---|---|---|
+| `0x00026b50` | 133 | `FFileManagerArc_CreateFileReader` | stock | a reader for a file in the archive, or the real file |
+| `0x00026c30` | 102 | `FFileManagerArc_FFileReaderArc_Serialize` | stock | reads from the file's place in the archive |
+| `0x00026ca0` | 33 | `deleting_dtor_FFileManagerArc_FFileReaderArc` | stock | deletes a reader |
+| `0x00026cd0` | 32 | `dtor_FFileManagerArc_FFileReaderArc` | stock | forgets the reader the archive was last used by |
+| `0x00026cf0` | 270 | `FFileManagerArc_FindItem` | ours | the entry of a file name in the archive |
+| `0x00026ea0` | 323 | `FFileManagerArc_ToArchivePath` | ours | `..\X` becomes `X`, anything else `System\...` |
+| `0x00027040` | 650 | `FFileManagerArc_FindFiles` | stock | adds the archive's matching files to the real ones |
+| `0x000272d0` | 70 | `FString_Equals` | ours | `==` of two strings, case ignored |
+| `0x00027320` | 567 | `FFileManagerArc_FromArchivePath` | ours | the way back from an archive path |
+| `0x000275c0` | 167 | `FFileManagerArc_Init` | stock | opens the archive and reads its header and file list |
+| `0x00027670` | 71 | `FArchiveHeader_Serialize` | ours | `operator<<` of the archive's header, five numbers |
+| `0x000276c0` | 217 | `TArray_FArchiveItem_Serialize` | stock | `operator<<` of the archive's file list |
+| `0x000277a0` | 58 | `FArchiveItem_Serialize` | ours | `operator<<` of one entry, a name and three numbers |
+| `0x000277e0` | 65 | `TArray_FArchiveItem_Empty` | stock | empties the file list |
+| `0x0030c440` | 400 | `AAlkeshLandingZone_DrawGroundLine` | ours | traces down and draws a line to the ground |
+| `0x0030d3d0` | 42 | `DeathGlider_HeadingAngle` | ours | the angle of a direction |
+| `0x0030d410` | 80 | `DeathGlider_FindDeltaAngle` | ours | the shorter way between two angles |
+| `0x0030d460` | 113 | `DeathGlider_UnwindHeading` | ours | an angle brought within half a turn |
+| `0x0030d680` | 266 | `ADeathGlider_SteerVehicle` | stock | turns towards a direction at the throttle the AI wants; `moveToward` calls the slot |
+| `0x0030d810` | 261 | `ADeathGlider_UpdateKValuesFromActor` | script | gives the Karma body the actor's place and speed and stops its spin |
+| `0x00310010` | 78 | `StargateHUD_lookup_11` | ours | one more copy of the native lookup of `StargateHUD`; no caller |
+| `0x00312ee0` | 80 | `StargateCopter_FindDeltaAngle` | ours | the copter's copy |
+| `0x00312f30` | 113 | `StargateCopter_UnwindHeading` | ours | the copter's copy |
+| `0x00313170` | 39 | `AStargateCopter_DisableKarmaBody` | ours | puts the Karma body to sleep |
+| `0x003131a0` | 261 | `AStargateCopter_UpdateKValuesFromActor` | script | the copter's copy |
+| `0x003142a0` | 196 | `AStargateHover_BlendAnimChannels` | ours | blends channels 1 and 2 of the mesh |
+| `0x00314510` | 192 | `AStargateHover_PackState` | stock | copies the body's state to `CraftState` for the network |
+| `0x003152e0` | 67 | `DeathGlider_InitMoveNames` | ours | registers the names of the two events `moveToward` sends |
+| `0x00316b70` | 316 | `USGScreenDOF_FocusOnActor` | ours | sets the focus range around `FocusActor` |
+| `0x00316cb0` | 565 | `USGScreenDOF_FocusAtDistance` | ours | sets the focus range at `FocusDistance` |
+| `0x00316f30` | 31 | `USGScreenMotionBlur_FreeTargets` | ours | frees the render targets |
+| `0x00317090` | 40 | `USGScreenEmissiveWithBloom_FreeTargets` | ours | calls slot 32 of its two effects |
+| `0x003176f0` | 85 | `USGScreenBloom_SelectFilter` | script | goes to the next `FilterType`; the filter the script asks for is ignored |
+| `0x00317790` | 108 | `USGScreenBloom_FreeTargets` | ours | frees the render targets |
+| `0x00317ad0` | 85 | `USGScreenEmissive_FreeTargets` | ours | frees the render targets |
+| `0x00318c90` | 763 | `SGCameraEffects_SetLuminanceMaterials` | ours | the same with materials of its own; no caller |
+| `0x00319300` | 795 | `USGScreenSniperOverlay_SetLuminanceMaterials` | ours | makes and sets the materials that index a texture by brightness |
+| `0x00319970` | 192 | `ctor_SGScreenBloom` | ours | the constructor with a filter type; no caller |
+| `0x0031d0a0` | 269 | `StargateHUD_DrawOrderIcon` | ours | draws icon N of the ring around the crosshair |
+| `0x0031d1b0` | 111 | `Electrocutor_GetNumBones` | ours | the number of bones of an actor's mesh |
+| `0x0031d780` | 392 | `Electrocutor_FindClosestBone` | ours | the bone next to the point that was hit |
+| `0x0031d910` | 317 | `AElectrocutor_FindNextBone` | ours | a child or the parent of a bone that has no arc yet |
+| `0x0031daf0` | 168 | `StargateHUD_OrderAtMouse` | ours | the icon the mouse is on, or -1 |
+| `0x0031e1e0` | 306 | `StargateHUD_DrawOrderText` | ours | a text in the middle of the screen |
+| `0x0031e3c0` | 297 | `AShadowManager_GetShadowLights` | script | the lights that reach an actor, up to a number |
+| `0x0031f720` | 519 | `AElectrocutor_SpawnKids` | ours | a `BeamArc` on every free bone next to an arc's |
+| `0x0031f930` | 226 | `AElectrocutor_WankTick` | script | ages the arcs and ends the effect after the last one |
+| `0x0031fa80` | 142 | `StargateHUD_DrawOrderIcons` | ours | draws the icon of each entry of `Orders` |
+| `0x0031fb10` | 1258 | `StargateHUD_DrawOrdersForBot` | ours | the menu `Order <name> to:`; no caller |
+| `0x00320000` | 718 | `StargateHUD_DrawOrdersForSquad` | ours | the menu `Order SG1 to:`; no caller |
+| `0x003202d0` | 718 | `StargateHUD_DrawOrdersForSquad_2` | ours | the same function again; no caller |
+| `0x003209a0` | 3320 | `ABotEnemy_CalcBestCoverLoc` | script | the best place behind a cover object |
+<!-- /generated:game-names -->
+
 ## Finding 3: three helpers carry the readability
 
 Every one of the 43 functions calls `FUN_00058a30`, and 40 call `FUN_000340c0`/`FUN_0003af60`:
