@@ -40,7 +40,7 @@ Bad name index when loading from file %i/%i,0x004da7f8,1,0x0005394f,LinkerLoad_m
 Loaded Package: %s GlobalMem: %d/%d,0x004da928,1,0x00053168,LinkerLoad_vt31
 ..%s%s,0x004db374,1,0x0005aff5,appInit
 "Hash: %i names, %i/%i hash bins",0x004db638,1,0x0005bd8e,FName_DisplayHash
-Auto,0x004dc798,5,0x0005e91b 0x0005e948 0x00134dbb 0x00138740 0x00139c2f,FName_StaticInit FUN_00134d40 FUN_00138680 UGameEngine_Init
+Auto,0x004dc798,5,0x0005e91b 0x0005e948 0x00134dbb 0x00138740 0x00139c2f,FName_StaticInit FUN_00134d40 UGameEngine_SaveGame UGameEngine_Init
 Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014bfc8,FName_StaticInit UDownload_DownloadDone AActor_execGetCacheEntry AActor_execMoveCacheEntry
                                                         Function      usec/tick   calls/tick,0x004de2b0,1,0x00066fe5,UObject_DumpProfilingData
 %s (%s): Names=%i (%iK/%iK) Imports=%i (%iK) Exports=%i (%iK) Gen=%i Lazy=%i,0x004dfcb0,1,0x00072339,UObject_StaticExec

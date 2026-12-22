@@ -269,7 +269,7 @@ The save side is a separate routine, and it fills the same fields in the same or
 now measured in both directions:
 
 ```
-FUN_0003cd70(&tag, archive, property, arrayIndex, &value):
+ctor_FPropertyTag(&tag, archive, property, arrayIndex, &value):
     tag[1] = property->vtable[0xcc]()          ; type id, byte
     tag[0] = same                              ; kept in the struct's first byte too
     *(int*)(tag+4)  = property[0x20]           ; Name: the property's name index
@@ -307,7 +307,7 @@ calls in order -- the element serializer through the property's own vtable, then
 ```
 iVar4 = (**(code **)(*local_18 + 0x94))(iVar4 + param_3, iVar6);   ; the value's serializer
 ...
-FUN_0003cd70(piVar1, local_18, iVar7, iVar9);   ; 0x0003c368: fill the tag struct for this property
+ctor_FPropertyTag(piVar1, local_18, iVar7, iVar9);   ; 0x0003c368: fill the tag struct for this property
 FUN_0003ceb0(piVar1, local_14);                 ; 0x0003c373: write it -- the reader's own routine
 Core_UnClass(piVar1, local_18, iVar9, 0);       ; 0x0003c384: 0x00038c30, the value
 ```

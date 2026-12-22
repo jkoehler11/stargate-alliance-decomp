@@ -6,7 +6,7 @@ override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,77,0x00112
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,78,0x00112f10,0x000c55d0,,FUN_000c55d0,
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,79,0x00112f40,0x000c55e0,,FUN_000c55e0,
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,80,0x00112f50,0x000c55f0,AIController_vt80,FUN_000c55f0,32
-override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,125,0x00118720,0x00112df0,AIController_vt125,Controller_vt125,74
+override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,125,0x00118720,0x00112df0,AAIController_AcceptNearbyPath,AController_AcceptNearbyPath,74
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,126,0x00118770,0x00112e30,AAIController_AdjustFromWall,AController_AdjustFromWall,340
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,127,0x00112e50,0x00112e40,AIController_vt127,Controller_vt127,46
 override,AIController,Engine,0x004cb4a8,133,Controller,0x004cb290,133,131,0x001130e0,0x00031e70,AAIController_AirSteering,FUN_00031e70,308
@@ -33,7 +33,7 @@ override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,10,0x000cbbd0,0x00063e
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,11,0x000c7fa0,0x00063f70,AActor_Serialize,UObject_Serialize,110
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,12,0x00020ef0,0x000171c0,AActor_IsPendingKill,FUN_000171c0,10
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,15,0x000c6bf0,0x00031e70,AActor_ScriptInit,FUN_00031e70,270
-override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,16,0x0020c410,0x00062570,Core_UnObj,Core_UnObj,5
+override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,16,0x0020c410,0x00062570,Core_UnObj,UObject_InitExecution,5
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,18,0x000d7370,0x000624f0,AActor_PostEditChange,UObject_PostEditChange,180
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,19,0x000c4f60,0x00020f00,AActor_PreEditUndo,UNullRenderDevice_StaticConstructor,40
 override,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,20,0x000c6d00,0x00020f00,AActor_PostEditUndo,UNullRenderDevice_StaticConstructor,69
@@ -74,7 +74,7 @@ added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,60,0x000c5be0,,AActor_Upd
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,61,0x0020c910,,AActor_StartAnimPoll,,133
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,62,0x0020ca60,,AActor_CheckAnimFinished,,88
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,63,0x00163700,,AActor_CheckOwnerUpdated,,122
-added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,64,0x00163e40,,Core_UnClass,,435
+added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,64,0x00163e40,,AActor_TickAuthoritative,,435
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,65,0x00163870,,AActor_TickSimulated,,8
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,66,0x00163d30,,AActor_TickSpecial,,3
 added,Actor,Engine,0x004c9c60,123,Object,0x004dd2a8,30,67,0x00163d40,,AActor_PlayerControlled,,3
@@ -278,7 +278,7 @@ override,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,61,0x0020c9a0,0x0
 override,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,62,0x0020cac0,0x0020ca60,AController_CheckAnimFinished,AActor_CheckAnimFinished,108
 added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,123,0x00216c30,,AController_CheckHearSound,,177
 added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,124,0x001129b0,,AController_GetViewTarget,,13
-added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,125,0x00112df0,,Controller_vt125,,5
+added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,125,0x00112df0,,AController_AcceptNearbyPath,,5
 added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,126,0x00112e30,,AController_AdjustFromWall,,3
 added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,127,0x00112e40,,Controller_vt127,,3
 added,Controller,Engine,0x004cb290,133,Actor,0x004c9c60,123,128,0x00111900,,AController_LocalPlayerController,,3
@@ -334,7 +334,7 @@ override,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,11,0x00120c80,0x000
 override,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,30,0x003e5501,0x00031e70,__purecall,FUN_00031e70,20
 added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,31,0x00020f00,,UNullRenderDevice_StaticConstructor,,1
 added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,32,0x001226a0,,UEngine_Init,,7486
-added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,33,0x00120be0,,GameEngine_vt33,,40
+added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,33,0x00120be0,,UEngine_Flush,,40
 added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,34,0x00120c10,,Engine_vt34,,18
 added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,35,0x00120c30,,Engine_vt35,,18
 added,Engine,Engine,0x005040d0,56,Subsystem,0x004c78c0,31,36,0x00120ce0,,Engine_vt36,,45
@@ -571,14 +571,14 @@ override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,40,0x00132370,0x00
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,41,0x00132360,0x003e5501,GameEngine_vt41,__purecall,3
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,42,0x001323a0,0x003e5501,GameEngine_vt42,__purecall,3
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,43,0x001323b0,0x003e5501,GameEngine_vt43,__purecall,3
-override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,44,0x001345d0,0x003e5501,Engine_UnGame,__purecall,188
+override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,44,0x001345d0,0x003e5501,UGameEngine_SetClientTravel,__purecall,188
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,45,0x001321c0,0x00120dc0,UGameEngine_ChallengeResponse,UEngine_ChallengeResponse,32
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,46,0x00132870,0x00120c50,UGameEngine_GetMaxTickRate,UEngine_GetMaxTickRate,477
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,47,0x00134b80,0x00120c70,GameEngine_vt47,Engine_vt47,439
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,56,0x00136e60,,Engine_UnGame,,2410
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,57,0x0013be80,,Core_UnClass,,48307
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,58,0x00135a40,,FUN_00135a40,,1565
-added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,59,0x00138680,,FUN_00138680,,2278
+added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,59,0x00138680,,UGameEngine_SaveGame,,2278
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,60,0x00132280,,FUN_00132280,,106
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,61,0x001323c0,,UGameEngine_PaintProgress,,284
 added,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,62,0x001324e0,,UGameEngine_UpdateConnectingMessage,,359
@@ -676,7 +676,7 @@ override,KTire,Engine,0x004e7e28,123,KActor,0x004e50c8,123,97,0x000a6020,0x000a5
 class-slot,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,3,0x000a6f00,0x00021ee0,deleting_dtor_KVehicle,deleting_dtor_Vehicle,33
 override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,18,0x000a0bc0,0x000d7370,AKVehicle_PostEditChange,AActor_PostEditChange,39
 override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,42,0x000a0b90,0x00286d50,AKVehicle_PostNetReceive,AVehicle_PostNetReceive,39
-override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,64,0x000a0bf0,0x00163e40,Engine_KPhysic,Core_UnClass,213
+override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,64,0x000a0bf0,0x00163e40,AKVehicle_TickAuthoritative,AActor_TickAuthoritative,213
 override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,65,0x000a0cd0,0x00163880,AKVehicle_TickSimulated,APawn_TickSimulated,8
 override,KVehicle,Engine,0x004e7a18,136,Vehicle,0x004ca830,136,81,0x000a1ff0,0x001b2640,AKVehicle_setPhysics,AActor_setPhysics,87
 class-slot,KarmaParams,Engine,0x004e8018,30,KarmaParamsCollision,0x004e77b0,30,3,0x000a7120,0x000a3710,deleting_dtor_KarmaParams,deleting_dtor_KarmaParamsCollision,33
@@ -715,7 +715,7 @@ override,LiftCenter,Engine,0x004f1bb0,138,NavigationPoint,0x004cae78,138,129,0x0
 class-slot,LiftExit,Engine,0x004f1988,138,NavigationPoint,0x004cae78,138,3,0x000dee40,0x00022170,deleting_dtor_LiftExit,deleting_dtor_NavigationPoint,33
 class-slot,Light,Engine,0x004f4878,123,Actor,0x004c9c60,123,3,0x000dfe70,0x00021960,deleting_dtor_Light,deleting_dtor_Actor,33
 class-slot,LineOfSightTrigger,Engine,0x004f1fc8,123,Triggers,0x004cb0a0,123,3,0x000df020,0x00022210,deleting_dtor_LineOfSightTrigger,deleting_dtor_Triggers,33
-override,LineOfSightTrigger,Engine,0x004f1fc8,123,Triggers,0x004cb0a0,123,64,0x00165740,0x00163e40,LineOfSightTrigger_vt64,Core_UnClass,742
+override,LineOfSightTrigger,Engine,0x004f1fc8,123,Triggers,0x004cb0a0,123,64,0x00165740,0x00163e40,ALineOfSightTrigger_TickAuthoritative,AActor_TickAuthoritative,742
 class-slot,LinkedReplicationInfo,Engine,0x004ecf58,123,ReplicationInfo,0x004ca428,123,3,0x000dcee0,0x00021c30,deleting_dtor_LinkedReplicationInfo,deleting_dtor_ReplicationInfo,33
 class-slot,LogEntry,Engine,0x004ebdd0,30,Object,0x004dd2a8,30,3,0x000dbbb0,0x00075990,deleting_dtor_LogEntry,deleting_dtor_Object,33
 class-slot,LookTarget,Engine,0x00518ef8,124,Keypoint,0x004c9e58,124,3,0x0020bce0,0x000219e0,deleting_dtor_LookTarget,deleting_dtor_Keypoint,33
@@ -944,7 +944,7 @@ class-slot,ParticleMaterial,Engine,0x00512938,46,RenderedMaterial,0x004c7a10,46,
 class-slot,PathNode,Engine,0x004ef4e0,138,NavigationPoint,0x004cae78,138,3,0x000de3c0,0x00022170,deleting_dtor_PathNode,deleting_dtor_NavigationPoint,33
 override,PathNode,Engine,0x004ef4e0,138,NavigationPoint,0x004cae78,138,101,0x0018f0d0,0x0018f0c0,APathNode_AddMyMarker,ANavigationPoint_AddMyMarker,21
 override,PathNode,Engine,0x004ef4e0,138,NavigationPoint,0x004cae78,138,132,0x0017fde0,0x0017fa40,APathNode_ReviewPath,ANavigationPoint_ReviewPath,79
-override,PathNode,Engine,0x004ef4e0,138,NavigationPoint,0x004cae78,138,133,0x0017fe30,0x00031e70,PathNode_vt133,FUN_00031e70,379
+override,PathNode,Engine,0x004ef4e0,138,NavigationPoint,0x004cae78,138,133,0x0017fe30,0x00031e70,APathNode_CheckSymmetry,FUN_00031e70,379
 class-slot,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,3,0x00021db0,0x00021960,deleting_dtor_Pawn,deleting_dtor_Actor,33
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,30,0x000cf260,0x000cd640,APawn_GetOptimizedRepList,AActor_GetOptimizedRepList,5926
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,32,0x000c5390,0x000c5370,FUN_000c5390,FUN_000c5370,37
@@ -1152,7 +1152,7 @@ override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,10,0x00260b10,0x0
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,18,0x00260b60,0x000d7370,ASVehicle_PostEditChange,AActor_PostEditChange,39
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,42,0x00260b20,0x00286d50,ASVehicle_PostNetReceive,AVehicle_PostNetReceive,39
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,43,0x00260b50,0x000c5e20,thunk_AActor_PostNetReceiveLocation,APawn_PostNetReceiveLocation,5
-override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,64,0x00260bf0,0x00163e40,Engine_UnSVehicle,Core_UnClass,269
+override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,64,0x00260bf0,0x00163e40,ASVehicle_TickAuthoritative,AActor_TickAuthoritative,269
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,65,0x00260d00,0x00163880,ASVehicle_TickSimulated,APawn_TickSimulated,8
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,76,0x00262d70,0x00155b90,ASVehicle_PostBeginPlay,AActor_PostBeginPlay,2066
 override,SVehicle,Engine,0x004caa50,140,Vehicle,0x004ca830,136,81,0x00260b90,0x001b2640,ASVehicle_setPhysics,AActor_setPhysics,94

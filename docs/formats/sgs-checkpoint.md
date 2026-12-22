@@ -158,10 +158,10 @@ script callers are `GameProfile.StartNewMatch` and `GameProfile.ContinueSinglePl
 
 **A writer exists, but not there.** The `[VL:SAVEGAME]` family is in the image:
 
-    [VL:SAVEGAME]: Saving game to file: %s          literal 0x00509b50, xref site 0x00138c7b, in FUN_00138680
+    [VL:SAVEGAME]: Saving game to file: %s          literal 0x00509b50, xref site 0x00138c7b, in UGameEngine_SaveGame
     [VL:SAVEGAME]: SaveGame Summary Names=%d Import=%d Export=%d   literal 0x004df8e8, site 0x00070938
 
-`FUN_00138680` (2,278 bytes) is the save routine — the 2,278-byte counterpart of the loader's 2,472 — and it has no
+`UGameEngine_SaveGame` (2,278 bytes) is the save routine — the 2,278-byte counterpart of the loader's 2,472 — and it has no
 direct call site in the image, because it is a **virtual**: the only dword in the whole image equal to its address is
 slot 59 of the `GameEngine` vtable. The console command that reaches that slot is measured in *The console path*
 below. The `SaveGame Summary` literal lives at `0x00070938`, inside `Core_UnObjBas`

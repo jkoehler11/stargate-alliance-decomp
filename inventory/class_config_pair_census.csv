@@ -192,8 +192,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b0,0x0011126c,UPlayerInput_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0011137c,UAdminBase_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0011148c,UAIMsgManager_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x00112b12,FUN_00112ac0,,,plain,field,esi,,"mov eax,[esi+0x4b0]",2,eax,,,,133,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x00112c43,FUN_00112ac0,,,plain,field,esi,,"mov edi,[esi+0x4b0]",2,edi,,,,48,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x00112b12,AController_SetPath,,,plain,field,esi,,"mov eax,[esi+0x4b0]",2,eax,,,,133,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x00112c43,AController_SetPath,,,plain,field,esi,,"mov edi,[esi+0x4b0]",2,edi,,,,48,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001158e8,execFindRandomDest,,,plain,field,esi,,"mov edx,[esi+0x4b0]",1,edx,,,,28,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0011678b,execMoveToward,,,plain,field,edi,,"mov eax,[edi+0x4b0]",2,eax,,,,419,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x00116c7f,execMoveToward,,,plain,field,edi,,"cmp ebx,[edi+0x4b0]",2,ebx,,,,104,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
@@ -282,7 +282,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b0,0x00195429,FUN_00195410,,,plain,field,ecx,,"mov eax,[ecx+0x4b0]",2,eax,,,,24,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001a52ac,UPendingLevel_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001a55ac,UNetPendingLevel_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x001aff75,FUN_001afe40,,,plain,lea-field,ecx,,"lea ebp,[ecx+0x4b0]",2,ebp,,,,963,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x001aff75,APawn_physLadder,,,plain,lea-field,ecx,,"lea ebp,[ecx+0x4b0]",2,ebp,,,,963,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001b9a3c,UPixelShaderMaterial_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001b9b4c,AWaterSceneManager_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001bafbc,UPSDepthOfFieldMaterial_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
@@ -332,11 +332,11 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b0,0x001eb89c,UVertexStreamUV_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001eb9ac,UVertexStreamPosNormTex_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001ebabc,UVertexBuffer_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x0020175c,FUN_00201660,,,plain,store,ecx,,"mov [ecx+0x4b0],edx",2,,,,,49,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x0020181e,Engine_UnRoute,,,plain,store,ebx,,"mov [ebx+0x4b0],esi",2,,,,,258,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x00202b0c,FUN_00202020,,,plain,store,eax,,"mov [eax+0x4b0],ebp",2,,,,,739,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x00202c44,FUN_00202020,,,plain,store,eax,,"mov [eax+0x4b0],ecx",1,,,,,665,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x0020309d,FUN_00202020,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,382,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x0020175c,APawn_CheckDetour,,,plain,store,ecx,,"mov [ecx+0x4b0],edx",2,,,,,49,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x0020181e,AController_SetRouteCache,,,plain,store,ebx,,"mov [ebx+0x4b0],esi",2,,,,,258,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x00202b0c,APawn_findPathToward,,,plain,store,eax,,"mov [eax+0x4b0],ebp",2,,,,,739,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x00202c44,APawn_findPathToward,,,plain,store,eax,,"mov [eax+0x4b0],ecx",1,,,,,665,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x0020309d,APawn_findPathToward,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,382,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0020391c,ASceneManager_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x00203a2c,UMatObject_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x00203b3c,UMeshObject_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32

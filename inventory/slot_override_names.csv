@@ -17,6 +17,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x000341e0,6,MeshInstance,78,MeshInstance,MatchRefBone,1,UMeshInstance_MatchRefBone,control: right
 0x00034be0,43,Exporter,11,Object,Serialize,35,UExporter_Serialize,named
 0x00035db0,55,Factory,11,Object,Serialize,34,UFactory_Serialize,control: right
+0x00036a70,5,Factory,30,Factory,FactoryCreateText,1,UFactory_FactoryCreateText,named
 0x00038d90,1,Field,32,Field,Bind,2,UField_Bind,control: right
 0x00038da0,19,Field,9,Object,PostLoad,24,UField_PostLoad,control: right
 0x00038dc0,82,Field,11,Object,Serialize,34,UField_Serialize,control: right
@@ -249,6 +250,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x000930c0,518,KConstraint,94,Actor,physKarma,1,AKConstraint_physKarma,named
 0x000a0b90,39,KVehicle,42,Actor,PostNetReceive,7,AKVehicle_PostNetReceive,control: right
 0x000a0bc0,39,KVehicle,18,Object,PostEditChange,36,AKVehicle_PostEditChange,control: right
+0x000a0bf0,213,KVehicle,64,Actor,TickAuthoritative,1,AKVehicle_TickAuthoritative,named
 0x000a0cd0,8,KVehicle,65,Actor,TickSimulated,2,AKVehicle_TickSimulated,control: right
 0x000a1140,734,KarmaParams,18,Object,PostEditChange,36,UKarmaParams_PostEditChange,control: right
 0x000a1420,117,KarmaParams,10,Object,Destroy,40,UKarmaParams_Destroy,control: right
@@ -386,6 +388,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x001129b0,13,Controller,124,Controller,GetViewTarget,1,AController_GetViewTarget,control: right
 0x001129c0,255,PlayerController,124,Controller,GetViewTarget,1,APlayerController_GetViewTarget,control: right
 0x00112e30,3,Controller,126,Controller,AdjustFromWall,1,AController_AdjustFromWall,named
+0x00118720,74,AIController,125,Controller,AcceptNearbyPath,1,AAIController_AcceptNearbyPath,named
 0x0011a500,1606,ConvexVolume,31,Primitive,LineCheck,5,UConvexVolume_LineCheck,named
 0x0011ab80,58,ConvexVolume,11,Object,Serialize,35,UConvexVolume_Serialize,named
 0x0011b5f0,23,ConvexVolume,32,Primitive,GetRenderBoundingBox,5,UConvexVolume_GetRenderBoundingBox,named
@@ -452,6 +455,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x00164000,882,Pawn,66,Actor,TickSpecial,1,APawn_TickSpecial,control: right
 0x001645f0,978,Controller,35,Actor,Tick,3,AController_Tick,control: right
 0x001649d0,1277,PlayerController,35,Actor,Tick,4,APlayerController_Tick,named
+0x00165740,742,LineOfSightTrigger,64,Actor,TickAuthoritative,1,ALineOfSightTrigger_TickAuthoritative,named
 0x00167f10,8,MeshInstance,58,MeshInstance,AnimGetNotifyText,2,UMeshInstance_AnimGetNotifyText,named
 0x00167f30,8,MeshInstance,70,MeshInstance,SetBlendParams,1,UMeshInstance_SetBlendParams,named
 0x00167f80,15,MeshInstance,30,Primitive,PointCheck,3,UMeshInstance_PointCheck,control: right
@@ -585,6 +589,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x00182a90,18,NetDriver,34,NetDriver,InitConnect,2,UNetDriver_InitConnect,control: right
 0x00182ab0,18,NetDriver,35,NetDriver,InitListen,2,UNetDriver_InitListen,control: right
 0x00182c20,84,NetDriver,37,NetDriver,TickDispatch,1,UNetDriver_TickDispatch,control: right
+0x00182cd0,68,PackageMapLevel,30,PackageMap,CanSerializeObject,1,UPackageMapLevel_CanSerializeObject,named
 0x001835e0,85,NetDriver,11,Object,Serialize,34,UNetDriver_Serialize,control: right
 0x00187260,231,PackageCheckInfo,11,Object,Serialize,35,UPackageCheckInfo_Serialize,named
 0x00187ca0,24,ParticleEmitter,9,Object,PostLoad,24,UParticleEmitter_PostLoad,control: right

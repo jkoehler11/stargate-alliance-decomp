@@ -4,7 +4,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x000730f6,31,edx,UObject_GetPackageLinker,0x00072b70,0x000730e3,8b 10,"mov edx,[eax]",object-head,eax,,,,0,460,yes,agree,call   DWORD PTR [edx+0x7c],zero,0x000730de,eax
 0x00078697,31,edx,UObjectProperty_NetSerializeItem,0x00078680,0x0007868e,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,10,yes,agree,call   DWORD PTR [edx+0x7c],stack,0x0007868a,ecx
 0x0007d689,31,eax,UBoolProperty_Link,0x0007d670,0x0007d684,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,11,yes,agree,call   DWORD PTR [eax+0x7c],field,0x0007d67f,ecx
-0x0008b87f,31,edx,FUN_0008b420,0x0008b420,0x0008b877,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,268,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0008b871,ecx
+0x0008b87f,31,edx,AxWeatherEffect_UpdateViewer,0x0008b420,0x0008b877,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,268,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0008b871,ecx
 0x0008bd5c,31,edx,AxWeatherEffect_Tick,0x0008b8b0,0x0008bd59,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,242,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0008bd34,ecx
 0x0008c97d,31,eax,AxWeatherEffect_Spawned,0x0008c5e0,0x0008c97a,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,185,yes,agree,call   DWORD PTR [eax+0x7c],field,0x0008c957,ecx
 0x000aa05e,31,edx,KInitSkeletonKarma,0x000a9840,0x000a9fc7,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,567,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
@@ -56,7 +56,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0013c8f0,31,edx,Core_UnClass,0x0013be80,0x0013c8e4,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,820,yes,agree,call   DWORD PTR [edx+0x7c],argument,0x0013c8e1,ecx
 0x001466f8,31,edx,Core_UnClass,0x0013be80,0x001466f2,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,10810,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001466ec,ecx
 0x00150240,31,edx,FUN_00150180,0x00150180,0x00150238,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,60,yes,agree,call   DWORD PTR [edx+0x7c],field,0x00150226,ecx
-0x001583ce,31,edx,Engine_UnLevAct,0x00156ee0,0x001583c9,8b 13,"mov edx,[ebx]",object-head,ebx,,,,0,1223,yes,agree,call   DWORD PTR [edx+0x7c],unknown,0x0015836a,ebx
+0x001583ce,31,edx,ULevel_MoveActor,0x00156ee0,0x001583c9,8b 13,"mov edx,[ebx]",object-head,ebx,,,,0,1223,yes,agree,call   DWORD PTR [edx+0x7c],unknown,0x0015836a,ebx
 0x00158720,31,edx,Engine_UnLevAct,0x001584d0,0x0015871d,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,156,yes,agree,call   DWORD PTR [edx+0x7c],field,0x00158705,ecx<-eax
 0x00158da3,31,edx,Engine_UnLevAct,0x001584d0,0x00158da0,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,583,yes,agree,call   DWORD PTR [edx+0x7c],field,0x00158d97,ecx<-eax
 0x0015a913,31,edx,ULevel_MultiLineCheck,0x0015a660,0x0015a8fd,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,192,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0015a8f7,ecx
@@ -73,7 +73,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x00187cc5,31,eax,UParticleEmitter_Destroy,0x00187cc0,0x00187cc3,8b 06,"mov eax,[esi]",object-head,esi,,,,0,3,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x0018816e,31,edx,UParticleEmitter_PostEditChange,0x00188150,0x0018816a,8b 16,"mov edx,[esi]",object-head,esi,,,,0,11,yes,agree,call   DWORD PTR [edx+0x7c],this,,esi<-ecx
 0x0018f3ef,31,edx,,0x00000000,0x0018f3ea,8b 10,"mov edx,[eax]",object-head,eax,,,,0,0,no,none,,,,
-0x001a7799,31,edx,FUN_001a7660,0x001a7660,0x001a7791,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,69,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001a778b,ecx
+0x001a7799,31,edx,AActor_GetNetBuoyancy,0x001a7660,0x001a7791,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,69,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001a778b,ecx
 0x001dafa8,31,edx,FPlayerSceneNode_Render,0x001daed0,0x001dafa6,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,74,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001dafa3,ecx
 0x001db1f8,31,eax,FPlayerSceneNode_Render,0x001daed0,0x001db1f4,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,249,yes,agree,call   DWORD PTR [eax+0x7c],field,0x001db1e7,ecx
 0x001df27c,31,edx,FProjectorRenderBatch_Render,0x001df140,0x001df276,8b 16,"mov edx,[esi]",object-head,esi,,,,0,94,yes,agree,call   DWORD PTR [edx+0x7c],stack,0x001df1ed,esi
@@ -92,8 +92,8 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x002459ec,31,eax,USpriteEmitter_PostEditChange,0x002459e0,0x002459e8,8b 06,"mov eax,[esi]",object-head,esi,,,,0,5,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x002520b1,31,eax,UStaticMesh_LineCheck,0x00251f90,0x00252091,8b 06,"mov eax,[esi]",object-head,esi,,,,0,90,yes,agree,call   DWORD PTR [eax+0x7c],field,0x0025208b,esi
 0x002836fd,31,eax,UTrailEmitter_PostEditChange,0x002836a0,0x002836f1,8b 06,"mov eax,[esi]",object-head,esi,,,,0,22,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
-0x002cf1f4,31,eax,FUN_002cf1b0,0x002cf1b0,0x002cf1ed,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,25,yes,agree,call   DWORD PTR [eax+0x7c],field,0x002cf1ea,ecx
-0x002cfa2e,31,edx,FUN_002cf970,0x002cf970,0x002cfa27,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,61,yes,agree,call   DWORD PTR [edx+0x7c],field,0x002cfa1a,ecx
+0x002cf1f4,31,eax,FMasterServerUplinkLink_FindClient,0x002cf1b0,0x002cf1ed,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,25,yes,agree,call   DWORD PTR [eax+0x7c],field,0x002cf1ea,ecx
+0x002cfa2e,31,edx,FMasterServerUplinkLink_CheckRefresh,0x002cf970,0x002cfa27,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,61,yes,agree,call   DWORD PTR [edx+0x7c],field,0x002cfa1a,ecx
 0x002cfc91,31,edx,FMasterServerUplinkLink_CheckOutstandingChallenges,0x002cfc20,0x002cfc8a,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,34,yes,agree,call   DWORD PTR [edx+0x7c],field,0x002cfc87,ecx
 0x002eca56,31,edx,UGUIScrollingPanel_execRender,0x002ec9e0,0x002eca51,8b 17,"mov edx,[edi]",object-head,edi,,,,0,43,yes,agree,call   DWORD PTR [edx+0x7c],this,,edi<-ecx
 0x002ed14b,31,edx,UGUITabControl_Draw,0x002ecfb0,0x002ed148,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,128,yes,agree,call   DWORD PTR [edx+0x7c],field,0x002ed145,ecx

@@ -85,12 +85,12 @@ Disagreements (`attributed` -> `its own .cpp`): Core->Engine 8, Core->IpDrv 2
 | `0x000f39b0` | `UCacheManager_InitCache` | `Core` | `Engine` | 271 |
 | `0x0015e040` | `Core_UnClass` | `Core` | `Engine` | 384 |
 | `0x00166aa0` | `Core_UnClass` | `Core` | `Engine` | 620 |
-| `0x001d0de0` | `Core_UnClass` | `Core` | `Engine` | 4207 |
+| `0x001d0de0` | `ctor_FTriangleClipper` | `Core` | `Engine` | 4207 |
 | `0x001f6313` | `Core_UnTemplate` | `Core` | `Engine` | 766 |
 | `0x002c1bc0` | `UHTTPDownload_Tick` | `Core` | `IpDrv` | 2674 |
 | `0x002d4950` | `Core_UnClass` | `Core` | `IpDrv` | 300 |
 
-Names: `FUN_*` **1490**, module-prefixed **445**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **4207** of 6206.
+Names: `FUN_*` **1425**, module-prefixed **415**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **4302** of 6206.
 <!-- /generated:module-census -->
 
 ## `Core` is not mostly library code by the evidence the bodies carry

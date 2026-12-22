@@ -26800,3 +26800,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   two struct-owned `ESheerAxis`/`EOutputBlending`); nothing boots (the disc experiment is the runtime stream's
   instrument).
 - **Gates.** `make ci`, `header-run.py --check`, `uscript-package-sweep.py --check`, the 590-row artifact.
+### Execution notes (2026-12-21, names by callers, callees and strings)
+
+- **Tool.** `tools/client-neighbours.py` (`make client-neighbours`) compares each function with every named function of the Linux client 3236 by the
+  callers, callees and strings they share. It names 124. 88 of them `tools/linux-name-match.py` had seen and refused; 36 are new.
+- **What followed.** With `GetString` and `SetString` named, `tools/plain-class-names.py` read the rest of the class table of `FConfigCacheIni`. 38 more
+  names came that way and from the other matchers, 14 of them for functions the map did not have.
+- **Control.** 470 right and 11 wrong, most of those one function under two spellings. It is kinder than the real task: reading the first run found
+  six wrong names the control did not warn of. The rules that followed are in `docs/LINUX_NAMES.md`.
+- **Not read.** Names that both matchers gave with three or more shared neighbours of more than one kind.
+- **Measured.** **14,232 of 17,646 (80.65%)** named, 13,528 (76.7%) without source file labels and slot placeholders.
+- **Open.** 3,414 functions without any name. Those the client has under no name, such as the studio's own code, need reading.

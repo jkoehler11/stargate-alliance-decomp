@@ -1,7 +1,6 @@
 address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00012620,18384,Core_UnObjBas,main,main (global),main (global),main (global),named: all three clients
 0x00016ff0,27,FArray_Empty,,,,TArray<UObject**>::Empty (global),refused: a template or several names
-0x00017810,38,ALadder_StaticClass,APawn_ladderReachable,,,APawn_ladderReachable (global),"differs from the map: mac alone, global"
 0x00017840,38,ATeleporter_StaticClass,Cast_ATeleporter,,,Cast_ATeleporter (global),"differs from the map: mac alone, global"
 0x00017870,38,ALiftExit_StaticClass,,,? (global),Cast_ALiftExit (global),refused: the clients disagree
 0x000178a0,38,ALiftCenter_StaticClass,Cast_ALiftCenter,,,Cast_ALiftCenter (global),"differs from the map: mac alone, global"
@@ -21,6 +20,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00019ff0,241,FUN_00019ff0,FFileManagerGeneric_IsDrive,FFileManagerGeneric_IsDrive (global),FFileManagerGeneric_IsDrive (global),FFileManagerGeneric_IsDrive (global),named: all three clients
 0x0001aa30,171,Core_UnTemplate,,TArray<unsignedchar>::Remove (global),,TArray<unsignedchar>::Remove (global),refused: a template or several names
 0x0001aed0,96,FUN_0001aed0,,TArray<unsignedchar>::Serialize (global),,TArray<unsignedchar>::Serialize (global),refused: a template or several names
+0x0001b040,178,FUN_0001b040,,"TMapBase<FString,FConfigFile>::Rehash (global)",,,refused: a template or several names
 0x0001b120,118,Core_UnTemplate,,"TArray<TMapBase<AActor*,UActorChannel*>::TPair>::Remove (global)",,"TArray<TMapBase<AActor*,UActorChannel*>::TPair>::Remove (global)",refused: a template or several names
 0x0001b1a0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x0001b2c0,79,FUN_0001b2c0,,,? (global),,refused: a template or several names
@@ -38,37 +38,40 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00022540,337,FUN_00022540,,TArray<FString>::TArray (global),ctor_FURL (global),TArray<FString>::TArray (global),refused: the clients disagree
 0x000226a0,93,FUN_000226a0,,,? (global),,refused: a template or several names
 0x000246d0,1058,Core_FFileManagerGeneric,FFileManagerGeneric_DeleteDirectory,FFileManagerGeneric_DeleteDirectory (global),,FFileManagerGeneric_DeleteDirectory (global),refused: 3236 and mac
-0x00025370,150,Core_UnTemplate,,"TArray<TMapBase<FString,FString>::TPair>::Remove (global)",,,refused: a template or several names
+0x00025370,150,Core_UnTemplate,,"TArray<TMapBase<FString,FString>::TPair>::Remove (global)",,"TArray<TMapBase<FString,FString>::TPair>::Remove (global)",refused: a template or several names
 0x00026200,32,ctor_TcpipConnection,ctor_TcpipConnection,,ctor_TcpipConnection (global),,known before
-0x000265b0,101,FUN_000265b0,,,? (global),"TMapBase<FString,FString>::dtor (global)",refused: the clients disagree
+0x000265b0,101,FUN_000265b0,,,,"TMapBase<FString,FString>::dtor (global)",refused: a template or several names
 0x00026c30,102,FUN_00026c30,,? (global),,,refused: a template or several names
 0x00026cf0,270,FFileManagerArc_FindItem,,TArray<FArchiveItem>::operator (global),,TArray<FArchiveItem>::operator (global),refused: a template or several names
 0x00026e00,145,FUN_00026e00,WildcardMatch,WildcardMatch (global),WildcardMatch (global),WildcardMatch (global),named: all three clients
 0x00027560,91,FString_Left,ctor_FString,,ctor_FString (global),,"differs from the map: 3204 alone, global"
-0x00027fb0,100,TMapBase_Dump,,"TMapBase<FString,FConfigFile>::Dump (global)",FConfigCacheIni_Dump (global),"TMapBase<FString,FConfigFile>::Dump (global)",refused: the clients disagree
-0x00028020,429,FUN_00028020,FConfigCacheIni_Flush,,,FConfigCacheIni_Flush (global),"refused: mac alone, global"
+0x00027c10,122,FUN_00027c10,,,,"TMapBase<FString,FConfigFile>::Rehash (global)",refused: a template or several names
+0x00027fb0,100,TMapBase_Dump,,"TMapBase<FString,FConfigFile>::Dump (global)",,"TMapBase<FString,FConfigFile>::Dump (global)",refused: a template or several names
+0x00028020,429,FUN_00028020,FConfigCacheIni_Flush,FConfigCacheIni_Flush (global),,FConfigCacheIni_Flush (global),refused: 3236 and mac
 0x000282c0,689,FUN_000282c0,FConfigFile_Write,FConfigFile_Write (global),,FConfigFile_Write (global),refused: 3236 and mac
 0x000285c0,178,FUN_000285c0,,"TMapBase<FString,FConfigSection>::Rehash (global)",,"TMapBase<FString,FConfigSection>::Rehash (global)",refused: a template or several names
-0x000286c0,65,FUN_000286c0,,,,"TArray<TMapBase<FString,FConfigFile>::TPair>::Empty (local)",refused: a template or several names
-0x00028710,136,FUN_00028710,,,,"TMapBase<FString,FConfigFile>::Remove (global)",refused: a template or several names
-0x00028a80,150,FUN_00028a80,,"TMapBase<FString,FConfigFile>::Remove (local)",,"TMapBase<FString,FConfigFile>::Find (local)",refused: the clients disagree
+0x000286c0,65,FUN_000286c0,,"TArray<TMapBase<FString,FConfigFile>::TPair>::Empty (global)",,"TArray<TMapBase<FString,FConfigFile>::TPair>::Empty (global)",refused: a template or several names
+0x00028710,136,FUN_00028710,,"TMapBase<FString,FConfigFile>::Remove (global)",,"TMapBase<FString,FConfigFile>::Remove (global)",refused: a template or several names
+0x00028a80,150,FUN_00028a80,,,,"TMapBase<FString,FConfigFile>::Find (local)",refused: a template or several names
 0x00028b20,659,FUN_00028b20,FConfigFile_Read,FConfigFile_Read (global),,FConfigFile_Read (global),refused: 3236 and mac
+0x00028dc0,147,FUN_00028dc0,,"TMapBase<FString,FConfigSection>::Find (global)",,"TMapBase<FString,FConfigSection>::Find (global)",refused: a template or several names
 0x00028e60,127,FUN_00028e60,,"TMapBase<FString,FString>::Add (global)",,"TMapBase<FString,FString>::Add (global)",refused: a template or several names
-0x00028ee0,83,FUN_00028ee0,,"TArray<TMapBase<FString,FString>::TPair>::operator (local)",,,refused: a template or several names
-0x00028f90,159,FUN_00028f90,,,,"TMapBase<FString,FString>::Find (local)",refused: a template or several names
-0x00029030,99,FUN_00029030,,"TArray<TMapBase<FString,FString>::TPair>::operator= (local)",,"TArray<TMapBase<FString,FString>::TPair>::operator= (global)",refused: a template or several names
-0x000290a0,184,FUN_000290a0,,,,? (global),refused: a template or several names
-0x00029160,65,FUN_00029160,,"TArray<TMapBase<FString,FString>::TPair>::Empty (local)",,"TArray<TMapBase<FString,FString>::TPair>::Empty (global)",refused: a template or several names
-0x000291b0,130,FUN_000291b0,,"TMapBase<FString,FConfigSection>::TMapBase (local)",,,refused: a template or several names
+0x00028f90,159,FUN_00028f90,,"TMapBase<FString,FConfigSection>::Set (global)",,"TMapBase<FString,FConfigSection>::Set (global)",refused: a template or several names
+0x00029030,99,FUN_00029030,,"TArray<TMapBase<FString,FString>::TPair>::operator= (global)",,"TArray<TMapBase<FString,FString>::TPair>::operator= (global)",refused: a template or several names
+0x000290a0,184,FUN_000290a0,,"TArray<TMapBase<FString,FString>::TPair>::operator (global)",,? (global),refused: the clients disagree
+0x00029160,65,FUN_00029160,,"TArray<TMapBase<FString,FString>::TPair>::Empty (global)",,"TArray<TMapBase<FString,FString>::TPair>::Empty (global)",refused: a template or several names
+0x000291b0,130,FUN_000291b0,,"TMapBase<FString,FConfigSection>::Add (global)",,"TMapBase<FString,FConfigSection>::Add (global)",refused: a template or several names
 0x000292c0,134,FUN_000292c0,,"TArray<TMapBase<FString,FString>::TPair>::TArray (global)",,"TArray<TMapBase<FString,FString>::TPair>::TArray (local)",refused: a template or several names
 0x00029350,65,FUN_00029350,,"TArray<TMapBase<FString,FConfigSection>::TPair>::Empty (global)",,"TArray<TMapBase<FString,FConfigSection>::TPair>::Empty (global)",refused: a template or several names
-0x00029400,144,FUN_00029400,,"TMapBase<FString,FConfigFile>::Find (global)",,,refused: a template or several names
-0x00029490,52,FUN_00029490,,"TMapBase<FString,FConfigFile>::Set (local)",,,refused: a template or several names
 0x000294d0,102,FUN_000294d0,,"TArray<TMapBase<FString,FConfigSection>::TPair>::operator= (global)",,"TArray<TMapBase<FString,FConfigSection>::TPair>::operator= (global)",refused: a template or several names
 0x00029540,171,FUN_00029540,,"TMapBase<FString,FString>::TMapBase (global)",,,refused: a template or several names
+0x000296e0,101,FUN_000296e0,,"TMapBase<FString,FConfigSection>::TMapBase (global)",,,refused: a template or several names
+0x00029750,137,TArray_Size36_copy_ctor,,"TArray<TMapBase<FString,FConfigSection>::TPair>::TArray (global)",,,refused: a template or several names
 0x00029800,243,FUN_00029800,FConfigCacheIni_GetString,FConfigCacheIni_GetString (global),,FConfigCacheIni_GetString (global),refused: 3236 and mac
+0x00029900,146,FUN_00029900,,"TMapBase<FString,FString>::Find (global)",,"TMapBase<FString,FString>::Find (global)",refused: a template or several names
 0x00029c00,375,FUN_00029c00,FConfigCacheIni_SetString,FConfigCacheIni_SetString (global),,FConfigCacheIni_SetString (global),refused: 3236 and mac
 0x00029ed0,136,FUN_00029ed0,,"TMapBase<FString,FConfigSection>::Remove (global)",,"TMapBase<FString,FConfigSection>::Remove (global)",refused: a template or several names
+0x0002a1b0,115,FUN_0002a1b0,,,,"TMapBase<FString,FConfigFile>::dtor (global)",refused: a template or several names
 0x0002ca80,264,UXBoxAudioSubsystem_InitializePrivateStaticClass,UALAudioSubsystem_InitializePrivateStaticClass,UALAudioSubsystem_InitializePrivateStaticClass (global),UALAudioSubsystem_InitializePrivateStaticClass (global),UALAudioSubsystem_InitializePrivateStaticClass (global),refused: a class of the Linux build
 0x00031b80,171,Core_UnTemplate,,TArray<FSoundSource*>::Remove (global),,,refused: a template or several names
 0x000340c0,29,appMallocBeforeInit,FMallocError_Malloc,FMallocError_Malloc (global),FMallocError_Malloc (global),FMallocError_Malloc (global),read in the code
@@ -126,8 +129,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00037740,67,FUN_00037740,FBitWriter_WriteBit,FBitWriter_WriteBit (global),FBitWriter_WriteBit (global),FBitWriter_WriteBit (global),named: all three clients
 0x00037790,4,FUN_00037790,FBitWriter_GetData,FBitWriter_GetData (global),FBitWriter_GetData (local),FBitWriter_GetData (global),named: all three clients
 0x000377a0,119,FUN_000377a0,FBitWriterMark_Pop,FBitWriterMark_Pop (global),FBitWriterMark_Pop (global),FBitWriterMark_Pop (global),named: all three clients
-0x00037820,100,FUN_00037820,FBitReader_SetData,FBitReader_SetData (local),,,"refused: 3236 alone, local"
-0x00037890,150,FUN_00037890,FBitReader_SerializeBits,FBitReader_SerializeBits (local),FBitReader_SerializeBits (local),,named: 3236 and 3204
+0x00037890,150,FUN_00037890,FBitReader_SerializeBits,,FBitReader_SerializeBits (local),,"refused: 3204 alone, local"
 0x00037d40,786,Core_UnCache,FMemCache_CheckState,FMemCache_CheckState (global),FMemCache_CheckState (global),FMemCache_CheckState (global),named: all three clients
 0x00038060,173,Core_UnCache,FMemCache_CreateNewFreeSpace,FMemCache_CreateNewFreeSpace (global),FMemCache_CreateNewFreeSpace (global),FMemCache_CreateNewFreeSpace (global),named: all three clients
 0x00038110,434,Core_UnCache,FMemCache_Flush,FMemCache_Flush (global),FMemCache_Flush (global),FMemCache_Flush (global),named: all three clients
@@ -240,7 +242,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000511e0,689,Core_UnLinker,ULinkerLoad_CreateExport,ULinkerLoad_CreateExport (global),ULinkerLoad_CreateExport (global),ULinkerLoad_CreateExport (global),named: all three clients
 0x00051520,164,FUN_00051520,ULinkerLoad_IndexToObject,ULinkerLoad_IndexToObject (global),ULinkerLoad_IndexToObject (global),ULinkerLoad_IndexToObject (global),named: all three clients
 0x00051670,100,FUN_00051670,ULinkerLoad_DetachAllLazyLoaders,ULinkerLoad_DetachAllLazyLoaders (global),ULinkerLoad_DetachAllLazyLoaders (global),ULinkerLoad_DetachAllLazyLoaders (global),named: all three clients
-0x00051720,614,FUN_00051720,,? (global),,? (global),refused: the clients disagree
+0x00051720,614,FUN_00051720,,? (global),__ls (global),? (global),refused: the clients disagree
 0x00051ad0,179,FUN_00051ad0,ULinkerLoad_Verify,,ULinkerLoad_Verify (global),ULinkerLoad_Verify (global),named: 3204 and mac
 0x00051b90,35,FUN_00051b90,ULinkerLoad_LoadAllObjects,ULinkerLoad_LoadAllObjects (global),ULinkerLoad_LoadAllObjects (global),ULinkerLoad_LoadAllObjects (global),named: all three clients
 0x00051bc0,476,FUN_00051bc0,ULinkerLoad_FindExportIndex,ULinkerLoad_FindExportIndex (global),ULinkerLoad_FindExportIndex (global),ULinkerLoad_FindExportIndex (global),named: all three clients
@@ -313,12 +315,13 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00058d60,132,FUN_00058d60,,,appLoadFileToArray (global),? (global),refused: the clients disagree
 0x00059250,557,Core_UnTemplate,appLoadFileToString,appLoadFileToString (global),appLoadFileToString (global),appLoadFileToString (global),named: all three clients
 0x00059480,464,FUN_00059480,appSaveStringToFile,appSaveStringToFile (global),appSaveStringToFile (global),appSaveStringToFile (global),named: all three clients
+0x000597f0,367,FUN_000597f0,,appGetPackageFileFlags (global),appGetPackageFileFlags (global),CheckPotentialFileGuid (global),refused: the clients disagree
 0x0005a990,3190,Core_UnMisc,appInit,appInit (global),appInit (global),appInit (global),named: all three clients
 0x0005b660,202,FUN_0005b660,,"TMultiMap<FString,FString>::FindPair (global)",,"TMultiMap<FString,FString>::FindPair (global)",refused: a template or several names
 0x0005b730,248,Core_UnTemplate,,TArray<char>::Remove (global),,TArray<char>::Remove (global),refused: a template or several names
 0x0005b8a0,181,FUN_0005b8a0,,"TMultiMap<FString,FString>::RemovePair (global)",,"TMultiMap<FString,FString>::RemovePair (global)",refused: a template or several names
-0x0005bda0,21,FUN_0005bda0,ctor_FNameEntry,ctor_FNameEntry (local),,ctor_FNameEntry (local),refused: 3236 and mac
-0x0005bdc0,80,FUN_0005bdc0,AllocateNameEntry,AllocateNameEntry (global),,AllocateNameEntry (global),refused: 3236 and mac
+0x0005bda0,21,FUN_0005bda0,ctor_FNameEntry,ctor_FNameEntry (local),ctor_FNameEntry (local),ctor_FNameEntry (local),named: all three clients
+0x0005bdc0,80,FUN_0005bdc0,AllocateNameEntry,AllocateNameEntry (global),AllocateNameEntry (global),AllocateNameEntry (global),named: all three clients
 0x0005bed0,432,Core_UnName,ctor_FName,ctor_FName (global),ctor_FName (global),ctor_FName (global),named: all three clients
 0x0005c080,24266,Core_UnName,FName_StaticInit,FName_StaticInit (global),FName_StaticInit (global),FName_StaticInit (global),named: all three clients
 0x00061f50,163,Core_UnName,FName_StaticExit,FName_StaticExit (global),FName_StaticExit (global),FName_StaticExit (global),named: all three clients
@@ -525,8 +528,9 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00080f80,85,Cast_UNetConnection,,,? (global),,refused: a template or several names
 0x00081240,180,Engine_ASceneSubtitles,ASceneSubtitles_GetPrivateStaticClass,ASceneSubtitles_GetPrivateStaticClass (global),ASceneSubtitles_GetPrivateStaticClass (global),ASceneSubtitles_GetPrivateStaticClass (global),named: all three clients
 0x000816e0,128,Engine_AxEmitter,CalcBlendFlags,CalcBlendFlags (global),CalcBlendFlags (global),CalcBlendFlags (global),named: all three clients
+0x00081b70,272,FUN_00081b70,UpdateSourceMesh,,,UpdateSourceMesh (global),"refused: mac alone, global"
 0x00081cc0,366,FUN_00081cc0,UpdateXEmitterCollision,UpdateXEmitterCollision (global),UpdateXEmitterCollision (global),UpdateXEmitterCollision (global),named: all three clients
-0x00081f00,1689,FUN_00081f00,SpawnBranchParticles,SpawnBranchParticles (local),SpawnBranchParticles (local),,named: 3236 and 3204
+0x00081f00,1689,FUN_00081f00,SpawnBranchParticles,SpawnBranchParticles (global),SpawnBranchParticles (local),,named: 3236 and 3204
 0x00082f40,85,FUN_00082f40,,TArray<ParticleT>::dtor (global),,,refused: a template or several names
 0x00082fa0,2097,FUN_00082fa0,GetRandStaticMeshVertex,,GetRandStaticMeshVertex (global),GetRandStaticMeshVertex (local),named: 3204 and mac
 0x000837e0,4530,FUN_000837e0,AxEmitter_InitParticle,,AxEmitter_InitParticle (global),,"refused: 3204 alone, global"
@@ -554,11 +558,11 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00087610,1281,FUN_00087610,CalculateLighting,,,CalculateLighting (global),"refused: mac alone, global"
 0x00088290,4893,xProcMesh_vt35,AxProcMesh_Tick,AxProcMesh_Tick (global),,,"refused: 3236 alone, global"
 0x00089c10,3026,Engine_AxProcMesh,AxProcMesh_CalcMeshData,AxProcMesh_CalcMeshData (global),AxProcMesh_CalcMeshData (global),AxProcMesh_CalcMeshData (global),named: all three clients
-0x0008a830,180,Engine_AxProcMesh,AxProcMesh_GetPrivateStaticClass,AxProcMesh_GetPrivateStaticClass (global),AxProcMesh_GetPrivateStaticClass (global),AxProcMesh_GetPrivateStaticClass (global),named: all three clients
+0x0008a830,180,Engine_AxProcMesh,AxProcMesh_GetPrivateStaticClass,,AxProcMesh_GetPrivateStaticClass (global),AxProcMesh_GetPrivateStaticClass (global),named: 3204 and mac
 0x0008a950,605,FUN_0008a950,FBox_TransformBy,FBox_TransformBy (global),,FBox_TransformBy (global),refused: 3236 and mac
 0x0008ace0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x0008b160,18,ctor_xProcMesh,ctor_AxProcMesh,,ctor_AxProcMesh (global),,"differs from the map: 3204 alone, global"
-0x0008c9e0,183,Engine_AxWeatherEffect,AxWeatherEffect_GetPrivateStaticClass,AxWeatherEffect_GetPrivateStaticClass (global),AxWeatherEffect_GetPrivateStaticClass (global),AxWeatherEffect_GetPrivateStaticClass (global),named: all three clients
+0x0008c9e0,183,Engine_AxWeatherEffect,AxWeatherEffect_GetPrivateStaticClass,AxWeatherEffect_GetPrivateStaticClass (local),AxWeatherEffect_GetPrivateStaticClass (global),AxWeatherEffect_GetPrivateStaticClass (global),named: all three clients
 0x0008caa0,2992,FUN_0008caa0,FWeatherQuadStream_GetStreamData,FWeatherQuadStream_GetStreamData (global),FWeatherQuadStream_GetStreamData (global),,named: 3236 and 3204
 0x0008d7d0,18,ctor_xWeatherEffect,ctor_AxWeatherEffect,,ctor_AxWeatherEffect (global),,"differs from the map: 3204 alone, global"
 0x0008dc90,220,FUN_0008dc90,KBatchContextCreate,McdBatchContextCreate (global),McdBatchContextCreate (global),KBatchContextCreate (global),read in the code
@@ -576,7 +580,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00090420,1512,FUN_00090420,KCreateActorGeometry,,,KCreateActorGeometry (global),"refused: mac alone, global"
 0x00090a10,555,Engine_KarmaSupport,KInitActorCollision,KInitActorCollision (global),KInitActorCollision (global),KInitActorCollision (global),named: all three clients
 0x00090c40,134,FUN_00090c40,KTermActorCollision,KTermActorCollision (global),KTermActorCollision (global),KTermActorCollision (global),named: all three clients
-0x00090cd0,383,FUN_00090cd0,KInitActorKarma,,KInitActorKarma (global),KInitActorKarma (global),named: 3204 and mac
+0x00090cd0,383,FUN_00090cd0,KInitActorKarma,KInitActorKarma (global),KInitActorKarma (global),KInitActorKarma (global),named: all three clients
 0x00090e50,178,FUN_00090e50,KTermActorKarma,KTermActorKarma (global),KTermActorKarma (global),KTermActorKarma (global),named: all three clients
 0x00090f10,796,Engine_KarmaSupport,KTermLevelKarma,KTermLevelKarma (global),KTermLevelKarma (global),KTermLevelKarma (global),named: all three clients
 0x00091230,376,FUN_00091230,KSetActorCollision,KSetActorCollision (global),KSetActorCollision (global),KSetActorCollision (global),named: all three clients
@@ -627,7 +631,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x0009dfe0,61,FUN_0009dfe0,,,,TArray<AActor*>::RemoveItem (global),refused: a template or several names
 0x0009e1f0,101,FUN_0009e1f0,,"TMapBase<unsignedlonglong,int>::dtor (global)",,,refused: a template or several names
 0x000a05c0,148,FUN_000a05c0,MeVector3Normalize,,,MeVector3Normalize (global),"refused: mac alone, global"
-0x000a0bf0,213,Engine_KPhysic,AKVehicle_TickAuthoritative,AKVehicle_TickAuthoritative (local),,AKVehicle_TickAuthoritative (local),refused: 3236 and mac
+0x000a0bf0,213,Engine_KPhysic,AKVehicle_TickAuthoritative,AKVehicle_TickAuthoritative (global),,AKVehicle_TickAuthoritative (global),refused: 3236 and mac
 0x000a1420,117,KarmaParams_vt10,UKarmaParams_Destroy,UKarmaParams_Destroy (global),UKarmaParams_Destroy (global),UKarmaParams_Destroy (global),named: all three clients
 0x000a14a0,942,Engine_KPhysic,AActor_preKarmaStep,AActor_preKarmaStep (global),AActor_preKarmaStep (global),AActor_preKarmaStep (global),named: all three clients
 0x000a1850,298,Engine_KPhysic,KShouldStopKarma,KShouldStopKarma (global),KShouldStopKarma (global),KShouldStopKarma (global),named: all three clients
@@ -661,6 +665,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000a93b0,1160,FUN_000a93b0,KAssetInstanceCreate,MeAssetInstanceCreate (global),MeAssetInstanceCreate (global),? (global),read in the code
 0x000a9840,2667,Engine_KSkeletal,KInitSkeletonKarma,KInitSkeletonKarma (global),KInitSkeletonKarma (global),KInitSkeletonKarma (global),named: all three clients
 0x000aa2b0,91,FUN_000aa2b0,AActor_physKarmaRagDoll,AActor_physKarmaRagDoll (global),,AActor_physKarmaRagDoll (global),refused: 3236 and mac
+0x000aa310,175,FUN_000aa310,ctor_FKBoneLifter,,ctor_FKBoneLifter (global),,"refused: 3204 alone, global"
 0x000aa3c0,1543,Engine_KSkeletal,KTermSkeletonKarma,KTermSkeletonKarma (global),KTermSkeletonKarma (global),KTermSkeletonKarma (global),named: all three clients
 0x000aaac0,1620,Engine_KSkeletal,,AActor_physKarmaRagDoll_internal (global),AActor_physKarmaRagDoll (global),AActor_physKarmaRagDoll_internal (global),refused: the clients disagree
 0x000ab1e0,349,FUN_000ab1e0,ctor_FBoxCheckInfo,ctor_FBoxCheckInfo (global),,ctor_FBoxCheckInfo (global),refused: 3236 and mac
@@ -746,7 +751,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000c6d50,281,Engine_UnActor,TouchTo,,,TouchTo (global),"refused: mac alone, global"
 0x000c6e70,37,FUN_000c6e70,AActor_BeginTouch,,,AActor_BeginTouch (global),"refused: mac alone, global"
 0x000c6ea0,213,Engine_UnActor,AActor_EndTouch,AActor_EndTouch (global),,AActor_EndTouch (global),refused: 3236 and mac
-0x000c7000,2140,Engine_UnActor,AActor_UpdateRenderData,AActor_UpdateRenderData (global),,AActor_UpdateRenderData (global),refused: 3236 and mac
+0x000c7000,2140,Engine_UnActor,AActor_UpdateRenderData,AActor_UpdateRenderData (global),AActor_UpdateRenderData (global),AActor_UpdateRenderData (global),named: all three clients
 0x000c7c50,182,Engine_UnActor,ULevelSummary_GetPrivateStaticClass,ULevelSummary_GetPrivateStaticClass (global),ULevelSummary_GetPrivateStaticClass (global),ULevelSummary_GetPrivateStaticClass (global),named: all three clients
 0x000c7d10,180,Engine_UnActor,ULogEntry_GetPrivateStaticClass,ULogEntry_GetPrivateStaticClass (global),ULogEntry_GetPrivateStaticClass (global),ULogEntry_GetPrivateStaticClass (global),named: all three clients
 0x000c7dd0,101,FUN_000c7dd0,AActor_SetDrawScale,,AActor_SetDrawScale (global),AActor_SetDrawScale (global),named: 3204 and mac
@@ -794,12 +799,12 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000ca010,186,Engine_UnActor,APowerups_GetPrivateStaticClass,APowerups_GetPrivateStaticClass (global),APowerups_GetPrivateStaticClass (global),APowerups_GetPrivateStaticClass (global),named: all three clients
 0x000ca0d0,186,Engine_UnActor,AAmmunition_GetPrivateStaticClass,AAmmunition_GetPrivateStaticClass (global),AAmmunition_GetPrivateStaticClass (global),AAmmunition_GetPrivateStaticClass (global),named: all three clients
 0x000ca190,186,Engine_UnActor,AController_GetPrivateStaticClass,AController_GetPrivateStaticClass (global),AController_GetPrivateStaticClass (global),AController_GetPrivateStaticClass (global),named: all three clients
-0x000ca250,183,Engine_UnActor,AAIController_GetPrivateStaticClass,AAIController_GetPrivateStaticClass (global),AAIController_GetPrivateStaticClass (global),AAIController_GetPrivateStaticClass (global),named: all three clients
-0x000ca310,186,Engine_UnActor,AVehicle_GetPrivateStaticClass,AVehicle_GetPrivateStaticClass (global),AVehicle_GetPrivateStaticClass (global),AVehicle_GetPrivateStaticClass (global),named: all three clients
+0x000ca250,183,Engine_UnActor,AAIController_GetPrivateStaticClass,AAIController_GetPrivateStaticClass (local),AAIController_GetPrivateStaticClass (global),AAIController_GetPrivateStaticClass (global),named: all three clients
+0x000ca310,186,Engine_UnActor,AVehicle_GetPrivateStaticClass,AVehicle_GetPrivateStaticClass (local),AVehicle_GetPrivateStaticClass (global),AVehicle_GetPrivateStaticClass (global),named: all three clients
 0x000ca3d0,183,Engine_UnActor,AVehiclePart_GetPrivateStaticClass,AVehiclePart_GetPrivateStaticClass (global),AVehiclePart_GetPrivateStaticClass (global),AVehiclePart_GetPrivateStaticClass (global),named: all three clients
 0x000ca490,183,Engine_UnActor,ASVehicleFactory_GetPrivateStaticClass,ASVehicleFactory_GetPrivateStaticClass (global),ASVehicleFactory_GetPrivateStaticClass (global),ASVehicleFactory_GetPrivateStaticClass (global),named: all three clients
 0x000ca550,183,Engine_UnActor,ASVehicleTrigger_GetPrivateStaticClass,ASVehicleTrigger_GetPrivateStaticClass (global),ASVehicleTrigger_GetPrivateStaticClass (global),ASVehicleTrigger_GetPrivateStaticClass (global),named: all three clients
-0x000ca610,183,Engine_UnActor,ALadder_GetPrivateStaticClass,ALadder_GetPrivateStaticClass (global),ALadder_GetPrivateStaticClass (global),ALadder_GetPrivateStaticClass (global),named: all three clients
+0x000ca610,183,Engine_UnActor,ALadder_GetPrivateStaticClass,ALadder_GetPrivateStaticClass (local),ALadder_GetPrivateStaticClass (global),ALadder_GetPrivateStaticClass (global),named: all three clients
 0x000ca6d0,183,Engine_UnActor,ADoor_GetPrivateStaticClass,ADoor_GetPrivateStaticClass (global),ADoor_GetPrivateStaticClass (global),ADoor_GetPrivateStaticClass (global),named: all three clients
 0x000ca790,183,Engine_UnActor,ADamageType_GetPrivateStaticClass,ADamageType_GetPrivateStaticClass (global),ADamageType_GetPrivateStaticClass (global),ADamageType_GetPrivateStaticClass (global),named: all three clients
 0x000ca850,183,Engine_UnActor,ABrush_GetPrivateStaticClass,ABrush_GetPrivateStaticClass (global),ABrush_GetPrivateStaticClass (global),ABrush_GetPrivateStaticClass (global),named: all three clients
@@ -848,6 +853,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000dc320,171,Core_UnTemplate,,TArray<FCachedSound>::Remove (global),? (global),,refused: the clients disagree
 0x000dc480,171,Core_UnTemplate,,,? (global),,refused: a template or several names
 0x000dc690,87,Core_UnObjBas,,,,? (global),refused: a template or several names
+0x000dc750,90,FUN_000dc750,dtor_FStaticProjectorInfo,,dtor_FStaticProjectorInfo (global),,"refused: 3204 alone, global"
 0x000dfef0,150,Core_UnTemplate,,,dtor_FMultiColumnSortData (global),TArray<FMultiColumnSortData>::Remove (global),refused: the clients disagree
 0x000e0cf0,85,Cast_ALight,,AONSHeadlightCorona_InitializePrivateStaticClass (global),? (global),,refused: the clients disagree
 0x000e10f0,85,Cast_UTextToSpeechAlias,,,? (global),,refused: a template or several names
@@ -864,7 +870,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000e2df0,115,ProceduralSound_vt30,UProceduralSound_RenderSoundPlay,UProceduralSound_RenderSoundPlay (global),UProceduralSound_RenderSoundPlay (global),UProceduralSound_RenderSoundPlay (global),named: all three clients
 0x000e2f40,87,Engine_UnAudio,USoundGroup_GetDuration,USoundGroup_GetDuration (global),USoundGroup_GetDuration (global),USoundGroup_GetDuration (global),named: all three clients
 0x000e3050,398,FWaveModInfo_ReadWaveInfo,,? (global),,? (global),refused: the clients disagree
-0x000e31e0,222,FUN_000e31e0,,? (global),FWaveModInfo_UpdateWaveData (local),? (global),refused: the clients disagree
+0x000e31e0,222,FUN_000e31e0,,? (global),FWaveModInfo_UpdateWaveData (local),? (local),refused: the clients disagree
 0x000e32c0,183,FUN_000e32c0,FWaveModInfo_NoiseGateFilter,FWaveModInfo_NoiseGateFilter (global),FWaveModInfo_NoiseGateFilter (global),FWaveModInfo_NoiseGateFilter (global),named: all three clients
 0x000e3380,182,Engine_UnAudio,UI3DL2Listener_GetPrivateStaticClass,UI3DL2Listener_GetPrivateStaticClass (global),UI3DL2Listener_GetPrivateStaticClass (global),UI3DL2Listener_GetPrivateStaticClass (global),named: all three clients
 0x000e38e0,484,FAudioStats_Init,,? (global),? (global),? (global),refused: the clients disagree
@@ -900,7 +906,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000ec210,96,FUN_000ec210,FCacheFileManager_FindCacheFile,FCacheFileManager_FindCacheFile (global),FCacheFileManager_FindCacheFile (global),,named: 3236 and 3204
 0x000ec570,299,FUN_000ec570,UCacheManager_IsDefaultPackage,,,UCacheManager_IsDefaultPackage (local),"refused: mac alone, local"
 0x000ecb40,1597,FUN_000ecb40,UCacheManager_CreatePackageEntry,UCacheManager_CreatePackageEntry (global),UCacheManager_CreatePackageEntry (global),UCacheManager_CreatePackageEntry (global),refused: the name is taken
-0x000ed180,314,FUN_000ed180,,? (local),,? (global),refused: the clients disagree
+0x000ed180,314,FUN_000ed180,,? (local),,? (local),refused: the clients disagree
 0x000ed2c0,298,FUN_000ed2c0,FCacheFileManager_GetCacheDirectory,FCacheFileManager_GetCacheDirectory (global),FCacheFileManager_GetCacheDirectory (global),FCacheFileManager_GetCacheDirectory (global),named: all three clients
 0x000ed3f0,235,FUN_000ed3f0,,? (global),? (global),? (global),refused: the clients disagree
 0x000ed4e0,89,FUN_000ed4e0,,? (global),? (global),? (global),refused: the clients disagree
@@ -919,7 +925,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000eea80,117,FUN_000eea80,FCacheFileManager_RemoveCacheEntry,,FCacheFileManager_RemoveCacheEntry (global),FCacheFileManager_RemoveCacheEntry (global),named: 3204 and mac
 0x000eeb00,116,FUN_000eeb00,,,? (global),? (local),refused: the clients disagree
 0x000eeb80,108,FUN_000eeb80,,,,? (global),refused: a template or several names
-0x000eec00,238,FUN_000eec00,FCacheTracker_InitRegObjects,FCacheTracker_InitRegObjects (global),,FCacheTracker_InitRegObjects (global),refused: 3236 and mac
+0x000eec00,238,FUN_000eec00,FCacheTracker_InitRegObjects,FCacheTracker_InitRegObjects (global),FCacheTracker_InitRegObjects (global),FCacheTracker_InitRegObjects (global),named: all three clients
 0x000eecf0,486,FUN_000eecf0,,? (global),,? (global),refused: the clients disagree
 0x000eef60,482,FUN_000eef60,FCacheTracker_RegisterCacheItem,FCacheTracker_RegisterCacheItem (global),FCacheTracker_RegisterCacheItem (global),FCacheTracker_RegisterCacheItem (global),named: all three clients
 0x000ef150,71,FUN_000ef150,FCacheTracker_Reset,FCacheTracker_Reset (local),,FCacheTracker_Reset (global),refused: 3236 and mac
@@ -927,7 +933,6 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000f0470,770,FUN_000f0470,UCacheManager_ParseVehicle,UCacheManager_ParseVehicle (global),UCacheManager_ParseVehicle (global),UCacheManager_ParseVehicle (global),named: all three clients
 0x000f1070,842,FUN_000f1070,,? (global),,? (global),refused: the clients disagree
 0x000f1780,197,FUN_000f1780,dtor_FCacheTracker,dtor_FCacheTracker (global),,,"refused: 3236 alone, global"
-0x000f18c0,121,FUN_000f18c0,dtor_FCacheFileManager,,dtor_FCacheFileManager (global),,"refused: 3204 alone, global"
 0x000f1940,5,thunk_FUN_000ef1a0,FCacheFileManager_Init,FCacheFileManager_Init (global),,,"differs from the map: 3236 alone, global"
 0x000f1950,41,FUN_000f1950,FCacheFileManager_Close,FCacheFileManager_Close (global),,,"refused: 3236 alone, global"
 0x000f1af0,332,FUN_000f1af0,ctor_FCacheTracker,,ctor_FCacheTracker (global),ctor_FCacheTracker (global),named: 3204 and mac
@@ -986,7 +991,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000f7640,82,FUN_000f7640,,,,? (global),refused: a template or several names
 0x000f76a0,699,FUN_000f76a0,ctor_FGameRecord,,,ctor_FGameRecord (global),"refused: mac alone, global"
 0x000f7960,320,FUN_000f7960,,,,? (global),refused: a template or several names
-0x000f7f50,317,FUN_000f7f50,CreateCacheFileName,CreateCacheFileName (global),,CreateCacheFileName (global),refused: 3236 and mac
+0x000f7f50,317,FUN_000f7f50,CreateCacheFileName,CreateCacheFileName (global),CreateCacheFileName (global),CreateCacheFileName (global),named: all three clients
 0x000f81c0,65,FUN_000f81c0,,TArray<FMutatorRecord>::Empty (global),,TArray<FMutatorRecord>::Empty (global),refused: a template or several names
 0x000f8210,159,FUN_000f8210,,TArray<FMutatorRecord>::operator= (global),,TArray<FMutatorRecord>::operator= (global),refused: a template or several names
 0x000f8320,65,FUN_000f8320,,TArray<FMapRecord>::Empty (global),,TArray<FMapRecord>::Empty (global),refused: a template or several names
@@ -1112,7 +1117,6 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001106f0,174,CastChecked_UDownload,,,? (global),? (global),refused: the clients disagree
 0x001107a0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x00110830,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
-0x00111090,59,FUN_00111090,APawn_calcMoveFlags,,,APawn_calcMoveFlags (global),"refused: mac alone, global"
 0x001121a0,84,execWaitForLanding,AController_execWaitForLanding,,AController_execWaitForLanding (global),,"differs from the map: 3204 alone, global"
 0x00112380,249,execEAdjustJump,AController_execEAdjustJump,AController_execEAdjustJump (global),AController_execEAdjustJump (global),AController_execEAdjustJump (global),differs from the map: all three clients
 0x001128d0,63,execFinishRotation,AController_execFinishRotation,AController_execFinishRotation (local),AController_execFinishRotation (local),AController_execFinishRotation (local),differs from the map: all three clients
@@ -1124,7 +1128,9 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00114c30,359,execpointReachable,AController_execpointReachable,AController_execpointReachable (global),AController_execpointReachable (global),AController_execpointReachable (global),differs from the map: all three clients
 0x00115130,117,execFindPathTo,AController_execFindPathTo,AController_execFindPathTo (global),AController_execFindPathTo (global),AController_execFindPathTo (global),differs from the map: all three clients
 0x001151b0,273,execFindPathToward,AController_execFindPathToward,AController_execFindPathToward (global),AController_execFindPathToward (global),AController_execFindPathToward (global),differs from the map: all three clients
+0x00115800,337,execFindRandomDest,AController_execFindRandomDest,,AController_execFindRandomDest (global),,"differs from the map: 3204 alone, global"
 0x00117e00,1258,FUN_00117e00,AController_CanHear,AController_CanHear (order),AController_CanHear (order),AController_CanHear (order),named: all three clients
+0x00118b50,99,execLineOfSightTo,AController_execLineOfSightTo,,AController_execLineOfSightTo (global),,"differs from the map: 3204 alone, global"
 0x001195e0,179,Engine_UnController,UAdminBase_GetPrivateStaticClass,UAdminBase_GetPrivateStaticClass (global),UAdminBase_GetPrivateStaticClass (global),UAdminBase_GetPrivateStaticClass (global),named: all three clients
 0x00119d20,85,Cast_AController,,,? (global),,refused: a template or several names
 0x00119d80,85,Cast_ANavigationPoint,,,? (global),,refused: a template or several names
@@ -1235,7 +1241,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00136190,180,Engine_UnGame,APrecacheHack_GetPrivateStaticClass,APrecacheHack_GetPrivateStaticClass (global),APrecacheHack_GetPrivateStaticClass (global),APrecacheHack_GetPrivateStaticClass (global),named: all three clients
 0x00136250,180,Engine_UnGame,AMaplistManagerBase_GetPrivateStaticClass,AMaplistManagerBase_GetPrivateStaticClass (global),AMaplistManagerBase_GetPrivateStaticClass (global),AMaplistManagerBase_GetPrivateStaticClass (global),named: all three clients
 0x00136e60,2410,Engine_UnGame,,? (global),UGameEngine_Browse (global),? (global),refused: the clients disagree
-0x00137ef0,1935,FUN_00137ef0,,? (global),UGameEngine_InitNewNetConnection (global),? (global),refused: the clients disagree
+0x00137ef0,1935,FUN_00137ef0,,? (global),UGameEngine_InitNewNetConnection (global),? (local),refused: the clients disagree
 0x00138f70,180,Engine_UnGame,UGameEngine_GetPrivateStaticClass,,UGameEngine_GetPrivateStaticClass (global),UGameEngine_GetPrivateStaticClass (global),named: 3204 and mac
 0x00139030,3348,Engine_UnGame,UGameEngine_Init,UGameEngine_Init (global),UGameEngine_Init (global),UGameEngine_Init (global),named: all three clients
 0x0013bdd0,176,Engine_UnGame,UCrosshairPack_GetPrivateStaticClass,UCrosshairPack_GetPrivateStaticClass (global),UCrosshairPack_GetPrivateStaticClass (global),UCrosshairPack_GetPrivateStaticClass (global),named: all three clients
@@ -1250,6 +1256,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00147fb0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x00148040,174,CastChecked_ULinker,,,? (global),? (global),refused: the clients disagree
 0x001480f0,174,CastChecked_AVignette,,,? (global),? (global),refused: the clients disagree
+0x001481a0,174,CastChecked_UViewport,,,? (global),? (global),refused: the clients disagree
 0x00148250,31,FUN_00148250,,TArray<UObject*>::TArray (global),,TArray<UObject*>::TArray (global),refused: a template or several names
 0x00148ec0,209,FUN_00148ec0,,"TMapBase<FString,FString>::Set (global)",,"TMapBase<FString,FString>::Set (global)",refused: a template or several names
 0x00149280,228,execGetURLMap,AActor_execGetURLMap,,AActor_execGetURLMap (global),AActor_execGetURLMap (global),differs from the map: 3204 and mac
@@ -1317,11 +1324,11 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x0015df40,245,Engine_UnLevel,ULevel_NotifyAcceptedConnection,ULevel_NotifyAcceptedConnection (global),ULevel_NotifyAcceptedConnection (global),ULevel_NotifyAcceptedConnection (global),named: all three clients
 0x0015e040,384,Core_UnClass,GetDefaultGameType,,,GetDefaultGameType (global),"refused: mac alone, global"
 0x0015e1c0,155,Level_vt9,ULevel_PostLoad,ULevel_PostLoad (global),ULevel_PostLoad (global),ULevel_PostLoad (global),named: all three clients
-0x0015e390,670,Core_UnObjBas,ULevel_CheckDefaultGameType,ULevel_CheckDefaultGameType (global),ULevel_CheckDefaultGameType (global),ULevel_CheckDefaultGameType (global),named: all three clients
+0x0015e390,670,Core_UnObjBas,ULevel_CheckDefaultGameType,ULevel_CheckDefaultGameType (global),,ULevel_CheckDefaultGameType (global),refused: 3236 and mac
 0x0015e720,2061,Core_UnClass,ULevel_BuildRenderData,,ULevel_BuildRenderData (global),ULevel_BuildRenderData (global),named: 3204 and mac
 0x00160190,5695,Engine_UnLevel,ULevel_NotifyReceivedText,ULevel_NotifyReceivedText (global),ULevel_NotifyReceivedText (global),ULevel_NotifyReceivedText (global),named: all three clients
 0x001617d0,138,FUN_001617d0,,? (global),ctor_LevelBase (global),ctor_LevelBase (global),refused: the clients disagree
-0x00161860,781,Engine_UnLevel,ctor_Level,,ctor_Level (local),ctor_Level (global),refused: the name is taken
+0x00161860,781,Engine_UnLevel,ctor_Level,,ctor_Level (global),ctor_Level (global),refused: the name is taken
 0x00161b70,532,Level_vt11,ULevel_Serialize,ULevel_Serialize (global),,ULevel_Serialize (global),refused: 3236 and mac
 0x00161d90,186,Engine_UnLevel,ULevel_GetPrivateStaticClass,ULevel_GetPrivateStaticClass (global),ULevel_GetPrivateStaticClass (global),,named: 3236 and 3204
 0x00161e90,85,Cast_UGameEngine,,UGameEngine_GetPrivateStaticClass (global),? (global),,refused: the clients disagree
@@ -1330,7 +1337,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00161fb0,85,Cast_ATerrainInfo,,,? (global),,refused: a template or several names
 0x00162070,174,CastChecked_AVoiceChatReplicationInfo,,,? (global),? (global),refused: the clients disagree
 0x00162120,174,CastChecked_UVoiceChannel,,,? (global),? (global),refused: the clients disagree
-0x00162250,95,FUN_00162250,,TArray<int>::AddUniqueItem (global),,TArray<int>::AddUniqueItem (global),refused: a template or several names
+0x00162250,95,FUN_00162250,,TArray<FProjectorRenderInfo*>::AddUniqueItem (global),,TArray<FProjectorRenderInfo*>::AddUniqueItem (global),refused: a template or several names
 0x00162360,171,Core_UnTemplate,,TArray<FReachSpec>::Remove (global),,TArray<FReachSpec>::Remove (global),refused: a template or several names
 0x00162410,249,FUN_00162410,,,,TArray<FReachSpec>::Serialize (global),refused: a template or several names
 0x00162cd0,283,FUN_00162cd0,,"TArray<TMapBase<FString,FString>::TPair>::Serialize (global)",,"TArray<TMapBase<FString,FString>::TPair>::Serialize (global)",refused: a template or several names
@@ -1338,6 +1345,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00163300,1020,FUN_00163300,ctor_FActorPriority,ctor_FActorPriority (global),,ctor_FActorPriority (global),refused: 3236 and mac
 0x00163d50,5,thunk_APawn_IsLocallyControlled,APawn_PlayerControlled,APawn_PlayerControlled (local),APawn_PlayerControlled (local),APawn_PlayerControlled (local),differs from the map: all three clients
 0x00163d60,125,FUN_00163d60,AActor_UpdateTimers,AActor_UpdateTimers (global),,AActor_UpdateTimers (global),refused: 3236 and mac
+0x00163e40,435,Core_UnClass,AActor_TickAuthoritative,AActor_TickAuthoritative (global),AActor_TickAuthoritative (global),AActor_TickAuthoritative (global),named: all three clients
 0x00165660,166,Engine_UnLevTic,ULevel_TickDemoPlayback,ULevel_TickDemoPlayback (global),ULevel_TickDemoPlayback (global),ULevel_TickDemoPlayback (global),named: all three clients
 0x00165a30,498,Engine_UnLevTic,ULevel_TickNetClient,ULevel_TickNetClient (global),ULevel_TickNetClient (global),ULevel_TickNetClient (global),named: all three clients
 0x00166d10,2464,FUN_00166d10,ULevel_Tick,ULevel_Tick (global),ULevel_Tick (global),ULevel_Tick (global),named: all three clients
@@ -1402,6 +1410,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00171520,85,Cast_UActionMoveCamera,,,? (global),,refused: a template or several names
 0x00171580,803,Engine_UnMatineeTools,FMatineeTools_Init,FMatineeTools_Init (global),FMatineeTools_Init (global),FMatineeTools_Init (global),named: all three clients
 0x00171980,44,FUN_00171980,FMatineeTools_GetPathStyle,,FMatineeTools_GetPathStyle (global),FMatineeTools_GetPathStyle (global),named: 3204 and mac
+0x001719b0,79,FUN_001719b0,FMatineeTools_GetNextAction,,FMatineeTools_GetNextAction (global),,"refused: 3204 alone, global"
 0x001722b0,47,FUN_001722b0,ctor_FMatineeTools,,ctor_FMatineeTools (local),,"refused: 3204 alone, local"
 0x001722e0,1253,FUN_001722e0,,? (local),,? (global),refused: the clients disagree
 0x001727d0,171,Core_UnTemplate,,TArray<FPreviewAction>::Remove (global),,,refused: a template or several names
@@ -1418,7 +1427,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001744b0,179,Engine_UnMeshEmitter,UMeshEmitter_GetPrivateStaticClass,UMeshEmitter_GetPrivateStaticClass (global),,UMeshEmitter_GetPrivateStaticClass (global),refused: 3236 and mac
 0x00174570,85,Cast_UBitmapMaterial,,,? (global),,refused: a template or several names
 0x001745d0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
-0x00174c50,148,FUN_00174c50,FProjectorRenderInfo_RemoveReference,,,FProjectorRenderInfo_RemoveReference (global),"refused: mac alone, global"
+0x00174c50,148,FUN_00174c50,FProjectorRenderInfo_RemoveReference,,FProjectorRenderInfo_RemoveReference (global),FProjectorRenderInfo_RemoveReference (global),named: 3204 and mac
 0x00174cf0,296,FUN_00174cf0,,? (global),__ls (global),? (global),refused: the clients disagree
 0x00174e20,756,FUN_00174e20,,? (global),,? (global),refused: the clients disagree
 0x00175260,127,Model_vt9,UModel_PostLoad,UModel_PostLoad (global),UModel_PostLoad (global),UModel_PostLoad (global),named: all three clients
@@ -1445,7 +1454,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x0017b0d0,278,dtor_Model,dtor_Model,,,dtor_Model (global),known before
 0x0017c0e0,186,Engine_UnMover,AMover_GetPrivateStaticClass,AMover_GetPrivateStaticClass (global),AMover_GetPrivateStaticClass (global),AMover_GetPrivateStaticClass (global),named: all three clients
 0x0017c1a0,171,Core_UnTemplate,,TArray<AAntiPortalActor*>::Remove (global),? (global),,refused: the clients disagree
-0x0017e310,64,FUN_0017e310,ANavigationPoint_GetReachSpecTo,ANavigationPoint_GetReachSpecTo (local),ANavigationPoint_GetReachSpecTo (local),ANavigationPoint_GetReachSpecTo (local),named: all three clients
+0x0017e310,64,FUN_0017e310,ANavigationPoint_GetReachSpecTo,ANavigationPoint_GetReachSpecTo (global),ANavigationPoint_GetReachSpecTo (global),ANavigationPoint_GetReachSpecTo (global),named: all three clients
 0x0017e4f0,58,Ladder_vt123,ALadder_ProscribedPathTo,,ALadder_ProscribedPathTo (global),ALadder_ProscribedPathTo (global),named: 3204 and mac
 0x0017fd50,140,JumpDest_vt132,AJumpDest_ReviewPath,AJumpDest_ReviewPath (global),AJumpDest_ReviewPath (order),AJumpDest_ReviewPath (order),named: all three clients
 0x0017ffb0,85,FUN_0017ffb0,ANavigationPoint_CleanUpPruned,ANavigationPoint_CleanUpPruned (global),ANavigationPoint_CleanUpPruned (global),ANavigationPoint_CleanUpPruned (global),named: all three clients
@@ -1472,7 +1481,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00184270,1614,FUN_00184270,FOctreeNode_ActorZeroExtentLineCheck,FOctreeNode_ActorZeroExtentLineCheck (local),FOctreeNode_ActorZeroExtentLineCheck (global),FOctreeNode_ActorZeroExtentLineCheck (global),named: all three clients
 0x001848e0,745,FUN_001848e0,FOctreeNode_ActorNonZeroExtentLineCheck,,FOctreeNode_ActorNonZeroExtentLineCheck (global),FOctreeNode_ActorNonZeroExtentLineCheck (global),named: 3204 and mac
 0x001850a0,528,FUN_001850a0,FOctreeNode_ActorRadiusCheck,FOctreeNode_ActorRadiusCheck (global),FOctreeNode_ActorRadiusCheck (global),FOctreeNode_ActorRadiusCheck (global),named: all three clients
-0x001852b0,464,FUN_001852b0,FOctreeNode_ActorOverlapCheck,FOctreeNode_ActorOverlapCheck (global),,FOctreeNode_ActorOverlapCheck (global),refused: 3236 and mac
+0x001852b0,464,FUN_001852b0,FOctreeNode_ActorOverlapCheck,FOctreeNode_ActorOverlapCheck (global),FOctreeNode_ActorOverlapCheck (global),FOctreeNode_ActorOverlapCheck (global),named: all three clients
 0x00185480,1474,FUN_00185480,FCollisionOctree_ActorLineCheck,FCollisionOctree_ActorLineCheck (local),FCollisionOctree_ActorLineCheck (global),FCollisionOctree_ActorLineCheck (global),named: all three clients
 0x00185eb0,730,FUN_00185eb0,,? (global),FOctreeNode_FilterTest (global),? (global),refused: the clients disagree
 0x00186290,385,FUN_00186290,FOctreeNode_DrawFlaggedActors,FOctreeNode_DrawFlaggedActors (global),,,"refused: 3236 alone, global"
@@ -1505,20 +1514,16 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00195310,41,FUN_00195310,APawn_SetAnchor,APawn_SetAnchor (global),APawn_SetAnchor (global),APawn_SetAnchor (global),named: all three clients
 0x00196f70,85,FUN_00196f70,APawn_HitGoal,APawn_HitGoal (global),APawn_HitGoal (global),APawn_HitGoal (global),named: all three clients
 0x00196fd0,1101,FUN_00196fd0,APawn_walkMove,APawn_walkMove (global),APawn_walkMove (global),APawn_walkMove (global),named: all three clients
-0x00197420,644,FUN_00197420,APawn_flyMove,,APawn_flyMove (global),,"refused: 3204 alone, global"
-0x001976b0,896,FUN_001976b0,APawn_swimMove,,APawn_swimMove (global),,"refused: 3204 alone, global"
 0x00197a30,4170,FUN_00197a30,APawn_Pick3DWallAdjust,,APawn_Pick3DWallAdjust (global),,"refused: 3204 alone, global"
-0x0019aa00,3041,Core_UnClass,APawn_ReachedDestination,,APawn_ReachedDestination (global),,"refused: 3204 alone, global"
-0x0019b5f0,1339,FUN_0019b5f0,APawn_swimReachable,,APawn_swimReachable (local),,"refused: 3204 alone, local"
+0x0019aa00,3041,Core_UnClass,APawn_ReachedDestination,APawn_ReachedDestination (global),APawn_ReachedDestination (global),APawn_ReachedDestination (global),named: all three clients
+0x0019b5f0,1339,FUN_0019b5f0,APawn_swimReachable,,APawn_swimReachable (global),APawn_swimReachable (local),named: 3204 and mac
 0x0019bb30,1514,FUN_0019bb30,APawn_jumpLanding,APawn_jumpLanding (global),APawn_jumpLanding (global),APawn_jumpLanding (global),named: all three clients
 0x0019c120,555,FUN_0019c120,APawn_FindJumpUp,APawn_FindJumpUp (global),APawn_FindJumpUp (global),APawn_FindJumpUp (global),named: all three clients
 0x0019c920,286,FUN_0019c920,APawn_FindBestJump,APawn_FindBestJump (global),APawn_FindBestJump (global),APawn_FindBestJump (global),named: all three clients
-0x001a03b0,932,FUN_001a03b0,APawn_flyReachable,,APawn_flyReachable (global),,"refused: 3204 alone, global"
+0x001a03b0,932,FUN_001a03b0,APawn_flyReachable,,APawn_flyReachable (global),APawn_flyReachable (global),named: 3204 and mac
 0x001a0760,2154,FUN_001a0760,APawn_walkReachable,APawn_walkReachable (global),APawn_walkReachable (global),APawn_walkReachable (global),named: all three clients
 0x001a0fd0,174,FUN_001a0fd0,APawn_jumpReachable,APawn_jumpReachable (global),APawn_jumpReachable (global),APawn_jumpReachable (global),named: all three clients
-0x001a1110,180,FUN_001a1110,APawn_ladderReachable,,APawn_ladderReachable (global),,"refused: 3204 alone, global"
 0x001a1d60,183,Engine_UnPawn,APawn_GetPrivateStaticClass,APawn_GetPrivateStaticClass (global),APawn_GetPrivateStaticClass (global),APawn_GetPrivateStaticClass (global),named: all three clients
-0x001a3f10,833,FUN_001a3f10,APawn_Reachable,,APawn_Reachable (global),,"refused: 3204 alone, global"
 0x001a5160,180,Engine_UnPenLev,UPendingLevel_GetPrivateStaticClass,UPendingLevel_GetPrivateStaticClass (global),UPendingLevel_GetPrivateStaticClass (global),UPendingLevel_GetPrivateStaticClass (global),named: all three clients
 0x001a53a0,42,NetPendingLevel_member_0x28_vt5,UNetPendingLevel_NotifySendingFile,UNetPendingLevel_NotifySendingFile (global),UNetPendingLevel_NotifySendingFile (global),UNetPendingLevel_NotifySendingFile (global),named: all three clients
 0x001a53d0,51,FUN_001a53d0,UNetPendingLevel_SendJoin,UNetPendingLevel_SendJoin (global),UNetPendingLevel_SendJoin (global),UNetPendingLevel_SendJoin (global),named: all three clients
@@ -1539,14 +1544,14 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001a8fa0,281,FUN_001a8fa0,AActor_fixedTurn,AActor_fixedTurn (global),AActor_fixedTurn (global),,named: 3236 and 3204
 0x001a9b50,554,FUN_001a9b50,AActor_physicsRotation,AActor_physicsRotation (global),,,"refused: 3236 alone, global"
 0x001a9d80,2861,FUN_001a9d80,APawn_CheckForLedges,APawn_CheckForLedges (local),APawn_CheckForLedges (local),,named: 3236 and 3204
-0x001ad480,248,FUN_001ad480,APawn_NewFallVelocity,APawn_NewFallVelocity (local),,APawn_NewFallVelocity (local),refused: 3236 and mac
-0x001aee40,622,FUN_001aee40,APawn_findWaterLine,,APawn_findWaterLine (global),APawn_findWaterLine (global),named: 3204 and mac
+0x001ad480,248,FUN_001ad480,APawn_NewFallVelocity,APawn_NewFallVelocity (global),APawn_NewFallVelocity (global),APawn_NewFallVelocity (global),named: all three clients
+0x001aee40,622,FUN_001aee40,APawn_findWaterLine,APawn_findWaterLine (global),APawn_findWaterLine (global),APawn_findWaterLine (global),named: all three clients
 0x001af9d0,1130,Core_UnClass,AActor_physProjectile,,,AActor_physProjectile (global),"refused: mac alone, global"
 0x001b1520,361,FUN_001b1520,OneWaySpring,OneWaySpring (global),OneWaySpring (global),OneWaySpring (global),named: all three clients
 0x001b25b0,131,execMoveSmooth,AActor_execMoveSmooth,AActor_execMoveSmooth (global),AActor_execMoveSmooth (global),AActor_execMoveSmooth (global),differs from the map: all three clients
 0x001b28e0,419,Mover_vt82,AMover_performPhysics,AMover_performPhysics (order),,AMover_performPhysics (order),"named: 3236 and mac, order"
 0x001b2c60,171,FUN_001b2c60,APawn_startNewPhysics,APawn_startNewPhysics (global),APawn_startNewPhysics (global),APawn_startNewPhysics (global),named: all three clients
-0x001b3310,567,FUN_001b3310,APawn_Swim,,APawn_Swim (global),APawn_Swim (global),named: 3204 and mac
+0x001b3310,567,FUN_001b3310,APawn_Swim,APawn_Swim (global),APawn_Swim (global),APawn_Swim (global),named: all three clients
 0x001b3550,2464,FUN_001b3550,APawn_physSwimming,APawn_physSwimming (global),APawn_physSwimming (global),APawn_physSwimming (global),named: all three clients
 0x001b4330,1090,FUN_001b4330,APawn_startSwimming,APawn_startSwimming (global),APawn_startSwimming (global),APawn_startSwimming (global),named: all three clients
 0x001b4780,4368,FUN_001b4780,APawn_physSpider,APawn_physSpider (global),APawn_physSpider (global),APawn_physSpider (global),named: all three clients
@@ -1556,7 +1561,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001bd9c0,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x001bda50,131,Core_UnObjBas,,? (global),? (global),? (global),refused: the clients disagree
 0x001bdd50,177,Engine_UnPlayer,UPlayer_GetPrivateStaticClass,UPlayer_GetPrivateStaticClass (global),UPlayer_GetPrivateStaticClass (global),UPlayer_GetPrivateStaticClass (global),named: all three clients
-0x001c4d10,125,FUN_001c4d10,,"TMapBase<FName,FName>::Rehash (global)",,"TMapBase<FName,FName>::Rehash (global)",refused: a template or several names
+0x001c4d10,125,FUN_001c4d10,,"TMapBase<FName,FName>::Rehash (global)",? (global),"TMapBase<FName,FName>::Rehash (global)",refused: the clients disagree
 0x001c63d0,464,FUN_001c63d0,,,? (global),Compare (global),refused: the clients disagree
 0x001c65d0,285,FUN_001c65d0,UPlayInfo_NeedsValidation,UPlayInfo_NeedsValidation (global),UPlayInfo_NeedsValidation (global),UPlayInfo_NeedsValidation (global),named: all three clients
 0x001c66f0,592,execAddClass,UPlayInfo_execAddClass,UPlayInfo_execAddClass (global),UPlayInfo_execAddClass (global),UPlayInfo_execAddClass (global),differs from the map: all three clients
@@ -1578,6 +1583,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001ca120,150,Core_UnTemplate,,TArray<FPlayInfoData>::Remove (local),,,refused: a template or several names
 0x001ca1c0,65,FUN_001ca1c0,,TArray<UClass*>::Empty (local),,,refused: a template or several names
 0x001cb360,176,Engine_UnPrim,UPrimitive_GetPrivateStaticClass,UPrimitive_GetPrivateStaticClass (global),UPrimitive_GetPrivateStaticClass (global),UPrimitive_GetPrivateStaticClass (global),named: all three clients
+0x001cb420,539,FUN_001cb420,,,,TArray<FColor>::Empty (global),refused: a template or several names
 0x001cbb90,26,Projector_vt53,AProjector_ShouldTrace,AProjector_ShouldTrace (local),AProjector_ShouldTrace (global),AProjector_ShouldTrace (local),named: all three clients
 0x001cc3b0,93,Projector_vt127,AProjector_UpdateParticleMaterial,,AProjector_UpdateParticleMaterial (global),AProjector_UpdateParticleMaterial (global),named: 3204 and mac
 0x001ce050,182,Engine_UnProjector,UProjectorMaterial_GetPrivateStaticClass,UProjectorMaterial_GetPrivateStaticClass (global),UProjectorMaterial_GetPrivateStaticClass (global),UProjectorMaterial_GetPrivateStaticClass (global),named: all three clients
@@ -1610,6 +1616,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001d64d0,1665,FUN_001d64d0,FCameraSceneNode_UpdateMatrices,FCameraSceneNode_UpdateMatrices (global),,FCameraSceneNode_UpdateMatrices (global),refused: 3236 and mac
 0x001d6e00,5119,FUN_001d6e00,FCoronaRender_RenderCoronas,FCoronaRender_RenderCoronas (global),FCoronaRender_RenderCoronas (global),FCoronaRender_RenderCoronas (global),named: all three clients
 0x001d8200,2005,FUN_001d8200,DrawSprite,,,DrawSprite (global),"refused: mac alone, global"
+0x001d9300,488,Core_UnClass,RequiresSorting,,,RequiresSorting (global),"refused: mac alone, global"
 0x001d9fa0,1880,FUN_001d9fa0,FLevelSceneNode_Render,FLevelSceneNode_Render (global),FLevelSceneNode_Render (global),FLevelSceneNode_Render (global),named: all three clients
 0x001da700,315,FUN_001da700,ctor_FCameraSceneNode,ctor_FCameraSceneNode (local),ctor_FCameraSceneNode (global),ctor_FCameraSceneNode (local),named: all three clients
 0x001da840,1573,FUN_001da840,FCameraSceneNode_Render,FCameraSceneNode_Render (local),FCameraSceneNode_Render (local),FCameraSceneNode_Render (local),named: all three clients
@@ -1619,6 +1626,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001dbf40,143,FUN_001dbf40,ctor_FDynamicActor,ctor_FDynamicActor (global),,,"refused: 3236 alone, global"
 0x001dbfd0,5076,Core_UnClass,,? (global),FDynamicActor_Render (global),? (global),refused: the clients disagree
 0x001dd3b0,1597,Engine_UnRender,FActorSceneNode_Render,FActorSceneNode_Render (global),,FActorSceneNode_Render (global),refused: 3236 and mac
+0x001ddac0,85,Cast_AxEmitter,,,? (global),,refused: a template or several names
 0x001de9c0,355,FUN_001de9c0,FStaticMeshBatchIndexBuffer_GetContents,FStaticMeshBatchIndexBuffer_GetContents (global),FStaticMeshBatchIndexBuffer_GetContents (global),FStaticMeshBatchIndexBuffer_GetContents (global),named: all three clients
 0x001df140,520,FUN_001df140,FProjectorRenderBatch_Render,FProjectorRenderBatch_Render (global),FProjectorRenderBatch_Render (global),FProjectorRenderBatch_Render (global),named: all three clients
 0x001df350,196,Engine_UnRenderBatch,FStaticMeshBatch_AddElement,,FStaticMeshBatch_AddElement (global),FStaticMeshBatch_AddElement (global),named: 3204 and mac
@@ -1633,7 +1641,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x001e6350,1859,FUN_001e6350,FDynamicLight_Update,FDynamicLight_Update (global),FDynamicLight_Update (global),FDynamicLight_Update (global),named: all three clients
 0x001e6aa0,208,FUN_001e6aa0,UnrealAttenuation,UnrealAttenuation (global),,UnrealAttenuation (global),refused: 3236 and mac
 0x001e6b70,1141,FUN_001e6b70,FDynamicLight_SampleIntensity,FDynamicLight_SampleIntensity (global),FDynamicLight_SampleIntensity (global),FDynamicLight_SampleIntensity (global),named: all three clients
-0x001e7070,77,FUN_001e7070,ColorSubtract,ColorSubtract (order),ColorSubtract (global),ColorSubtract (order),named: all three clients
+0x001e7070,77,FUN_001e7070,ColorSubtract,ColorSubtract (order),,ColorSubtract (order),"named: 3236 and mac, order"
 0x001e70c0,825,FUN_001e70c0,MergeLightMap,MergeLightMap (global),MergeLightMap (global),MergeLightMap (global),named: all three clients
 0x001e7400,420,FUN_001e7400,SmoothLightBitmap,SmoothLightBitmap (global),SmoothLightBitmap (local),,named: 3236 and 3204
 0x001e75b0,9330,Engine_UnRenderLight,Illuminate,Illuminate (global),Illuminate (global),Illuminate (global),named: all three clients
@@ -1711,6 +1719,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00203de0,403,FUN_00203de0,UMatAction_StraightenBezierHandles,UMatAction_StraightenBezierHandles (local),,,"refused: 3236 alone, local"
 0x002043f0,176,Engine_UnSceneManager,UMatObject_GetPrivateStaticClass,UMatObject_GetPrivateStaticClass (global),UMatObject_GetPrivateStaticClass (global),UMatObject_GetPrivateStaticClass (global),named: all three clients
 0x002044a0,176,Engine_UnSceneManager,UMeshObject_GetPrivateStaticClass,UMeshObject_GetPrivateStaticClass (global),UMeshObject_GetPrivateStaticClass (global),UMeshObject_GetPrivateStaticClass (global),named: all three clients
+0x00204580,146,FUN_00204580,ASceneManager_RefreshSubActions,ASceneManager_RefreshSubActions (global),,ASceneManager_RefreshSubActions (global),refused: 3236 and mac
 0x00204810,229,SubActionFOV_vt30,USubActionFOV_Update,,,USubActionFOV_Update (local),"refused: mac alone, local"
 0x002049c0,165,SubActionSceneSpeed_vt30,USubActionSceneSpeed_Update,,,USubActionSceneSpeed_Update (local),"refused: mac alone, local"
 0x002051d0,176,Engine_UnSceneManager,UMatSubAction_GetPrivateStaticClass,UMatSubAction_GetPrivateStaticClass (global),UMatSubAction_GetPrivateStaticClass (global),UMatSubAction_GetPrivateStaticClass (global),named: all three clients
@@ -1731,6 +1740,8 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00207640,392,FUN_00207640,ASceneManager_CleanupPreviewActors,ASceneManager_CleanupPreviewActors (global),ASceneManager_CleanupPreviewActors (global),ASceneManager_CleanupPreviewActors (global),named: all three clients
 0x002079f0,4609,Core_UnObjBas,ASceneManager_InitializePreviewActors,ASceneManager_InitializePreviewActors (global),ASceneManager_InitializePreviewActors (global),ASceneManager_InitializePreviewActors (global),named: all three clients
 0x00208c10,1090,FUN_00208c10,ASceneManager_UpdatePreviewActors,ASceneManager_UpdatePreviewActors (global),ASceneManager_UpdatePreviewActors (global),ASceneManager_UpdatePreviewActors (global),named: all three clients
+0x00209240,157,FUN_00209240,ASceneManager_GetActionFromPct,ASceneManager_GetActionFromPct (global),ASceneManager_GetActionFromPct (global),ASceneManager_GetActionFromPct (global),named: all three clients
+0x00209a70,3141,FUN_00209a70,ASceneManager_GetRotation,,ASceneManager_GetRotation (global),,"refused: 3204 alone, global"
 0x0020b970,171,Core_UnTemplate,,,,TArray<UMatSubAction*>::Remove (global),refused: a template or several names
 0x0020c060,79,dtor_MatActionWaitForEvent,,? (local),,,refused: a template or several names
 0x0020c830,104,execActor_Sleep,AActor_execSleep,AActor_execSleep (order),,AActor_execSleep (order),"differs from the map: 3236 and mac, order"
@@ -1742,6 +1753,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x0020e840,153,execSetCollisionSize,AActor_execSetCollisionSize,AActor_execSetCollisionSize (order),,AActor_execSetCollisionSize (order),"differs from the map: 3236 and mac, order"
 0x0020e8e0,191,execSetBase,AActor_execSetBase,AActor_execSetBase (order),,AActor_execSetBase (order),"differs from the map: 3236 and mac, order"
 0x0020f5f0,265,execSetRotation,AActor_execSetRotation,AActor_execSetRotation (local),AActor_execSetRotation (local),,differs from the map: 3236 and 3204
+0x0020f870,102,execSetOwner,AActor_execSetOwner,AActor_execSetOwner (global),AActor_execSetOwner (global),AActor_execSetOwner (global),differs from the map: all three clients
 0x002117f0,114,FUN_002117f0,MeshIsCompatible,,,MeshIsCompatible (global),"refused: mac alone, global"
 0x002162e0,209,execError,AActor_execError,AActor_execError (global),AActor_execError (global),AActor_execError (global),differs from the map: all three clients
 0x00217ca0,274,execPlayFeedbackEffect,AActor_execPlayFeedbackEffect,AActor_execPlayFeedbackEffect (local),,,"differs from the map: 3236 alone, local"
@@ -1832,7 +1844,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x0023ec20,146,SkeletalMesh_vt34,USkeletalMesh_GetCollisionBoundingBox,,USkeletalMesh_GetCollisionBoundingBox (global),USkeletalMesh_GetCollisionBoundingBox (global),named: 3204 and mac
 0x0023ed50,521,SkeletalMesh_vt44,USkeletalMesh_MemFootprint,,,USkeletalMesh_MemFootprint (global),"refused: mac alone, global"
 0x00240000,688,FUN_00240000,,? (global),USkeletalMesh_CalculateNormals (global),? (global),refused: the clients disagree
-0x00240540,1009,FUN_00240540,CoherenceFaceSort,CoherenceFaceSort (global),CoherenceFaceSort (global),CoherenceFaceSort (global),named: all three clients
+0x00240540,1009,FUN_00240540,CoherenceFaceSort,CoherenceFaceSort (global),CoherenceFaceSort (global),,named: 3236 and 3204
 0x00240940,1748,Core_UnTemplate,ModelDataReSort,,ModelDataReSort (global),,"refused: 3204 alone, global"
 0x00241020,2433,FUN_00241020,CreateSkinningStream,CreateSkinningStream (global),CreateSkinningStream (global),CreateSkinningStream (global),named: all three clients
 0x002419e0,229,FUN_002419e0,FinalizeLodModel,,FinalizeLodModel (global),,"refused: 3204 alone, global"
@@ -1854,7 +1866,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00248650,268,Engine_UnStatGraph,FStatGraph_AddLineAutoRange,FStatGraph_AddLineAutoRange (global),FStatGraph_AddLineAutoRange (global),FStatGraph_AddLineAutoRange (global),named: all three clients
 0x00248760,366,Engine_UnStatGraph,FStatGraph_AddDataPoint,FStatGraph_AddDataPoint (global),FStatGraph_AddDataPoint (global),FStatGraph_AddDataPoint (global),named: all three clients
 0x00249300,254,FUN_00249300,ctor_FStatGraph,,ctor_FStatGraph (global),,"refused: 3204 alone, global"
-0x00249400,178,FUN_00249400,,"TMapBase<FString,FString>::Rehash (global)",,,refused: a template or several names
+0x00249400,178,FUN_00249400,,"TMapBase<FString,FString>::Rehash (global)",,"TMapBase<FString,FString>::Rehash (global)",refused: a template or several names
 0x00249900,188,FUN_00249900,,? (global),,? (global),refused: the clients disagree
 0x0024a040,94,StaticMesh_vt37,UStaticMesh_GetEncroachExtent,UStaticMesh_GetEncroachExtent (order),UStaticMesh_GetEncroachExtent (order),UStaticMesh_GetEncroachExtent (order),named: all three clients
 0x0024a1a0,78,StaticMesh_vt25,UStaticMesh_Rename,UStaticMesh_Rename (global),,UStaticMesh_Rename (global),refused: 3236 and mac
@@ -1895,7 +1907,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00263590,180,Engine_UnSVehicle,ASVehicle_GetPrivateStaticClass,ASVehicle_GetPrivateStaticClass (global),ASVehicle_GetPrivateStaticClass (global),ASVehicle_GetPrivateStaticClass (global),named: all three clients
 0x00263930,179,Engine_UnSVehicle,USVehicleWheel_GetPrivateStaticClass,USVehicleWheel_GetPrivateStaticClass (global),USVehicleWheel_GetPrivateStaticClass (global),USVehicleWheel_GetPrivateStaticClass (global),named: all three clients
 0x00264df0,263,FUN_00264df0,ATerrainInfo_GetLayerAlpha,ATerrainInfo_GetLayerAlpha (global),ATerrainInfo_GetLayerAlpha (global),ATerrainInfo_GetLayerAlpha (global),named: all three clients
-0x00264f00,137,Engine_UnTerrain,ATerrainInfo_GetHeightmap,ATerrainInfo_GetHeightmap (local),,ATerrainInfo_GetHeightmap (local),refused: 3236 and mac
+0x00264f00,137,Engine_UnTerrain,ATerrainInfo_GetHeightmap,ATerrainInfo_GetHeightmap (global),,ATerrainInfo_GetHeightmap (global),refused: 3236 and mac
 0x00265060,710,FUN_00265060,ATerrainInfo_GetVertexNormal,ATerrainInfo_GetVertexNormal (global),,ATerrainInfo_GetVertexNormal (global),refused: 3236 and mac
 0x0026aeb0,304,FUN_0026aeb0,UTerrainSector_IsSectorAll,UTerrainSector_IsSectorAll (global),UTerrainSector_IsSectorAll (global),UTerrainSector_IsSectorAll (global),named: all three clients
 0x0026afe0,619,FUN_0026afe0,UTerrainSector_PassShouldRenderTriangle,UTerrainSector_PassShouldRenderTriangle (global),,UTerrainSector_PassShouldRenderTriangle (global),refused: 3236 and mac
@@ -1907,7 +1919,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00270880,1004,FUN_00270880,UTerrainSector_StaticLight,UTerrainSector_StaticLight (global),UTerrainSector_StaticLight (global),UTerrainSector_StaticLight (global),named: all three clients
 0x002710e0,163,FUN_002710e0,ctor_TerrainSector,,ctor_TerrainSector (global),ctor_TerrainSector (global),refused: the name is taken
 0x00271190,577,TerrainSector_vt11,UTerrainSector_Serialize,UTerrainSector_Serialize (global),,UTerrainSector_Serialize (global),refused: 3236 and mac
-0x002713e0,99,TerrainSector_vt10,UTerrainSector_Destroy,UTerrainSector_Destroy (local),,,"refused: 3236 alone, local"
+0x002713e0,99,TerrainSector_vt10,UTerrainSector_Destroy,UTerrainSector_Destroy (local),UTerrainSector_Destroy (global),,named: 3236 and 3204
 0x002716c0,182,Engine_UnTerrain,UTerrainSector_GetPrivateStaticClass,UTerrainSector_GetPrivateStaticClass (global),UTerrainSector_GetPrivateStaticClass (global),UTerrainSector_GetPrivateStaticClass (global),named: all three clients
 0x00271aa0,179,Engine_UnTerrain,UTerrainMaterial_GetPrivateStaticClass,UTerrainMaterial_GetPrivateStaticClass (global),UTerrainMaterial_GetPrivateStaticClass (global),UTerrainMaterial_GetPrivateStaticClass (global),named: all three clients
 0x002741d0,182,Engine_UnTerrain,ATerrainInfo_GetPrivateStaticClass,ATerrainInfo_GetPrivateStaticClass (global),ATerrainInfo_GetPrivateStaticClass (global),ATerrainInfo_GetPrivateStaticClass (global),named: all three clients
@@ -1919,7 +1931,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x00278520,171,Core_UnTemplate,,TArray<FTerrainMaterialLayer>::Remove (global),? (global),TArray<FTerrainMaterialLayer>::Remove (global),refused: the clients disagree
 0x00278670,65,FUN_00278670,,,,TArray<FTerrainSectorRenderPass>::Empty (local),refused: a template or several names
 0x00278730,65,FUN_00278730,,TArray<FTerrainRenderCombination>::Empty (global),,TArray<FTerrainRenderCombination>::Empty (global),refused: a template or several names
-0x002789d0,406,FUN_002789d0,,? (global),? (global),? (global),refused: the clients disagree
+0x002789d0,406,FUN_002789d0,,? (global),? (global),,refused: the clients disagree
 0x00278ef0,267,FUN_00278ef0,,TArray<FTerrainSectorLightInfo>::Serialize (global),,TArray<FTerrainSectorLightInfo>::Serialize (global),refused: a template or several names
 0x00279000,313,FUN_00279000,,TArray<FTerrainRenderCombination>::Serialize (global),,TArray<FTerrainRenderCombination>::Serialize (global),refused: a template or several names
 0x002792c0,116,ctor_TerrainSector,ctor_TerrainSector,ctor_TerrainSector (global),ctor_TerrainSector (global),,known before
@@ -2083,6 +2095,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x002cd5a0,183,IpDrv_MasterServerUplink,AMasterServerGameStats_GetPrivateStaticClass,AMasterServerGameStats_GetPrivateStaticClass (global),AMasterServerGameStats_GetPrivateStaticClass (global),,named: 3236 and 3204
 0x002cd7c0,594,FUN_002cd7c0,FServerQueryInterface_OnReceivedData,,FServerQueryInterface_OnReceivedData (global),,"refused: 3204 alone, global"
 0x002cda30,183,IpDrv_MasterServerUplink,AMasterServerUplink_GetPrivateStaticClass,AMasterServerUplink_GetPrivateStaticClass (global),AMasterServerUplink_GetPrivateStaticClass (global),,named: 3236 and 3204
+0x002cdaf0,85,Cast_UTcpNetDriverXbox,Cast_UTcpNetDriver,,,Cast_UTcpNetDriver (global),"differs from the map: mac alone, global"
 0x002cdb50,173,FUN_002cdb50,FMasterServerUplinkLink_SendStatLine,FMasterServerUplinkLink_SendStatLine (global),FMasterServerUplinkLink_SendStatLine (global),FMasterServerUplinkLink_SendStatLine (global),named: all three clients
 0x002cdc30,130,FUN_002cdc30,FNATHeartbeatLink_SendHeartbeat,FNATHeartbeatLink_SendHeartbeat (global),,FNATHeartbeatLink_SendHeartbeat (global),refused: 3236 and mac
 0x002cddd0,634,IpDrv_MasterServerUplink,ctor_FMasterServerUplinkLink,ctor_FMasterServerUplinkLink (local),,ctor_FMasterServerUplinkLink (local),refused: 3236 and mac
@@ -2477,6 +2490,7 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x003977a0,11,FUN_003977a0,McdModelGetSortKey,McdModelGetSortKey (global),McdModelGetSortKey (global),McdModelGetSortKey (global),named: all three clients
 0x003977b0,168,FUN_003977b0,McdModelCreate,McdModelCreate (global),McdModelCreate (global),McdModelCreate (global),named: all three clients
 0x00397860,107,FUN_00397860,McdModelUpdate,McdModelUpdate (global),McdModelUpdate (global),McdModelUpdate (global),named: all three clients
+0x00397900,49,FUN_00397900,McdModelPairReset,,McdModelPairReset (global),,"refused: 3204 alone, global"
 0x00397940,70,FUN_00397940,McdGeometryInit,,,McdGeometryInit (global),"refused: mac alone, global"
 0x00397990,60,FUN_00397990,McdGeometryDeinit,McdGeometryDeinit (global),McdGeometryDeinit (global),McdGeometryDeinit (global),named: all three clients
 0x003979d0,12,FUN_003979d0,McdGeometryGetReferenceCount,McdGeometryGetReferenceCount (global),McdGeometryGetReferenceCount (global),McdGeometryGetReferenceCount (local),named: all three clients
@@ -2904,11 +2918,9 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x003db1e0,1049,FUN_003db1e0,McdGMCreateGeometry,McdGMCreateGeometry (global),McdGMCreateGeometry (global),McdGMCreateGeometry (global),named: all three clients
 0x003db600,136,FUN_003db600,McdGMDestroyGeometry,McdGMDestroyGeometry (global),McdGMDestroyGeometry (global),McdGMDestroyGeometry (global),named: all three clients
 0x003dc400,347,FUN_003dc400,MeAssetInstanceDestroy,MeAssetInstanceDestroy (global),MeAssetInstanceDestroy (global),MeAssetInstanceDestroy (global),named: all three clients
-0x003dc560,21,FUN_003dc560,MeFAssetLookupGeometry,,,MeFAssetLookupGeometry (global),"refused: mac alone, global"
 0x003dc6c0,79,FUN_003dc6c0,_FSetStringProperty,_FSetStringProperty (global),,,"refused: 3236 alone, global"
-0x003dc850,106,FUN_003dc850,MeFModelCreate,MeFModelCreate (global),,MeFModelCreate (global),refused: 3236 and mac
-0x003dc8c0,39,FUN_003dc8c0,MeFModelDestroy,MeFModelDestroy (local),,MeFModelDestroy (local),refused: 3236 and mac
-0x003dc8f0,33,FUN_003dc8f0,MeFModelGetGeometry,,,MeFModelGetGeometry (local),"refused: mac alone, local"
+0x003dc850,106,FUN_003dc850,MeFModelCreate,MeFModelCreate (global),,,"refused: 3236 alone, global"
+0x003dc8c0,39,FUN_003dc8c0,MeFModelDestroy,MeFModelDestroy (local),,,"refused: 3236 alone, local"
 0x003dc950,88,FUN_003dc950,MeFModelGetInertiaTensor,MeFModelGetInertiaTensor (local),MeFModelGetInertiaTensor (global),MeFModelGetInertiaTensor (global),named: all three clients
 0x003dc9b0,10,FUN_003dc9b0,MeFModelGetAngularVelocityDamping,,MeFModelGetAngularVelocityDamping (local),MeFModelGetAngularVelocityDamping (local),named: 3204 and mac
 0x003dc9c0,28,FUN_003dc9c0,MeFModelGetFastSpinAxis,,MeFModelGetFastSpinAxis (local),MeFModelGetFastSpinAxis (local),named: 3204 and mac

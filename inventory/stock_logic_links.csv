@@ -41,6 +41,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00026cf0,FFileManagerArc_FindItem,Engine+0x114100,,FFileManagerArc_FileSize,not shown,no stock name
 0x00027560,,?Left@FString@@QBE?AV1@H@Z,FString_Left,FString_Split,same,named
 0x000281d0,,?InStr@FString@@QBEHPBGH@Z,FString_InStr,UObject_execInStr,"same, two rounds",named
+0x00028710,TMap_FString_FConfigFile_Remove,Engine+0x10b4d0,,FConfigCacheIni_UnloadFile,not shown,no stock name
 0x0002c800,,?AddZeroed@FArray@@QAEHHH@Z,FArray_AddZeroed,UObject_execDynArrayElement,not shown,named
 0x00031e90,,??0UAudioSubsystem@@QAE@XZ,ctor_AudioSubsystem,UAudioSubsystem_InternalConstructor,same,named
 0x00035890,,??0UStrProperty@@QAE@XZ,ctor_StrProperty,UStrProperty_InternalConstructor,same,named
@@ -49,7 +50,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00036710,,??0UFactory@@QAE@XZ,ctor_Factory,ctor_TextBufferFactory,same,named
 0x00036b80,,?appSRand@@YAMXZ,appSRand,UProceduralSound_RenderSoundPlay,same,named
 0x00036c30,,?appMemset@@YAXPAXHH@Z,appMemset,FPoly_Init,not shown,named
-0x00036c90,,?appSprintf@@YAHPAGPBGZZ,appSprintf,FMemCache_Status,same,named
+0x00036c90,,?appSprintf@@YAHPAGPBGZZ,appSprintf,FConfigCacheIni_SetInt,same,named
 0x00037040,,??6@YAAAVFArchive@@AAV0@AAE@Z,,UByteProperty_SerializeItem,same,no stock name
 0x00037080,,??6@YAAAVFArchive@@AAV0@AAG@Z,,UProperty_Serialize,same,no stock name
 0x000370e0,,??6@YAAAVFArchive@@AAV0@AAK@Z,,UProperty_Serialize,same,no stock name
@@ -84,6 +85,9 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0004f680,Core_UnTemplate,?ParseIntoArray@FString@@QBEHPBGPAV?$TArray@VFString@@@@@Z,FString_ParseIntoArray,UObject_execSplit,not shown,keeps its label
 0x00050ad0,ULinkerLoad_VerifyImport,Core+0x33ce0,,ULinkerLoad_CreateImport,not shown,no stock name
 0x000511e0,ULinkerLoad_CreateExport,Core+0x343b0,,ULinkerLoad_CreateImport,,no stock name
+0x000516e0,,??0FPackageFileSummary@@QAE@XZ,ctor_FPackageFileSummary,appCheckPackageFileGUID,not shown,named
+0x00051720,,??6@YAAAVFArchive@@AAV0@AAUFPackageFileSummary@@@Z,,appCheckPackageFileGUID,not shown,no stock name
+0x000534f0,TArray_Size8_dtor,Core+0x14bf0,,appCheckPackageFileGUID,same,no stock name
 0x00053eb0,,?Rotation@FVector@@QAE?AVFRotator@@XZ,FVector_Rotation,UObject_execVectorToRotator,same,named
 0x000541f0,,?Inverse@FCoords@@QBE?AV1@XZ,FCoords_Inverse,UObject_execInvert,same,named
 0x000556c0,,?OrthoRotation@FCoords@@QBE?AVFRotator@@XZ,FCoords_OrthoRotation,UObject_execOrthoRotation,same,named
@@ -98,9 +102,9 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000567d0,,?ParseParam@@YAHPBG0@Z,ParseParam,UObject_execJumpIfNot,"same, two rounds",named
 0x00056dd0,,?ParseCommand@@YAHPAPBGPBG@Z,ParseCommand,FMemCache_Exec,not shown,named
 0x000570d0,,?appIsOnConsole@@YAHXZ,appIsOnConsole,UObject_execIsOnConsole,same,named
-0x00057330,,?Log@FOutputDevice@@QAEXPBG@Z,FOutputDevice_Log,UByteProperty_ExportCppItem,same,named
+0x00057330,,?Log@FOutputDevice@@QAEXPBG@Z,FOutputDevice_Log,FConfigCacheIni_Dump,same,named
 0x00057440,,?Logf@FOutputDevice@@QAAXW4EName@@PBGZZ,FOutputDevice_Logf,UObject_execAssert,not shown,refused: name taken
-0x000574d0,,?Logf@FOutputDevice@@QAAXPBGZZ,FOutputDevice_Logf,UExporter_ExportToArchive,not shown,refused: name taken
+0x000574d0,,?Logf@FOutputDevice@@QAAXPBGZZ,FOutputDevice_Logf,UExporter_ExportToArchive,not shown,named
 0x00058010,,?Localize@@YAPBGPBG000H@Z,Localize,UObject_execLocalize,not shown,named
 0x00058740,,?appFromAnsi@@YAPBGPBDPAGH@Z,appFromAnsi,UObject_execStringConst,"same, two rounds",named
 0x00058850,FString_Serialize,??6@YAAAVFArchive@@AAV0@AAVFString@@@Z,,UConst_Serialize,not shown,no stock name
@@ -157,7 +161,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00085ef0,TArray_ParticleT_dtor,Engine+0x92670,,AxEmitter_Destroy,same,no stock name
 0x00086490,,??0AxEmitter@@QAE@XZ,ctor_xEmitter,AxEmitter_InternalConstructor,not shown,named
 0x00086a90,,??0AxPickUpBase@@QAE@XZ,ctor_xPickUpBase,AxPickUpBase_InternalConstructor,not shown,named
-0x0008a950,,?TransformBy@FBox@@QBE?AV1@ABVFMatrix@@@Z,FBox_TransformBy,UConvexVolume_GetCollisionBoundingBox,not shown,refused: name taken
+0x0008a950,,?TransformBy@FBox@@QBE?AV1@ABVFMatrix@@@Z,FBox_TransformBy,UConvexVolume_GetCollisionBoundingBox,not shown,named
 0x0008abb0,,??0FColor@@QAE@ABVFPlane@@@Z,ctor_FColor,FStatGraph_AddDataPoint,same,named
 0x0008ae20,TArray_Size40_dtor,Engine+0x97830,,0x0008b0f0,same,no stock name
 0x0008aed0,TArray_Size6_dtor,Engine+0x978c0,,0x0008b0f0,same,no stock name
@@ -176,7 +180,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000944b0,,??0AKHinge@@QAE@XZ,ctor_KHinge,AKHinge_InternalConstructor,not shown,named
 0x00094550,,??0AKBSJoint@@IAE@XZ,ctor_KBSJoint,AKBSJoint_InternalConstructor,not shown,named
 0x0009d550,,Engine+0xa9170,,AActor_execKEnableCollision,not shown,no stock name
-0x0009d590,,Engine+0xa9210,,AActor_execKDisableCollision,not shown,no stock name
+0x0009d590,KDisablePairCollision,Engine+0xa9210,,AActor_execKDisableCollision,not shown,no stock name
 0x000a08d0,,?KGetRigidBodyState@AActor@@QAEXPAU_FKRigidBodyState@@@Z,AActor_KGetRigidBodyState,AActor_execKGetRigidBodyState,not shown,named
 0x000a0a30,,?KIsAwake@AActor@@QAEHXZ,AActor_KIsAwake,AActor_execKIsAwake,not shown,named
 0x000a0ab0,,?KAddAngularImpulse@AActor@@QAEXVFVector@@@Z,AActor_KAddAngularImpulse,AActor_execKAddAngularImpulse,not shown,named
@@ -193,6 +197,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000a7220,,??0UKarmaParamsRBFull@@IAE@XZ,ctor_KarmaParamsRBFull,UKarmaParamsRBFull_InternalConstructor,same,named
 0x000a7380,,??0UKMeshProps@@QAE@XZ,ctor_KMeshProps,UKMeshProps_InternalConstructor,same,named
 0x000aa3c0,KTermSkeletonKarma,Engine+0xb4950,,USkeletalMeshInstance_Destroy,not shown,no stock name
+0x000ab120,,?Determinant@FMatrix@@QBEMXZ,FMatrix_Determinant,FMatrix_Inverse,same,named
 0x000adbb0,,?KME2UCoords@@YAXPAVFCoords@@QAY03$$CBM@Z,KME2UCoords,KME2UTransform,same,named
 0x000bd3c0,,??0UNullRenderDevice@@QAE@XZ,ctor_NullRenderDevice,UNullRenderDevice_InternalConstructor,same,named
 0x000c3880,,?GetHashIndices@FCollisionHash@@QAEXVFVector@@AAH11@Z,FCollisionHash_GetHashIndices,FCollisionHash_GetActorExtent,same,named
@@ -400,7 +405,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0018ef10,,??0UParticleMaterial@@IAE@XZ,ctor_ParticleMaterial,UParticleMaterial_InternalConstructor,same,named
 0x00195150,,?IsLocallyControlled@APawn@@QAEHXZ,APawn_IsLocallyControlled,APawn_PlayerControlled,same,named
 0x0019a2d0,Core_UnClass,?Crouch@APawn@@QAEXH@Z,APawn_Crouch,APawn_execForceCrouch,not shown,keeps its label
-0x0019aa00,Core_UnClass,?ReachedDestination@APawn@@QAEHVFVector@@PAVAActor@@@Z,APawn_ReachedDestination,APawn_execReachedDestination,not shown,keeps its label
 0x0019c350,,?SuggestFallVelocity@AActor@@QAE?AVFVector@@V2@0MMMM@Z,AActor_SuggestFallVelocity,AActor_execSuggestFallVelocity,not shown,named
 0x0019c640,,?SuggestJumpVelocity@APawn@@QAE?AVFVector@@V2@MM@Z,APawn_SuggestJumpVelocity,AController_execEAdjustJump,not shown,named
 0x0019ca40,,?PickWallAdjust@APawn@@QAEHVFVector@@PAVAActor@@@Z,APawn_PickWallAdjust,AController_execPickWallAdjust,not shown,named
@@ -529,8 +533,10 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00297c70,,??0UStreamTag@@QAE@XZ,ctor_StreamTag,UStreamTag_InternalConstructor,same,named
 0x002b3b30,,??0UD3DRenderDevice@@QAE@XZ,ctor_D3DRenderDevice,UD3DRenderDevice_InternalConstructor,not shown,named
 0x002c1460,,IpDrv+0x1860,,FTcpLink_Resolve,not shown,no stock name
+0x002c60f0,,??0FTcpLink@@QAE@XZ,ctor_FTcpLink,0x002c83b0,not shown,named
 0x002c6880,,??0AInternetLink@@QAE@XZ,ctor_InternetLink,AInternetLink_InternalConstructor,not shown,named
 0x002c7d50,,?Init@AServerQueryClient@@QAEXXZ,AServerQueryClient_Init,AServerQueryClient_execNetworkError,same,named
+0x002c83b0,,IpDrv+0xb4d0,,AMasterServerClient_Init,same,no stock name
 0x002c8c70,TArray_FCrosshairRecord_Empty,Engine+0x40a20,,UCacheManager_Close,"same, two rounds",no stock name
 0x002c9420,,??0AMasterServerLink@@QAE@XZ,ctor_MasterServerLink,AMasterServerLink_InternalConstructor,not shown,named
 0x002c94c0,,??0AServerQueryClient@@QAE@XZ,ctor_ServerQueryClient,AServerQueryClient_InternalConstructor,not shown,named
@@ -615,9 +621,9 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x003e68ad,_wcscpy,wcscpy,,UObjectProperty_ExportTextItem,,no stock name
 0x003e68c9,_wcscmp,wcscmp,,UObject_execLess_StringString,,no stock name
 0x003e68fb,__wcsicmp,_wcsicmp,,UClass_GetNameCPP,,no stock name
-0x003e69af,__wtol,_wtoi,,UObject_execStringToByte,,no stock name
+0x003e69af,__wtol,_wtoi,,FConfigCacheIni_GetInt,,no stock name
 0x003e6aa1,,_itow,,appItoa,,no stock name
-0x003e6b28,__wtof,_wtof,,UObject_execStringToFloat,,no stock name
+0x003e6b28,__wtof,_wtof,,FConfigCacheIni_GetFloat,,no stock name
 0x003e6dd5,_wcsncmp,wcsncmp,,UObject_execStrCmp,,no stock name
 0x003e6e0a,__wcsnicmp,_wcsnicmp,,UObject_execStrCmp,,no stock name
 0x003e78c0,__aullshr,Core+0x60cb0,,FMemCache_FlushItem,not shown,no stock name

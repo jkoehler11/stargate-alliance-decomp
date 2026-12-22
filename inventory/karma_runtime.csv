@@ -13,17 +13,17 @@ address,size,name,evidence,callers
 0x00090c40,134,KTermActorCollision,(Karma): KTermActorCollision: Actor has no collision. | (Karma): KTermActorCollision: Actor still has dynamics. Automatic KTermActorDynamics.,0x00090e50 0x00091230
 0x00090f10,796,KTermLevelKarma,(Karma): Level Karma Terminated. | (Karma): Terminating Karma for Level. | (Karma:) KTermLevelKarma: %d Constraints left in MdtWorld. | (Karma:) KTermLevelKarma: %f Bodies left in MdtWorld. | \alienbrainWork\Stargate-sg1\Game\GameXBOX\Engine\Src\KarmaSupport.cpp,0x00134d40 0x0015d040
 0x000920d0,122,KTermConstraintKarma,(Karma:) KConstraint with Physics != Karma but an MdtConstraint.,0x00090e50 0x000aea60 0x001b2640
-0x00093ad0,1796,FUN_00093ad0,"(Karma): KInitConstraintKarma: Already initiaslised. | (Karma): KInitConstraintKarma: Could not create MdtConstraint. | (Karma): KInitConstraintKarma: Creating constraint between actors with different bKDoubleTickRate. | (Karma): KInitConstraintKarma: Creating constraint to destroyed actors. | (Karma): KInitConstraintKarma: If joint is to world, second actor must be NULL. | (Karma): KInitConstraintKarma: KConstraint with both bodies the same. | (Karma): KInitConstraintKarma: KConstraint with no valid bodies. | (Karma): KInitConstraintKarma: No MdtWorld.",
+0x00093ad0,1796,KInitConstraintKarma,"(Karma): KInitConstraintKarma: Already initiaslised. | (Karma): KInitConstraintKarma: Could not create MdtConstraint. | (Karma): KInitConstraintKarma: Creating constraint between actors with different bKDoubleTickRate. | (Karma): KInitConstraintKarma: Creating constraint to destroyed actors. | (Karma): KInitConstraintKarma: If joint is to world, second actor must be NULL. | (Karma): KInitConstraintKarma: KConstraint with both bodies the same. | (Karma): KInitConstraintKarma: KConstraint with no valid bodies. | (Karma): KInitConstraintKarma: No MdtWorld.",
 0x00098c90,158,Engine_KDynStep,actor->KParams->IsA(UKarmaParams::StaticClass()),0x00098d30 0x00098d70
 0x0009a320,1771,Engine_KDynStep,(Karma:) Partition SimError! | (Karma:) SimError Actor: %s (%d),0x0009abc0
 0x0009abc0,3532,KWorldStepSafeTime,(Karma): conCount (%d) != keaCon->num_constraints (%d),0x0008f610
 0x0009d840,1327,Engine_KFarfield,KUpdateContacts: Actor without Karma physics mode. Name: %x %s Physics: %d | actor->Physics == PHYS_Karma || actor->Physics == PHYS_KarmaRagDoll | actor->bBlockKarma | overActor->bBlockKarma,0x0008f610
-0x000a0bf0,213,Engine_KPhysic,Physics == PHYS_Karma,
+0x000a0bf0,213,AKVehicle_TickAuthoritative,Physics == PHYS_Karma,
 0x000a0ce0,431,AActor_KFreezeRagdoll,(Karma:) KFreezeRagdoll: No skeletal mesh. | (Karma:) KFreezeRagdoll: Ragdoll not initialised.,0x000a4640 0x000a6bb0
 0x000a14a0,942,AActor_preKarmaStep,(Karma:) preKarmaStep: Actor has no KParams. | Physics == PHYS_Karma || Physics == PHYS_KarmaRagDoll,0x00260f40
 0x000a1980,1645,AActor_postKarmaStep,(Karma:) postKarmaStep: Actors with non-Karma physics. | postKarmaStep: Actor (%s) passed through world. | postKarmaStep: Karma Actor (%s) passed through %s.,
 0x000a1ff0,87,AKVehicle_setPhysics,%s->setPhysics(%d). KVehicle's can only have Physics == PHYS_Karma. | Physics == PHYS_Karma,
-0x000a2f00,1984,Engine_KPhysic,(Karma:) AActor::physKarma: No Karma MdtWorld found. | Physics == PHYS_Karma,0x000a2590
+0x000a2f00,1984,AActor_physKarma_internal,(Karma:) AActor::physKarma: No Karma MdtWorld found. | Physics == PHYS_Karma,0x000a2590
 0x000a4820,176,UKarmaParamsCollision_GetPrivateStaticClass,KarmaParamsCollision,0x00012620 0x00017eb0 0x00091650 0x000a4b80 0x0013be80
 0x000a48d0,336,AActor_execKSetSkelVel,(Karma:) execKSetSkelVel: No skeletal mesh.,
 0x000a4a20,337,AActor_execKGetSkelMass,(Karma:) execKGetSkelMass: No skeletal mesh. | (Karma:) execKGetSkelMass: Ragdoll not initialised. | (Karma:) execKGetSkelMass: Total mass of zero.,
@@ -38,7 +38,7 @@ address,size,name,evidence,callers
 0x000a8a00,2058,AActor_postKarmaStep_skeletal,postKarmaStep_skeletal: Bone (%s) does not have physics parent (%s). | postKarmaStep_skeletal: No USkeletalMeshInstance. | postKarmaStep_skeletal: No skelMesh.,0x000a1980
 0x000a9840,2667,KInitSkeletonKarma,"(Karma): KInitSkeletonKarma: Asset not found. | (Karma): KInitSkeletonKarma: Framework, but no world. | (Karma): KInitSkeletonKarma: No KParams, or KParams is not a KarmaParamsSkel. | (Karma): KInitSkeletonKarma: Physics mode not PHYS_KarmaRagDoll. | (Karma): Not All Physics Joints Have Graphics Bones! | (Karma): Not All Physics Parts Have Graphics Bones!",0x000aaac0
 0x000aa3c0,1543,KTermSkeletonKarma,(Karma:) KTermSkeletonKarma (NI): KSkelJoints Not Empty! | (Karma:) KTermSkeletonKarma (NI): KSkelModels Not Empty! | (Karma:) KTermSkeletonKarma (RA): KSkelJoints Not Empty! | (Karma:) KTermSkeletonKarma (RA): KSkelModels Not Empty! | (Karma:) KTermSkeletonKarma: No Tri-list found for ragdoll.,0x000a0ce0 0x00220c00
-0x000aaac0,1620,Engine_KSkeletal,(Karma:) Excessive Joint Error. Destroying RagDoll. | (Karma:) physKarmaRagDoll_internal: No KarmaParamsSkel. | Physics == PHYS_KarmaRagDoll | postKarmaStep_skeletal: No USkeletalMeshInstance. | postKarmaStep_skeletal: No skelMesh.,0x000aa2b0
+0x000aaac0,1620,AActor_physKarmaRagDoll_internal,(Karma:) Excessive Joint Error. Destroying RagDoll. | (Karma:) physKarmaRagDoll_internal: No KarmaParamsSkel. | Physics == PHYS_KarmaRagDoll | postKarmaStep_skeletal: No USkeletalMeshInstance. | postKarmaStep_skeletal: No skelMesh.,0x000aa2b0
 0x000ada60,159,FUN_000ada60,(Karma): ,
 0x000ae030,872,KExecCommand,Cannot execute Karma debugging options (No KGData). | Karma Safe-Time Disabled. | Karma Safe-Time Enabled. | Karma debugging option recognized,0x0015ef40
 0x000aeaf0,1854,KAggregateGeomInstance,"(Karma:) KAggregateGeomInstance: (%S) No geometries in FKAggregateGeom. | (Karma:) KAggregateGeomInstance: (%s) Cannot 3D-Scale Karma primitives (sphere, box, cylinder).",0x00090420 0x000af2b0
@@ -49,5 +49,5 @@ address,size,name,evidence,callers
 0x00253950,10542,FEngineStats_Init,  PostKarmaStep |   PreKarmaStep | Karma | physKarma,0x001226a0
 0x00256280,38723,FStats_Render,- Karma --------,0x001daed0
 0x00260b90,94,ASVehicle_setPhysics,Physics == PHYS_Karma || Physics == PHYS_None,
-0x00260bf0,269,Engine_UnSVehicle,Physics == PHYS_Karma || Physics == PHYS_None,
+0x00260bf0,269,ASVehicle_TickAuthoritative,Physics == PHYS_Karma || Physics == PHYS_None,
 0x00261310,1112,ASVehicle_physKarma,ASVehicle::physKarma : No Skeletal Mesh Instance! (%s) | ASVehicle::physKarma : No Skeletal Mesh! (%s),

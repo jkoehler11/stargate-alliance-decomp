@@ -652,7 +652,7 @@ argument and calls the loader `0x00134d40` (2,472 bytes, the `[VL:LOADGAME]` log
 pointer — no call, no log, no writer — so `bool SavePackage(string)` answers false for both of its script callers
 (`GameProfile.StartNewMatch`, `ContinueSinglePlayerGame`) and neither reads the result.
 
-**A writer does exist, one address family over:** `FUN_00138680` (2,278 bytes) is the routine behind
+**A writer does exist, one address family over:** `UGameEngine_SaveGame` (2,278 bytes) is the routine behind
 `[VL:SAVEGAME]: Saving game to file: %s` (literal `0x00509b50`, site `0x00138c7b`) — the counterpart of the loader —
 and it has no direct call site, so it is dispatched rather than called. The `SaveGame Summary Names=%d Import=%d
 Export=%d` literal (`0x004df8e8`, site `0x00070938`) is inside `Core_UnObjBas`'s 5,552-byte body, i.e. the exporter
@@ -6009,11 +6009,11 @@ unexplained.
 `this+0x3ec`/`+0x3f0`/`+0x3f4`, copied to `this+0x1358`, and `FUN_000541f0`'s inverse of them at `this+5000`
 (`0x1388`). The layout is `[tx][ty][tz][sx][0][0][0][sy][0][0][0][sz]`; the inverse is reciprocal on each scale
 and `-t*s` on each offset on **66 of 66** exports (`frame_inverse` in `tools/map-to-t3d.py` is that test, and it
-is a gate). `FUN_0026bda0` consumes the forward frame as `world = (grid - t) * s`, with the z scale world units
+is a gate). `ATerrainInfo_UpdateVertices` consumes the forward frame as `world = (grid - t) * s`, with the z scale world units
 per height sample from `Engine_UnTerrain(col, row)`.
 
 (2) **The 24-byte record is two triangle normals.** `TArray_Size24_Serialize` (`0x277ec0`) is the array writer (`Preload(count*0x18,
-max*0x18)`, compact count, `FUN_00263c10` per element) and `FUN_00263c10` is six four-byte writes. `FUN_0026bda0`
+max*0x18)`, compact count, `FUN_00263c10` per element) and `FUN_00263c10` is six four-byte writes. `ATerrainInfo_UpdateVertices`
 fills both vectors per vertex: the normalised cross product (`FUN_001cb420`) of the vertex's two triangle
 neighbourhoods, stored at `index-1`'s first and second vectors. A flat terrain's records are therefore two
 `(0,0,1)`s, a rough one's differ, and a degenerate cross product is stored as `(0,0,0)`.
@@ -6021,7 +6021,7 @@ neighbourhoods, stored at `index-1`'s first and second vectors. A flat terrain's
 (3) **The "tail float" is the inverse frame's z scale, and the tail is two ints.** The dwords the earlier reading
 called `[0][0][0][float]` are the second frame's fourth vector, `(0, 0, 1/sz)` -- `4.571` on `CTF-Abydos` is
 `1/0.2188`. The tail is `this+0x1334` and `this+0x1338`: the vertex grid's width and height, which
-`FUN_0026bda0` indexes the position array with (`[+0x1334] * row + col`) and sizes it to. So the frame is 48 + 48
+`ATerrainInfo_UpdateVertices` indexes the position array with (`[+0x1334] * row + col`) and sizes it to. So the frame is 48 + 48
 and the tail 8, not 80 + 24; both readings close on 66 of 66 exports and only the code separates them.
 
 (4) **The four large terrains do not share one doubling.** The vertex spacing is the frame's x scale on 65 of 66
@@ -7454,7 +7454,7 @@ it composed. So this is the fourth entry that names a file and it names the obje
 cannot reach an ancestor's `.ini` either.
 
 **Slot 14, named.** The earlier reading ("the buffer is filled by slot 14 inside a loop") was wrong:
-`FUN_00028020` is called once, with the `.ini` name, and walks the cache's 0x30-byte file records
+`FConfigCacheIni_Flush` is called once, with the `.ini` name, and walks the cache's 0x30-byte file records
 comparing their names with `__wcsicmp` (and with a candidate built from the record name split at its
 `.`), dropping the match -- a per-file eviction of the parsed record, which is what makes the following
 `LoadConfig` re-read the file. Its entry population is `inventory/clearconfig_entries.csv`: two script

@@ -17,7 +17,7 @@ edge,0x0002a250,XboxAudio_CreateVoiceEncoder,89,XboxAudio,,0x0002a299,ret,0x0000
 edge,0x0002a250,XboxAudio_CreateVoiceEncoder,89,XboxAudio,,0x0002a2a6,ret,0x00000004,stdcall 4 args bytes,width,
 body,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,seed: calls _IDirectSoundBuffer_Release@4,,,,,,callers=11 refs=0 stdcall 4 args bytes
 edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d431,literal,0x004d1754,wide 'SF_Streaming',data,
-edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d437,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d437,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d44a,call,0x004a04f2,_IDirectSoundBuffer_Stop@4,call,(other named)
 edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d45a,call,0x0049f64c,_IDirectSoundBuffer_Release@4,call,(other named)
 edge,0x0002d3f0,XboxAudio_StopStreamingSound,167,XboxAudio,,0x0002d494,ret,0x00000004,stdcall 4 args bytes,width,
@@ -49,14 +49,14 @@ edge,0x0002fd70,XboxAudio_CreateDevice,272,XboxAudio,,0x0002fe7f,ret,0x00000000,
 body,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,seed: calls _XWaveFileCreateMediaObject@12,,,,,,callers=0 refs=1 stdcall 16 args bytes XBoxAudioSubsystem +0xd0 (slot 52 of 54)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002dff5,literal,0x003f4904,bytes b8 60 90 57 00 e9 90 0c,data,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e01c,literal,0x004d1d94,wide 'SetNextStream: h',data,
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e027,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e027,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e03e,literal,0x004c85ac,bytes 00 00 00 00 a0 8f 01 00,data,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e044,call,0x00036d00,appStricmp,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e088,call,0x00055ed0,FArray_Realloc,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e097,call,0x0001a920,TArray_Size2_dtor,call,Core
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0b1,ret,0x00000010,stdcall 16 args bytes,width,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0db,literal,0x004d1d30,wide 'New Pending File',data,
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0e1,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0e1,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0f9,call,0x0007e160,FUN_0007e160,call,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e107,jmp,0x0002e134,XboxAudio_SetNextStream+0x144,call,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e119,call,0x0007e160,FUN_0007e160,call,
@@ -66,7 +66,7 @@ edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e15c,call,0x0007e16
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e164,call,0x0007e120,FUN_0007e120,call,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e16d,call,0x004a077d,_XWaveFileCreateMediaObject@12,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e17b,literal,0x004d1cf0,"wide ""Couldn't create """,data,
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e181,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e181,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1a4,call,0x0001b310,dtor_FString,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1a9,jmp,0x0002e09c,XboxAudio_SetNextStream+0xac,call,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1c2,vcall,0x00000020, +0x20 of [ecx],vcall,
@@ -87,9 +87,9 @@ body,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,caller of 0x0002d3f
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db28,jmp,0x0002db30,XboxAudio_UnregisterSoundBytes+0x20,call,
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db3e,call,0x0002d3f0,XboxAudio_StopStreamingSound,call,XboxAudio
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db66,literal,0x004d1c54,wide 'Sound Data Freed',data,
-edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db6c,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db6c,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db8e,literal,0x004d1c18,wide 'UnRegSoundBytesA',data,
-edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db94,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002db94,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002dba2,vcall,0x00000004, +0x4 of [edx],vcall,
 edge,0x0002db10,XboxAudio_UnregisterSoundBytes,204,XboxAudio,,0x0002dbd9,ret,0x00000004,stdcall 4 args bytes,width,
 body,0x0002fa90,XboxAudio_SetSoundDevice,286,XboxAudio,caller of 0x0002d3f0,,,,,,callers=0 refs=1 stdcall 4 args bytes XBoxAudioSubsystem +0x80 (slot 32 of 54)
@@ -176,12 +176,12 @@ edge,0x0002a6f0,XboxAudio_InitVoiceSlot,112,XboxAudio,,0x0002a752,call,0x0002a36
 edge,0x0002a6f0,XboxAudio_InitVoiceSlot,112,XboxAudio,,0x0002a75d,ret,0x00000004,stdcall 4 args bytes,width,
 body,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,caller of 0x0002db10,,,,,,callers=3 refs=0 stdcall 4 args bytes
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed3d,literal,0x004d20ec,wide '[RA] : Flushing ',data,
-edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed43,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed43,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed62,call,0x0002d120,XboxAudio_FindFreeableSource,call,XboxAudio
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed6c,call,0x0002db10,XboxAudio_UnregisterSoundBytes,call,XboxAudio
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed8c,ret,0x00000004,stdcall 4 args bytes,width,
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed94,literal,0x004d20a0,"wide ""Warning: can't f""",data,
-edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed9a,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002ed9a,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002ed20,XboxAudio_FlushSounds,137,XboxAudio,,0x0002eda6,ret,0x00000004,stdcall 4 args bytes,width,
 body,0x0002b500,XboxAudio_StopAllSounds,98,XboxAudio,callee of 0x0002b5c0,,,,,,callers=1 refs=0 cdecl
 edge,0x0002b500,XboxAudio_StopAllSounds,98,XboxAudio,,0x0002b517,jmp,0x0002b520,XboxAudio_StopAllSounds+0x20,call,
@@ -220,7 +220,7 @@ edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002edd7,call,0x0002d7
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ede2,call,0x003e5ac0,_sprintf,call,(other named)
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002edf0,call,0x00062d90,UObject_GetPathName,call,Core
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002edfc,literal,0x004d2120,wide 'Read %s from har',data,
-edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ee02,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ee02,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ee21,call,0x0033e2cd,_CreateFileA@28,call,(other named)
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ee48,call,0x0033d924,_CreateEventA@16,call,(other named)
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002ee88,call,0x00055ed0,FArray_Realloc,call,(other named)
@@ -229,7 +229,7 @@ edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002eec9,call,0x0033d4
 edge,0x0002edb0,XboxAudio_OpenStreamRead,301,XboxAudio,,0x0002eedc,ret,0x00000000,cdecl,width,
 body,0x0002fa30,FUN_0002fa30,87,,caller of 0x0002ed20,,,,,,callers=0 refs=1 cdecl XBoxAudioSubsystem +0x84 (slot 33 of 54)
 edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa37,literal,0x004d21d0,wide 'FLUSHING Audio',data,
-edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa3f,call,0x000574d0,FUN_000574d0,call,
+edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa3f,call,0x000574d0,FOutputDevice_Logf,call,(other named)
 edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa56,jmp,0x0002fa60,FUN_0002fa30+0x30,call,
 edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa70,call,0x0002ed20,XboxAudio_FlushSounds,call,XboxAudio
 edge,0x0002fa30,FUN_0002fa30,87,,,0x0002fa86,ret,0x00000000,cdecl,width,
@@ -280,14 +280,13 @@ body,0x0002a7c0,XboxAudio_ApplyBufferParams,165,XboxAudio,callee of 0x0002b140,,
 edge,0x0002a7c0,XboxAudio_ApplyBufferParams,165,XboxAudio,,0x0002a857,call,0x004a0530,thunk_FUN_004a0416,call,
 edge,0x0002a7c0,XboxAudio_ApplyBufferParams,165,XboxAudio,,0x0002a862,ret,0x0000000c,stdcall 12 args bytes,width,
 stop,0x00019320,FUN_00019320,60,,"callee of 0x0002fa90, 64 callers outside the chain",,,,,,
-stop,0x0001b260,FUN_0001b260,84,,"callee of 0x0002e900, 161 callers outside the chain",,,,,,
+stop,0x0001b260,FUN_0001b260,84,,"callee of 0x0002e900, 164 callers outside the chain",,,,,,
 stop,0x0002a360,FUN_0002a360,47,,"callee of 0x0002a6f0, 1 callers outside the chain",,,,,,
 stop,0x0002aef0,FUN_0002aef0,89,,"callee of 0x0002b320, 1 callers outside the chain",,,,,,
 stop,0x0002cfd0,FUN_0002cfd0,234,,"callee of 0x0002fd70, 1 callers outside the chain",,,,,,
 stop,0x0002d790,FUN_0002d790,253,,"callee of 0x0002edb0, 1 callers outside the chain",,,,,,
 stop,0x00031df0,FUN_00031df0,8,,"callee of 0x00032040, 1 callers outside the chain",,,,,,
 stop,0x00057440,FUN_00057440,135,,"callee of 0x0002fd70, 293 callers outside the chain",,,,,,
-stop,0x000574d0,FUN_000574d0,112,,"callee of 0x0002d3f0, 501 callers outside the chain",,,,,,
 stop,0x0007e120,FUN_0007e120,49,,"callee of 0x0002dff0, 21 callers outside the chain",,,,,,
 stop,0x0007e160,FUN_0007e160,25,,"callee of 0x0002dff0, 21 callers outside the chain",,,,,,
 stop,0x002530f0,FUN_002530f0,893,,"callee of 0x0002e900, 3 callers outside the chain",,,,,,
@@ -296,7 +295,7 @@ slot31,0x000360b0,UFactory_StaticImportObject,1617,Core,.text,0x000365d2,call [e
 slot31,0x00072b70,UObject_GetPackageLinker,1529,Core,.text,0x000730f6,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00078680,UObjectProperty_NetSerializeItem,30,Core,.text,0x00078697,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0007d670,UBoolProperty_Link,112,Core,.text,0x0007d689,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
-slot31,0x0008b420,FUN_0008b420,1159,,.text,0x0008b87f,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x0008b420,AxWeatherEffect_UpdateViewer,1159,Engine,.text,0x0008b87f,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0008b8b0,AxWeatherEffect_Tick,1877,Engine,.text,0x0008bd5c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0008c5e0,AxWeatherEffect_Spawned,1016,Engine,.text,0x0008c97d,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000a9840,KInitSkeletonKarma,2667,Engine,.text,0x000aa05e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -348,7 +347,7 @@ slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x0013c59f,call [edx+0x7c],0x004
 slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x0013c8f0,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x0013be80,Core_UnClass,48307,Core,.text,0x001466f8,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00150180,FUN_00150180,410,,.text,0x00150240,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00156ee0,Engine_UnLevAct,5603,Engine,.text,0x001583ce,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x00156ee0,ULevel_MoveActor,5603,Engine,.text,0x001583ce,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001584d0,Engine_UnLevAct,2428,Engine,.text,0x00158720,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001584d0,Engine_UnLevAct,2428,Engine,.text,0x00158da3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0015a660,ULevel_MultiLineCheck,2095,Engine,.text,0x0015a913,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -365,7 +364,7 @@ slot31,0x00184bd0,FUN_00184bd0,608,,.text,0x00184c10,call [eax+0x7c],0x004d2274,
 slot31,0x00187cc0,UParticleEmitter_Destroy,16,Engine,.text,0x00187cc5,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00188150,UParticleEmitter_PostEditChange,183,Engine,.text,0x0018816e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x0018f3ef,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x001a7660,FUN_001a7660,511,,.text,0x001a7799,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x001a7660,AActor_GetNetBuoyancy,511,Engine,.text,0x001a7799,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001daed0,FPlayerSceneNode_Render,4081,Engine,.text,0x001dafa8,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001daed0,FPlayerSceneNode_Render,4081,Engine,.text,0x001db1f8,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001df140,FProjectorRenderBatch_Render,520,(other named),.text,0x001df27c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -384,8 +383,8 @@ slot31,0x00244c20,USparkEmitter_PostEditChange,31,Engine,.text,0x00244c2c,call [
 slot31,0x002459e0,USpriteEmitter_PostEditChange,31,Engine,.text,0x002459ec,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00251f90,UStaticMesh_LineCheck,2900,Engine,.text,0x002520b1,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002836a0,UTrailEmitter_PostEditChange,112,Engine,.text,0x002836fd,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x002cf1b0,FUN_002cf1b0,217,,.text,0x002cf1f4,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x002cf970,FUN_002cf970,349,,.text,0x002cfa2e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x002cf1b0,FMasterServerUplinkLink_FindClient,217,(other named),.text,0x002cf1f4,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x002cf970,FMasterServerUplinkLink_CheckRefresh,349,(other named),.text,0x002cfa2e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002cfc20,FMasterServerUplinkLink_CheckOutstandingChallenges,1180,(other named),.text,0x002cfc91,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002ec9e0,UGUIScrollingPanel_execRender,146,Gui,.text,0x002eca56,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002ecfb0,UGUITabControl_Draw,553,Gui,.text,0x002ed14b,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -406,4 +405,4 @@ slot31,0x00317b40,USGScreenEmissiveWithBloom_PostRender,92,stargategame,.text,0x
 slot31,0x003197a0,USGScreenSniperOverlay_PostRender,79,stargategame,.text,0x003197d3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x003197a0,USGScreenSniperOverlay_PostRender,79,stargategame,.text,0x003197dd,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0032d6c0,XboxDrv_XboxViewport,207,XboxDrv,.text,0x0032d715,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-census,,chain,6849,,,,,,api=26 bodies=32 edges=248 library_edges=12 stops=12 slot31_sites=115 slot31_in_module=0 slot31_multi=18 closed,,
+census,,chain,6849,,,,,,api=26 bodies=32 edges=248 library_edges=12 stops=11 slot31_sites=115 slot31_in_module=0 slot31_multi=18 closed,,

@@ -1,19 +1,22 @@
 table,class,found_by,slot,address,size,name,verdict
+0x004c9038,FBitWriter,slot 1 3,0,0x0001b7e0,33,deleting_dtor_FBitWriter,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,2,0x00037570,118,FBitWriter_SerializeBits,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,4,0x00031e70,3,FArchive_Preload,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,5,0x000ea7f0,3,FArchive_CountBytes,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,8,0x00018b70,5,FArchive_MapName,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,10,0x00016ec0,4,FArchive_Tell,refused: another table holds the body
+0x004c9038,FBitWriter,slot 1 3,12,0x00016ed0,40,FArchive_AtEnd,named
+0x004c9038,FBitWriter,slot 1 3,13,0x00016f00,36,FArchive_AtStopper,named
+0x004c9038,FBitWriter,slot 1 3,14,0x00016f30,10,FArchive_SetStopper,named
+0x004c9038,FBitWriter,slot 1 3,20,0x00016f40,11,FArchive_Close,named
+0x004c9038,FBitWriter,slot 1 3,21,0x00016f50,4,FArchive_GetError,named
 0x004c9858,FArchiveFileWriter,slot 15,0,0x0001dd30,33,deleting_dtor_FArchiveFileWriter,named
 0x004c9858,FArchiveFileWriter,slot 15,1,0x0001dba0,141,FArchiveFileWriter_Serialize,added
 0x004c9858,FArchiveFileWriter,slot 15,2,0x00019240,78,FArchive_SerializeBits,named
 0x004c9858,FArchiveFileWriter,slot 15,3,0x0001b230,46,FArchive_SerializeInt,named
-0x004c9858,FArchiveFileWriter,slot 15,4,0x00031e70,3,FArchive_Preload,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,5,0x000ea7f0,3,FArchive_CountBytes,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,8,0x00018b70,5,FArchive_MapName,refused: another table holds the body
 0x004c9858,FArchiveFileWriter,slot 15,10,0x0001db40,4,FArchiveFileWriter_Tell,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,11,0x00016ec0,4,FArchive_TotalSize,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,12,0x00016ed0,40,FArchive_AtEnd,named
-0x004c9858,FArchiveFileWriter,slot 15,13,0x00016f00,36,FArchive_AtStopper,named
-0x004c9858,FArchiveFileWriter,slot 15,14,0x00016f30,10,FArchive_SetStopper,named
 0x004c9858,FArchiveFileWriter,slot 15,19,0x0001dc30,248,FArchiveFileWriter_Flush,named
 0x004c9858,FArchiveFileWriter,slot 15,20,0x0001db50,73,FArchiveFileWriter_Close,named
-0x004c9858,FArchiveFileWriter,slot 15,21,0x00016f50,4,FArchive_GetError,named
 0x004d0d80,FFileManagerArc,slot 0 12,1,0x00026b50,133,FFileManagerArc_CreateFileReader,control: right
 0x004d0d80,FFileManagerArc,slot 0 1 12,2,0x00026af0,8,FFileManagerArc_CreateFileWriter,refused: another table holds the body
 0x004d0d80,FFileManagerArc,slot 0 1 12,3,0x00026ff0,40,FFileManagerArc_FileSize,added
@@ -25,6 +28,26 @@ table,class,found_by,slot,address,size,name,verdict
 0x004d0d80,FFileManagerArc,slot 0 1 12,9,0x00018fc0,8,FFileManagerArc_SetGlobalTime,refused: another table holds the body
 0x004d0d80,FFileManagerArc,slot 0 1 12,10,0x00018fd0,8,FFileManagerArc_MakeDirectory,refused: another table holds the body
 0x004d0d80,FFileManagerArc,slot 0 1 12,11,0x00018fe0,8,FFileManagerArc_DeleteDirectory,refused: another table holds the body
+0x004d0ec8,FConfigCacheIni,slot 4 13,0,0x00027d90,143,FConfigCacheIni_GetBool,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,1,0x00027cd0,89,FConfigCacheIni_GetInt,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,2,0x00027d30,89,FConfigCacheIni_GetFloat,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,3,0x00027f20,96,FConfigCacheIni_GetString,refused: an overload
+0x004d0ec8,FConfigCacheIni,slot 13,4,0x00029800,243,FConfigCacheIni_GetString,control: right
+0x004d0ec8,FConfigCacheIni,slot 4 13,5,0x00027ca0,46,FConfigCacheIni_GetStr,named
+0x004d0ec8,FConfigCacheIni,slot 4 13,6,0x000299a0,357,FConfigCacheIni_GetSection,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,7,0x00029b10,229,FConfigCacheIni_GetSectionPrivate,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,8,0x00029d80,332,FConfigCacheIni_EmptySection,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,10,0x00027ec0,46,FConfigCacheIni_SetBool,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,11,0x00027e20,65,FConfigCacheIni_SetInt,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,12,0x00027e70,70,FConfigCacheIni_SetFloat,added
+0x004d0ec8,FConfigCacheIni,slot 4,13,0x00029c00,375,FConfigCacheIni_SetString,control: right
+0x004d0ec8,FConfigCacheIni,slot 4 13,14,0x00028020,429,FConfigCacheIni_Flush,named
+0x004d0ec8,FConfigCacheIni,slot 4 13,15,0x000287a0,34,FConfigCacheIni_UnloadFile,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,16,0x000297e0,26,FConfigCacheIni_Detach,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,17,0x00027ef0,33,FConfigCacheIni_Init,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,18,0x00027c90,10,FConfigCacheIni_Exit,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,19,0x00027f80,34,FConfigCacheIni_Dump,added
+0x004d0ec8,FConfigCacheIni,slot 4 13,20,0x0002a180,33,deleting_dtor_FConfigCacheIni,named
 0x004ebb00,FCollisionHash,slot 3,0,0x000c3a10,33,deleting_dtor_FCollisionHash,named
 0x004ebb00,FCollisionHash,slot 3,1,0x000c1c00,18,FCollisionHash_Tick,added
 0x004ebb00,FCollisionHash,slot 3,2,0x000c33d0,640,FCollisionHash_AddActor,added
@@ -44,18 +67,6 @@ table,class,found_by,slot,address,size,name,verdict
 0x00510f78,FLightMap,slot 15,8,0x002c7240,4,FLightMap_GetHeight,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,10,0x002783d0,6,FLightMap_GetNumMips,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,11,0x0021ac30,6,FLightMap_GetFormat,refused: another table holds the body
-0x005124a4,FCollisionOctree,slot 4 11,0,0x00187020,33,deleting_dtor_FCollisionOctree,named
-0x005124a4,FCollisionOctree,slot 4 11,1,0x00183fb0,1,FCollisionOctree_Tick,added
-0x005124a4,FCollisionOctree,slot 4 11,2,0x00186cd0,660,FCollisionOctree_AddActor,named
-0x005124a4,FCollisionOctree,slot 4 11,3,0x00186890,372,FCollisionOctree_RemoveActor,named
-0x005124a4,FCollisionOctree,slot 11,4,0x00185480,1474,FCollisionOctree_ActorLineCheck,control: right
-0x005124a4,FCollisionOctree,slot 4 11,5,0x00185a50,295,FCollisionOctree_ActorPointCheck,added
-0x005124a4,FCollisionOctree,slot 4 11,6,0x00185b80,258,FCollisionOctree_ActorRadiusCheck,named
-0x005124a4,FCollisionOctree,slot 4 11,7,0x00185c90,291,FCollisionOctree_ActorEncroachmentCheck,named
-0x005124a4,FCollisionOctree,slot 4 11,8,0x00185dc0,90,FCollisionOctree_ActorOverlapCheck,added
-0x005124a4,FCollisionOctree,slot 4 11,9,0x00183fc0,3,FCollisionOctree_CheckActorNotReferenced,added
-0x005124a4,FCollisionOctree,slot 4 11,10,0x00185e20,8,FCollisionOctree_CheckIsEmpty,added
-0x005124a4,FCollisionOctree,slot 4,11,0x00186a10,294,FCollisionOctree_CheckActorLocations,control: right
 0x00516fd4,FLevelSceneNode,slot 2,0,0x001ddd80,33,deleting_dtor_FLevelSceneNode,named
 0x005170f4,FCameraSceneNode,slot 2,0,0x001dddf0,33,deleting_dtor_FCameraSceneNode,named
 0x00517134,FPlayerSceneNode,slot 2,0,0x001dde20,33,deleting_dtor_FPlayerSceneNode,refused: another table holds the body

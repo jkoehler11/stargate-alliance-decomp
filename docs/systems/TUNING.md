@@ -343,13 +343,13 @@ reader's own code, and it answers **one file**. Four bodies, all read from the i
   `User`, so its files are exactly `D:\System\Tweak\<dir>\<name>.ini`.
 * **The parse result is cached per composed path.** `FUN_00028a80` hashes the name into the cache at `[this+4]`
   (0x30-byte records) and returns the record for a name already parsed (`0x289c1`); a miss creates the record
-  (`FUN_00029400`, `0x28a36`) and parses into it (`FUN_00028b20`, `0x28a54`).
+  (`FUN_00029400`, `0x28a36`) and parses into it (`FConfigFile_Read`, `0x28a54`).
 * **The sections live inside that file's record.** The parser hashes each `[section]` header into the record's
-  own table (`FUN_00028dc0`, 0x24-byte section records of name plus a 0x1c-byte key/value list), so the cache's
+  own table (`TMap_FString_FConfigSection_Find`, 0x24-byte section records of name plus a 0x1c-byte key/value list), so the cache's
   outer key is the file and the inner key is the section -- one file's sections are never in another's record.
-* **The query path reads one file and searches only it.** `FUN_00029800(file, section, out)` calls the reader
+* **The query path reads one file and searches only it.** `FConfigCacheIni_GetString(file, section, out)` calls the reader
   for the one name it was handed (`0x2982a`) and then looks the section up in *that* returned record
-  (`0x29852` -> `FUN_00028dc0`). There is no walk over the cache's other files, so the lookup cannot be
+  (`0x29852` -> `TMap_FString_FConfigSection_Find`). There is no walk over the cache's other files, so the lookup cannot be
   corpus-wide: **a section is visible only inside the file it was parsed from**, which is the file its class's
   name composes to.
 
@@ -362,8 +362,8 @@ fallback object, not about the tuning reader.
 **Why an address census finds no caller, and what that means for the next read.** The cache is reached through a
 slot, not through an address: the object at `[0x005fbed4]` runs on a **21-entry vtable at `0x004d0ec8`**, installed
 by its own constructors (`mov [esi],0x4d0ec8` at `0x27c63` and at `0x2a1cf`, the latter then calling slot 14), every
-entry inside one code block (`0x27c90`–`0x2a180`). Slot 4 is `FUN_00029800` -- the five-argument query above -- and
-slot 13 is its sibling `FUN_00029c00`, which calls the reader and the section lookup directly. So the class-config
+entry inside one code block (`0x27c90`–`0x2a180`). Slot 4 is `FConfigCacheIni_GetString` -- the five-argument query above -- and
+slot 13 is its sibling `FConfigCacheIni_SetString`, which calls the reader and the section lookup directly. So the class-config
 path reaches this family as `call [cache+0x10]`, an `E8` census answers "no direct caller" for a body that has one,
 and the loop that walks `Super` will be found by the slot it calls, not by an address scan -- the same lesson
 `GNatives` taught, one table over.
@@ -457,7 +457,7 @@ read of this field.
 
 ## Which file the class chain has to open (measured 2026-11-29)
 
-The loader's section test is per file, and the query carries the file: `FUN_00029800(section, out, ?, key,
+The loader's section test is per file, and the query carries the file: `FConfigCacheIni_GetString(section, out, ?, key,
 filename)` is 243 bytes, `ret 0x14`, and its body asks the reader for the one name it was handed (`0x2982a`),
 looks the section up in the record it got back (`0x29852`), looks the key up inside that section (`0x29900`) and
 copies the value out (`0x36c60`). So "one file per lookup" is not a property of the reader -- it is what the
@@ -579,7 +579,7 @@ map has one and it ends first: two bodies can abut with no pad between them, and
 | bodies the map has no row for | 15 | the `cc cc` pad bounds those |
 <!-- /generated:tweak-cache -->
 
-**The three methods a read uses.** Slot 4 is the per-file query 2.5y read: `FUN_00029800(section, key, buffer,
+**The three methods a read uses.** Slot 4 is the per-file query 2.5y read: `FConfigCacheIni_GetString(section, key, buffer,
 size, filename)`, `ret 0x14`. Slot 3 is the one the loader calls: `FUN_00027f20`, `ret 0x10`, `(section, key, out,
 filename)` -- its body pushes `[ebp+0x14]` (the filename), a 0x1000-character local buffer, `[ebp+0xc]` and
 `[ebp+8]` into slot 4 (`0x27f64`) and assigns the answer into the `FString` at `[ebp+0x10]`. Slot 5 is the same
@@ -686,7 +686,7 @@ per-object flag is set) and the `.ini` name from the class record's `ConfigName`
 own debug line (`"Clearing configuration for %s from %s"`, `0x4df038`), and then: with no property
 name it calls cache slot 8 (`FUN_00029d80`) on the whole section; with one it asks slot 7
 (`FUN_000299a0`) for the section's lines, finds the line the property names, hands it to `0x76e90`,
-and calls slot 14 (`FUN_00028020`) once with the `.ini` name. Slot 14 is **not** a buffer fill: it
+and calls slot 14 (`FConfigCacheIni_Flush`) once with the `.ini` name. Slot 14 is **not** a buffer fill: it
 walks the cache's 0x30-byte file records, compares each record's name with the argument
 (`__wcsicmp`) and with a second candidate built from the record name split at its `.`, and calls
 `0x282c0` for each match -- a per-file eviction of the parsed record, which is what makes the
