@@ -405,6 +405,17 @@ def set_front(payload, name_index, changes, nfront=None):
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
 
 
+def set_front_soft(pkg, payload, record, changes):
+    """`set_front` with the operator fallback: an operator `Function`'s sixth front value is its **symbol**'s
+    name index rather than the record's own, so the named read refuses it and the values are re-encoded without
+    the name check (`set_front_raw`). A member relink whose predecessor is an operator declaration hit
+    `front_at`'s name test and refused the whole drop (`Core.Object.const:Pi`)."""
+    try:
+        return set_front(payload, record["name"], changes, front_len(pkg, record))
+    except ValueError:
+        return set_front_raw(payload, changes, front_len(pkg, record))
+
+
 def set_front_raw(payload, changes, nfront):
     """`payload` with its first `nfront` compact front values replaced, with no name check.
 
@@ -2057,7 +2068,7 @@ def link_member(pkg, blobs, owner, pred, new_export, st, new_next=None):
     if pk in PROPERTY_KINDS or pk in ("PointerProperty", "Enum", "Const"):
         blobs[pred["index"]] = set_prop_next(pay, new_export)
     else:
-        blobs[pred["index"]] = set_front(pay, pred["name"], {2: new_export}, front_len(pkg, pred))
+        blobs[pred["index"]] = set_front_soft(pkg, pay, pred, {2: new_export})
     st.setdefault("fronts_touched", set()).add(pred["index"])
     return new_next
 
@@ -9128,6 +9139,138 @@ def prune_names(pkg, kinds, blobs, st, protected=(), keep_widths=False):
     return problems
 
 
+def renumber_names(pkg, kinds, blobs, st, order):
+    """Put the name entries `order` lists back at their positions, renumbering every name-index site.
+
+    `--add` appends a name the table no longer carries at its tail, so a declaration dropped by one
+    invocation and added back by the next rotates the name table: the entry lands at its end and every
+    index after its old slot shifts down a row (`docs/COMPILE.md`). `order` is the table those positions
+    come from -- a round trip passes the shipped package's own names -- and every entry present whose
+    name `order` lists takes its rank among the listed names, while one `order` does not list keeps its
+    place at the tail. Every name-index site moves through the same walk `prune_names` uses (table
+    fields, fronts, property categories, enum entries, class closing groups, scripts and defaults
+    streams), in both directions: a site that crosses a compact width is re-encoded and the payload
+    re-laid by the caller (`name_remap_resized_sites` counts them). A payload the walk cannot account
+    for refuses the renumber rather than shifting indices it cannot see.
+    """
+    cur = list(pkg.names or [])
+    if not cur or not order:
+        return []
+    bylow = {}
+    for i, (text, _flags) in enumerate(cur):
+        bylow.setdefault((text or "").lower(), []).append(i)
+    used, final = set(), []
+    for text in order:
+        for i in bylow.get((text or "").lower(), ()):
+            if i not in used:
+                used.add(i)
+                final.append(i)
+                break
+    final.extend(i for i in range(len(cur)) if i not in used)
+    if final[0] != 0:
+        return ["%s: the empty name entry is not index 0 after a renumber"
+                % os.path.basename(getattr(pkg, "path", "") or "?")]
+    mapping = {old: new for new, old in enumerate(final) if old != new and old > 0}
+    if not mapping:
+        return []
+    k2 = {}
+    for e in pkg.exports:
+        k2[e["index"] + 1] = (pkg.class_name_of(e) if getattr(pkg, "class_name_of", None)
+                              else kinds.get(e["index"] + 1))
+    sites, table_sites, groups, unread = collect_name_sites(pkg, k2, blobs, st)
+    if unread:
+        st["name_remap_unread"] = dict(unread)
+        return ["%s: the name renumber cannot walk every payload (%s)"
+                % (os.path.basename(getattr(pkg, "path", "") or "?"),
+                   ", ".join("%s=%d" % kv for kv in sorted(unread.items())))]
+
+    def nv(v):
+        return mapping.get(v, v)
+
+    new_payloads, delta_at, resized = {}, {}, 0
+    for idx, lst in sites.items():
+        pay = blobs.get(idx)
+        if pay is None:
+            continue
+        edits = sorted(((o, v, k) for (o, v, k) in lst if o is not None and o >= 0),
+                       key=lambda t: t[0], reverse=True)
+        buf = bytearray(pay)
+        last = len(buf) + 1
+        deltas = []
+        for o, v, k in edits:
+            if o >= last:
+                return ["%s: overlapping name-index sites at %d (%s)"
+                        % (os.path.basename(getattr(pkg, "path", "") or "?"), o, k)]
+            last = o
+            nval = nv(v)
+            if nval == v:
+                continue
+            old = sd.write_index(v)
+            enc = sd.write_index(nval)
+            if len(enc) != len(old):
+                resized += 1
+                deltas.append((o, len(enc) - len(old)))
+            buf[o:o + len(old)] = enc
+        new_payloads[idx] = bytes(buf)
+        delta_at[idx] = deltas
+    if resized:
+        st["name_remap_resized_sites"] = st.get("name_remap_resized_sites", 0) + resized
+    for idx, (start, stop, g) in groups.items():
+        pay = new_payloads.get(idx, blobs.get(idx))
+        if pay is None:
+            continue
+        if not any(nv(v) != v for v in list(g["names"]) + list(g["list"]) + [g["cfg"]]):
+            continue
+        deltas = delta_at.get(idx) or []
+        if any(start <= o < stop for o, _d in deltas):
+            return ["%s: a name-index site lies inside the class closing group"
+                    % os.path.basename(getattr(pkg, "path", "") or "?")]
+        shift = sum(d for o, d in deltas if o < start)
+        s, t = start + shift, stop + shift
+        if not (0 <= s <= t <= len(pay)):
+            return ["%s: the class closing group is outside the payload after a shift"
+                    % os.path.basename(getattr(pkg, "path", "") or "?")]
+        ng = class_group_bytes([nv(v) for v in g["names"]], g["ref"], nv(g["cfg"]),
+                               [nv(v) for v in g["list"]])
+        new_payloads[idx] = pay[:s] + ng + pay[t:]
+        delta_at.setdefault(idx, []).append((start, len(ng) - (stop - start)))
+    for rec, field in table_sites:
+        v = rec[field]
+        nval = nv(v)
+        if nval != v:
+            rec[field] = nval
+    for idx, pay in new_payloads.items():
+        blobs[idx] = pay
+    # A renumber shifts name indices inside scripts and defaults streams the writer recorded for the
+    # read-back: refresh the recorded bytes from the shifted payloads (the same rule `prune_names` uses).
+    ws = st.get("written")
+    dws = st.get("defaults_written")
+    if ws is not None or dws is not None:
+        recs = {e["index"]: e for e in pkg.exports}
+        for idx, pay in new_payloads.items():
+            rec = recs.get(idx)
+            if rec is None:
+                continue
+            if ws is not None and idx in ws:
+                stub = {"offset": 0, "size": len(pay), "name": rec["name"]}
+                status, script, *_rest = sd.locate(stub, pay)
+                if status != "ok" or script is None:
+                    placed = sd.place_payload(stub, pay)
+                    script = placed["body"] if placed is not None else script
+                if script is not None:
+                    ws[idx] = script
+            if dws is not None and idx in dws:
+                start, stream = dws[idx]
+                deltas = delta_at.get(idx) or []
+                shift = sum(d for o, d in deltas if o < start)
+                inside = sum(d for o, d in deltas if start <= o < start + len(stream))
+                s = start + shift
+                dws[idx] = (s, pay[s:s + len(stream) + inside])
+    pkg.names[:] = [cur[i] for i in final]
+    st["names_remapped"] = st.get("names_remapped", 0) + len(mapping)
+    return []
+
+
 def _note_cut_names(pkg, cut, st):
     """Remember the name indices of the export records about to be cut, so `prune_names` considers them."""
     cut = set(cut)
@@ -10625,7 +10768,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
                     keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None,
-                    rename_rows=None):
+                    rename_rows=None, name_order=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
@@ -11120,8 +11263,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
                         blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
-                                                           front_len(pkg, target))
+                        blobs[target["index"]] = set_front_soft(pkg, pay, target, {2: new_next})
                     slot = 2
                     removed_num = nxt
                 st.setdefault("fronts_touched", set()).add(target["index"])
@@ -11279,8 +11421,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
                         blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
-                                                           front_len(pkg, target))
+                        blobs[target["index"]] = set_front_soft(pkg, pay, target, {2: new_next})
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st.setdefault("fronts_touched_pre", set()).add(target["index"])
@@ -11429,8 +11570,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
                         blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
-                                                           front_len(pkg, target))
+                        blobs[target["index"]] = set_front_soft(pkg, pay, target, {2: new_next})
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st.setdefault("fronts_touched_pre", set()).add(target["index"])
@@ -11580,8 +11720,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
                         blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
-                                                           front_len(pkg, target))
+                        blobs[target["index"]] = set_front_soft(pkg, pay, target, {2: new_next})
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st.setdefault("fronts_touched_pre", set()).add(target["index"])
@@ -11724,8 +11863,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
                         blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
-                                                           front_len(pkg, target))
+                        blobs[target["index"]] = set_front_soft(pkg, pay, target, {2: new_next})
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st.setdefault("fronts_touched_pre", set()).add(target["index"])
@@ -13792,14 +13930,18 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         except ValueError as exc:
             problems.append("%s: %s" % (pname, exc))
         # A relocated table is not at the shipped offsets any more, so every payload is a payload the read-back
-        # must expect: the whole-file comparison is the round trip's, not this map's. The seeds the layout solve
-        # starts from still have to be in **record order** and after the tables, because `region_order` reads which
-        # region comes first off them -- zeroing them puts the payloads in front of the name table.
+        # must expect: the whole-file comparison is the round trip's, not this map's. The layout solve's seed
+        # still starts in record order and after the tables (`region_order` reads which region comes first off
+        # the offsets), so it travels as its own map: writing a packed offset back onto `e["offset"]` moved
+        # every record after the insertion, `pkg.data[e["offset"]..]` then named another payload, and the
+        # defaults walk read the wrong slice (Core.u: `SimpleCommandlet` and `HelloWorldCommandlet` unread).
         base = min((e["offset"] for e in pkg.exports if e["size"]), default=0)
         pos = base
+        packed = {}
         for e in pkg.exports:
-            e["offset"] = pos if e["size"] else 0
+            packed[e["index"]] = pos if e["size"] else 0
             pos += e["size"]
+        st["_seed_offsets"] = packed
         expect_all = True
     else:
         expect_all = False
@@ -13811,6 +13953,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         problems.extend(prune_names(pkg, {e["index"] + 1: kinds.get(e["index"] + 1) for e in pkg.exports},
                                      blobs, st, protected=[r[2] for r in (pending or ())],
                                      keep_widths=keep_sizes))
+        if name_order is not None and not problems:
+            problems.extend(renumber_names(pkg, {e["index"] + 1: kinds.get(e["index"] + 1)
+                                                 for e in pkg.exports}, blobs, st, name_order))
     if problems:
         st["problems"] = problems[:6]
         return None, st
@@ -13834,7 +13979,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                            if (dropped or added or st.get("sig_cut")
                                                or len(pkg.exports) != export_count0
                                                or len(pkg.names or []) != name_count0)
-                                           else None))
+                                           else None),
+                                   offsets=st.get("_seed_offsets"), record_order=bool(at))
     st["bytes_shipped"] = len(pkg.data)
     st["bytes_rebuilt"] = len(built)
     st["resized"] = info["resized"]
@@ -15020,7 +15166,8 @@ def run_roundtrip(args, bodies, conflicts):
                                              flags_given=(int(args.flags, 0) if args.flags else None), at=at,
                                              repare=(st1.get("override_keys") or None),
                                              link=(st1.get("link_keys") or None), relax_gone=True,
-                                             repl=(st1.get("repl_repairs") or None))
+                                             repl=(st1.get("repl_repairs") or None),
+                                             name_order=[n for n, _f in pkg0.names])
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st2.get("problems") or [])
                     rows.append(row)
@@ -15456,6 +15603,49 @@ def check(_args):
             print("FAIL uscript-package: prune_names keep_widths kept a width-crossing entry: %r / %r / %s"
                   % (_pr, fake.names, st_t.get("name_prune_kept_width")))
             return 1
+
+        # A separate invocation cannot restore a mid-table position: the drop pruned it and the add
+        # appended it at the tail, so `renumber_names` takes the shipped order and moves every index
+        # site, in both directions across the compact width (63 -> 64 widens, 64 -> 2 narrows).
+        _shipped = ["None"] + ["N%02d" % i for i in range(1, 65)]
+        _cur = _shipped[:2] + _shipped[3:] + [_shipped[2]]            # N02 pruned, appended at the tail
+        _ns = _NPk(names=[(n, 0) for n in _cur],
+                   exports=[{"index": 0, "name": 63, "offset": 0, "size": 20},
+                            {"index": 1, "name": 64, "offset": 0, "size": 20},
+                            {"index": 2, "name": 1, "offset": 0, "size": 20}],
+                   imports=[], path="probe.u", data=b"")
+        _ns._kinds = {1: "Function", 2: "Function", 3: "Enum"}
+        _pf = lambda v: b"".join(sd.write_index(x) for x in (0, 0, 0, 0, 0, v)) + b"\x00" * 4
+        _bs = {0: _pf(63), 1: _pf(64), 2: b"".join(sd.write_index(x) for x in (0, 0, 0, 1, 63))}
+        _st = Stats()
+        _rp = renumber_names(_ns, {1: "Function", 2: "Function", 3: "Enum"}, _bs, _st, _shipped)
+        _want = [n[0] for n in _ns.names]
+        _ok_r = (not _rp and _want == _shipped and _ns.exports[0]["name"] == 64
+                 and _ns.exports[1]["name"] == 2 and _ns.exports[2]["name"] == 1)
+        if _ok_r:
+            for _b, _v, _ln in ((_bs[0], 64, len(_pf(64))), (_bs[1], 2, len(_pf(2)))):
+                try:
+                    _got = sd.read_index(_b, 5)[0]
+                except IndexError:
+                    _got = None
+                if _got != _v or len(_b) != _ln:
+                    _ok_r = False
+            try:
+                _got2 = [sd.read_index(_bs[2], o)[0] for o in (0, 1, 2, 3, 4)]
+            except IndexError:
+                _got2 = None
+            if _got2 != [0, 0, 0, 1, 64] or _st.get("name_remap_resized_sites") != 3:
+                _ok_r = False
+        if not _ok_r:
+            print("FAIL uscript-package: renumber_names left %r / %r / %r / %r"
+                  % (_rp, _want, _bs[0].hex(), _bs[1].hex()))
+            return 1
+        _st2 = Stats()
+        if renumber_names(_ns, {1: "Function", 2: "Function", 3: "Enum"}, _bs, _st2, _shipped) \
+                or _st2.get("names_remapped"):
+            print("FAIL uscript-package: renumber_names moved a table already in the order asked for")
+            return 1
+        print("ok   uscript-package: a mid-table name returns to its slot and every site renumbers across the width")
 
         # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
         # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not

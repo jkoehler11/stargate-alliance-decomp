@@ -5472,3 +5472,52 @@ whose own edit changes its `extends` base in the same run an ancestor's declarat
 separately (the `over` table carries the new base, and the plan's base-drop check is unchanged);
 expression-valued consts (0 of 368) and struct-member or parameter/local dimension cascade rows (0 in the
 corpus) stay refused by name; a mid-table name's round trip still differs by the name-table rotation.
+
+
+## A mid-table name round trip closes, and the table edit keeps its data offsets (measured 2026-12-22)
+
+`--add` appends a name the table no longer carries at its tail, so a declaration one invocation drops and the
+next adds back rotated the name table: the entry landed at the end and every index after its old slot shifted
+down a row (`IpDrv/MasterServerUplink.const:MSUPROPNUM`, name 414 of 445: 84 of 445 name rows moved). A
+round trip of a declaration whose name sits mid-table now closes byte for byte:
+
+- `tools/uscript-package.py`'s `renumber_names(pkg, kinds, blobs, st, order)` moves every present entry whose
+  name `order` lists to its rank among the listed names and keeps an unlisted entry at the tail; every
+  name-index site walks with the same `collect_name_sites` collector `prune_names` uses (table fields, fronts,
+  property categories, enum entries, class closing groups, scripts and defaults streams), in both directions:
+  a site crossing a compact width is re-encoded and counted (`name_remap_resized_sites`). `--roundtrip` passes
+  the shipped package's own name table as `order` to its add build, and a payload the walk cannot account for
+  refuses the renumber (`name_remap_unread`) instead of shifting indices it cannot see.
+- `tools/pkg-write.py`'s `relayout_blobs` takes the layout solve's seed (`offsets`) and `record_order`: the
+  `at` branch of `rebuild_package` used to write the packed record-order offsets back onto `pkg.exports`, and
+  after an insertion every later record's `offset` then named another export's bytes in `pkg.data` -- the
+  defaults walk read the wrong slice and returned unread (`Core.u`: `SimpleCommandlet` and
+  `HelloWorldCommandlet`). The seed now travels as its own map, payload placement in record order is explicit,
+  and the records keep the offsets they were read at.
+- `set_front_soft` relinks a chain through an operator `Function`'s front, whose sixth value is the symbol's
+  name index rather than the record's (`member_next` already read such a front raw): `Core.Object.const:Pi`'s
+  predecessor is an operator declaration, so the five drop relink loops and `link_member` use the raw fallback.
+
+| `--roundtrip` (`--emit-dir` = the full-corpus emit) | bytes shipped -> dropped -> added | drop->add | add->drop |
+|---|---|---|---|
+| `IpDrv/MasterServerUplink.const:MSUPROPNUM` (414 of 445) | 83,120 -> 83,055 -> 83,120 | identical | identical |
+| `IpDrv/MasterServerUplink.enum:EServerToMaster` (324 of 445) | 83,120 -> 82,909 -> 83,120 | identical | identical |
+| `UWindow/UWindowWin95LookAndFeel.const:BRSIZEBORDER` (tail name) | 652,275 -> 652,204 -> 652,275 | identical | identical |
+| `Core/Object.const:RF_Standalone` | 79,165 -> 79,074 -> 79,165 | identical | identical |
+| `Core/Object.const:MaxInt` | 79,165 -> 79,091 -> 79,165 | identical | identical |
+| `Core/Object.enum:EDetailMode` | 79,165 -> 79,057 -> 79,165 | identical | identical |
+
+**A class that both re-bases and sits under an edited ancestor builds.** `Engine/TexMatrix`'s `extends`
+changes `TexModifier` -> `Modifier` while `Engine/TexModifier` drops its `noteditinlinenew` word. Control
+(base change alone) and composition (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing
+boots): both PASS with `Engine.u` 3,090,613 bytes the one expected diff; the control is sha `cc92dc3f...` with
+`TexMatrix` `Super=Modifier` `ClassFlags 0x3012`; the composition is sha `89fc8b8e...` because `TexModifier`'s
+own dword moves `0x2012 -> 0x3012`, while `TexMatrix`'s super, `ClassFlags` and closing group are unchanged
+from the control, and `flag-cascade.csv`/`group-cascade.csv` are header-only (the re-based class is no longer
+a descendant of the edited ancestor, and no cascade row is written for it).
+
+**What it does not prove.** Nothing boots. A complete const/enum round-trip sweep was not run: the measured
+set is the six rows above plus `Core/Object.const:Pi` (now passes the drop after `set_front_soft` but still
+differs both ways: 79,165 -> 79,077 -> 79,165) and `Core/Object.enum:ESheerAxis` (no row; drop refused). The
+`--emit-dir` used for the round trips is `$WORK/full-emit`; `StargateMenus/SinglePlayerNewGame.DoNo` differs
+on it (285,884 -> 285,783 -> 285,885) on `origin/main` as well, so that difference predates this change.
