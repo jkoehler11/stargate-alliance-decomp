@@ -26600,3 +26600,36 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   struct-member/dimension cascade rows stay refused (0 in the corpus).
 - **Gates.** `make ci`, `tools/uscript-package.py --check` (the two new fixtures), the six builds and their
   repeats.
+
+
+### Execution notes (2026-12-21, an edited ancestor's declaration reaches a descendant the same run edits)
+
+- **Task.** The previous note's `Not in this PR`: a class both a cascade row and changing its own
+  declaration fields had no build. `cascade_rows_for` left it to the writer's own path, and both own writers
+  read the base ancestor chain while `changed_flag_descendants` scored descendants on the base's own words.
+- **Found (pre-fix).** The flag composition (`Engine/TexModifier` drops `noteditinlinenew`,
+  `Engine/TexMatrix` adds `safereplace`) refused at repack: `the edit moves the ClassFlags of 1 descendant
+  class(es) (engine.texmatrix) in engine; the inherited-word cascade is not written` (0 Function payloads
+  written, 1 refused). The group composition (`TexModifier` adds `config(SGProbeCfg)` `hidecategories(SGProbeCat)`,
+  `TexMatrix` adds `within Actor`) passed every stage with `TexMatrix` left at `cfg='System'`
+  `cats=['Object','Material']` against its new `within='Actor'` while the ten siblings got the cascade;
+  `Engine.u` 3,090,635 -> 3,090,782 sha `731f57dd...`.
+- **The change.** `tools/uscript-package.py`: `class_edit_own_path` factored out of `cascade_rows_for`;
+  `plan_class_edits` returns `decl_rows` (package, class, words, within, base, own_path) and
+  `run_flag_cascade_plan` writes `--decl-edits-out`; `load_decl_edits` and `decl_edit_tables` feed
+  `apply_class_flag_edits`/`apply_class_group_edits`' new expectations for an `own_path` class;
+  `changed_flag_descendants` takes `words_new`/`over`, and the coverage check skips an `own_path`
+  descendant. `tools/build.sh` passes the CSV as `--decl-edits` to stage 6. `--check` fixtures for the decl
+  rows, the CSV loader, `decl_edit_tables`, and the descendant that spells the moved word itself.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots): flag build
+  `Engine.u` 3,090,635 -> 3,090,630 sha `5bfb62dd...` (`TexModifier` 0x3012, `TexMatrix` 0x3052); group build
+  3,090,635 -> 3,090,787 sha `8471f399...` (`TexMatrix` `cfg=sgprobecfg` `within=Actor`, names 10,408);
+  cross-axis build 3,090,635 -> 3,090,782 sha `1e132da2...` (`TexMatrix` flags 0x3052 and `cfg=sgprobecfg`),
+  repeated with the same sha256.
+- **Docs.** `docs/COMPILE.md` closing section with both pre-fix measurements and the three-build table,
+  `docs/L1_READINESS.md` closing section, `docs/UNKNOWNS.md` U80 addendum, this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a class whose
+  own edit changes its `extends` base beside an edited ancestor was not built separately; expression-valued
+  consts (0 of 368) and struct-member/parameter-local dimension cascade rows (0) stay refused by name; a
+  mid-table name's round trip still differs by the name-table rotation.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the pre-fix and post-fix builds.
