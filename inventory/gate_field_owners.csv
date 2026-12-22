@@ -16,4 +16,4 @@ site_va,function,form,width,immediate,classes,lca,verdict
 0x0015d969,ULevel_WelcomePlayer,load,4,,,,no-table-row
 0x0015d9d5,ULevel_WelcomePlayer,load,4,,,,no-table-row
 0x00166ed1,ULevel_Tick,test,1,0x10,,,no-table-row
-0x00186eb5,Engine_UnOctree,test,1,0x8,,,no-table-row
+0x00186eb5,FCollisionOctree_AddActor,test,1,0x8,,,no-table-row

@@ -158,18 +158,18 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004eb914,0x004eb914,9,0x003e5501,__purecall,20,pure,,,,,,,pure
 0x004eb914,0x004eb914,10,0x003e5501,__purecall,20,pure,,,,,,,pure
 0x004eb914,0x004eb914,11,0x003e5501,__purecall,20,pure,,,,,,,pure
-0x004ebb00,0x004ebb00,0,0x000c3a10,FUN_000c3a10,33,mapped,,no,FUN_000c37b0,FUN,,,mapped-unnamed
-0x004ebb00,0x004ebb00,1,0x000c1c00,,,gap,body,,,,,,gap-head
-0x004ebb00,0x004ebb00,2,0x000c33d0,,,gap,no-close,,,,,,gap-head
-0x004ebb00,0x004ebb00,3,0x000c1d50,FCollisionHash_RemoveActor,597,mapped,,yes,appAssertFailed UObject_GetFullName FUN_000574d0 FUN_000c1cc0 appMsgf,UObject FUN,%s moved without proper hashing,,mapped-named
-0x004ebb00,0x004ebb00,4,0x000c2a30,,,gap,body,,,,,,gap-head
-0x004ebb00,0x004ebb00,5,0x000c1fb0,Engine_UnActCol,878,mapped,,yes,FUN_000c3880 appAssertFailed FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-named
-0x004ebb00,0x004ebb00,6,0x000c2320,FUN_000c2320,846,mapped,,no,FUN_000c3880 FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-unnamed
-0x004ebb00,0x004ebb00,7,0x000c2670,Engine_UnActCol,947,mapped,,yes,appAssertFailed FUN_000c1cc0 FUN_000c1b60 FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-named
-0x004ebb00,0x004ebb00,8,0x000c1c20,,,gap,island,,,,,,gap-head
-0x004ebb00,0x004ebb00,9,0x000c1c90,,,gap,island,,,,,,gap-head
-0x004ebb00,0x004ebb00,10,0x000c1ca0,,,gap,island,,,,,,gap-head
-0x004ebb00,0x004ebb00,11,0x000c1cb0,,,gap,island,,,,,,gap-head
+0x004ebb00,0x004ebb00,0,0x000c3a10,deleting_dtor_FCollisionHash,33,mapped,,yes,FUN_000c37b0,FUN,,,mapped-named
+0x004ebb00,0x004ebb00,1,0x000c1c00,FCollisionHash_Tick,18,mapped,,yes,,,,,mapped-named
+0x004ebb00,0x004ebb00,2,0x000c33d0,FCollisionHash_AddActor,640,mapped,,yes,appAssertFailed FCollisionHash_GetActorExtent FArray_Realloc,FCollisionHash FArray,FCollisionLink,,mapped-named
+0x004ebb00,0x004ebb00,3,0x000c1d50,FCollisionHash_RemoveActor,597,mapped,,yes,appAssertFailed UObject_GetFullName FUN_000574d0 FCollisionHash_GetActorExtent appMsgf,UObject FUN FCollisionHash,%s moved without proper hashing,,mapped-named
+0x004ebb00,0x004ebb00,4,0x000c2a30,FCollisionHash_ActorLineCheck,2463,mapped,,yes,FCollisionHash_GetHashIndices FUN_00091cd0 FindFirstResult FUN_00055c40 FMemStack_AllocateNewChunk,FCollisionHash FUN FMemStack,,,mapped-named
+0x004ebb00,0x004ebb00,5,0x000c1fb0,FCollisionHash_ActorPointCheck,878,mapped,,yes,FCollisionHash_GetHashIndices appAssertFailed FMemStack_AllocateNewChunk,FCollisionHash FMemStack,,,mapped-named
+0x004ebb00,0x004ebb00,6,0x000c2320,FCollisionHash_ActorRadiusCheck,846,mapped,,yes,FCollisionHash_GetHashIndices FMemStack_AllocateNewChunk,FCollisionHash FMemStack,,,mapped-named
+0x004ebb00,0x004ebb00,7,0x000c2670,FCollisionHash_ActorEncroachmentCheck,947,mapped,,yes,appAssertFailed FCollisionHash_GetActorExtent FUN_000c1b60 FMemStack_AllocateNewChunk,FCollisionHash FUN FMemStack,,,mapped-named
+0x004ebb00,0x004ebb00,8,0x000c1c20,FCollisionHash_ActorOverlapCheck,5,stub,,,,,,,stub
+0x004ebb00,0x004ebb00,9,0x000c1c90,FCollisionHash_CheckActorNotReferenced,3,stub,,,,,,,stub
+0x004ebb00,0x004ebb00,10,0x000c1ca0,FCollisionHash_CheckIsEmpty,1,stub,,,,,,,stub
+0x004ebb00,0x004ebb00,11,0x000c1cb0,FCollisionHash_CheckActorLocations,3,stub,,,,,,,stub
 0x004ebf54,0x004ebf54,0,0x000dc010,,,gap,body,,,,,,gap-head
 0x004ebf54,0x004ebf54,1,0x000dbee0,,,gap,body,,,,,,gap-head
 0x004ebf54,0x004ebf54,2,0x000dbfa0,,,gap,body,,,,,,gap-head
@@ -272,17 +272,17 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005113b0,0x005113b0,9,0x0017c790,FUN_0017c790,104,mapped,,no,appSeconds,,,,mapped-unnamed
 0x005113b0,0x005113b0,10,0x0017c800,FUN_0017c800,641,mapped,,no,,,,,mapped-unnamed
 0x005113b0,0x005113b0,11,0x001271f0,FUN_001271f0,3,stub,,,,,,,stub
-0x005124a4,0x005124a4,0,0x00187020,FUN_00187020,33,mapped,,no,FUN_00186c60,FUN,,,mapped-unnamed
-0x005124a4,0x005124a4,1,0x00183fb0,,,gap,island,,,,,,gap-head
-0x005124a4,0x005124a4,2,0x00186cd0,Engine_UnOctree,660,mapped,,yes,appAssertFailed FUN_000574d0 FUN_00081450 FUN_00081560 FUN_00183da0 FUN_00186b40,FUN AActor,Octree Warning (AddActor): %s Has Invalid Location.,,mapped-named
-0x005124a4,0x005124a4,3,0x00186890,Engine_UnOctree,372,mapped,,yes,appAssertFailed FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning (RemoveActor): %s has invalid ColLocation,,mapped-named
+0x005124a4,0x005124a4,0,0x00187020,deleting_dtor_FCollisionOctree,33,mapped,,yes,FUN_00186c60,FUN,,,mapped-named
+0x005124a4,0x005124a4,1,0x00183fb0,FCollisionOctree_Tick,1,stub,,,,,,,stub
+0x005124a4,0x005124a4,2,0x00186cd0,FCollisionOctree_AddActor,660,mapped,,yes,appAssertFailed FUN_000574d0 FUN_00081450 FUN_00081560 FUN_00183da0 FUN_00186b40,FUN AActor,Octree Warning (AddActor): %s Has Invalid Location.,,mapped-named
+0x005124a4,0x005124a4,3,0x00186890,FCollisionOctree_RemoveActor,372,mapped,,yes,appAssertFailed FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning (RemoveActor): %s has invalid ColLocation,,mapped-named
 0x005124a4,0x005124a4,4,0x00185480,FCollisionOctree_ActorLineCheck,1474,mapped,,yes,FOctreeNode_ActorZeroExtentLineCheck FUN_00055c40 FOctreeNode_ActorNonZeroExtentLineCheck,FOctreeNode FUN,,,mapped-named
-0x005124a4,0x005124a4,5,0x00185a50,,,gap,body,,,,,,gap-head
-0x005124a4,0x005124a4,6,0x00185b80,FUN_00185b80,258,mapped,,no,FUN_001850a0,FUN,,,mapped-unnamed
-0x005124a4,0x005124a4,7,0x00185c90,FUN_00185c90,291,mapped,,no,FUN_00184bd0,FUN,,,mapped-unnamed
-0x005124a4,0x005124a4,8,0x00185dc0,,,gap,body,,,,,,gap-head
-0x005124a4,0x005124a4,9,0x00183fc0,,,gap,island,,,,,,gap-head
-0x005124a4,0x005124a4,10,0x00185e20,,,outside,,,,,,,outside
+0x005124a4,0x005124a4,5,0x00185a50,FCollisionOctree_ActorPointCheck,295,mapped,,yes,Engine_UnOctree,Engine,,,mapped-named
+0x005124a4,0x005124a4,6,0x00185b80,FCollisionOctree_ActorRadiusCheck,258,mapped,,yes,FOctreeNode_ActorRadiusCheck,FOctreeNode,,,mapped-named
+0x005124a4,0x005124a4,7,0x00185c90,FCollisionOctree_ActorEncroachmentCheck,291,mapped,,yes,FUN_00184bd0,FUN,,,mapped-named
+0x005124a4,0x005124a4,8,0x00185dc0,FCollisionOctree_ActorOverlapCheck,90,mapped,,yes,FOctreeNode_ActorOverlapCheck,FOctreeNode,,,mapped-named
+0x005124a4,0x005124a4,9,0x00183fc0,FCollisionOctree_CheckActorNotReferenced,3,stub,,,,,,,stub
+0x005124a4,0x005124a4,10,0x00185e20,FCollisionOctree_CheckIsEmpty,8,stub,,,,,,,stub
 0x005124a4,0x005124a4,11,0x00186a10,FCollisionOctree_CheckActorLocations,294,mapped,,yes,FUN_00185eb0 FUN_00185e30 FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning: Actor %s not in sync with Octree.,,mapped-named
 0x00516fa8,0x00516fa8,0,0x001ddd50,FUN_001ddd50,33,mapped,,no,FUN_001d4070,FUN,,,mapped-unnamed
 0x00516fa8,0x00516fa8,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
@@ -367,17 +367,17 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005174a0,0x005174a0,0,0x001e2c70,,,gap,body,,,,,,gap-head
 0x005174a0,0x005174a0,1,0x001e01a0,,,outside,,,,,,,outside
 0x00517778,0x00517778,0,0x001eaab0,,,gap,body,,,,,,gap-head
-0x00517778,0x00517778,1,0x001eabc0,Engine_UnRenderPool,48,mapped,,yes,appAssertFailed,,,,mapped-named
-0x00517778,0x00517778,2,0x001eaac0,Engine_UnRenderPrivate,42,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00517778,0x00517778,1,0x001eabc0,FVertexPool_GetRevision,48,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00517778,0x00517778,2,0x001eaac0,FVertexPool_GetStride,42,mapped,,yes,appAssertFailed,,,,mapped-named
 0x00517778,0x00517778,3,0x001eaaf0,FUN_001eaaf0,4,stub,,,,,,,stub
 0x00517778,0x00517778,4,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00517778,0x00517778,5,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
-0x00517778,0x00517778,6,0x001eab00,Engine_UnRenderPrivate,42,mapped,,yes,appAssertFailed,,,,mapped-named
-0x00517778,0x00517778,7,0x001eab30,Engine_UnRenderPrivate,42,mapped,,yes,appAssertFailed,,,,mapped-named
-0x00517778,0x00517778,8,0x001eab60,Engine_UnRenderPrivate,42,mapped,,yes,appAssertFailed,,,,mapped-named
-0x00517e88,0x00517e88,0,0x001ed1f0,,,gap,body,,,,,,gap-head
+0x00517778,0x00517778,6,0x001eab00,FVertexPool_GetComponents,42,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00517778,0x00517778,7,0x001eab30,FVertexPool_GetStreamData,42,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00517778,0x00517778,8,0x001eab60,FVertexPool_GetRawStreamData,42,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00517e88,0x00517e88,0,0x001ed1f0,FSortedIndexBuffer_GetCacheId,7,stub,,,,,,,stub
 0x00517e88,0x00517e88,1,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
-0x00517e88,0x00517e88,2,0x001f0e40,,,gap,body,,,,,,gap-head
+0x00517e88,0x00517e88,2,0x001f0e40,FSortedIndexBuffer_GetSize,23,mapped,,yes,,,,,mapped-named
 0x00517e88,0x00517e88,3,0x001f0ef0,FSortedIndexBuffer_GetContents,576,mapped,,yes,FUN_00091c80 FUN_001f1130 FMemStack_FreeChunks,FUN FMemStack,,,mapped-named
 0x00517e88,0x00517e88,4,0x00275ed0,FUN_00275ed0,6,stub,,,,,,,stub
 0x00517ff0,0x00517ff0,0,0x001f7a40,,,gap,body,,,,,,gap-head
@@ -389,24 +389,24 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00517ff0,0x00517ff0,6,0x001f2330,,,gap,body,,,,,,gap-head
 0x00517ff0,0x00517ff0,7,0x001f2380,,,outside,,,,,,,outside
 0x00517ff0,0x00517ff0,8,0x001f23b0,Engine_UnRenderUtil,57,mapped,,yes,appAssertFailed,,,,mapped-named
-0x00518080,0x00518080,0,0x001f2510,,,gap,body,,,,,,gap-head
-0x00518080,0x00518080,1,0x001f2500,,,gap,island,,,,,,gap-head
+0x00518080,0x00518080,0,0x001f2510,FSolidColorTexture_GetCacheId,7,stub,,,,,,,stub
+0x00518080,0x00518080,1,0x001f2500,FSolidColorTexture_GetRevision,4,stub,,,,,,,stub
 0x00518080,0x00518080,2,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00518080,0x00518080,3,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00518080,0x00518080,4,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00518080,0x00518080,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00518080,0x00518080,6,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x00518080,0x00518080,7,0x001f2520,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,8,0x001f2530,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,9,0x001f2580,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,10,0x001f2570,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,11,0x001f2560,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,12,0x001f2540,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,13,0x001f2550,,,gap,island,,,,,,gap-head
-0x00518080,0x00518080,14,0x001f25f0,,,outside,,,,,,,outside
-0x00518080,0x00518080,15,0x001f2590,,,gap,no-close,,,,,,gap-head
+0x00518080,0x00518080,7,0x001f2520,FSolidColorTexture_GetWidth,6,stub,,,,,,,stub
+0x00518080,0x00518080,8,0x001f2530,FSolidColorTexture_GetHeight,6,stub,,,,,,,stub
+0x00518080,0x00518080,9,0x001f2580,FSolidColorTexture_GetFirstMip,3,stub,,,,,,,stub
+0x00518080,0x00518080,10,0x001f2570,FSolidColorTexture_GetNumMips,6,stub,,,,,,,stub
+0x00518080,0x00518080,11,0x001f2560,FSolidColorTexture_GetFormat,6,stub,,,,,,,stub
+0x00518080,0x00518080,12,0x001f2540,FSolidColorTexture_GetUClamp,3,stub,,,,,,,stub
+0x00518080,0x00518080,13,0x001f2550,FSolidColorTexture_GetVClamp,3,stub,,,,,,,stub
+0x00518080,0x00518080,14,0x001f25f0,FSolidColorTexture_GetRawTextureData,6,stub,,,,,,,stub
+0x00518080,0x00518080,15,0x001f2590,FSolidColorTexture_GetTextureData,90,mapped,,yes,appAssertFailed,,,,mapped-named
 0x00518080,0x00518080,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x00518080,0x00518080,17,0x001f2600,,,gap,island,,,,,,gap-head
+0x00518080,0x00518080,17,0x001f2600,FSolidColorTexture_GetUTexture,3,stub,,,,,,,stub
 0x005180c8,0x005180c8,0,0x001f2620,,,gap,body,,,,,,gap-head
 0x005180c8,0x005180c8,1,0x001f2610,,,gap,island,,,,,,gap-head
 0x005180c8,0x005180c8,2,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
@@ -422,13 +422,13 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005180c8,0x005180c8,12,0x001f2650,,,gap,island,,,,,,gap-head
 0x005180c8,0x005180c8,13,0x001f2660,,,gap,island,,,,,,gap-head
 0x005180c8,0x005180c8,14,0x0001b760,,,gap,body,,,,,,gap-head
-0x00518104,0x00518104,0,0x001f2420,,,gap,body,,,,,,gap-head
-0x00518104,0x00518104,1,0x001f2430,,,gap,island,,,,,,gap-head
-0x00518104,0x00518104,2,0x001f2440,,,gap,body,,,,,,gap-head
-0x00518104,0x00518104,3,0x001f43a0,,,gap,body,,,,,,gap-head
-0x00518104,0x00518104,4,0x001f2450,,,gap,island,,,,,,gap-head
-0x00518104,0x00518104,5,0x001f23f0,,,gap,island,,,,,,gap-head
-0x00518104,0x00518104,6,0x001f2400,Engine_UnRenderUtil,24,mapped,,yes,appAssertFailed,,,,mapped-named
+0x00518104,0x00518104,0,0x001f2420,FRawIndexBuffer_GetCacheId,7,stub,,,,,,,stub
+0x00518104,0x00518104,1,0x001f2430,FRawIndexBuffer_GetRevision,4,stub,,,,,,,stub
+0x00518104,0x00518104,2,0x001f2440,FRawIndexBuffer_GetSize,6,stub,,,,,,,stub
+0x00518104,0x00518104,3,0x001f43a0,FRawIndexBuffer_GetContents,35,mapped,,yes,,,,,mapped-named
+0x00518104,0x00518104,4,0x001f2450,FRawIndexBuffer_GetIndexSize,6,stub,,,,,,,stub
+0x00518104,0x00518104,5,0x001f23f0,FRawIndexBuffer_Stripify,3,stub,,,,,,,stub
+0x00518104,0x00518104,6,0x001f2400,FRawIndexBuffer_CacheOptimize,24,mapped,,yes,appAssertFailed,,,,mapped-named
 0x00518120,0x00518120,0,0x001f2460,,,gap,body,,,,,,gap-head
 0x00518120,0x00518120,1,0x001f2470,,,gap,island,,,,,,gap-head
 0x00518120,0x00518120,2,0x001f2480,,,gap,body,,,,,,gap-head
@@ -458,7 +458,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005181a8,0x005181a8,3,0x001f24c0,,,gap,body,,,,,,gap-head
 0x005181a8,0x005181a8,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005181a8,0x005181a8,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x005181a8,0x005181a8,6,0x001f24e0,,,gap,body,,,,,,gap-head
+0x005181a8,0x005181a8,6,0x001f24e0,FRawColorStream_GetComponents,25,mapped,,yes,,,,,mapped-named
 0x005181a8,0x005181a8,7,0x001f4400,,,gap,body,,,,,,gap-head
 0x005181a8,0x005181a8,8,0x001f4430,,,gap,body,,,,,,gap-head
 0x005181d0,0x005181d0,0,0x001f80b0,,,outside,,,,,,,outside
@@ -552,14 +552,14 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051bc20,0x0051bc20,0,0x0024e2d0,,,gap,body,,,,,,gap-head
 0x0051bc20,0x0051bc20,1,0x0017a7d0,,,gap,island,,,,,,gap-head
 0x0051bc20,0x0051bc20,2,0x00247e00,,,gap,island,,,,,,gap-head
-0x0051bc20,0x0051bc20,3,0x00239e90,,,outside,,,,,,,outside
+0x0051bc20,0x0051bc20,3,0x00239e90,FAnimMeshVertexStream_GetSize,9,mapped,,yes,,,,,mapped-named
 0x0051bc20,0x0051bc20,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051bc20,0x0051bc20,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x0051bc20,0x0051bc20,6,0x00239ea0,,,gap,body,,,,,,gap-head
-0x0051bc20,0x0051bc20,7,0x00239f20,,,outside,,,,,,,outside
-0x0051bc20,0x0051bc20,8,0x00239f50,,,gap,body,,,,,,gap-head
-0x0051bc20,0x0051bc20,9,0x00239ed0,,,gap,body,,,,,,gap-head
-0x0051bc20,0x0051bc20,10,0x00239ef0,,,gap,body,,,,,,gap-head
+0x0051bc20,0x0051bc20,6,0x00239ea0,FAnimMeshVertexStream_GetComponents,46,mapped,,yes,,,,,mapped-named
+0x0051bc20,0x0051bc20,7,0x00239f20,FAnimMeshVertexStream_GetStreamData,38,mapped,,yes,,,,,mapped-named
+0x0051bc20,0x0051bc20,8,0x00239f50,FAnimMeshVertexStream_GetRawStreamData,21,mapped,,yes,,,,,mapped-named
+0x0051bc20,0x0051bc20,9,0x00239ed0,FAnimMeshVertexStream_GetPartialSize,20,mapped,,yes,,,,,mapped-named
+0x0051bc20,0x0051bc20,10,0x00239ef0,FAnimMeshVertexStream_SetPartialSize,43,mapped,,yes,,,,,mapped-named
 0x0051bc4c,0x0051bc4c,0,0x0023a1c0,,,gap,body,,,,,,gap-head
 0x0051bc4c,0x0051bc4c,1,0x002a1250,,,gap,island,,,,,,gap-head
 0x0051bc4c,0x0051bc4c,2,0x002208f0,,,gap,body,,,,,,gap-head
@@ -619,39 +619,39 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051faa0,0x0051faa0,6,0x00237430,,,gap,body,,,,,,gap-head
 0x0051faa0,0x0051faa0,7,0x002784c0,,,gap,body,,,,,,gap-head
 0x0051faa0,0x0051faa0,8,0x002784f0,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,0,0x00279d50,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,1,0x00279d60,,,gap,body,,,,,,gap-head
+0x0051ffd8,0x0051ffd8,0,0x00279d50,FStaticTexture_GetCacheId,7,stub,,,,,,,stub
+0x0051ffd8,0x0051ffd8,1,0x00279d60,FStaticTexture_GetRevision,30,mapped,,yes,,,,,mapped-named
 0x0051ffd8,0x0051ffd8,2,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,3,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,4,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,6,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x0051ffd8,0x0051ffd8,7,0x00279d80,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,8,0x00279d90,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,9,0x0027b2a0,FUN_0027b2a0,87,mapped,,no,UTexture_DefaultLOD,UTexture,,,mapped-unnamed
-0x0051ffd8,0x0051ffd8,10,0x00279da0,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,11,0x00279db0,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,12,0x00279dc0,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,13,0x00279dd0,,,gap,body,,,,,,gap-head
+0x0051ffd8,0x0051ffd8,7,0x00279d80,FStaticTexture_GetWidth,7,stub,,,,,,,stub
+0x0051ffd8,0x0051ffd8,8,0x00279d90,FStaticTexture_GetHeight,7,stub,,,,,,,stub
+0x0051ffd8,0x0051ffd8,9,0x0027b2a0,FStaticTexture_GetFirstMip,87,mapped,,yes,UTexture_DefaultLOD,UTexture,,,mapped-named
+0x0051ffd8,0x0051ffd8,10,0x00279da0,FStaticTexture_GetNumMips,10,mapped,,yes,,,,,mapped-named
+0x0051ffd8,0x0051ffd8,11,0x00279db0,FStaticTexture_GetFormat,8,stub,,,,,,,stub
+0x0051ffd8,0x0051ffd8,12,0x00279dc0,FStaticTexture_GetUClamp,8,stub,,,,,,,stub
+0x0051ffd8,0x0051ffd8,13,0x00279dd0,FStaticTexture_GetVClamp,8,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,14,0x0027b300,FStaticTexture_GetRawTextureData,60,mapped,,yes,,,,,mapped-named
 0x0051ffd8,0x0051ffd8,15,0x0027b370,FStaticTexture_GetTextureData,1882,mapped,,yes,UObject_GetPathName FUN_000574d0 Cast_UGameEngine FUN_0011f800 appAssertFailed,UObject FUN Cast,WARNING: Texture [%s] is corrupted.,,mapped-named
-0x0051ffd8,0x0051ffd8,16,0x0027b340,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,17,0x00279de0,,,gap,island,,,,,,gap-head
-0x00520248,0x00520248,0,0x00279e40,,,gap,body,,,,,,gap-head
-0x00520248,0x00520248,1,0x00279e50,,,gap,body,,,,,,gap-head
+0x0051ffd8,0x0051ffd8,16,0x0027b340,FStaticTexture_UnloadRawTextureData,48,mapped,,yes,,,,,mapped-named
+0x0051ffd8,0x0051ffd8,17,0x00279de0,FStaticTexture_GetUTexture,4,stub,,,,,,,stub
+0x00520248,0x00520248,0,0x00279e40,FStaticCubemap_GetCacheId,7,stub,,,,,,,stub
+0x00520248,0x00520248,1,0x00279e50,FStaticCubemap_GetRevision,253,mapped,,yes,,,,,mapped-named
 0x00520248,0x00520248,2,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00520248,0x00520248,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00520248,0x00520248,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00520248,0x00520248,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00520248,0x00520248,6,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x00520248,0x00520248,7,0x0027bae0,,,outside,,,,,,,outside
-0x00520248,0x00520248,8,0x0027bb10,,,outside,,,,,,,outside
-0x00520248,0x00520248,9,0x0027bb70,,,outside,,,,,,,outside
-0x00520248,0x00520248,10,0x0027bb40,,,outside,,,,,,,outside
-0x00520248,0x00520248,11,0x0027bba0,,,gap,body,,,,,,gap-head
-0x00520248,0x00520248,12,0x0027bbd0,,,gap,body,,,,,,gap-head
-0x00520248,0x00520248,13,0x0027bc00,,,gap,body,,,,,,gap-head
-0x00520248,0x00520248,14,0x00279df0,,,gap,body,,,,,,gap-head
+0x00520248,0x00520248,7,0x0027bae0,FStaticCubemap_GetWidth,48,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,8,0x0027bb10,FStaticCubemap_GetHeight,48,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,9,0x0027bb70,FStaticCubemap_GetFirstMip,45,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,10,0x0027bb40,FStaticCubemap_GetNumMips,48,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,11,0x0027bba0,FStaticCubemap_GetFormat,48,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,12,0x0027bbd0,FStaticCubemap_GetUClamp,45,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,13,0x0027bc00,FStaticCubemap_GetVClamp,45,mapped,,yes,ctor_FStaticTexture,ctor,,,mapped-named
+0x00520248,0x00520248,14,0x00279df0,FStaticCubemap_GetFace,69,mapped,,yes,,,,,mapped-named
 0x00521ff8,0x00521ff8,0,0x00295d30,,,gap,body,,,,,,gap-head
 0x00523008,0x00523008,0,0x00298070,,,gap,body,,,,,,gap-head
 0x00523340,0x00523340,0,0x001eaab0,,,gap,body,,,,,,gap-head
@@ -904,4 +904,4 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00564dbc,0x00564dbc,8,0x00386710,FUN_00386710,1,stub,,,,,,,stub
 0x0057534c,0x0057534c,0,0x003e65d8,FUN_003e65d8,28,mapped,,no,??1exception@@UAE@XZ ??3@YAXPAX@Z,,,,mapped-unnamed
 0x0057534c,0x0057534c,1,0x003e65cb,?what@exception@@UBEPBDXZ,13,mapped,,yes,,,,,mapped-named
-census,,905,,,,census,,,,,,171 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 294, mapped 194, outside 76, pure 38, stub 303"
+census,,905,,,,census,,,,,,198 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 243, mapped 221, outside 68, pure 38, stub 335"

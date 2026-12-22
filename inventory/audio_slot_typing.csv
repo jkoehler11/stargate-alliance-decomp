@@ -41,14 +41,14 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0015a913,0x0015a660,ULevel_MultiLineCheck,Engine,object-head,field,"mov edx,[ecx]",+0x94,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,field-of-holder+0x94,
 0x00166267,0x00165c30,Engine_UnLevTic,Engine,object-head,field,"mov eax,[ecx]",+0x94,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,field-of-holder+0x94,
 0x000e1e8e,0x000e1e80,USoundGroup_IsValid,Engine,object-head,field,"mov eax,[ecx]",+0xac,SoundGroup,0x004f7468,0x000e1e80,USoundGroup_IsValid,,,field-of-holder+0xac,
-0x000c2d06,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
-0x000c32c2,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
 0x000ea99a,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
 0x0012a753,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
 0x0013bffb,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[edi]",+0xc,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,receiver-argument,yes
 0x0013c8f0,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[ecx]",+0xc,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,receiver-argument,yes
 0x00160b82,0x00160190,ULevel_NotifyReceivedText,Engine,object-head,argument,"mov edx,[esi]",+0x8,,,,,,,receiver-argument,
 0x00232be1,0x00231a10,USkeletalMeshInstance_Render,Core,object-head,argument,"mov eax,[ebx]",+0x18,SkeletalMeshInstance,0x0051c188,0x00167f90,UMeshInstance_LineCheck,,,receiver-argument,yes
+0x000c2d06,0x000c2a30,FCollisionHash_ActorLineCheck,(other named),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
+0x000c32c2,0x000c2a30,FCollisionHash_ActorLineCheck,(other named),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
 0x0010e134,0x0010e010,UNetConnection_ReceiveFile,Engine,object-head,call-result,"mov edi,[eax]",,,,,,,,receiver-call-result,
 0x00116a62,0x00116290,execMoveToward,(dispatch: declared),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
 0x001213c4,0x00121350,UEngine_InitAudio,Engine,object-head,call-result,"mov edx,[eax]",,,,,,,,receiver-call-result,
@@ -70,7 +70,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0018f3ef,0x00000000,,(unnamed),object-head,object-head,"mov edx,[eax]",,,,,,,,receiver-object-head,
 0x00034feb,0x00034f40,UExporter_ExportToArchive,Core,object-head,stack,"mov edx,[esi]",,,,,,,,receiver-stack,
 0x00078697,0x00078680,UObjectProperty_NetSerializeItem,Core,object-head,stack,"mov edx,[ecx]",+0xc,ObjectProperty,0x004e0b40,0x00038e30,UField_MergeBools,,,receiver-stack,
-0x000c2831,0x000c2670,Engine_UnActCol,Engine,object-head,stack,"mov eax,[ecx]",+0x0,,,,,,,receiver-stack,
+0x000c2831,0x000c2670,FCollisionHash_ActorEncroachmentCheck,Engine,object-head,stack,"mov eax,[ecx]",+0x0,,,,,,,receiver-stack,
 0x0010eae2,0x0010e4a0,UNetConnection_SendPackageMap,Core,object-head,stack,"mov edx,[edi]",+0x10,,,,,,,receiver-stack,yes
 0x0015dfa5,0x0015df40,ULevel_NotifyAcceptedConnection,Engine,object-head,stack,"mov edx,[ecx]",+0x20,,,,,,,receiver-stack,
 0x00160d1c,0x00160190,ULevel_NotifyReceivedText,Engine,object-head,stack,"mov eax,[esi]",,,,,,,,receiver-stack,

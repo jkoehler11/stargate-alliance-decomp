@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 907 |
-| differs | 170 |
-| emptied | 9 |
+| agrees | 911 |
+| differs | 172 |
+| emptied | 10 |
 | filled | 0 |
-| no evidence | 2264 |
-| **paired** | **3350** |
+| no evidence | 2324 |
+| **paired** | **3417** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 903 | 172 | 9 | 0 | 2261 |
-| the game against 3236 | 905 | 169 | 9 | 0 | 2262 |
-| the game against 3270 | 902 | 174 | 9 | 0 | 2260 |
-| the game against 3323 | 898 | 177 | 9 | 0 | 2261 |
-| the game against 3339 | 894 | 180 | 9 | 0 | 2262 |
-| the game against 3355 | 893 | 181 | 9 | 0 | 2262 |
-| the game against 3369 | 889 | 185 | 9 | 0 | 2262 |
-| the game against 3236, the function next in size | 15 | 1341 | 9 | 1 | 1983 |
+| the game against 3204 | 907 | 174 | 10 | 0 | 2321 |
+| the game against 3236 | 909 | 171 | 10 | 0 | 2322 |
+| the game against 3270 | 906 | 176 | 10 | 0 | 2320 |
+| the game against 3323 | 902 | 179 | 10 | 0 | 2321 |
+| the game against 3339 | 898 | 182 | 10 | 0 | 2322 |
+| the game against 3355 | 897 | 183 | 10 | 0 | 2322 |
+| the game against 3369 | 893 | 187 | 10 | 0 | 2322 |
+| the game against 3236, the function next in size | 15 | 1352 | 10 | 1 | 2038 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,8 +113,8 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 30 | 66 | 30 |
-| float | 23 | 22 | 11 |
+| string | 30 | 67 | 30 |
+| float | 23 | 23 | 11 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -134,7 +134,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | 6 | 0.1 | `USkeletalMeshInstance_GetFrame` |
 | 0.35 | 6 | `USkeletalMeshInstance_Render` |
 
-Emptied: `AInterpolationPoint_PostEditMove`, `UGUIComponent_MouseHover`, `USkeletalMesh_CreateAuthenticationKey`, `USkeletalMesh_ValidateAuthenticationKey`, `UTerrainPrimitive_Illuminate`, `UTrailEmitter_SpawnParticle`, `UTrailEmitter_UpdateParticle`, `UTrailEmitter_UpdateParticles`, `appClipboardCopy`.
+Emptied: `AInterpolationPoint_PostEditMove`, `FRawIndexBuffer_Stripify`, `UGUIComponent_MouseHover`, `USkeletalMesh_CreateAuthenticationKey`, `USkeletalMesh_ValidateAuthenticationKey`, `UTerrainPrimitive_Illuminate`, `UTrailEmitter_SpawnParticle`, `UTrailEmitter_UpdateParticle`, `UTrailEmitter_UpdateParticles`, `appClipboardCopy`.
 
 Filled: none.
 <!-- /generated:stock-native-diff -->
@@ -290,36 +290,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 146 | 31 | 10 | 720 |
-| constants differ | 2 | 0 | 0 | 177 |
+| constants agree | 148 | 31 | 10 | 722 |
+| constants differ | 2 | 0 | 0 | 180 |
 | no constants, fields agree | 231 | 51 | 5 | 200 |
 | no constants, fields differ | 1 | 1 | 1 | 91 |
-| neither | 1247 | 74 | 35 | 327 |
-| **all** | 1627 | 157 | 51 | 1515 |
+| neither | 1298 | 75 | 35 | 335 |
+| **all** | 1680 | 158 | 51 | 1528 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 823 |
-| too many paths | 369 |
+| unequal | 829 |
+| too many paths | 376 |
 | stack not followed | 220 |
 | instruction not modelled | 66 |
 | switch | 37 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 96 | 0 |  |
+| links with the known partners hidden | 99 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 47 | 2660 |
+| the next function of the class, three steps or fewer |  | 50 | 2717 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 172 |
+| pairs whose constants differ |  | 1 | 175 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
-| functions linked by a call from a proven body | 627 |
+| functions linked by a call from a proven body | 630 |
 |---|---:|
-| named | 487 |
+| named | 489 |
 | no stock name | 125 |
 | refused: name taken | 9 |
-| keeps its label | 6 |
+| keeps its label | 7 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|

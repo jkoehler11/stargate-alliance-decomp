@@ -194,6 +194,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000aa3c0,KTermSkeletonKarma,Engine+0xb4950,,USkeletalMeshInstance_Destroy,not shown,no stock name
 0x000adbb0,,?KME2UCoords@@YAXPAVFCoords@@QAY03$$CBM@Z,KME2UCoords,KME2UTransform,same,named
 0x000bd3c0,,??0UNullRenderDevice@@QAE@XZ,ctor_NullRenderDevice,UNullRenderDevice_InternalConstructor,same,named
+0x000c3880,,?GetHashIndices@FCollisionHash@@QAEXVFVector@@AAH11@Z,FCollisionHash_GetHashIndices,FCollisionHash_GetActorExtent,same,named
 0x000c3d80,,??0UReachSpec@@QAE@XZ,ctor_ReachSpec,UReachSpec_InternalConstructor,same,named
 0x000c4b10,,?IsAnimating@AActor@@QBEHH@Z,AActor_IsAnimating,AActor_StartAnimPoll,same,named
 0x000c5400,,?DetachFromBone@AActor@@QAEHPAV1@@Z,AActor_DetachFromBone,AActor_execDetachFromBone,not shown,named
@@ -391,6 +392,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0017e280,,?SetBaseDistance@ANavigationPoint@@QAEXHM@Z,ANavigationPoint_SetBaseDistance,ANavigationPoint_execSetBaseDistance,"same, two rounds",named
 0x00183730,,??0UNetDriver@@QAE@XZ,ctor_NetDriver,ctor_TcpNetDriver,not shown,named
 0x001839d0,,??0UPackageMapLevel@@QAE@XZ,ctor_PackageMapLevel,UPackageMapLevel_InternalConstructor,same,named
+0x00184e30,Engine_UnOctree,?ActorPointCheck@FOctreeNode@@QAEXPAVFCollisionOctree@@PBVFPlane@@@Z,FOctreeNode_ActorPointCheck,FCollisionOctree_ActorPointCheck,not shown,keeps its label
+0x001852b0,,?ActorOverlapCheck@FOctreeNode@@QAEXPAVFCollisionOctree@@PBVFPlane@@@Z,FOctreeNode_ActorOverlapCheck,FCollisionOctree_ActorOverlapCheck,not shown,named
 0x00186740,,??0FCollisionOctree@@QAE@XZ,ctor_FCollisionOctree,GNewCollisionHash,same,named
 0x00187400,,??0UPackageCheckInfo@@IAE@XZ,ctor_PackageCheckInfo,UPackageCheckInfo_InternalConstructor,same,named
 0x0018ef10,,??0UParticleMaterial@@IAE@XZ,ctor_ParticleMaterial,UParticleMaterial_InternalConstructor,same,named

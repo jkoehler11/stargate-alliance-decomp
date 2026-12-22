@@ -231,7 +231,7 @@ class-slot,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,3,0x00106eb0,0x00075
 override,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,10,0x001019c0,0x00063e20,UCanvas_Destroy,UObject_Destroy,52
 added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,30,0x00101740,,UCanvas_Init,,629
 added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,31,0x000fe670,,UCanvas_Update,,1225
-added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,32,0x00103400,,Canvas_vt32,,712
+added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,32,0x00103400,,UCanvas_DrawTile,,712
 added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,33,0x000fe580,,Canvas_vt33,,236
 added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,34,0x000fe480,,Canvas_vt34,,256
 added,Canvas,Engine,0x004fa110,51,Object,0x004dd2a8,30,35,0x001053f0,,UCanvas_WrappedStrLenf,,111

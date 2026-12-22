@@ -101,7 +101,7 @@ table_va,class,population,resolution,sites,bodies,installer,callers,verdict,chan
 0x0051f720,TerrainPrimitive,named,mixed,3,3,ctor_TerrainPrimitive dtor_TerrainPrimitive FUN_00279730,2,both-ways,allocation own-object,new(-:0x6c8a0) this,,,,,0x58,,,"3 store site(s); 2 caller(s): new(-:0x6c8a0),this"
 0x0051faa0,,plain-only,mixed,1,1,FUN_00278450,2,array-element,array-element,array[0x1c]@[[esp+0x14]] array[0x1c]@[[this+0x1438]],array[0x1c]@[[esp+0x14]] array[0x1c]@[[this+0x1438]],0x1c,,,,,,"1 store site(s); 2 caller(s): array[0x1c]@[[esp+0x14]],array[0x1c]@[[this+0x1438]]"
 0x0051fcd0,TerrainSector,named,mixed,3,3,FUN_002710e0 ctor_TerrainSector dtor_TerrainSector,2,both-ways,allocation own-object,new(-:0x6c8a0) this,,,,,0xc4,,,"3 store site(s); 2 caller(s): new(-:0x6c8a0),this"
-0x0051ffd8,,plain-only,mixed,1,1,ctor_FStaticTexture,8,both-ways,allocation stack-object,esp+0x10 esp+0x14 esp+0x1a8 esp+0x1bc esp+0x20 new(-:DWORD PTR [eax]),,,,,,,,"1 store site(s); 8 caller(s): esp+0x10,esp+0x14,esp+0x1a8,esp+0x1bc"
+0x0051ffd8,,plain-only,mixed,1,1,ctor_FStaticTexture,15,both-ways,allocation stack-object,esp+0x10 esp+0x14 esp+0x1a8 esp+0x1bc esp+0x20 esp+0x4,,,,,,,,"1 store site(s); 15 caller(s): esp+0x10,esp+0x14,esp+0x1a8,esp+0x1bc"
 0x00520288,Palette,named,mixed,2,2,ctor_Palette dtor_Palette,10,both-ways,allocation own-object,new(-:0x6c8a0) new(0x34:0x27ef40) new(0x34:0x2dffc0) this,,,,0x34,0x34,agree,,"2 store site(s); 10 caller(s): new(-:0x6c8a0),new(0x34:0x27ef40),new(0x34:0x2dffc0),this"
 0x0052086c,,plain-only,no-direct-call,1,1,UTrailEmitter_RenderParticles,0,no-caller,,,,,,,,,slot:0x5207c8+39,1 store site(s); 0 caller(s): -
 0x00521ff8,,plain-only,no-direct-call,1,1,FUN_00295c40,0,no-caller,,,,,,,,,none,1 store site(s); 0 caller(s): -

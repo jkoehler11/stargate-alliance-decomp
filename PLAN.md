@@ -26658,3 +26658,17 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Corrected.** The previous entry left 10 rows of `inventory/function_module_attribution.csv` stale: `module-split` and `module-attribution` read each
   other's output and must run one after the other until nothing changes.
 - **Measured.** **13,599 of 17,553 (77.47%)** named, 12,574 (71.6%) without source file labels and slot placeholders.
+
+### Execution notes (2026-12-21, plain C++ classes named from the Mac client's class tables)
+
+- **Task.** PLAN 4.8: name the methods of classes that are no `UObject`, such as `FCollisionOctree` and `FStaticTexture`.
+- **The change.** `tools/plain-class-names.py` finds the table of a class by a method or a constructor with a name, needs the same number of slots,
+  and names the rest by slot. 88 functions got a name. 66 of them were missing from the map, which has 17,617 functions now.
+- **Control.** 13 right, 0 wrong. That is few, so I also read the short bodies: the getters return the member their name says, and seven
+  `FStaticCubemap` methods call the same slot of a face's texture.
+- **Corrected.** `0x2cbc10` is no deleting destructor; a match by order had said so. `0xc33e4` and `0x1f259b` were asserts in the middle of a body and are
+  no functions. Their labels moved to the bodies.
+- **More from the clients.** 5 names, one of them `FOctreeNode_ActorRadiusCheck`, and 2 from the comparison of bodies with 3236.
+- **Open.** Tables with more slots than the Mac's. The scene nodes have a new slot in the middle (`FLevelSceneNode_FilterActor` is at 11, not 10). The file
+  managers have four more at the end, so their first slots could be named up to the last one that is known. Also `FSoundSource` and `FAuxRenderTarget`.
+- **Measured.** **13,681 of 17,617 (77.66%)** named, 12,669 (71.9%) without source file labels and slot placeholders.

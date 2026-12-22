@@ -1,12 +1,12 @@
 against,agrees,differs,emptied,filled,no_evidence
-the game against 3204,903,172,9,0,2261
-the game against 3236,905,169,9,0,2262
-the game against 3270,902,174,9,0,2260
-the game against 3323,898,177,9,0,2261
-the game against 3339,894,180,9,0,2262
-the game against 3355,893,181,9,0,2262
-the game against 3369,889,185,9,0,2262
-"the game against 3236, the function next in size",15,1341,9,1,1983
+the game against 3204,907,174,10,0,2321
+the game against 3236,909,171,10,0,2322
+the game against 3270,906,176,10,0,2320
+the game against 3323,902,179,10,0,2321
+the game against 3339,898,182,10,0,2322
+the game against 3355,897,183,10,0,2322
+the game against 3369,893,187,10,0,2322
+"the game against 3236, the function next in size",15,1352,10,1,2038
 "stock 3236 against 3204, changed code",1140,13,0,0,1186
 "stock 3236 against 3204, unchanged code",460,0,0,0,3003
 "stock 3236 against 3270, changed code",1090,11,0,0,1123

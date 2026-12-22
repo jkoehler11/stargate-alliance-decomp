@@ -198,7 +198,7 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x000bdaf0,43,arg-load,ret,,1,table,row,0x00012620,main,Core,,,,table-in-row,FUN_000bd720,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bdf60,15,arg-load,ret,,0,,,,,,,,,silent,FUN_000bdb20,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000bf740,982,arg-load,ret,,0,,,,,,,,,silent,FUN_000bef90,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-0x000c1c30,90,sse-load,ret-imm,,0,,,,,,,,,silent,GNewCollisionHash,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0x000c1c30,90,sse-load,ret-imm,,0,,,,,,,,,silent,FCollisionHash_ActorOverlapCheck,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000c4910,8,zero-return,ret,,0,,,,,,,,,silent,UGameProfile_InitializePrivateStaticClass,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000c4920,8,zero-return,ret,,0,,,,,,,,,silent,UGameProfile_InitializePrivateStaticClass,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000c4930,8,zero-return,ret,,0,,,,,,,,,silent,UGameProfile_InitializePrivateStaticClass,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -473,4 +473,4 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x00405c41,283,push-reg,jmp,,0,,,,,,,,,silent,FUN_00404f90,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x00406e92,105,add-reg-imm8,jmp,,0,,,,,,,,,silent,FUN_00406330,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x0040a736,18,push-reg,jmp,,0,,,,,,,,,silent,FUN_00409100,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,census,,,1598,474,99332,71,7,7,2,0x005ccadc,0x005ccae0,0,0,6,0,297,0,0,0,0,0,0,58,54,6,52,3,2,0,0,1,416,17553,964,792,195,2,2000,23,?=53 head=2 XboxAudio=1 Core=1 gap=1,47053,18
+,,,,,,,,,,,,,,census,,,1543,474,99332,71,7,7,2,0x005ccadc,0x005ccae0,0,0,6,0,297,0,0,0,0,0,0,58,54,6,52,3,2,0,0,1,416,17617,964,792,195,2,2000,23,?=53 head=2 XboxAudio=1 Core=1 gap=1,47053,18
