@@ -26645,3 +26645,16 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   of the class table. `0x135700` has no class in its name now, so it is the one function that lost its module.
 - **More from the clients.** With the new names `tools/linux-name-match.py` found 15 more.
 - **Measured.** **13,546 of 17,553 (77.17%)** named. That counts 684 source file labels and 342 slot placeholders; without both it is 12,520 (71.3%).
+
+### Execution notes (2026-12-21, the last unnamed functions of the game modules)
+
+- **Task.** PLAN 4: no unnamed function in `stargategame` and `stargatevehicles`. The count was always zero, because `function_modules.csv` files
+  every unnamed function under `(unnamed)`. By address, 52 in the runs of the two modules had no name.
+- **The change.** I read them. `tools/game-names.py` names all 52, each with facts a run checks against the image. Names that only say what a body
+  does are marked `ours`.
+- **Found.** The native order menu (`Order SG1 to:`) is dead code. The game reads `.arc` archives with Epic's `FFileManagerArc`. The two modules
+  hold 332 functions, not 43, and 139 of them are the game's own logic. `docs/NATIVE_NOTES.md` is corrected.
+- **Follow-up.** `SteerVehicle` in the class tables also names `AVehicle_SteerVehicle` and `AStargateCar_SteerVehicle`.
+- **Corrected.** The previous entry left 10 rows of `inventory/function_module_attribution.csv` stale: `module-split` and `module-attribution` read each
+  other's output and must run one after the other until nothing changes.
+- **Measured.** **13,599 of 17,553 (77.47%)** named, 12,574 (71.6%) without source file labels and slot placeholders.

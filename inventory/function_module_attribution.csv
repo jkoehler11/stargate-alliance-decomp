@@ -594,22 +594,22 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00026a10,dtor_StargatePlayer,95,stargategame,stargategame,assert,,0,,,
 0x00026a70,ctor_StargatePlayer,18,stargategame,stargategame,assert,,0,,,
 0x00026a90,StargatePlayer_vt3,93,stargategame,stargategame,assert,,0,,,
-0x00026b50,FUN_00026b50,133,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00026c30,FUN_00026c30,102,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00026ca0,FUN_00026ca0,33,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00026cd0,FUN_00026cd0,32,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00026cf0,FUN_00026cf0,270,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026b50,FFileManagerArc_CreateFileReader,133,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026c30,FFileManagerArc_FFileReaderArc_Serialize,102,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026ca0,deleting_dtor_FFileManagerArc_FFileReaderArc,33,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026cd0,dtor_FFileManagerArc_FFileReaderArc,32,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026cf0,FFileManagerArc_FindItem,270,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026e00,WildcardMatch,145,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00026ea0,FUN_00026ea0,323,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x00027040,FUN_00027040,650,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
-0x000272d0,FUN_000272d0,70,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x00027320,FUN_00027320,567,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x00026ea0,FFileManagerArc_ToArchivePath,323,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00027040,FFileManagerArc_FindFiles,650,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x000272d0,FString_Equals,70,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x00027320,FFileManagerArc_FromArchivePath,567,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
 0x00027560,FString_Left,91,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x000275c0,FUN_000275c0,167,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x00027670,FUN_00027670,71,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x000276c0,FUN_000276c0,217,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x000277a0,FUN_000277a0,58,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
-0x000277e0,FUN_000277e0,65,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x000275c0,FFileManagerArc_Init,167,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x00027670,FArchiveHeader_Serialize,71,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x000276c0,TArray_FArchiveItem_Serialize,217,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x000277a0,FArchiveItem_Serialize,58,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
+0x000277e0,TArray_FArchiveItem_Empty,65,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
 0x00027830,AUnrealPlayer_InternalConstructor,14,stargategame,stargategame,assert,,0,,,
 0x00027840,AStargatePlayer_InternalConstructor,14,stargategame,stargategame,assert,,0,,,
 0x00027850,FUN_00027850,77,(unnamed),stargategame,propagated,locality,1,1.00,0.500,0x00027840
@@ -1560,8 +1560,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00054570,FUN_00054570,603,(unnamed),(unnamed),none,,,,,
 0x000547d0,FUN_000547d0,846,(unnamed),(unnamed),none,,,,,
 0x00054b20,FCoords_Matrix,306,(other named),(other named),none,,,,,
-0x00054c60,FQuatFindBetween,309,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00055370
-0x00054da0,FLineExtentBoxIntersection,920,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00055370
+0x00054c60,FQuatFindBetween,309,(other named),Core,propagated,locality,1,2.00,1.000,0x00055370
+0x00054da0,FLineExtentBoxIntersection,920,(other named),Core,propagated,locality,1,2.00,1.000,0x00055370
 0x000552d0,FUN_000552d0,151,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00055370
 0x00055370,Core_UnMath,307,Core,Core,assert,,0,,,
 0x000554b0,FVector_FindBestAxisVectors,515,(other named),Core,propagated,locality,1,2.00,1.000,0x00055370
@@ -4792,7 +4792,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x001345d0,Engine_UnGame,188,Engine,Engine,assert,,0,,,
 0x00134690,UGameEngine_CheckForRogues,311,Engine,Engine,assert,,0,,,
 0x001347d0,FUN_001347d0,385,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00134690
-0x00134960,UGameEngine_InitSpecial,541,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00134b80
+0x00134960,UGameEngine_InitSpecial,541,Engine,Engine,assert,,0,,,
 0x00134b80,GameEngine_vt47,439,Engine,Engine,assert,,0,,,
 0x00134d40,FUN_00134d40,2488,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00134b80
 0x00135700,MatchViewportsToActors,817,(other named),(other named),none,,,,,
@@ -5514,7 +5514,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00174710,FUN_00174710,80,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00174700
 0x00174760,FUN_00174760,1095,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00174700
 0x00174bb0,FUN_00174bb0,150,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00174700
-0x00174c50,FProjectorRenderInfo_RemoveReference,148,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00175120
+0x00174c50,FProjectorRenderInfo_RemoveReference,148,(other named),Engine,propagated,locality,1,2.00,1.000,0x00175120
 0x00174cf0,FUN_00174cf0,296,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00175120
 0x00174e20,FUN_00174e20,756,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00175120
 0x00175120,UModel_InitializePrivateStaticClass,264,Engine,Engine,assert,,0,,,
@@ -6644,7 +6644,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x001eab00,Engine_UnRenderPrivate,42,Engine,Engine,assert,,0,,,
 0x001eab30,Engine_UnRenderPrivate,42,Engine,Engine,assert,,0,,,
 0x001eab60,Engine_UnRenderPrivate,42,Engine,Engine,assert,,0,,,
-0x001eab90,dtor_FVertexPool,48,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x001eab60
+0x001eab90,dtor_FVertexPool,48,(other named),Engine,propagated,locality,1,2.00,1.000,0x001eab60
 0x001eabc0,Engine_UnRenderPool,48,Engine,Engine,assert,,0,,,
 0x001eabf0,FUN_001eabf0,24,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x001eabc0
 0x001eac10,GetVertexPool,161,(other named),Engine,propagated,locality,1,2.00,1.000,0x001eabc0
@@ -7250,7 +7250,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0021ed80,FUN_0021ed80,120,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0021ed30
 0x0021ee40,FUN_0021ee40,97,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0021eee0
 0x0021eee0,UShadowBitmapMaterial_InternalConstructor,14,Engine,Engine,assert,,0,,,
-0x0021eefb,FShadowBitmapRenderInterface_SetMaterial,254,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0021eee0
+0x0021eefb,FShadowBitmapRenderInterface_SetMaterial,254,(other named),Engine,propagated,locality,1,2.00,1.000,0x0021eee0
 0x0021f000,ctor_ShadowProjector,18,Engine,Engine,assert,,0,,,
 0x0021f020,deleting_dtor_ShadowProjector,33,Engine,Engine,assert,,0,,,
 0x0021f050,dtor_ShadowProjector,79,Engine,Engine,assert,,0,,,
@@ -7363,7 +7363,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00222620,USkeletalMeshInstance_PlayAnim,1501,Engine,Engine,assert,,0,,,
 0x00222c00,USkeletalMeshInstance_ActualizeAnimLinkups,125,Engine,Engine,assert,,0,,,
 0x00222c80,USkeletalMeshInstance_SetSkelAnim,113,Engine,Engine,assert,,0,,,
-0x00222d00,VerifyAnimationPresent,82,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00222d60
+0x00222d00,VerifyAnimationPresent,82,(other named),Engine,propagated,locality,1,2.00,1.000,0x00222d60
 0x00222d60,USkeletalMeshInstance_SetBlendParams,193,Engine,Engine,assert,,0,,,
 0x00222e30,USkeletalMeshInstance_CurrentSkelAnim,113,Engine,Engine,assert,,0,,,
 0x00222eb0,USkeletalMeshInstance_GetAnimCount,49,Engine,Engine,assert,,0,,,
@@ -7398,9 +7398,9 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00225310,FUN_00225310,68,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225390
 0x00225360,FUN_00225360,44,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225390
 0x00225390,USkeletalMeshInstance_SetAnimFrame,137,Engine,Engine,assert,,0,,,
-0x00225420,FUN_00225420,44,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225390
-0x00225450,USkeletalMeshInstance_UpdateBlendAlpha,114,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225390
-0x002254d0,FUN_002254d0,112,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225580
+0x00225420,FUN_00225420,44,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225450
+0x00225450,USkeletalMeshInstance_UpdateBlendAlpha,114,Engine,Engine,assert,,0,,,
+0x002254d0,FUN_002254d0,112,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225450
 0x00225540,FUN_00225540,54,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00225580
 0x00225580,USkeletalMeshInstance_BlendToAlpha,71,Engine,Engine,assert,,0,,,
 0x002255d0,UAnimNotify_GetPrivateStaticClass,179,Engine,Engine,assert,,0,,,
@@ -8155,7 +8155,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00286d30,AVehicle_PreNetReceive,21,Engine,Engine,assert,,0,,,
 0x00286d50,AVehicle_PostNetReceive,200,Engine,Engine,assert,,0,,,
 0x00286e20,AVehicle_IsStuck,152,Engine,Engine,assert,,0,,,
-0x00286ec0,FUN_00286ec0,2285,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00286e20
+0x00286ec0,AVehicle_SteerVehicle,2285,Engine,Engine,assert,,0,,,
 0x002877b0,AVehicle_rotateToward,943,Engine,Engine,assert,,0,,,
 0x00287b60,FUN_00287b60,275,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00287c80
 0x00287c80,AVehicle_performPhysics,178,Engine,Engine,assert,,0,,,
@@ -9873,7 +9873,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0030c0c0,AAlkeshBomberBot_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030c1d0,AAlkeshLandingZone_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030c2e0,AAlkeshBomber_rotateToward,338,stargatevehicles,stargatevehicles,assert,,0,,,
-0x0030c440,FUN_0030c440,400,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030c2e0
+0x0030c440,AAlkeshLandingZone_DrawGroundLine,400,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030c5d0,AAlkeshBomber_moveToward,1173,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030ca70,ucpp_Register_AlkeshBomber,180,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030cb30,ucpp_Register_AlkeshBomberBot,180,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -9893,15 +9893,15 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0030d160,DeathGlider_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d1b0
 0x0030d1b0,ADeathGlider_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d2c0,ADeathGliderBot_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
-0x0030d3d0,FUN_0030d3d0,42,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d2c0
-0x0030d410,FUN_0030d410,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
-0x0030d460,FUN_0030d460,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d3d0,DeathGlider_HeadingAngle,42,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d2c0
+0x0030d410,DeathGlider_FindDeltaAngle,80,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d460,DeathGlider_UnwindHeading,113,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
 0x0030d4e0,ADeathGlider_PackState,204,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d5b0,ADeathGlider_PostNetReceive,203,stargatevehicles,stargatevehicles,assert,,0,,,
-0x0030d680,FUN_0030d680,266,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
+0x0030d680,ADeathGlider_SteerVehicle,266,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d790,ADeathGlider_rotateToward,3,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d7c0,ADeathGlider_performPhysics,17,stargatevehicles,stargatevehicles,assert,,0,,,
-0x0030d810,FUN_0030d810,261,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d7c0
+0x0030d810,ADeathGlider_UpdateKValuesFromActor,261,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d920,DeathGlider_vt140,2026,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030e110,ADeathGlider_execKSleep,77,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030e160,ADeathGlider_execUpdateKValuesFromActor,46,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -9917,7 +9917,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0030ff20,Electrocutor_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
 0x0030ff70,SGOrder_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
 0x0030ffc0,BotEnemy_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
-0x00310010,FUN_00310010,78,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
+0x00310010,StargateHUD_lookup_11,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
 0x00310060,SGFontInfo_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
 0x003100b0,SGScreenBloom_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
 0x00310150,DeathGlider_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003101a0
@@ -9945,7 +9945,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00311520,AStargateCar_Tick,541,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00311740,AStargateCar_ProcessCarInput,540,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00311960,AStargateCar_moveToward,2801,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00312460,StargateCar_vt135,1189,stargatevehicles,stargatevehicles,assert,,0,,,
+0x00312460,AStargateCar_SteerVehicle,1189,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00312910,ucpp_Register_StargateCar,180,stargatevehicles,stargatevehicles,assert,,0,,,
 0x003129d0,Cast_AScriptedController,85,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
 0x00312a30,ShadowManager_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
@@ -9960,13 +9960,13 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00312d00,StargateCopter_lookup_5,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312da0
 0x00312d50,DeathGlider_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312da0
 0x00312da0,AStargateCopter_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00312ee0,FUN_00312ee0,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
-0x00312f30,FUN_00312f30,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312ee0,StargateCopter_FindDeltaAngle,80,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312f30,StargateCopter_UnwindHeading,113,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
 0x00312fb0,AStargateCopter_PackState,204,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313080,AStargateCopter_PostNetReceive,203,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313150,AStargateCopter_performPhysics,17,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00313170,FUN_00313170,39,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313150
-0x003131a0,FUN_003131a0,261,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313150
+0x00313170,AStargateCopter_DisableKarmaBody,39,stargatevehicles,stargatevehicles,assert,,0,,,
+0x003131a0,AStargateCopter_UpdateKValuesFromActor,261,stargatevehicles,stargatevehicles,assert,,0,,,
 0x003132b0,AStargateCopter_UpdateVehicle,2395,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313c10,AStargateCopter_Tick,197,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313ce0,AStargateCopter_execKSleep,77,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -9984,9 +9984,9 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x003140f0,StargateCopter_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314190
 0x00314140,DeathGlider_lookup_7,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314190
 0x00314190,AStargateHover_InitializePrivateStaticClass,264,stargatevehicles,stargatevehicles,assert,,0,,,
-0x003142a0,FUN_003142a0,196,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314370
+0x003142a0,AStargateHover_BlendAnimChannels,196,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00314370,AStargateHover_Tick,412,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00314510,FUN_00314510,192,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x003145d0
+0x00314510,AStargateHover_PackState,192,stargatevehicles,stargatevehicles,assert,,0,,,
 0x003145d0,AStargateHover_PostNetReceive,191,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00314690,AStargateHover_UpdateVehicle,2070,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00314eb0,ucpp_Register_StargateHover,180,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -10001,7 +10001,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x003151f0,SGScreenBloom_lookup_8,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314eb0
 0x00315240,StargateCopter_lookup_7,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314eb0
 0x00315290,DeathGlider_lookup_8,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00314eb0
-0x003152e0,FUN_003152e0,67,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x003156a0
+0x003152e0,DeathGlider_InitMoveNames,67,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003156a0
 0x00315330,ShadowManager_lookup_9,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003156a0
 0x00315380,FarClipChange_lookup_9,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003156a0
 0x003153d0,BotBase_lookup_9,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x003156a0
@@ -10038,18 +10038,18 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x003169f0,USGScreenEmissiveWithBloom_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
 0x00316b00,USGScreenBlur_PreRender,15,stargategame,stargategame,assert,,0,,,
 0x00316b10,USGScreenDOF_Destroy,88,stargategame,stargategame,assert,,0,,,
-0x00316b70,FUN_00316b70,316,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00316b10
-0x00316cb0,FUN_00316cb0,565,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00316b10
+0x00316b70,USGScreenDOF_FocusOnActor,316,stargategame,stargategame,assert,,0,,,
+0x00316cb0,USGScreenDOF_FocusAtDistance,565,stargategame,stargategame,assert,,0,,,
 0x00316ef0,ctor_SGScreenMotionBlur,25,stargategame,stargategame,assert,,0,,,
 0x00316f10,USGScreenMotionBlur_Destroy,19,stargategame,stargategame,assert,,0,,,
-0x00316f30,FUN_00316f30,31,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00316f10
+0x00316f30,USGScreenMotionBlur_FreeTargets,31,stargategame,stargategame,assert,,0,,,
 0x00316f50,USGScreenMotionBlur_PreRender,156,stargategame,stargategame,assert,,0,,,
 0x00316ff0,USGScreenRadialBlur_Destroy,5,stargategame,stargategame,assert,,0,,,
 0x00317000,USGScreenRadialBlur_PreRender,15,stargategame,stargategame,assert,,0,,,
 0x00317010,USGScreenEmissive_Destroy,19,stargategame,stargategame,assert,,0,,,
 0x00317030,ctor_SGScreenEmissiveWithBloom,18,stargategame,stargategame,assert,,0,,,
 0x00317050,USGScreenEmissiveWithBloom_Destroy,52,stargategame,stargategame,assert,,0,,,
-0x00317090,FUN_00317090,40,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x003170c0
+0x00317090,USGScreenEmissiveWithBloom_FreeTargets,40,stargategame,stargategame,assert,,0,,,
 0x003170c0,USGScreenEmissiveWithBloom_PreRender,58,stargategame,stargategame,assert,,0,,,
 0x00317100,USGScreenMenuPause_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
 0x00317210,USGScreenMenuPause_Destroy,31,stargategame,stargategame,assert,,0,,,
@@ -10059,11 +10059,11 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00317430,ucpp_Register_SGScreenMotionBlur,176,stargategame,stargategame,assert,,0,,,
 0x003174e0,ucpp_Register_SGScreenEmissiveWithBloom,176,stargategame,stargategame,assert,,0,,,
 0x00317590,USGScreenDOF_PreRender,349,stargategame,stargategame,assert,,0,,,
-0x003176f0,FUN_003176f0,85,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00317750
+0x003176f0,USGScreenBloom_SelectFilter,85,stargategame,stargategame,assert,,0,,,
 0x00317750,USGScreenBloom_Destroy,50,stargategame,stargategame,assert,,0,,,
-0x00317790,FUN_00317790,108,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00317750
+0x00317790,USGScreenBloom_FreeTargets,108,stargategame,stargategame,assert,,0,,,
 0x00317800,USGScreenBloom_PreRender,705,stargategame,stargategame,assert,,0,,,
-0x00317ad0,FUN_00317ad0,85,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00317b40
+0x00317ad0,USGScreenEmissive_FreeTargets,85,stargategame,stargategame,assert,,0,,,
 0x00317b40,USGScreenEmissiveWithBloom_PostRender,92,stargategame,stargategame,assert,,0,,,
 0x00317ba0,ucpp_Register_SGScreenMenuPause,179,stargategame,stargategame,assert,,0,,,
 0x00317c60,USGScreenMenuPause_PreRender,224,stargategame,stargategame,assert,,0,,,
@@ -10077,15 +10077,15 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00318950,USGScreenRadialBlur_PostRender,720,stargategame,stargategame,assert,,0,,,
 0x00318c20,USGScreenBloom_execSelectFilter,88,stargategame,stargategame,assert,,0,,,
 0x00318c80,USGScreenEmissive_PreRender,3,stargategame,stargategame,assert,,0,,,
-0x00318c90,FUN_00318c90,763,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00318c80
-0x00319300,FUN_00319300,795,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00319620
+0x00318c90,SGCameraEffects_SetLuminanceMaterials,763,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00318c80
+0x00319300,USGScreenSniperOverlay_SetLuminanceMaterials,795,stargategame,stargategame,assert,,0,,,
 0x00319620,ucpp_Register_SGScreenDOF,176,stargategame,stargategame,assert,,0,,,
 0x003196d0,ucpp_Register_SGScreenRadialBlur,176,stargategame,stargategame,assert,,0,,,
 0x00319780,ctor_SGScreenEmissive,25,stargategame,stargategame,assert,,0,,,
 0x003197a0,USGScreenSniperOverlay_PostRender,79,stargategame,stargategame,assert,,0,,,
 0x003197f0,ucpp_Register_SGScreenEmissive,176,stargategame,stargategame,assert,,0,,,
 0x003198a0,ctor_SGScreenBloom,193,stargategame,stargategame,assert,,0,,,
-0x00319970,FUN_00319970,192,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x00319a30
+0x00319970,ctor_SGScreenBloom,192,stargategame,stargategame,assert,,0,,,
 0x00319a30,USGScreenBloom_PostRender,4480,stargategame,stargategame,assert,,0,,,
 0x0031abb0,USGScreenEmissive_PostRender,37,stargategame,stargategame,assert,,0,,,
 0x0031abe0,ucpp_Register_SGScreenBloom,179,stargategame,stargategame,assert,,0,,,
@@ -10127,8 +10127,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0031cd70,AStargateVehicle_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
 0x0031ce80,ACoverInfo_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
 0x0031cf90,AShadowManager_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
-0x0031d0a0,FUN_0031d0a0,269,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031cf90
-0x0031d1b0,FUN_0031d1b0,111,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031d220
+0x0031d0a0,StargateHUD_DrawOrderIcon,269,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031cf90
+0x0031d1b0,Electrocutor_GetNumBones,111,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031d220
 0x0031d220,USGOrder_execDrawIcon,135,stargategame,stargategame,assert,,0,,,
 0x0031d300,USGOrder_execupdateCondition,106,stargategame,stargategame,assert,,0,,,
 0x0031d670,AStargateHUD_execDrawOrdersHud,3,stargategame,stargategame,assert,,0,,,
@@ -10136,16 +10136,16 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0031d6b0,AFarClipChange_execSetFarClipDistance,90,stargategame,stargategame,assert,,0,,,
 0x0031d710,AFarClipChange_execGetFarClipDistance,70,stargategame,stargategame,assert,,0,,,
 0x0031d770,BotBase_vt132,12,stargategame,stargategame,assert,,0,,,
-0x0031d780,FUN_0031d780,392,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031d770
-0x0031d910,FUN_0031d910,317,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031da80
+0x0031d780,Electrocutor_FindClosestBone,392,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031d770
+0x0031d910,AElectrocutor_FindNextBone,317,stargategame,stargategame,assert,,0,,,
 0x0031da80,USGOrder_execIsValid,105,stargategame,stargategame,assert,,0,,,
-0x0031daf0,FUN_0031daf0,168,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031da80
+0x0031daf0,StargateHUD_OrderAtMouse,168,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031da80
 0x0031dc90,ACoverInfo_RenderEditorSelected,899,stargategame,stargategame,assert,,0,,,
 0x0031e020,AIntelligentSpawner_RenderEditorSelected,336,stargategame,stargategame,assert,,0,,,
 0x0031e170,ABeamArc_PostScriptDestroyed,112,stargategame,stargategame,assert,,0,,,
-0x0031e1e0,FUN_0031e1e0,306,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031e170
+0x0031e1e0,StargateHUD_DrawOrderText,306,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031e170
 0x0031e320,USGOrder_execDrawDesc,156,stargategame,stargategame,assert,,0,,,
-0x0031e3c0,FUN_0031e3c0,297,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031e320
+0x0031e3c0,AShadowManager_GetShadowLights,297,stargategame,stargategame,assert,,0,,,
 0x0031e4f0,AShadowManager_execGetShadowLights,130,stargategame,stargategame,assert,,0,,,
 0x0031e580,AShadowManager_Tick,444,stargategame,stargategame,assert,,0,,,
 0x0031e740,ucpp_Register_SGFontInfo,180,stargategame,stargategame,assert,,0,,,
@@ -10167,15 +10167,15 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0031f340,ucpp_Register_ShadowManager,180,stargategame,stargategame,assert,,0,,,
 0x0031f400,ABotEnemy_InitializePrivateStaticClass,264,stargategame,stargategame,assert,,0,,,
 0x0031f510,AElectrocutor_execStartArcing,524,stargategame,stargategame,assert,,0,,,
-0x0031f720,FUN_0031f720,519,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031f510
-0x0031f930,FUN_0031f930,226,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031fa20
+0x0031f720,AElectrocutor_SpawnKids,519,stargategame,stargategame,assert,,0,,,
+0x0031f930,AElectrocutor_WankTick,226,stargategame,stargategame,assert,,0,,,
 0x0031fa20,AElectrocutor_execWankTick,92,stargategame,stargategame,assert,,0,,,
-0x0031fa80,FUN_0031fa80,142,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031fa20
-0x0031fb10,FUN_0031fb10,1258,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x0031fa20
-0x00320000,FUN_00320000,718,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x003205a0
-0x003202d0,FUN_003202d0,718,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x003205a0
+0x0031fa80,StargateHUD_DrawOrderIcons,142,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031fa20
+0x0031fb10,StargateHUD_DrawOrdersForBot,1258,(other named),stargategame,propagated,locality,1,2.00,1.000,0x0031fa20
+0x00320000,StargateHUD_DrawOrdersForSquad,718,(other named),stargategame,propagated,locality,1,2.00,1.000,0x003205a0
+0x003202d0,StargateHUD_DrawOrdersForSquad_2,718,(other named),stargategame,propagated,locality,1,2.00,1.000,0x003205a0
 0x003205a0,ABotBase_execCoverActors,1018,stargategame,stargategame,assert,,0,,,
-0x003209a0,FUN_003209a0,3320,(unnamed),stargategame,propagated,locality,1,2.00,1.000,0x003205a0
+0x003209a0,ABotEnemy_CalcBestCoverLoc,3320,stargategame,stargategame,assert,,0,,,
 0x003216a0,ABotEnemy_execCalcBestCoverLoc,120,stargategame,stargategame,assert,,0,,,
 0x00321720,ABotEnemy_execEvaluateBestHideLocation,1803,stargategame,stargategame,assert,,0,,,
 0x00321e30,ABotEnemy_execEvaluateBestForwardHideLocation,1808,stargategame,stargategame,assert,,0,,,

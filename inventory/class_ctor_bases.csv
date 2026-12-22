@@ -59,7 +59,7 @@ function_va,function_name,class,table_va,object_size,stack_args,store_off,stores
 0x00023b90,ctor_SGGenericOrderActor,SGGenericOrderActor,0x004ce0e8,908,0,0x8,1,0x004ce0e8,SGGenericOrderActor,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
 0x00319780,ctor_SGScreenEmissive,SGScreenEmissive,0x004ce2d8,104,0,0x8,1,0x004ce2d8,SGScreenEmissive,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
 0x003198a0,ctor_SGScreenBloom,SGScreenBloom,0x004ce360,144,0,0x2a,1,0x004ce360,SGScreenBloom,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
-0x00319970,FUN_00319970,SGScreenBloom,0x004ce360,144,4,0x2f,1,0x004ce360,SGScreenBloom,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
+0x00319970,ctor_SGScreenBloom,SGScreenBloom,0x004ce360,144,4,0x2f,1,0x004ce360,SGScreenBloom,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
 0x00023dd0,ctor_AlkeshLandingZone,AlkeshLandingZone,0x004ce3e8,924,0,0x8,1,0x004ce3e8,AlkeshLandingZone,yes,1,0x00062ce0,Object,0x00062ce0,Object,ctor,base-ctor,
 0x00023ea0,ctor_StargateCopter,StargateCopter,0x004ce5d8,3600,0,0x8,1,0x004ce5d8,StargateCopter,yes,1,0x00021f10,Vehicle,0x00021f10,Vehicle,ctor,base-ctor,
 0x00023f70,ctor_Teltak,Teltak,0x004ce810,3664,0,0x8,1,0x004ce810,Teltak,yes,1,0x00021f10,Vehicle,0x00021f10,Vehicle,ctor,base-ctor,

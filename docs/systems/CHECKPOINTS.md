@@ -604,7 +604,7 @@ The section above ends by naming one address as the next read -- the `System\\` 
 it was meant to answer has no answer of that shape: the file manager the save chain asks has no base directory at all.
 
 **`0x004c9790` is pushed from eight sites, and every one is inside a mapped function** -- `0x0001d221`
-(`FUN_0001d090`), `0x00027382` (`FUN_00027320`), `0x000c09c0` (`Engine_UExportCacheCommandlet`), `0x000f22e8` and
+(`FUN_0001d090`), `0x00027382` (`FFileManagerArc_FromArchivePath`), `0x000c09c0` (`Engine_UExportCacheCommandlet`), `0x000f22e8` and
 `0x000f247e` (`Core_UnClass`), `0x00149602` (`execGetMapName`, `0x00149460` plus 2,223 bytes), `0x00149ec6`
 (`FUN_00149d20`) and `0x002fe75e` (`FUN_002fe5f0`). It is the prefix a map or package name takes when the file has to
 be found under the game's `System\\` directory: a caller-side convention, not a directory the loader inherits.
@@ -656,9 +656,9 @@ remains is whether the package loader itself resolves a root-relative name; that
 | literal | address | sites | at | in |
 |---|---|---|---|---|
 | `Z:\System` | `0x004c8ccc` | 4 | 0x0001a6d1 0x0001a6e6 0x0001a708 0x0001a713 | FUN_0001a3b0 |
-| `System\` | `0x004c9790` | 8 | 0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602 | FUN_0001d090 FUN_00027320 UExportCacheCommandlet_Main UCacheManager_ScanDirectories |
-| `System` | `0x004d0e90` | 496 | 0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0 | FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem |
-| `System/` | `0x004d0ea0` | 1 | 0x000273c3 | FUN_00027320 |
+| `System\` | `0x004c9790` | 8 | 0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602 | FUN_0001d090 FFileManagerArc_FromArchivePath UExportCacheCommandlet_Main UCacheManager_ScanDirectories |
+| `System` | `0x004d0e90` | 496 | 0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0 | FFileManagerArc_ToArchivePath no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem |
+| `System/` | `0x004d0ea0` | 1 | 0x000273c3 | FFileManagerArc_FromArchivePath |
 | `D:\System\` | `0x004d0ff8` | 1 | 0x000288fb | FConfigCacheIni_Find |
 | `..\System\LIPSincData\Controllers\` | `0x004eab18` | 4 | 0x000ba371 0x000ba3af 0x000ba880 0x000ba8b9 | LIPSincInitGame LIPSincInitLevel |
 | `..\System\LIPSincData\Controllers\*.lad` | `0x004eab98` | 1 | 0x000ba2ef | LIPSincInitGame |

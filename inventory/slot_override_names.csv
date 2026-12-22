@@ -812,6 +812,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x00283730,3,TrailEmitter,36,ParticleEmitter,SpawnParticle,2,UTrailEmitter_SpawnParticle,named
 0x002837e0,52,TrailEmitter,31,ParticleEmitter,CleanUp,4,UTrailEmitter_CleanUp,control: right
 0x00283820,830,TrailEmitter,39,ParticleEmitter,RenderParticles,1,UTrailEmitter_RenderParticles,named
+0x00286ec0,2285,Vehicle,135,Vehicle,SteerVehicle,1,AVehicle_SteerVehicle,named
 0x002877b0,943,Vehicle,125,Pawn,rotateToward,1,AVehicle_rotateToward,control: right
 0x00287d40,221,Vehicle,123,Pawn,setMoveTimer,1,AVehicle_setMoveTimer,control: right
 0x00287e20,3528,Vehicle,124,Pawn,moveToward,1,AVehicle_moveToward,control: right
@@ -945,6 +946,7 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x00311080,1173,StargateCar,139,SVehicle,UpdateVehicle,3,AStargateCar_UpdateVehicle,control: right
 0x00311520,541,StargateCar,35,Actor,Tick,4,AStargateCar_Tick,named
 0x00311960,2801,StargateCar,124,Pawn,moveToward,2,AStargateCar_moveToward,named
+0x00312460,1189,StargateCar,135,Vehicle,SteerVehicle,1,AStargateCar_SteerVehicle,named
 0x00313150,17,StargateCopter,82,Actor,performPhysics,3,AStargateCopter_performPhysics,control: right
 0x003132b0,2395,StargateCopter,139,SVehicle,UpdateVehicle,3,AStargateCopter_UpdateVehicle,control: right
 0x00314370,412,StargateHover,35,Actor,Tick,4,AStargateHover_Tick,named
@@ -954,6 +956,8 @@ address,size,class,slot,family,method,witnesses,name,verdict
 0x00316f50,156,SGScreenMotionBlur,30,CameraEffect,PreRender,1,USGScreenMotionBlur_PreRender,named
 0x00316ff0,5,SGScreenRadialBlur,10,Object,Destroy,40,USGScreenRadialBlur_Destroy,control: right
 0x00317000,15,SGScreenRadialBlur,30,CameraEffect,PreRender,1,USGScreenRadialBlur_PreRender,named
+0x00317790,108,SGScreenBloom,32,SGScreenEmissive,FreeTargets,1,USGScreenBloom_FreeTargets,control: right
+0x00317ad0,85,SGScreenEmissive,32,SGScreenEmissive,FreeTargets,1,USGScreenEmissive_FreeTargets,control: right
 0x00317d40,42,SGScreenMenuPause,31,CameraEffect,PostRender,1,USGScreenMenuPause_PostRender,named
 0x003181c0,1792,SGScreenMotionBlur,31,CameraEffect,PostRender,1,USGScreenMotionBlur_PostRender,named
 0x00318950,720,SGScreenRadialBlur,31,CameraEffect,PostRender,1,USGScreenRadialBlur_PostRender,named

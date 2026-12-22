@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2842;named_lib=2549;named_file=54;named_other=239;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
+census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2847;named_lib=2549;named_file=54;named_other=244;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -1231,7 +1231,7 @@ body,0x30fed0,BotBase_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no ed
 body,0x30ff20,Electrocutor_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x30ff70,SGOrder_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x30ffc0,BotEnemy_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
-body,0x310010,FUN_00310010,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
+body,0x310010,StargateHUD_lookup_11,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x310060,SGFontInfo_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x3100b0,SGScreenBloom_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x310150,DeathGlider_lookup_4,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
@@ -1301,9 +1301,9 @@ body,0x3163b0,StargateHUD_lookup_8,start=map size=0x4e in=0 self=0 aligned=yes,n
 body,0x316400,SGFontInfo_lookup_10,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x316450,SGScreenBloom_lookup_10,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x317b30,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x318c90,FUN_00318c90,start=map size=0x2fb in=0 self=0 aligned=yes,no edge in any section
+body,0x318c90,SGCameraEffects_SetLuminanceMaterials,start=map size=0x2fb in=0 self=0 aligned=yes,no edge in any section
 body,0x318f90,-,start=pad size=0x370 in=0 self=0 aligned=yes,no edge in any section
-body,0x319970,FUN_00319970,start=map size=0xc0 in=0 self=0 aligned=yes,no edge in any section
+body,0x319970,ctor_SGScreenBloom,start=map size=0xc0 in=0 self=0 aligned=yes,no edge in any section
 body,0x31bbc0,ShadowManager_lookup_11,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x31bc10,FarClipChange_lookup_11,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x31bc60,BotBase_lookup_11,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
@@ -1321,8 +1321,8 @@ body,0x31d590,-,start=pad size=0xe0 in=0 self=0 aligned=yes,no edge in any secti
 body,0x31d760,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x31da50,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x31dba0,-,start=pad size=0xf0 in=0 self=0 aligned=yes,no edge in any section
-body,0x31fb10,FUN_0031fb10,start=map size=0x4ea in=0 self=0 aligned=yes,no edge in any section
-body,0x3202d0,FUN_003202d0,start=map size=0x2ce in=0 self=0 aligned=yes,no edge in any section
+body,0x31fb10,StargateHUD_DrawOrdersForBot,start=map size=0x4ea in=0 self=0 aligned=yes,no edge in any section
+body,0x3202d0,StargateHUD_DrawOrdersForSquad_2,start=map size=0x2ce in=0 self=0 aligned=yes,no edge in any section
 body,0x322fc0,ShadowManager_lookup_12,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x323010,FarClipChange_lookup_12,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x323060,BotBase_lookup_12,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section

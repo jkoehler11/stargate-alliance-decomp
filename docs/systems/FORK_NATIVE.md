@@ -82,22 +82,22 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | verdict | functions |
 |---|---:|
 | agrees | 907 |
-| differs | 169 |
+| differs | 170 |
 | emptied | 9 |
 | filled | 0 |
-| no evidence | 2263 |
-| **paired** | **3348** |
+| no evidence | 2264 |
+| **paired** | **3350** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 903 | 171 | 9 | 0 | 2260 |
-| the game against 3236 | 905 | 168 | 9 | 0 | 2261 |
-| the game against 3270 | 902 | 173 | 9 | 0 | 2259 |
-| the game against 3323 | 898 | 176 | 9 | 0 | 2260 |
-| the game against 3339 | 894 | 179 | 9 | 0 | 2261 |
-| the game against 3355 | 893 | 180 | 9 | 0 | 2261 |
-| the game against 3369 | 889 | 184 | 9 | 0 | 2261 |
-| the game against 3236, the function next in size | 15 | 1340 | 9 | 1 | 1982 |
+| the game against 3204 | 903 | 172 | 9 | 0 | 2261 |
+| the game against 3236 | 905 | 169 | 9 | 0 | 2262 |
+| the game against 3270 | 902 | 174 | 9 | 0 | 2260 |
+| the game against 3323 | 898 | 177 | 9 | 0 | 2261 |
+| the game against 3339 | 894 | 180 | 9 | 0 | 2262 |
+| the game against 3355 | 893 | 181 | 9 | 0 | 2262 |
+| the game against 3369 | 889 | 185 | 9 | 0 | 2262 |
+| the game against 3236, the function next in size | 15 | 1341 | 9 | 1 | 1983 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -114,7 +114,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
 | string | 30 | 66 | 30 |
-| float | 23 | 22 | 10 |
+| float | 23 | 22 | 11 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -168,18 +168,18 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
 | agrees | 309 | 67 | 125 |
-| differs | 34 | 41 | 28 |
+| differs | 34 | 42 | 28 |
 | emptied | 0 | 4 | 1 |
 | no evidence | 487 | 94 | 1029 |
-| **all** | **830** | **206** | **1183** |
+| **all** | **830** | **207** | **1183** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 828 | 360 | 208 | 1180 |
-| the game against 3236 | 830 | 360 | 206 | 1180 |
-| the game against 3270 | 828 | 359 | 208 | 1180 |
-| the game against 3369 | 825 | 355 | 211 | 1180 |
-| the game against 3236, the next function of the class | 201 | 27 | 868 | 894 |
+| the game against 3204 | 828 | 360 | 209 | 1180 |
+| the game against 3236 | 830 | 360 | 207 | 1180 |
+| the game against 3270 | 828 | 359 | 209 | 1180 |
+| the game against 3369 | 825 | 355 | 212 | 1180 |
+| the game against 3236, the next function of the class | 201 | 27 | 869 | 894 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -187,7 +187,7 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
 | stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
-Fields only the game declares, in functions 3236 has: 69 fields, 42 functions.
+Fields only the game declares, in functions 3236 has: 70 fields, 43 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -211,6 +211,7 @@ Fields only the game declares, in functions 3236 has: 69 fields, 42 functions.
 | `PlayerController` | `SceneReplicationInfo` | `APlayerController_GetOptimizedRepList` |
 | `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
 | `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
+| `Vehicle` | `OversteerDotFactor` | `AVehicle_SteerVehicle` |
 
 Fields only 3236 declares, gone from functions the game has: 83 fields, 56 functions.
 
@@ -290,27 +291,27 @@ Controls:
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
 | constants agree | 146 | 31 | 10 | 720 |
-| constants differ | 2 | 0 | 0 | 176 |
+| constants differ | 2 | 0 | 0 | 177 |
 | no constants, fields agree | 231 | 51 | 5 | 200 |
 | no constants, fields differ | 1 | 1 | 1 | 91 |
-| neither | 1247 | 74 | 35 | 326 |
-| **all** | 1627 | 157 | 51 | 1513 |
+| neither | 1247 | 74 | 35 | 327 |
+| **all** | 1627 | 157 | 51 | 1515 |
 
 | not shown because | pairs |
 |---|---:|
 | unequal | 823 |
-| too many paths | 368 |
+| too many paths | 369 |
 | stack not followed | 220 |
-| instruction not modelled | 65 |
+| instruction not modelled | 66 |
 | switch | 37 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
 | links with the known partners hidden | 96 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 47 | 2659 |
+| the next function of the class, three steps or fewer |  | 47 | 2660 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 171 |
+| pairs whose constants differ |  | 1 | 172 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
 | functions linked by a call from a proven body | 627 |

@@ -62,7 +62,7 @@ Not applied:
 | named: all three clients | 1494 |
 | refused: the clients disagree | 307 |
 | refused: a template or several names | 197 |
-| refused: mac alone, global | 161 |
+| refused: mac alone, global | 160 |
 | refused: 3236 and mac | 140 |
 | named: 3236 and 3204 | 108 |
 | refused: 3236 alone, global | 67 |
@@ -99,23 +99,23 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 137 | 2 |
+| 3204 alone, global | 131 | 6 |
 | 3204 alone, local | 68 | 0 |
-| 3204 alone, order | 34 | 0 |
-| 3204 and mac | 67 | 0 |
-| 3204 and mac, order | 3 | 0 |
-| 3236 alone, global | 26 | 14 |
-| 3236 alone, local | 39 | 15 |
-| 3236 alone, order | 42 | 1 |
+| 3204 alone, order | 36 | 0 |
+| 3204 and mac | 74 | 0 |
+| 3204 and mac, order | 1 | 0 |
+| 3236 alone, global | 26 | 10 |
+| 3236 alone, local | 41 | 8 |
+| 3236 alone, order | 46 | 3 |
 | 3236 and 3204 | 47 | 1 |
-| 3236 and 3204, order | 37 | 0 |
-| 3236 and mac | 109 | 8 |
-| 3236 and mac, order | 24 | 0 |
-| all three clients | 752 | 5 |
-| mac alone, global | 76 | 8 |
-| mac alone, local | 21 | 5 |
+| 3236 and 3204, order | 33 | 0 |
+| 3236 and mac | 122 | 1 |
+| 3236 and mac, order | 26 | 0 |
+| all three clients | 763 | 4 |
+| mac alone, global | 66 | 8 |
+| mac alone, local | 15 | 3 |
 | mac alone, order | 31 | 0 |
-| the clients disagree | 0 | 80 |
+| the clients disagree | 0 | 89 |
 <!-- /generated:linux-names -->
 
 ## Names that were wrong
@@ -134,8 +134,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 684 functions still have only a label and 342
-only a slot placeholder such as `Factory_vt30`, so 12,520 of 17,553 (71.3%) have a name of their own.
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 684 functions still have only a label and 341
+only a slot placeholder such as `Factory_vt30`, so 12,574 of 17,553 (71.6%) have a name of their own.
 
 ## More builds do not help
 

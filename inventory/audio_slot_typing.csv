@@ -93,7 +93,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x000e1ac5,0x000e1ac0,UProceduralSound_GetData,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
 0x000e1b05,0x000e1b00,UProceduralSound_GetFileType,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
 0x000e1b45,0x000e1b40,Engine_UnAudio,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
-0x000e1b85,0x000e1b80,Engine_UnAudio,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
+0x000e1b85,0x000e1b80,UProceduralSound_GetFilename,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
 0x000e1bc5,0x000e1bc0,UProceduralSound_GetOriginalSize,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
 0x000e1be5,0x000e1be0,UProceduralSound_GetHandle,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,
 0x000e1c05,0x000e1c00,Engine_UnAudio,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,

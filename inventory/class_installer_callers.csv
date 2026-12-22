@@ -82,7 +82,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004cdef8,named,ctor-and-dtor,123,SGLevel,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers SGLevel_vt3
 0x004ce0e8,named,ctor-and-dtor,123,SGGenericOrderActor,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers SGGenericOrderActor_vt3
 0x004ce2d8,named,ctor-and-dtor,33,SGScreenEmissive,2,2,2,0,,0/2,SGScreenBloom,dtor,SGScreenBloom,0x004ce360,,descendant,control-descendant,"1 caller class(es), dca SGScreenBloom"
-0x004ce360,named,ctor-and-dtor,33,SGScreenBloom,3,1,1,0,,1/3,,,,,,,callers-unnamed,callers SGScreenBloom_vt3
+0x004ce360,named,ctor-and-dtor,33,SGScreenBloom,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers SGScreenBloom_vt3
 0x004ce3e8,named,ctor-and-dtor,124,AlkeshLandingZone,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers AlkeshLandingZone_vt3
 0x004ce5d8,named,ctor-and-dtor,141,StargateCopter,2,3,3,0,,0/2,AlkeshBomber|Teltak,dtor,StargateCopter,0x004ce5d8,,class,control-class,"2 caller class(es), dca StargateCopter"
 0x004ce810,named,ctor-and-dtor,141,Teltak,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers Teltak_vt3
@@ -121,7 +121,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d0950,named,ctor-and-dtor,134,UnrealPlayer,2,2,2,0,,0/2,StargatePlayer,dtor,StargatePlayer,0x004d0b68,,descendant,control-descendant,"1 caller class(es), dca StargatePlayer"
 0x004d0b68,named,ctor-and-dtor,134,StargatePlayer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers StargatePlayer_vt3
 0x004d0d80,plain-only,unclassified,25,,1,0,0,0,,0/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
-0x004d0de8,plain-only,ctor-and-dtor,22,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers FUN_00026ca0
+0x004d0de8,plain-only,ctor-and-dtor,22,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FFileManagerArc_FFileReaderArc
 0x004d0ec8,plain-only,ctor-and-dtor,21,,2,5,11,0,,0/2,,,,,,,callers-unnamed,"callers AActor_execGetCacheEntry, AActor_execMoveCacheEntry, FUN_0002a120"
 0x004d1430,plain-only,ctor-and-dtor,2,,3,4,6,1,0x0002c420,0/3,,,,,,,callers-unnamed,"callers FUN_0002c040, FUN_0002c340, FUN_003e5427"
 0x004d1438,plain-only,unclassified,2,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0002c060, FUN_0002c180, FUN_0002c440"
@@ -162,7 +162,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004daa48,at-least,ctor-and-dtor,22,,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers UObject_GetPackageLinker, deleting_dtor_LinkerLoadGame"
 0x004daaa0,named,ctor-and-dtor,32,LinkerLoadGame,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers UObject_GetPackageLinker, deleting_dtor_LinkerLoadGame"
 0x004dd250,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers UObject_StaticExec
-0x004dd2a8,named,ctor-and-dtor,30,Object,3,366,368,2,0x00038d30 0x0003a150,0/3,ACTION_TriggerEvent|ACTION_WaitForEvent|AIController|AIMarker|AIMsgManager|AIScript,ctor,Object,0x004dd2a8,,class,control-class,"355 caller class(es), dca Object"
+0x004dd2a8,named,ctor-and-dtor,30,Object,3,365,368,2,0x00038d30 0x0003a150,0/3,ACTION_TriggerEvent|ACTION_WaitForEvent|AIController|AIMarker|AIMsgManager|AIScript,ctor,Object,0x004dd2a8,,class,control-class,"355 caller class(es), dca Object"
 0x004dd488,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers UObject_StaticExec
 0x004dd4e0,plain-only,installed-by-ctor,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers Core_UnObjBas, UObject_StaticExec"
 0x004dd538,plain-only,unclassified,22,,1,0,0,0,,0/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
@@ -470,7 +470,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005174a0,plain-only,unclassified,2,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel"
 0x005174a8,plain-only,dtor-only,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
 0x00517588,plain-only,unclassified,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
-0x00517778,plain-only,ctor-and-dtor,9,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FCameraSceneNode_Render, FPlayerSceneNode_Render, GetVertexPool"
+0x00517778,plain-only,ctor-and-dtor,9,,4,6,6,0,,0/4,FVertexPool,dtor,FVertexPool,,,,owner-unnamed,"caller classes FVertexPool, none with a table of its own"
 0x00517860,plain-only,dtor-only,30,RenderResource,1,4,4,0,,0/1,IndexBuffer|SkinVertexBuffer|VertexStreamBase,dtor,RenderResource,0x00517860,,class,control-class,"3 caller class(es), dca RenderResource"
 0x005178d8,plain-only,dtor-only,32,VertexStreamBase,1,6,6,0,,0/1,VertexBuffer|VertexStreamCOLOR|VertexStreamPosNormTex|VertexStreamUV|VertexStreamVECTOR,dtor,VertexStreamBase,0x005178d8,,class,control-class,"5 caller class(es), dca VertexStreamBase"
 0x00517a18,named,ctor-and-dtor,30,IndexBuffer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_IndexBuffer
@@ -486,7 +486,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005180c8,plain-only,ctor-and-dtor,15,,2,9,12,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001ebb90, UCanvas_execDrawActorClipped, UMotionBlur_Destroy"
 0x00518104,plain-only,installed-by-ctor,7,,1,11,14,0,,0/1,StaticMesh|TerrainSector,ctor,Object,0x004dd2a8,,,base-of-group,"2 caller classes (StaticMesh, TerrainSector), deepest common ancestor Object"
 0x00518120,plain-only,installed-by-ctor,5,,1,0,0,0,,1/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
-0x00518160,plain-only,ctor-and-dtor,9,,3,30,80,0,,0/3,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AActor_RenderEditorSelected, AAmbushpoint_NotReachableBy"
+0x00518160,plain-only,ctor-and-dtor,9,,3,30,80,0,,0/3,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AActor_RenderEditorSelected, AAlkeshLandingZone_DrawGroundLine"
 0x00518184,plain-only,ctor-and-dtor,9,,2,23,64,0,,0/2,,,,,,,callers-unnamed,"callers AActor_RenderEditorInfo, AHUD_execDrawCanvasLine, FCameraSceneNode_Render"
 0x005181a8,plain-only,installed-by-ctor,9,,1,4,5,0,,0/1,StaticMesh|StaticMeshInstance,ctor,Object,0x004dd2a8,,,base-of-group,"2 caller classes (StaticMesh, StaticMeshInstance), deepest common ancestor Object"
 0x005181d0,plain-only,dtor-only,3,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_002007a0

@@ -122,7 +122,7 @@ function_va,function_name,class,table_va,object_size,form,stack_args,returns_thi
 0x00319780,ctor_SGScreenEmissive,SGScreenEmissive,0x004ce2d8,104,ctor,0,yes,0x00062ce0,0x00319788,0x00319780,class table installed after a call into the base constructor; the body returns this
 0x00023c10,dtor_SGScreenEmissive,SGScreenEmissive,0x004ce2d8,104,dtor,0,no,,0x00023c2d,0x00319780,class table installed before any call; the body does not return this
 0x003198a0,ctor_SGScreenBloom,SGScreenBloom,0x004ce360,144,ctor,0,yes,0x00062ce0,0x003198ca,0x003198a0,class table installed after a call into the base constructor; the body returns this
-0x00319970,FUN_00319970,SGScreenBloom,0x004ce360,144,ctor,4,yes,0x00062ce0,0x0031999f,0x003198a0,class table installed after a call into the base constructor; the body returns this
+0x00319970,ctor_SGScreenBloom,SGScreenBloom,0x004ce360,144,ctor,4,yes,0x00062ce0,0x0031999f,0x003198a0,class table installed after a call into the base constructor; the body returns this
 0x00023cd0,dtor_SGScreenBloom,SGScreenBloom,0x004ce360,144,dtor,0,no,,0x00023ced,0x003198a0,class table installed before any call; the body does not return this
 0x00023dd0,ctor_AlkeshLandingZone,AlkeshLandingZone,0x004ce3e8,924,ctor,0,yes,0x00062ce0,0x00023dd8,0x00023dd0,class table installed after a call into the base constructor; the body returns this
 0x00023d80,dtor_AlkeshLandingZone,AlkeshLandingZone,0x004ce3e8,924,dtor,0,no,,0x00023d9d,0x00023dd0,class table installed before any call; the body does not return this

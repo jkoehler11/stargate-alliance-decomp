@@ -21,9 +21,9 @@ Z:\Maps,0x004c8d80,4,0x0001a477 0x0001a48c 0x0001a4ae 0x0001a4b9,FUN_0001a3b0
 Z:\Help,0x004c8d90,4,0x0001a421 0x0001a436 0x0001a458 0x0001a463,FUN_0001a3b0
 Z:\Cache,0x004c8da0,4,0x0001a3cb 0x0001a3e0 0x0001a402 0x0001a40d,FUN_0001a3b0
 D:\,0x004c8e1c,86,0x0001a3ba 0x0001d2b1 0x0001d2ed 0x0001d335 0x0001d349 0x0001d44b,FUN_0001a3b0 FUN_0001d290 FUN_0001d6d0 FUN_0001ddc0
-System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FUN_00027320 UExportCacheCommandlet_Main UCacheManager_ScanDirectories
-System,0x004d0e90,496,0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0,FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem
-System/,0x004d0ea0,1,0x000273c3,FUN_00027320
+System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FFileManagerArc_FromArchivePath UExportCacheCommandlet_Main UCacheManager_ScanDirectories
+System,0x004d0e90,496,0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0,FFileManagerArc_ToArchivePath no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem
+System/,0x004d0ea0,1,0x000273c3,FFileManagerArc_FromArchivePath
 D:\System\,0x004d0ff8,1,0x000288fb,FConfigCacheIni_Find
 D:\default.xbe,0x004d1144,12,0x0001696f 0x00016984 0x000169ac 0x000169b7 0x00016cdd 0x00016cff,main UD3DRenderDevice_Exec
 D:\splash.raw,0x004d1320,1,0x00012ba3,main
