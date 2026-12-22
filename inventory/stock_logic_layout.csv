@@ -12,6 +12,7 @@ member,Linker,169,165,1,ULinker_QuickMD5
 member,Linker,170,166,1,ULinker_QuickMD5
 member,LinkerLoad,136,132,1,ULinkerLoad_DetachExport
 member,LinkerLoad,1104,1100,1,ULinkerLoad_DetachLazyLoader
+member,LinkerLoad,1116,1112,3,ULinkerLoad_Seek ULinkerLoad_Tell ULinkerLoad_TotalSize
 member,LinkerSave,256,248,1,ULinkerSave_Destroy
 member,NetConnection,108,112,3,UActorChannel_Init UVoiceChannel_Serialize UVoiceChannel_ReceivedStatusPacket
 member,NetConnection,112,116,1,UNetConnection_AssertValid

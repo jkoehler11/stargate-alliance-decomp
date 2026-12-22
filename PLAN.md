@@ -26811,3 +26811,15 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Not read.** Names that both matchers gave with three or more shared neighbours of more than one kind.
 - **Measured.** **14,232 of 17,646 (80.65%)** named, 13,528 (76.7%) without source file labels and slot placeholders.
 - **Open.** 3,414 functions without any name. Those the client has under no name, such as the studio's own code, need reading.
+
+### Execution notes (2026-12-21, class tables found by reading)
+
+- **Tool.** `READ` in `tools/plain-class-names.py` holds 43 plain class tables whose class I found by reading, with the reason and the function that
+  stores the table. The slots come from the Mac client as before. A table's destructor is named from its slot 0.
+- **Named.** The Xbox and the linear file manager, the memory allocator, the archives, the UDP and TCP readers and writers, the line batcher, the
+  canvas helper, render targets and BSP streams. 193 functions got a name of their own, 94 of them new in the map; 10 came from the other matchers.
+- **Corrected by the other tools.** `FFileManagerGeneric_Copy` and `_Move` first had the linear manager's name. The control of
+  `tools/client-neighbours.py` disagreed, and the code agrees with it: the linear manager's own methods only call the manager behind it.
+- **Control.** 30 right, 0 wrong. The short bodies were read.
+- **Measured.** **14,420 of 17,738 (81.29%)** named, 13,721 (77.4%) without source file labels and slot placeholders.
+- **Open.** 3,318 functions without any name. About 60 plain tables that share slots with a known class still have no class; most are vertex streams.

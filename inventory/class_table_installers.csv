@@ -1,10 +1,10 @@
 table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c7800,21,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00027c10, FUN_0002a1b0); shared family - (0)"
 0x004c7854,2,3,ctor_ControlChannel|ctor_Player|ctor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 3; stores by 3 bodies (ctor_ControlChannel, ctor_Player, ctor_TextBuffer); shared family - (0)"
-0x004c7860,22,36,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 29; stores by 36 bodies (Core_UnObj, Core_UnObjBas, Core_UnObjBas, FUN_00016f60); shared family - (0)"
+0x004c7860,22,37,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 30; stores by 37 bodies (Core_UnObj, Core_UnObjBas, Core_UnObjBas, FUN_00018220); shared family - (0)"
 0x004c78b8,1,1,dtor_Subsystem,at-least-Subsystem,,at-least,ctor 1; stores by 1 bod (dtor_Subsystem); shared family - (0)
-0x004c8410,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018be0, FUN_0001a120); shared family - (0)"
-0x004c84d0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018da0, FUN_0001a340); shared family - (0)"
+0x004c8410,22,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FArchiveCompressedFileReader, dtor_FArchiveCompressedFileReader); shared family - (0)"
+0x004c84d0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FArchiveFileReader, dtor_FArchiveFileReader); shared family - (0)"
 0x004c85b0,25,1,,,,plain-only,plain 1; stores by 1 bod (main); shared family - (0)
 0x004c8db8,25,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0001a3b0); shared family - (0)
 0x004c9038,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001b770, ctor_FBitWriter); shared family - (0)"
@@ -16,9 +16,9 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c9610,2,2,ctor_XboxViewport|dtor_XboxViewport,at-least-XboxViewport,,at-least,"ctor 2; stores by 2 bodies (ctor_XboxViewport, dtor_XboxViewport); shared family - (0)"
 0x004c96fc,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000fb890); shared family - (0)
 0x004c9738,22,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_0001cf20, FUN_000eaa50, ctor_FOutBunch); shared family - (0)"
-0x004c9858,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001d6d0, FUN_0001dd60); shared family - (0)"
-0x004c9a98,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0001f5c0); shared family - (0)
-0x004c9b50,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001f880, FUN_0001fbc0); shared family - (0)"
+0x004c9858,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FFileManagerXbox_CreateFileWriter, dtor_FArchiveFileWriter); shared family - (0)"
+0x004c9a98,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FReaderSaveLinear); shared family - (0)
+0x004c9b50,22,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FReaderLoadLinear, dtor_FReaderLoadLinear); shared family - (0)"
 0x004d0314,1,2,ctor_NetDriver|dtor_NetDriver,at-least-NetDriver,,at-least,"ctor 2; stores by 2 bodies (ctor_NetDriver, dtor_NetDriver); shared family - (0)"
 0x004d03b8,1,3,FUN_0010ffa0|ctor_NetConnection|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0010ffa0, ctor_NetConnection, dtor_NetConnection); shared family - (0)"
 0x004d03bc,2,3,FUN_0010ffa0|ctor_NetConnection|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0010ffa0, ctor_NetConnection, dtor_NetConnection); shared family - (0)"
@@ -36,34 +36,34 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004d2abc,6,2,ctor_XHVVoiceSubsystem|dtor_XHVVoiceSubsystem,at-least-XHVVoiceSubsystem,,at-least,"ctor 2; stores by 2 bodies (ctor_XHVVoiceSubsystem, dtor_XHVVoiceSubsystem); shared family - (0)"
 0x004d2ad4,1,2,ctor_XHVVoiceSubsystem|dtor_XHVVoiceSubsystem,at-least-XHVVoiceSubsystem,,at-least,"ctor 2; stores by 2 bodies (ctor_XHVVoiceSubsystem, dtor_XHVVoiceSubsystem); shared family - (0)"
 0x004d2e58,29,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00034060); shared family - (0)
-0x004d3118,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000345c0); shared family - (0)
+0x004d3118,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FBufferWriter); shared family - (0)
 0x004d3248,22,1,,,,plain-only,plain 1; stores by 1 bod (UExporter_ExportToFile); shared family - (0)
-0x004d3ba0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00037aa0, FUN_0010d1e0); shared family - (0)"
+0x004d3ba0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0010d1e0, ctor_FBitReader); shared family - (0)"
 0x004d40d0,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00038b50); shared family - (0)
 0x004da720,22,3,FUN_00052870|ctor_LinkerLoad|dtor_LinkerLoad,at-least-LinkerLoad,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_00052870, ctor_LinkerLoad, dtor_LinkerLoad); shared family - (0)"
 0x004da850,22,3,FUN_00053190|ctor_LinkerSave|dtor_LinkerSave,at-least-LinkerSave,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_00053190, ctor_LinkerSave, dtor_LinkerSave); shared family - (0)"
 0x004da970,22,3,FUN_00053370|ctor_LinkerSaveGame|dtor_LinkerSaveGame,at-least-LinkerSaveGame,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_00053370, ctor_LinkerSaveGame, dtor_LinkerSaveGame); shared family - (0)"
 0x004daa48,22,3,FUN_000533b0|ctor_LinkerLoadGame|dtor_LinkerLoadGame,at-least-LinkerLoadGame,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_000533b0, ctor_LinkerLoadGame, dtor_LinkerLoadGame); shared family - (0)"
-0x004dd250,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00062370); shared family - (0)
-0x004dd488,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00073a80); shared family - (0)
-0x004dd4e0,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00073b30); shared family - (0)
+0x004dd250,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveCountMem); shared family - (0)
+0x004dd488,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveShowReferences); shared family - (0)
+0x004dd4e0,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveFindCulprit); shared family - (0)
 0x004dd538,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObj); shared family - (0)
 0x004dd590,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004dd5e8,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004dd640,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObj); shared family - (0)
 0x004ddd50,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00074d10); shared family - (0)
 0x004ddf70,2,2,ctor_TextBuffer|dtor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 2; stores by 2 bodies (ctor_TextBuffer, dtor_TextBuffer); shared family - (0)"
-0x004de3c0,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
+0x004de3c0,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveTagUsed); shared family - (0)
 0x004de558,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004e3520,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0008b280); shared family - (0)
 0x004eaf68,62,1,ctor_NullRenderDevice,at-least-NullRenderDevice,,at-least,ctor 1; stores by 1 bod (ctor_NullRenderDevice); shared family - (0)
-0x004eb914,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000c37b0, dtor_FCollisionOctree); shared family - (0)"
-0x004ebb00,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000c3650, FUN_000c37b0); shared family - (0)"
+0x004eb914,12,2,,,,plain-only,"plain 2; stores by 2 bodies (dtor_FCollisionHash, dtor_FCollisionOctree); shared family - (0)"
+0x004ebb00,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000c3650, dtor_FCollisionHash); shared family - (0)"
 0x004ebf54,6,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000dbdf0, Gui_UnUIXInteraction); shared family - (0)"
 0x004f7070,12,1,,,,plain-only,plain 1; stores by 1 bod (AudioSubsystem_vt36); shared family - (0)
 0x004f70a0,2,0,,,,no-store,no store; stores by 0 bodies (-); shared family - (0)
 0x004f7690,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000ea6a0); shared family - (0)
-0x004f7868,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000eab70, FUN_0010d370); shared family - (0)"
+0x004f7868,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0010d370, ctor_FInBunch); shared family - (0)"
 0x004fa5a8,2,2,ctor_ControlChannel|dtor_ControlChannel,at-least-ControlChannel,,at-least,"ctor 2; stores by 2 bodies (ctor_ControlChannel, dtor_ControlChannel); shared family - (0)"
 0x004fc35c,8,2,FUN_0011bf90|FUN_001617d0,at-least-LevelBase,,at-least,"installer 2; stores by 2 bodies (FUN_0011bf90, FUN_001617d0); shared family - (0)"
 0x004fc4cc,8,3,FUN_0011bf90|FUN_001617d0|dtor_LevelBase,at-least-LevelBase,,at-least,"ctor 1, installer 2; stores by 3 bodies (FUN_0011bf90, FUN_001617d0, dtor_LevelBase); shared family - (0)"
@@ -77,7 +77,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00507c7c,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0012d750); shared family - (0)
 0x0050c314,1,2,ctor_Input|dtor_Input,at-least-Input,,at-least,"ctor 2; stores by 2 bodies (ctor_Input, dtor_Input); shared family - (0)"
 0x0050e88c,8,3,Engine_UnLevel|ctor_Level|dtor_Level,at-least-Level,,at-least,"ctor 2, installer 1; stores by 3 bodies (Engine_UnLevel, ctor_Level, dtor_Level); shared family - (0)"
-0x00510e6c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00179860); shared family - (0)
+0x00510e6c,9,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FBspVertexStream); shared family - (0)
 0x00510e90,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00179990); shared family - (0)
 0x00510eb8,18,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00179a10); shared family - (0)
 0x00510f00,16,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00179ab0, FUN_001ea3a0); shared family - (0)"
@@ -86,7 +86,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x005113b0,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0017c650, FUN_0017cd90); shared family - (0)"
 0x005124a4,12,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FCollisionOctree, dtor_FCollisionOctree); shared family - (0)"
 0x005139f4,8,3,FUN_001a57f0|ctor_NetPendingLevel|dtor_NetPendingLevel,at-least-NetPendingLevel,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_001a57f0, ctor_NetPendingLevel, dtor_NetPendingLevel); shared family - (0)"
-0x00516fa8,10,5,,,,plain-only,"plain 5; stores by 5 bodies (FUN_001d3f70, FUN_001d4070, FUN_001d4cf0, FUN_001d4d10); shared family - (0)"
+0x00516fa8,10,5,,,,plain-only,"plain 5; stores by 5 bodies (FUN_001d3f70, FUN_001d4070, FUN_001ddde0, dtor_FCameraSceneNode); shared family - (0)"
 0x00516fd4,14,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d48b0, ctor_FLevelSceneNode); shared family - (0)"
 0x0051700c,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d5050); shared family - (0)
 0x00517044,14,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001d50d0); shared family - (0)
@@ -101,8 +101,8 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00517260,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001de090); shared family - (0)
 0x005172ec,5,0,,,,no-store,no store; stores by 0 bodies (-); shared family - (0)
 0x00517428,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
-0x00517430,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspDrawList_Render, FUN_001dfde0); shared family - (0)"
-0x00517444,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dfe60); shared family - (0)
+0x00517430,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FBspDrawList_Render, ctor_FBspIndexBuffer); shared family - (0)"
+0x00517444,9,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FBspLightVertexStream); shared family - (0)
 0x00517468,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001dff10); shared family - (0)
 0x0051748c,2,4,,,,plain-only,"plain 4; stores by 4 bodies (ATerrainInfo_Render, Core_UnTemplate, FBspDrawList_AddNode, RenderBatchedStaticMesh); shared family - (0)"
 0x005174a0,2,1,,,,plain-only,plain 1; stores by 1 bod (FBspDrawList_AddNode); shared family - (0)
@@ -115,15 +115,15 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x005180c8,15,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FAuxRenderTarget, dtor_FAuxRenderTarget); shared family - (0)"
 0x00518104,7,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FRawIndexBuffer); shared family - (0)
 0x00518120,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f5ee0); shared family - (0)
-0x00518160,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FTempLineBatcher_Render, FUN_001f7050, FUN_001f70c0); shared family - (0)"
-0x00518184,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001f7120, FUN_001f75c0); shared family - (0)"
+0x00518160,9,3,,,,plain-only,"plain 3; stores by 3 bodies (FTempLineBatcher_Render, ctor_FLineBatcher, dtor_FLineBatcher); shared family - (0)"
+0x00518184,9,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FCanvasUtil, dtor_FCanvasUtil); shared family - (0)"
 0x005181a8,9,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FRawColorStream); shared family - (0)
 0x005181d0,3,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002004c0); shared family - (0)
 0x005181dc,3,0,,,,no-store,no store; stores by 0 bodies (-); shared family - (0)
-0x0051a27c,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0021aa80); shared family - (0)
-0x0051a3c4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0021ab90); shared family - (0)
+0x0051a27c,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FScriptedPortalSceneNode); shared family - (0)
+0x0051a3c4,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FScriptedRenderTarget); shared family - (0)
 0x0051a810,61,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0021ed80, UShadowBitmapMaterial_Get); shared family - (0)"
-0x0051a9e4,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0021ee40); shared family - (0)
+0x0051a9e4,15,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FShadowSceneNode); shared family - (0)
 0x0051b0cc,6,5,,,,plain-only,"plain 5; stores by 5 bodies (Core_UnTemplate, FUN_00238020, FUN_0023a8f0, FUN_0023c110); shared family - (0)"
 0x0051b0e4,6,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0023a8f0); shared family - (0)
 0x0051b178,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00226820); shared family - (0)
@@ -174,17 +174,17 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x0052c76c,5,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FD3DDynamicVertexStream); shared family - (0)
 0x0052c780,5,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FD3DDynamicIndexBuffer); shared family - (0)
 0x0052cc50,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c3d30); shared family - (0)
-0x0052cefc,7,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_002c4e90, FUN_002c4ee0, FUN_002c6500, FUN_002c7000); shared family - (0)"
-0x0052d1a0,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c5180); shared family - (0)
+0x0052cefc,7,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_002c4e90, FUN_002c4ee0, ctor_FUdpLink, deleting_dtor_FUdpLink); shared family - (0)"
+0x0052d1a0,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveUdpReader); shared family - (0)
 0x0052d3e8,25,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002c6230, ctor_FTcpLink); shared family - (0)"
-0x0052d498,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002c6450, FUN_002c64a0); shared family - (0)"
-0x0052d528,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c6670); shared family - (0)
-0x0052d7d0,24,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c6e90); shared family - (0)
+0x0052d498,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002c64a0, ctor_FArchiveTcpWriter); shared family - (0)"
+0x0052d528,22,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveUdpWriter); shared family - (0)
+0x0052d7d0,24,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FArchiveTcpReader); shared family - (0)
 0x0052e0c8,25,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c83b0); shared family - (0)
 0x0052eb78,7,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002cbc80); shared family - (0)
-0x0052ef14,8,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002ccdb0); shared family - (0)
-0x0052ef34,8,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002cce10); shared family - (0)
-0x0052ef54,8,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002cd2e0); shared family - (0)
+0x0052ef14,8,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FNATHeartbeatLink); shared family - (0)
+0x0052ef34,8,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FServerQueryInterface); shared family - (0)
+0x0052ef54,8,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FServerLANInterface); shared family - (0)
 0x0052f1c0,25,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002ce240, ctor_FMasterServerUplinkLink); shared family - (0)"
 0x0053a194,5,1,,,,plain-only,plain 1; stores by 1 bod (UUIXInteraction_InitUIX); shared family - (0)
 0x0053d58c,1,1,,,,plain-only,plain 1; stores by 1 bod (FUN_003265e0); shared family - (0)

@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19796;map=17646;pad=2150;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2861;named_lib=2549;named_file=51;named_other=261;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106093 data dword, 2442 immediate"
+census,-,-,population=19798;map=17738;pad=2060;dead_map=3173;dead_pad=553;seeds=3323;closure=3726;named=2861;named_lib=2549;named_file=49;named_other=263;aligned=1827;runs=403;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106101 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -208,7 +208,6 @@ run,0x198cf0,-,bodies=2;aligned=2;extent=0x198cf0-0x198f20,unreachable bodies wi
 run,0x1bf760,-,bodies=2;aligned=2;extent=0x1bf760-0x1bf780,unreachable bodies within 0x400 of each other
 run,0x1c0400,-,bodies=2;aligned=2;extent=0x1c0400-0x1c0500,unreachable bodies within 0x400 of each other
 run,0x1d5190,-,bodies=2;aligned=2;extent=0x1d5190-0x1d51b0,unreachable bodies within 0x400 of each other
-run,0x1e3151,-,bodies=2;aligned=0;extent=0x1e3151-0x1e32f1,unreachable bodies within 0x400 of each other
 run,0x204550,-,bodies=2;aligned=2;extent=0x204550-0x204620,unreachable bodies within 0x400 of each other
 run,0x221ab0,-,bodies=2;aligned=2;extent=0x221ab0-0x221b00,unreachable bodies within 0x400 of each other
 run,0x223bb0,-,bodies=2;aligned=2;extent=0x223bb0-0x223c20,unreachable bodies within 0x400 of each other
@@ -468,7 +467,7 @@ body,0x032870,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any secti
 body,0x032930,-,start=pad size=0x80 in=0 self=0 aligned=yes,no edge in any section
 body,0x03316b,FUN_0003316b,start=map size=0x60 in=0 self=0 aligned=no,no edge in any section
 body,0x033329,Engine_UnController,start=map size=0x87 in=0 self=0 aligned=no,no edge in any section
-body,0x0345c0,FUN_000345c0,start=map size=0x61 in=1 self=0 aligned=yes,0x035454 call from 0x0350d0
+body,0x0345c0,ctor_FBufferWriter,start=map size=0x61 in=1 self=0 aligned=yes,0x035454 call from 0x0350d0
 body,0x034bc0,ctor_Exporter,start=map size=0x12 in=0 self=0 aligned=yes,no edge in any section
 body,0x034f40,UExporter_ExportToArchive,start=map size=0xc0 in=1 self=0 aligned=yes,0x035494 call from 0x0350d0
 body,0x0350d0,UExporter_ExportToFile,start=map size=0x5af in=0 self=0 aligned=yes,no edge in any section
@@ -503,7 +502,7 @@ body,0x04f920,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any secti
 body,0x04f940,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x04fa40,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x04fbb0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
-body,0x04ffcf,FUN_0004ffcf,start=map size=0x4f in=0 self=0 aligned=no,no edge in any section
+body,0x04ffcf,ULinkerLoad_LinksToCode,start=map size=0x4f in=0 self=0 aligned=no,no edge in any section
 body,0x054c60,FQuatFindBetween,start=map size=0x135 in=0 self=0 aligned=yes,no edge in any section
 body,0x0552d0,FUN_000552d0,start=map size=0x97 in=0 self=0 aligned=yes,no edge in any section
 body,0x055370,Core_UnMath,start=map size=0x133 in=0 self=0 aligned=yes,no edge in any section
@@ -945,8 +944,6 @@ body,0x1de030,FUN_001de030,start=map size=0x52 in=0 self=0 aligned=yes,no edge i
 body,0x1deb30,-,start=pad size=0x610 in=0 self=0 aligned=yes,no edge in any section
 body,0x1df4f0,-,start=pad size=0x70 in=1 self=0 aligned=yes,0x1def46 call from 0x1deb30
 body,0x1e07d0,FUN_001e07d0,start=map size=0x61 in=0 self=0 aligned=yes,no edge in any section
-body,0x1e3151,Engine_UnRenderBSP,start=map size=0x182 in=0 self=0 aligned=no,no edge in any section
-body,0x1e32f1,Engine_UnRenderBSP,start=map size=0x175 in=0 self=0 aligned=no,no edge in any section
 body,0x1e6ff0,FUN_001e6ff0,start=map size=0x7a in=0 self=0 aligned=yes,no edge in any section
 body,0x1ea31e,Engine_UnRenderLight,start=map size=0x37 in=0 self=0 aligned=no,no edge in any section
 body,0x1ea3a0,FUN_001ea3a0,start=map size=0x95 in=0 self=0 aligned=yes,no edge in any section

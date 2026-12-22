@@ -344,7 +344,7 @@ address,size,method,element_size,element_call,name,verdict
 0x001ec560,171,dtor,40,,TArray_FPosNormTexData_dtor,named
 0x001ec610,171,dtor,64,,TArray_FSkinVertex_dtor,named
 0x001ec6c0,249,Serialize,64,0x001eae60,TArray_Size64_Serialize,named
-0x001f1440,150,Remove,20,0x002c7040,TArray_Size20_Remove,named
+0x001f1440,150,Remove,20,0x002c7040,TArray_FStaticMeshLightInfo_Remove,named
 0x001f7bd0,222,Serialize,4,0x000370e0,TArray_Size4_Serialize,named
 0x001f7d40,171,dtor,16,,TArray_Size16_dtor,named
 0x001f7f30,171,dtor,24,,TArray_Size24_dtor,named
@@ -446,10 +446,10 @@ address,size,method,element_size,element_call,name,verdict
 0x0024dab0,171,dtor,44,,TArray_Size44_dtor,named
 0x0024dcc0,171,dtor,16,,TArray_Size16_dtor,named
 0x0024dec0,171,dtor,20,,TArray_Size20_dtor,named
-0x0024e0e0,65,Empty,20,0x002c7040,TArray_Size20_Empty,named
+0x0024e0e0,65,Empty,20,0x002c7040,TArray_FStaticMeshLightInfo_Empty,named
 0x0024e820,150,Remove,96,0x0001d080,TArray_Size96_Remove,named
 0x0024e8c0,65,Empty,96,0x0001d080,TArray_Size96_Empty,named
-0x0024ea50,110,dtor,20,0x002c7040,TArray_Size20_dtor,named
+0x0024ea50,110,dtor,20,0x002c7040,TArray_FStaticMeshLightInfo_dtor,named
 0x0024eac0,110,dtor,96,0x0001d080,TArray_Size96_dtor,named
 0x0024eb30,265,Serialize,96,0x0024cc90,TArray_Size96_Serialize,named
 0x0024ec40,150,Remove,32,0x0024e130,TArray_Size32_Remove,named

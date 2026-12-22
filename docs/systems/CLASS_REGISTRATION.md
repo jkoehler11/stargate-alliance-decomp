@@ -21,11 +21,11 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3728 of the image's 19796 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17646 bodies `symbols/xbox_functions.csv` names plus the 2150 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3325 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3728 in total (3175 the map names, 553 found only by padding), in 404 runs, 2861 of them carrying a real name and 1827 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3726 of the image's 19798 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17738 bodies `symbols/xbox_functions.csv` names plus the 2060 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3323 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3726 in total (3173 the map names, 553 found only by padding), in 403 runs, 2861 of them carrying a real name and 1827 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2861 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 51 a `<Module>_<File>` assert token and 261 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2861 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 49 a `<Module>_<File>` assert token and 263 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
-**The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
+**The unreachable bodies are not scattered: they form 403 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
 **The nominated pair is a second compilation of the class constructor family, with the State constructor inlined into it.** Read from the bodies themselves:
 
@@ -587,8 +587,8 @@ the interface's default, not an unimplemented slot.
 
 **The 49 member tables are interface vtables, and their slot 0 is not a class slot.** All 492 class tables the class-map census covers (489 of them named by the registration path) share one slot-0 body, `0x00062650`; none of the 49 member tables carry it, and their slot-0 values are 36 distinct bodies. A class dispatch table starts with the entry every class table starts with; an interface object's table starts with its own first method, which is why no slot here can be named `<Class>_vt<slot>`.
 
-**292 slots resolve to 115 distinct bodies, and 27 slots land outside the symbol map.** 24 slots are `__purecall`, 127 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 146 carry a real name in the map rather than a `FUN_` row, and 119 are `FUN_` rows the map covers.
-**1 of the 27 slots outside the map are bodies U40's gap rule decodes** -- that is, **1 of the 269 gap bodies U40 counts in an unnamed table's slot are in these 49 member tables** and the rest are in the plain-only ones -- and the remaining 26 slots outside the map are bodies neither the map nor the padding rule reaches, so those interface methods are code nothing has decoded yet.
+**292 slots resolve to 115 distinct bodies, and 10 slots land outside the symbol map.** 24 slots are `__purecall`, 133 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 165 carry a real name in the map rather than a `FUN_` row, and 117 are `FUN_` rows the map covers.
+**1 of the 10 slots outside the map are bodies U40's gap rule decodes** -- that is, **1 of the 269 gap bodies U40 counts in an unnamed table's slot are in these 49 member tables** and the rest are in the plain-only ones -- and the remaining 9 slots outside the map are bodies neither the map nor the padding rule reaches, so those interface methods are code nothing has decoded yet.
 
 **25 of the 49 tables fall into 7 families, and the widest is the 22-slot one.** `0x004fc35c`: 6 tables at 8 slots, varying 0, 1, 2, 3, 4, 5, 6, 7. `0x004c7860`: 5 tables at 22 slots, varying 0, 1, 4, 6, 7, 8, 9, 10, 11, 15, 16, 17. `0x004d03b8`: 4 tables at 1 slot, varying nothing. `0x004d03bc`: 4 tables at 2 slots, varying nothing. `0x004c7854`: 2 tables at 2 slots, varying nothing. `0x004c93c8`: 2 tables at 2 slots, varying nothing. `0x004d0314`: 2 tables at 1 slot, varying nothing.
 
@@ -653,7 +653,7 @@ twice over, so this section states both readings and the measurement that settle
 | `mov reg,[ebp+d]` + `jmp` forwarders | 200 |
 | other / undecoded | 1064 / 0 |
 | stubs with bytes the subset could not read | 220 |
-| stubs whose address a body stores | 325 (320 in a named body) |
+| stubs whose address a body stores | 325 (321 in a named body) |
 | stubs an `E8` calls | 0 |
 
 
@@ -678,6 +678,7 @@ Stubs a store names (the body each handler/thunk belongs to):
 | `0x003f29b8` | eh-handler | `0x003e559e` | `0x005765b4` | `0x0001ba92` | `dtor_ACTION_WaitForEvent` |
 | `0x003f29d8` | eh-handler | `0x003e559e` | `0x005765d8` | `0x0001bb62` | `dtor_SubActionDepthOfField` |
 | `0x003f29f8` | eh-handler | `0x003e559e` | `0x005765fc` | `0x0001bc35` | `FFeedbackContextAnsi_Serialize` |
+| `0x003f2a52` | eh-handler | `0x003e559e` | `0x00576648` | `0x0001bf18` | `FFileManagerGeneric_Copy` |
 | `0x003f2a68` | eh-handler | `0x003e559e` | `0x00576c78` | `0x0001ca62` | `FUN_0001ca60` |
 | `0x003f2a8b` | eh-handler | `0x003e559e` | `0x00576c9c` | `0x0001cab2` | `FUN_0001cab0+5` |
 | `0x003f2ab3` | eh-handler | `0x003e559e` | `0x00576cec` | `0x0001cb72` | `dtor_Player` |
@@ -687,7 +688,6 @@ Stubs a store names (the body each handler/thunk belongs to):
 | `0x003f2b38` | eh-handler | `0x003e559e` | `0x00576db8` | `0x0001cda2` | `dtor_XboxClient` |
 | `0x003f2b58` | eh-handler | `0x003e559e` | `0x00576ddc` | `0x0001ce52` | `dtor_XboxViewport` |
 | `0x003f2bc1` | eh-handler | `0x003e559e` | `0x00576e38` | `0x0001d092` | `FUN_0001d090` |
-| `0x003f2c5a` | eh-handler | `0x003e559e` | `0x00576ebc` | `0x0001d295` | `FUN_0001d290` |
 <!-- /generated:native-island -->
 
 What the census cannot say: the `other` and `partial` rows are the stubs the bounded opcode subset
@@ -832,18 +832,18 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
 | at-least | 37 | 36 | 0 | 12 | 1 | 0 |
-| plain-only | 205 | 196 | 8 | 38 | 9 | 0 |
+| plain-only | 205 | 196 | 8 | 40 | 9 | 0 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 17 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 18 by a single class whose own table is a different address, a second table that class builds. 169 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
+**Of the 242 nameless tables, 38 are built inside a class's own constructor -- 20 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 18 by a single class whose own table is a different address, a second table that class builds. 164 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
 
 **11 tables have no `E8` caller. On 4 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 7 a dword the `E8` scan cannot see still names the body.**
 
-**19 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 8 of them that is the only caller. The gap census names the enclosing body of 2 of those 8 (1 distinct heads: `0x002952d0`), and the other 6 sites land in gaps the pad-and-prologue rule leaves open.**
+**20 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 8 of them that is the only caller. The gap census names the enclosing body of 2 of those 8 (1 distinct heads: `0x002952d0`), and the other 6 sites land in gaps the pad-and-prologue rule leaves open.**
 
-**Of the 58 tables whose installer is destructor-shaped or neither, 11 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 39 are called only from bodies with no class symbol, 2 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
+**Of the 58 tables whose installer is destructor-shaped or neither, 12 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 38 are called only from bodies with no class symbol, 2 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
 <!-- /generated:class-installer-callers -->
 
 **The direct call is the rule, not the exception, and the control is the class's own lineage.** Of the
@@ -962,12 +962,12 @@ has a measured size. What none of the three is, is a class name: they say which 
 
 | table | class | element size | the array's head | installer |
 |---|---|---|---|---|
-| 0x00510e6c | -- | 0x1c | [[esp+0x14]] | FUN_00179860 |
+| 0x00510e6c | -- | 0x1c | [[esp+0x14]] | ctor_FBspVertexStream |
 | 0x00510f00 | -- | 0x6c | [[esp+0x14]] | FUN_00179ab0 |
 | 0x00510f78 | -- | 0xb0 | [[esp+0x14]] | FUN_0017a780 |
 | 0x0051724c | -- | 0x4c | [walk([esp+0x10]+0x111c)+0x0] | FUN_001de030 |
 | 0x00517428 | -- | 0x4 | [ebp+0x34c] | FBspDrawList_AddNode |
-| 0x00517430 | -- | 0x4 | [esp+0x3dc] | FUN_001dfde0 |
+| 0x00517430 | -- | 0x4 | [esp+0x3dc] | ctor_FBspIndexBuffer |
 | 0x0051748c | -- | 0x4 | [[esp+0x14]+0x410] | FBspDrawList_AddNode |
 | 0x005174a0 | -- | 0x4 | [ebp+0x34c] | FBspDrawList_AddNode |
 | 0x00517ff0 | -- | 0x4 | [0x7b940c] | FUN_001f1f10 |
@@ -1630,31 +1630,33 @@ before it is a question.
 <!-- generated:class-interface-behaviour -->
 | what the slot bodies are | tables | slots |
 |---|---|---|
-| `callee-file` | 41 | 525 |
+| `callee-file` | 43 | 574 |
 | `assert-only` | 8 | 87 |
-| `mapped-no-name` | 137 | 1538 |
-| `unmapped-only` | 38 | 319 |
+| `mapped-no-name` | 143 | 1575 |
+| `unmapped-only` | 30 | 233 |
 | `no-body` | 8 | 50 |
 
-**186 of the 232 interface tables hold at least one body the map decodes (877 slots), 165 call something, and 41 name the file they call; 38 tables' only body is an undecoded gap head and 8 hold no body at all.** The 374 interface slots outside the function map are 374 `tools/gap-heads.py` heads over 257 distinct bodies, so they are U40's work and not a fourth channel: 203 of the 257 sit in exactly one table and 54 in two or more -- and of the shared ones 45 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
+**194 of the 232 interface tables hold at least one body the map decodes (943 slots), 168 call something, and 43 name the file they call; 30 tables' only body is an undecoded gap head and 8 hold no body at all.** The 285 interface slots outside the function map are 285 `tools/gap-heads.py` heads over 181 distinct bodies, so they are U40's work and not a fourth channel: 139 of the 181 sit in exactly one table and 42 in two or more -- and of the shared ones 33 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
 
 **The 9 cross-index heads `0x0001f9b0` at `0x004c8410` slot 11 and `0x004c84d0` slot 11 and `0x004c9b50` slot 10 and `0x004d0de8` slot 11; `0x00179930` at `0x00510e6c` slot 1 and `0x00510e90` slot 1 and `0x00517260` slot 2 and `0x0051d7c4` slot 1 and `0x0051d80c` slot 1 and `0x0051faa0` slot 1; `0x0017a7d0` at `0x00510f78` slot 7 and `0x0051bc20` slot 1 and `0x0051d7e8` slot 1; `0x001ddf20` at `0x004f7070` slot 8 and `0x00517214` slot 3 and `0x00517238` slot 2; `0x001df4e0` at `0x004e3520` slot 1 and `0x00507bb8` slot 1 and `0x0051724c` slot 2 and `0x00517260` slot 3 and `0x00523340` slot 3; `0x001df570` at `0x00510f78` slot 1 and `0x005172ec` slot 2; `0x001ec800` at `0x00510eb8` slot 7 and `0x0052bdb8` slot 8; `0x002a1250` at `0x0051bc4c` slot 1 and `0x00523340` slot 2 and `0x00523394` slot 1; `0x002c7240` at `0x00510f78` slot 8 and `0x0052d3e8` slot 2 and `0x0052e0c8` slot 2 and `0x0052f1c0` slot 2** -- one body two tables place at different slots, which is an interface implemented at a different offset rather than two interfaces, so the row that names it has to carry both indices.
 
 | the 86 representatives | families |
 |---|---|
-| `callee-file` | 10 |
+| `callee-file` | 12 |
 | `assert-only` | 6 |
-| `mapped-no-name` | 42 |
-| `unmapped-only` | 25 |
+| `mapped-no-name` | 44 |
+| `unmapped-only` | 21 |
 | `no-body` | 3 |
 
-**Of the 86 representative reads the families census owes, only 58 have a mapped body to read; 25 more own nothing but an undecoded gap head and 3 are the compiler's defaults (purecalls and stubs) and have no read at all.** 10 of the mapped ones carry a callee file.
+**Of the 86 representative reads the families census owes, only 62 have a mapped body to read; 21 more own nothing but an undecoded gap head and 3 are the compiler's defaults (purecalls and stubs) and have no read at all.** 12 of the mapped ones carry a callee file.
 
 | representative | slots | the file its slots call | callee class | the slot's own token | agree |
 |---|---|---|---|---|---|
+| `0x004c85b0` | 25 | UnTemplate:2 | - | - | one-side |
 | `0x004c8db8` | 25 | UnTemplate:21 FFileManagerGeneric:2 | - | - | one-side |
 | `0x004d0ec8` | 21 | UnTemplate:2 | - | - | one-side |
 | `0x00510f78` | 18 | UnCache:2 UnRenderLight:2 | - | - | one-side |
+| `0x0052d7d0` | 24 | UnTemplate:2 | - | - | one-side |
 | `0x004f7070` | 12 | UnTrace:1 | - | - | one-side |
 | `0x005124a4` | 12 | UnTemplate:2 UnOctree:1 | - | UnOctree | no |
 | `0x00516fd4` | 14 | UnActor:2 UnMaterial:2 UnObjBas:2 UnFluidSurface:1 UnMath:1 UnParticleSystem:1 | - | - | one-side |
@@ -1663,9 +1665,9 @@ before it is a question.
 | `0x0052ef14` | 8 | UnTemplate:1 | - | - | one-side |
 | `0x0053d58c` | 1 | UnTemplate:1 XboxLiveMatchMaking:1 | - | - | one-side |
 
-**The callee file is the helper's file, not the interface's.** 14 tables carry both a slot token and a callee file: **0 agree and 14 disagree**, and 38 carry only one of the two. A slot token is the file the interface's own method was compiled from and a callee file is the file of the code that method calls, so the call target labels what a slot does -- a template instantiation, a class helper, zlib -- and cannot stand in for the interface's name.
+**The callee file is the helper's file, not the interface's.** 14 tables carry both a slot token and a callee file: **0 agree and 14 disagree**, and 40 carry only one of the two. A slot token is the file the interface's own method was compiled from and a callee file is the file of the code that method calls, so the call target labels what a slot does -- a template instantiation, a class helper, zlib -- and cannot stand in for the interface's name.
 
-**62 tables' slot bodies push a printable literal, and none of them is a source path.** The strings name what the slot does rather than the file it came from (`0x004c8410` zlib: uncompress failed; `0x004c84d0` ReadFile failed: Count=%i BufferCount=%i Error=%s; `0x004c85b0` ReaderSaveLinear; `0x004c8db8` D:\; `0x004c93c4` ISFULLSCREEN; `0x004c960c` GETCURRENTRES), so a literal labels a slot's subsystem where the map has no name for its body, and the `<Module>_<File>` token is not among the pushed immediates.
+**63 tables' slot bodies push a printable literal, and none of them is a source path.** The strings name what the slot does rather than the file it came from (`0x004c8410` zlib: uncompress failed; `0x004c84d0` ReadFile beyond EOF %i+%i/%i; `0x004c85b0` ReaderSaveLinear; `0x004c8db8` D:\; `0x004c93c4` ISFULLSCREEN; `0x004c960c` GETCURRENTRES), so a literal labels a slot's subsystem where the map has no name for its body, and the `<Module>_<File>` token is not among the pushed immediates.
 <!-- /generated:class-interface-behaviour -->
 
 **55 of the 88 representatives have a mapped body, and that is the whole per-body read.** The other 33
@@ -1817,13 +1819,13 @@ it.
 <!-- generated:class-interface-rep-bodies -->
 | what a representative's slot holds | slots | distinct bodies |
 |---|---|---|
-| `mapped` | 249 | 224 |
-| `gap` | 218 | 187 |
-| `outside` | 65 | 62 |
-| `stub` | 335 | 70 |
+| `mapped` | 276 | 251 |
+| `gap` | 170 | 140 |
+| `outside` | 60 | 58 |
+| `stub` | 361 | 94 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 249 mapped over 224 distinct bodies, 218 U40 gap heads, 65 outside the map, 335 stubs and 38 purecalls; 178 mapped slots carry a name the map holds and 18 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 276 mapped over 251 distinct bodies, 170 U40 gap heads, 60 outside the map, 361 stubs and 38 purecalls; 225 mapped slots carry a name the map holds and 18 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -1837,7 +1839,7 @@ it.
 | `0x0008a940` | FUN_0008a940 | `0x004e3520` `0x00517214` `0x00523340` |
 | `0x001d5510` | FUN_001d5510 | `0x00516fd4` `0x005170f4` |
 | `0x001d6040` | FLevelSceneNode_FilterActor | `0x00516fd4` `0x005170f4` |
-| `0x001d63a0` | FUN_001d63a0 | `0x00516fd4` `0x005170f4` |
+| `0x001d63a0` | FLevelSceneNode_FilterProjector | `0x00516fd4` `0x005170f4` |
 | `0x002c3d90` | FInternetLink_HasBudgetToRecv | `0x0052cefc` `0x0052ef14` |
 | `0x002c3db0` | FInternetLink_NetworkError | `0x0052cefc` `0x0052d3e8` `0x0052ef14` |
 | `0x002c4f10` | FUdpLink_BindPort | `0x0052cefc` `0x0052ef14` |
@@ -2230,6 +2232,8 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x0025ff30` | 5 | `return-this` | 4 | `0x004d2e58` `0x0052d7d0` |
 | `0x00386710` | 1 | `bare-return` | 3 | `0x00564da4` `0x00564dbc` |
 | `0x00016f50` | 4 | `return-field` | 2 | `0x004d2e58` `0x0052d7d0` |
+| `0x00018b60` | 5 | `bare-return` | 2 | `0x004c85b0` `0x004c8db8` |
+| `0x00018b80` | 5 | `return-zero` | 2 | `0x004c85b0` `0x004c8db8` |
 | `0x00018bc0` | 5 | `return-zero` | 2 | `0x004c85b0` `0x004c8db8` |
 | `0x00018bd0` | 5 | `return-zero` | 2 | `0x004c85b0` `0x004c8db8` |
 | `0x000bd380` | 3 | `bare-return` | 2 | `0x0051a810` `0x0052ef14` |
@@ -2237,6 +2241,8 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x001d4d00` | 8 | `return-const` | 2 | `0x00516fd4` `0x005170f4` |
 | `0x0023a2d0` | 3 | `bare-return` | 2 | `0x0051b0cc` `0x0051bc70` |
 | `0x002c12a0` | 4 | `return-field` | 2 | `0x00510eb8` `0x0052bdb8` |
+| `0x00018fa0` | 7 | `other` | 1 | `0x004c85b0` |
+| `0x00018fb0` | 8 | `other` | 1 | `0x004c85b0` |
 | `0x00034200` | 7 | `other` | 1 | `0x004c8db8` |
 | `0x0003f9b0` | 4 | `return-field` | 1 | `0x00510f00` |
 | `0x000bd360` | 3 | `bare-return` | 1 | `0x0052d3e8` |
@@ -2245,16 +2251,26 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x000c1c90` | 3 | `bare-return` | 1 | `0x004ebb00` |
 | `0x000c1ca0` | 1 | `bare-return` | 1 | `0x004ebb00` |
 | `0x000c1cb0` | 3 | `bare-return` | 1 | `0x004ebb00` |
+| `0x001798d0` | 6 | `return-const` | 1 | `0x00510e6c` |
 | `0x00179aa0` | 4 | `return-field` | 1 | `0x00510eb8` |
 | `0x00183fb0` | 1 | `bare-return` | 1 | `0x005124a4` |
 | `0x00183fc0` | 3 | `bare-return` | 1 | `0x005124a4` |
 | `0x00185e20` | 8 | `other` | 1 | `0x005124a4` |
 | `0x001ed1f0` | 7 | `return-pair` | 1 | `0x00517e88` |
+| `0x001f1dd0` | 7 | `return-pair` | 1 | `0x00518160` |
+| `0x001f1de0` | 6 | `return-const` | 1 | `0x00518160` |
+| `0x001f1df0` | 7 | `other` | 1 | `0x00518160` |
+| `0x001f1e00` | 6 | `return-const` | 1 | `0x00518160` |
+| `0x001f1e50` | 6 | `return-const` | 1 | `0x00518184` |
 | `0x001f23f0` | 3 | `return-zero` | 1 | `0x00518104` |
 | `0x001f2420` | 7 | `return-pair` | 1 | `0x00518104` |
 | `0x001f2430` | 4 | `return-field` | 1 | `0x00518104` |
 | `0x001f2440` | 6 | `other` | 1 | `0x00518104` |
 | `0x001f2450` | 6 | `return-const` | 1 | `0x00518104` |
+| `0x001f24a0` | 7 | `return-pair` | 1 | `0x005181a8` |
+| `0x001f24b0` | 4 | `return-field` | 1 | `0x005181a8` |
+| `0x001f24c0` | 7 | `other` | 1 | `0x005181a8` |
+| `0x001f24d0` | 6 | `return-const` | 1 | `0x005181a8` |
 | `0x001f2500` | 4 | `return-field` | 1 | `0x00518080` |
 | `0x001f2510` | 7 | `return-pair` | 1 | `0x00518080` |
 | `0x001f2520` | 6 | `return-const` | 1 | `0x00518080` |
@@ -2266,6 +2282,15 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x001f2580` | 3 | `return-zero` | 1 | `0x00518080` |
 | `0x001f25f0` | 6 | `other` | 1 | `0x00518080` |
 | `0x001f2600` | 3 | `return-zero` | 1 | `0x00518080` |
+| `0x001f2610` | 4 | `return-field` | 1 | `0x005180c8` |
+| `0x001f2620` | 7 | `return-pair` | 1 | `0x005180c8` |
+| `0x001f2630` | 4 | `return-field` | 1 | `0x005180c8` |
+| `0x001f2640` | 4 | `return-field` | 1 | `0x005180c8` |
+| `0x001f2650` | 6 | `return-const` | 1 | `0x005180c8` |
+| `0x001f2660` | 6 | `return-const` | 1 | `0x005180c8` |
+| `0x001f2670` | 4 | `return-field` | 1 | `0x005180c8` |
+| `0x001f2680` | 6 | `return-const` | 1 | `0x005180c8` |
+| `0x001f2690` | 3 | `return-zero` | 1 | `0x005180c8` |
 | `0x0024e1b0` | 6 | `return-const` | 1 | `0x004e3520` |
 | `0x0024e2a0` | 6 | `return-const` | 1 | `0x0051d7e8` |
 | `0x00279d50` | 7 | `return-pair` | 1 | `0x0051ffd8` |
@@ -2282,12 +2307,13 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x002be000` | 4 | `return-field` | 1 | `0x0052c2b8` |
 | `0x002be010` | 4 | `return-field` | 1 | `0x0052c498` |
 | `0x002c1290` | 4 | `return-field` | 1 | `0x0052bdb8` |
+| `0x002c4e80` | 4 | `return-field` | 1 | `0x0052d7d0` |
 | `0x00331304` | 5 | `return-zero` | 1 | `0x0053f6d8` |
 | `0x003479e6` | 1 | `bare-return` | 1 | `0x0053f6d8` |
 
-**The owed representatives' 373 default slots are 71 distinct bodies in 9 shapes: `purecall` 1, `return-zero` 12, `bare-return` 15, `return-this` 2, `return-field` 14, `return-pair` 6, `return-const` 11, `return-minus-one` 1, `other` 9.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
+**The owed representatives' 399 default slots are 95 distinct bodies in 9 shapes: `purecall` 1, `return-zero` 14, `bare-return` 16, `return-this` 2, `return-field` 20, `return-pair` 9, `return-const` 19, `return-minus-one` 1, `other` 13.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
 
-**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x5`, `0x8`, `0x18`** (`mov eax,<n>; ret`), and the fields one reads are `+0x4`, `+0x8`, `+0xc`, `+0x10`, `+0x18`, `+0x2c`, `+0x30`, `+0x34`, `+0x3c`, `+0x48`, `+0x68`, `+0x4edc8`, `+0x4eee4`, `+0x4eee8` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
+**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x5`, `0x8`, `0x10`, `0x18`, `0x28`** (`mov eax,<n>; ret`), and the fields one reads are `+0x4`, `+0x8`, `+0xc`, `+0x10`, `+0x14`, `+0x18`, `+0x1c`, `+0x20`, `+0x24`, `+0x28`, `+0x2c`, `+0x30`, `+0x34`, `+0x3c`, `+0x48`, `+0x58`, `+0x68`, `+0x4edc8`, `+0x4eee4`, `+0x4eee8` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
 <!-- /generated:class-interface-defaults -->
 
 **What this settles.** An unoverridden interface method is not a hole: it returns a value. **116 of the 327
@@ -2510,16 +2536,16 @@ than inferred.
 <!-- generated:class-slot-declarers -->
 | what holds the body | bodies | share | name it earns |
 |---|---|---|---|
-| a class table, and the walk reaches the top of its chain | 1 | 0% | `<Class>_vt<slot>` |
+| a class table, and the walk reaches the top of its chain | 1 | 1% | `<Class>_vt<slot>` |
 | an interface table the slot vocabulary names, at one index in every table that holds it | 0 | 0% | `<Class>_vt<slot>` |
-| interface tables that name different classes at one index | 5 | 2% | none (a method the classes inherit) |
+| interface tables that name different classes at one index | 5 | 3% | none (a method the classes inherit) |
 | a class table no registration names, which the walk reaches by its parent edge | 0 | 0% | `<script>_vt<slot>` when an edge records the script super (0), none otherwise |
-| two independent declarations of one body | 3 | 1% | none (a conflict) |
+| two independent declarations of one body | 3 | 2% | none (a conflict) |
 | a member table (a constructor stores it into a field) | 2 | 1% | `<Class>_member_<field>_vt<slot>` |
 | a class table the class map leaves unnamed | 0 | 0% | none (no class) |
-| interface tables only | 249 | 96% | none (an interface name) |
+| interface tables only | 173 | 94% | none (an interface name) |
 
-**The 260 bodies are 394 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 374 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
+**The 184 bodies are 305 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 285 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
 
 **The control is the map's own names: 179 of 184 agree, 5 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 5 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
 
@@ -2529,7 +2555,7 @@ than inferred.
 
 **The 3 conflicts are one body two independent classes both declare** -- the two tables point at the same address, and `tools/declarer-residue.py` reads them as the linker's identical-code folds (one shortest shape held at two or more indices of classes that are neither ancestor nor descendant): `0x001b9040` at slot 34; `0x001b9060` at slot 35; `0x001ec800` at slots 7/8/30.
 
-**What the walk did with its names.** 283 of these bodies are map rows now -- 245 named `<Class>_vt<slot>` from the declaration (a class table's subtree or an interface table's own name), 38 a member's method -- 30129 bytes, each through `symbols/xbe_boundaries.csv` with the `xbe_overrides.csv` creation row a fresh import needs, and each named after its **declarer**, never the first table that held the pointer. 0 bodies earn a name the decode cannot carry, because a name is not a size. What is left is a name, not a read: 249 are an interface's method, 5 are a method several named interfaces hold at one index (their base's, which no table in the image names), and 0 sit in a class table whose class the class map has not named.
+**What the walk did with its names.** 283 of these bodies are map rows now -- 245 named `<Class>_vt<slot>` from the declaration (a class table's subtree or an interface table's own name), 38 a member's method -- 30129 bytes, each through `symbols/xbe_boundaries.csv` with the `xbe_overrides.csv` creation row a fresh import needs, and each named after its **declarer**, never the first table that held the pointer. 0 bodies earn a name the decode cannot carry, because a name is not a size. What is left is a name, not a read: 173 are an interface's method, 5 are a method several named interfaces hold at one index (their base's, which no table in the image names), and 0 sit in a class table whose class the class map has not named.
 
 <!-- /generated:class-slot-declarers -->
 
@@ -3425,9 +3451,9 @@ The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=
 | `0x000ad920` | 41 | `operand-in-row` | KInitGameKarma | - |
 | ... | | | 434 more | |
 
-**Of the 1518 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
+**Of the 1443 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
 
-**The control is the map's own rows: 964 of its 17646 bodies are spelled inside `.text`, 792 by an operand and 195 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
+**The control is the map's own rows: 965 of its 17738 bodies are spelled inside `.text`, 792 by an operand and 196 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
 
 **11 of the silent bodies are 13 bytes or shorter**, and the heads' own prologue column says what they open on: a `ret`, a `xor eax,eax; ret`, a `mov eax,[ecx+d]`. A short body with no reference anywhere is the shape of a virtual method an unregistered class's table holds, or of a CRT stub reached through a pointer the image spells in a form these four channels do not read.
 
@@ -3919,7 +3945,7 @@ references has no owner to take a name from.
 
 **0 are the continuation of the named row above them**: no padding between the two and the row's last instruction is not a terminator, so the extents are one function's code and the map's size column stops short (0 bytes of it). **74 are a second address of a body the artifacts already hold** -- 20 byte-identical groups of at least 8 bytes, from a 10-address body down to pairs -- and **342 (42418 bytes) are unique**: no twin, no padding-free predecessor, and nothing anywhere in the image that spells their address.
 
-**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5357 of 17646** map rows (30.4%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **523 of 17646** map rows (3.0%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
+**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5451 of 17738** map rows (30.7%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **527 of 17738** map rows (3.0%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
 
 | bytes | what the body does | bodies here | addresses each | one of them |
 |---:|---|---:|---:|---|

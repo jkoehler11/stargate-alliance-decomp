@@ -1867,7 +1867,7 @@ used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and
 
 | rule | named | control right | control wrong |
 |---|---:|---:|---:|
-| two clients agree on the template and the method | 59 | 40 | 0 |
+| two clients agree on the template and the method | 59 | 41 | 0 |
 | the class it asks for | 4 |  |  |
 | a lazy array: class table, archive and array | 23 |  |  |
 | called by the array methods of the type | 15 |  |  |

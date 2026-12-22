@@ -12,7 +12,7 @@ address,name,size,encoding,terminal,target,slot,target_name,hops,target_kind,tar
 0x0017a960,thunk_TArray_Size64_dtor,5,jmp-rel32,jmp-rel32,0x0017a250,,TArray_Size64_dtor,1,body,
 0x001d2fc0,thunk_dtor_FString,5,jmp-rel32,jmp-rel32,0x0001b310,,dtor_FString,1,body,
 0x00203fd0,thunk_UObject_PostEditChange,5,jmp-rel32,jmp-rel32,0x000624f0,,UObject_PostEditChange,1,vdispatch,"`mov eax, [ecx]; jmp [eax+0x20]`"
-0x0021ec70,thunk_FUN_001d4d10,5,jmp-rel32,jmp-rel32,0x001d4d10,,FUN_001d4d10,1,body,
+0x0021ec70,thunk_dtor_FCameraSceneNode,5,jmp-rel32,jmp-rel32,0x001d4d10,,dtor_FCameraSceneNode,1,body,
 0x00260b50,thunk_AActor_PostNetReceiveLocation,5,jmp-rel32,jmp-rel32,0x000c4dc0,,AActor_PostNetReceiveLocation,1,body,
 0x00279200,thunk_TArray_Size64_dtor,5,jmp-rel32,jmp-rel32,0x00278780,,TArray_Size64_dtor,1,body,
 0x002cce00,thunk_FUN_002c4ee0,5,jmp-rel32,jmp-rel32,0x002c4ee0,,FUN_002c4ee0,1,body,

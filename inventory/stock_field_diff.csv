@@ -621,6 +621,7 @@ address,name,by_constants,verdict,shared,here,stock,only_here,only_stock,undecla
 0x000c3be0,AActor_eventUnTouch,no evidence,no evidence,0,0,0,,,,
 0x000c3c30,AActor_eventTouch,no evidence,no evidence,0,0,0,,,,
 0x000c3c80,AActor_eventAnimEnd,no evidence,no evidence,0,0,0,,,,
+0x000c3cd0,AActor_GetAmbientLightingActor,no evidence,agrees,2,2,2,,,,
 0x000c3cf0,APawn_eventSetHeadScale,no evidence,no evidence,0,0,0,,,,
 0x000c3d30,AWeaponAttachment_eventThirdPersonEffects,no evidence,no evidence,0,0,0,,,,
 0x000c3d50,APlayerController_eventInitInputSystem,no evidence,no evidence,0,0,0,,,,

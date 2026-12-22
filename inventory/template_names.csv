@@ -123,6 +123,7 @@ address,size,rule,template,type,method,name,verdict
 0x0024cee0,265,clients,TArray,FStaticMeshVertex,Serialize,TArray_FStaticMeshVertex_Serialize,control: right
 0x0024cff0,251,clients,TArray,FStaticMeshUV,Serialize,TArray_FStaticMeshUV_Serialize,named
 0x0024d7f0,268,clients,TArray,FStaticMeshTriangle,Serialize,TArray_FStaticMeshTriangle_Serialize,control: right
+0x0024e0e0,65,clients,TArray,FStaticMeshLightInfo,Empty,TArray_FStaticMeshLightInfo_Empty,control: right
 0x0024e4a0,41,lazy,TLazyArray,FStaticMeshTriangle,Unload,TLazyArray_FStaticMeshTriangle_Unload,named
 0x0024e4d0,90,lazy,TLazyArray,FStaticMeshTriangle,dtor,TLazyArray_FStaticMeshTriangle_dtor,named
 0x0024e530,69,lazy,TLazyArray,FStaticMeshTriangle,Load,TLazyArray_FStaticMeshTriangle_Load,named

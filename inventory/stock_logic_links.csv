@@ -427,7 +427,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x001f4450,,??0FSolidColorTexture@@QAE@VFColor@@@Z,ctor_FSolidColorTexture,UShadowBitmapMaterial_GetRenderInterface,not shown,named
 0x001f44b0,dtor_FAuxRenderTarget,Engine+0x1afac0,,UMotionBlur_Destroy,not shown,no stock name
 0x001f5e50,,??0FRawIndexBuffer@@QAE@XZ,ctor_FRawIndexBuffer,ctor_TerrainSector,not shown,named
-0x001f75c0,,??1FCanvasUtil@@QAE@XZ,,UCanvas_Destroy,not shown,no stock name
+0x001f75c0,dtor_FCanvasUtil,??1FCanvasUtil@@QAE@XZ,,UCanvas_Destroy,not shown,no stock name
 0x001f7620,,??0FRawColorStream@@QAE@XZ,ctor_FRawColorStream,ctor_StaticMeshInstance,not shown,named
 0x002037f0,,??0UMeshObject@@IAE@XZ,ctor_MeshObject,UMeshObject_InternalConstructor,same,named
 0x00204650,,?GetTotalSceneTime@ASceneManager@@QAEMXZ,ASceneManager_GetTotalSceneTime,ASceneManager_execGetTotalSceneTime,not shown,named

@@ -1,7 +1,7 @@
 table_va,slots,role,family,stores,holders,holder_class,holder_callers,caller_classes,caller_forms,place,depth,verdict,evidence
 0x004c7800,21,anonymous,0x004c7800,3,1,,,,,,,unnamed-holder,3 store site(s) in 1 body(ies); holder class -; caller class -; ecx -
 0x004c7854,2,member,0x004c7854,3,3,ControlChannel Player TextBuffer,0x000f9ce0 0x0010ffa0 0x00110120,NetConnection PackageMapLevel Viewport,ctor:3,?,1,ctor-holder,3 store site(s) in 3 body(ies); holder class ControlChannel Player TextBuffer; caller class NetConnection PackageMapLevel Viewport; ecx ?
-0x004c7860,22,member,0x004c7860,3,2,,,,,,,unnamed-holder,3 store site(s) in 2 body(ies); holder class -; caller class -; ecx -
+0x004c7860,22,member,0x004c7860,3,3,,,,,,,unnamed-holder,3 store site(s) in 3 body(ies); holder class -; caller class -; ecx -
 0x004c78b8,1,member,0x004c78b8,1,1,Subsystem,0x00025f30 0x00031e00 0x000321f0 0x0007ffa0 0x000bd030 0x00127230 0x0014e7f0,AudioSubsystem Engine Input NetDriver RenderDevice VoiceSubsystem new,dtor:7,,1,ctor-holder,1 store site(s) in 1 body(ies); holder class Subsystem; caller class AudioSubsystem Engine Input NetDriver RenderDevice VoiceSubsystem new; ecx -
 0x004c8410,22,anonymous,0x004c7860,2,2,,,,,,,unnamed-holder,2 store site(s) in 2 body(ies); holder class -; caller class -; ecx -
 0x004c84d0,22,anonymous,0x004c7860,2,2,,,,,,,unnamed-holder,2 store site(s) in 2 body(ies); holder class -; caller class -; ecx -
@@ -231,4 +231,4 @@ table_va,slots,role,family,stores,holders,holder_class,holder_callers,caller_cla
 0x00564da4,6,anonymous,0x00564da4,1,1,,,,,,,unnamed-holder,1 store site(s) in 1 body(ies); holder class -; caller class -; ecx -
 0x00564dbc,9,anonymous,0x00564dbc,3,3,,,,,,,unnamed-holder,3 store site(s) in 3 body(ies); holder class -; caller class -; ecx -
 0x0057534c,2,anonymous,0x0057534c,3,3,exception,,,,,1,ctor-holder,3 store site(s) in 3 body(ies); holder class exception; caller class -; ecx -
-census,2519,,,397,378,69,41,41,,,,census,"the 232 interface tables: 69 ctor-holder, 12 ctor-caller, 0 dtor-caller, 148 unnamed-holder, 3 no-site"
+census,2519,,,397,379,69,41,41,,,,census,"the 232 interface tables: 69 ctor-holder, 12 ctor-caller, 0 dtor-caller, 148 unnamed-holder, 3 no-site"

@@ -1,4 +1,5 @@
 address,known_as,name,rule,verdict
+0x0001bf10,FFileManagerGeneric_Copy,FFileManagerGeneric_Copy,order,right
 0x00027d90,FConfigCacheIni_GetBool,FConfigCacheIni_GetBool,neighbours,right
 0x00027f80,FConfigCacheIni_Dump,FConfigCacheIni_Dump,neighbours,right
 0x000281d0,FString_InStr,FString_InStr,neighbours,right
@@ -19,6 +20,7 @@ address,known_as,name,rule,verdict
 0x00036dc0,appStrnicmp,appStrnicmp,order,right
 0x00036e20,appQsort,appQsort,order,right
 0x00036f50,appGetGMTRef,appGetGMTRef,neighbours,right
+0x00037aa0,ctor_FBitReader,ctor_FBitReader,neighbours,right
 0x00037c90,FMemCache_FlushItem,FMemCache_FlushItem,neighbours,right
 0x00038380,FMemCache_Exec,FMemCache_Exec,neighbours,right
 0x00038420,FMemCache_Status,FMemCache_Status,neighbours,right
@@ -151,6 +153,7 @@ address,known_as,name,rule,verdict
 0x000e4e20,ctor_ProceduralSound,ctor_ProceduralSound,neighbours,right
 0x000e5660,ctor_SoundGroup,ctor_SoundGroup,order,right
 0x000e5a70,USoundGroup_RefreshGroup,USoundGroup_RefreshGroup,order,right
+0x000eab70,ctor_FInBunch,ctor_FInBunch,order,right
 0x000ec3d0,UCacheManager_ParseCrosshair,UCacheManager_ParseCrosshair,neighbours,right
 0x000ec6a0,UCacheManager_CreateMapEntry,UCacheManager_CreateMapEntry,neighbours,right
 0x000ee710,execGetTeamSymbolList,UCacheManager_execGetTeamSymbolList,order,right
@@ -183,7 +186,6 @@ address,known_as,name,rule,verdict
 0x000ff550,execDrawPortal,UCanvas_execDrawPortal,order,right
 0x00101a00,execDrawTile,UCanvas_execDrawTile,order,right
 0x001026d0,execDrawTileClipped,UCanvas_execDrawTileClipped,order,right
-0x00102ed0,UCanvas_DrawScreenActor,UCanvas_DrawScreenActor,neighbours,right
 0x00104470,execDrawTextClipped,UCanvas_execDrawTextClipped,order,right
 0x001046c0,execTextSize,UCanvas_execTextSize,order,right
 0x00105590,execDrawText,UCanvas_execDrawText,order,right
@@ -424,16 +426,21 @@ address,known_as,name,rule,verdict
 0x002c2730,UHTTPDownload_Serialize,UHTTPDownload_Serialize,order,right
 0x002c4f1c,FUdpLink_BindPort,FUdpLink_BindPort,order,right
 0x002c50b0,FUdpLink_Poll,FUdpLink_Poll,neighbours,right
+0x002c5180,ctor_FArchiveUdpReader,ctor_FArchiveUdpReader,order,right
 0x002c5970,AInternetLink_Tick,AInternetLink_Tick,neighbours,right
 0x002c5af0,AInternetLink_execResolve,AInternetLink_execResolve,neighbours,right
 0x002c5c60,AInternetLink_execIpAddrToString,AInternetLink_execIpAddrToString,neighbours,right
 0x002c62c0,FTcpLink_Send,FTcpLink_Send,neighbours,right
 0x002c6590,FUdpLink_SendTo,FUdpLink_SendTo,neighbours,right
+0x002c6670,ctor_FArchiveUdpWriter,ctor_FArchiveUdpWriter,order,right
+0x002c6760,FArchiveUdpWriter_Flush,FArchiveUdpWriter_Flush,neighbours,right
 0x002c6880,ctor_InternetLink,ctor_InternetLink,neighbours,right
 0x002c7aa0,AMasterServerClient_execLaunchAutoUpdate,AMasterServerClient_execLaunchAutoUpdate,neighbours,right
 0x002c7d50,AServerQueryClient_Init,AServerQueryClient_Init,neighbours,right
 0x002c7df0,AServerQueryClient_execPingServer,AServerQueryClient_execPingServer,neighbours,right
 0x002cbe70,FServerQueryLink_OnReceivedData,FServerQueryLink_OnReceivedData,neighbours,right
+0x002cd2e0,ctor_FServerLANInterface,ctor_FServerLANInterface,order,right
+0x002cdc30,FNATHeartbeatLink_SendHeartbeat,FNATHeartbeatLink_SendHeartbeat,order,right
 0x002cf290,FMasterServerUplinkLink_ClientAuthFailed,FMasterServerUplinkLink_ClientAuthFailed,neighbours,right
 0x002d0370,ATcpLink_CheckConnectionAttempt,ATcpLink_CheckConnectionAttempt,neighbours,right
 0x002d04a0,ATcpLink_ShutdownConnection,ATcpLink_ShutdownConnection,neighbours,right
