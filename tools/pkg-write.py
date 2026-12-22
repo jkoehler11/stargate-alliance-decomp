@@ -234,7 +234,7 @@ def relayout(pkg, export_index, delta, fill=0xCC):
                         "file_before": len(pkg.data), "file_after": total}
 
 
-def relayout_blobs(pkg, blobs, counts=None):
+def relayout_blobs(pkg, blobs, counts=None, offsets=None, record_order=False):
     """Re-lay the whole file with **every** export's payload taken from `blobs` (index -> bytes).
 
     `relayout` resizes one payload and copies the rest, which is what a single-body experiment needs. A package
@@ -247,19 +247,26 @@ def relayout_blobs(pkg, blobs, counts=None):
     `export_count` (0x14) as well as the table's offset, and a name appended for it moves `name_count` (0x0c).
     It is a dict with any of `names`/`exports`/`imports`; absent keys keep the header's own count. A payload-only
     re-lay passes nothing and leaves all three alone, which is what makes the shipped-tree identity a test of the
-    model rather than of a rewritten header.
+    model rather than of a rewritten header. `offsets` is the solve's starting seed (index -> offset): a caller
+    whose records were relocated in the table passes the packed record-order positions here instead of moving
+    `pkg.exports`' own offsets, which other readers slice `pkg.data` with. `record_order` places the payloads in
+    export-record order rather than by the seed's offsets -- a relocated table whose records were inserted in the
+    middle of the table (the shipped package lays its payloads in record order, and a record appended at the
+    table's end belongs at its shipped slot in the payload region too).
     """
     missing = [e["index"] for e in pkg.exports if e["index"] not in blobs]
     if missing:
         raise SystemExit("%s: no payload for %d export(s), first %s"
                          % (pkg.path, len(missing), missing[:5]))
     exports = [dict(e) for e in pkg.exports]
-    order = sorted(pkg.exports, key=lambda e: e["offset"])
+    order = (list(pkg.exports) if record_order
+             else sorted(pkg.exports, key=lambda e: e["offset"]))
     head = pkg.data[:pkg.name_offset]
     names = encode_names(pkg.names)
     imports = encode_imports(pkg.imports)
     layout = region_order(pkg)
-    offsets = dict((e["index"], e["offset"]) for e in exports)
+    offsets = (dict(offsets) if offsets is not None
+               else dict((e["index"], e["offset"]) for e in exports))
     starts, total, table = {}, 0, b""
     for _round in range(64):
         for e in exports:
