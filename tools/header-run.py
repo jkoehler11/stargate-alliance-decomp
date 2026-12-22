@@ -274,13 +274,20 @@ def compiler_text(text):
     return code_text(blanked(text))
 
 
+_SPAN_CACHE = {}
+
+
 def state_spans(text):
     """`[(name, start, end)]` for every state body the class text spells, braced or not.
 
     A state's body is a `{ .. }` block when one follows its header, and otherwise a run of declarations that ends
     at the next state header -- `state OpenTimedMover` in `Engine/Mover.uc` is written that way, and reading only
-    the braced form put three of its `Reset` declarations at class level.
+    the braced form put three of its `Reset` declarations at class level. Cached per text: `derive()` asks for
+    the same class text once per tied export.
     """
+    hit = _SPAN_CACHE.get(id(text))
+    if hit is not None and hit[0] is text:
+        return hit[1]
     src = code_text(text)
     heads = [(m.start(), m.end(), m.group(1)) for m in STATE_HEAD.finditer(src)]
     out = []
@@ -301,6 +308,9 @@ def state_spans(text):
             out.append((name, hstart, k))
         else:
             out.append((name, hstart, heads[i + 1][0] if i + 1 < len(heads) else len(src)))
+    if len(_SPAN_CACHE) > 64:
+        _SPAN_CACHE.clear()
+    _SPAN_CACHE[id(text)] = (text, out)
     return out
 
 
@@ -505,38 +515,71 @@ def candidates(text, fname):
     return [(kind, pos) for kind, pos, _body in shapes(text, fname)]
 
 
+_SHAPES_CACHE = {}
+# The same two fallback shapes as `LOOSE`, with the name captured instead of substituted: the index runs each
+# pattern once over the class text and keys the matches by name.
+_LOOSE_ALL = (("delegate", re.compile(r"\bdelegate\b[^\n;{}]*?\b([A-Za-z_]\w*)\s*\(", re.I)),
+              ("loose", re.compile(r"\bfunction\b[^\n;{}]*?\b([A-Za-z_]\w*)\s*\(", re.I)))
+_IGNORES_ALL = re.compile(r"\bignores\b([^;]*);", re.I)
+_IDENT = re.compile(r"[A-Za-z_]\w*")
+
+
+def _shape_index(text):
+    """`{lower-case name: [(kind, position, has_body)]}` for every declaration shape in the class text, one scan.
+
+    `shapes()` is asked once per export of a class, so running each shape's pattern over the whole class text
+    for every name it declares is O(declarations x text): one `tools/uscript-package.py --roundtrip` of
+    `Engine/Projectile.const:MAX_SPAWN_SOUNDS` spent **140 s of 190 s** in those scans (`cProfile`, 2026-12-22,
+    20,376 calls of 6.9 ms). Each pattern runs once here and the matches are keyed by name in the order the
+    per-name filter appended them -- `strict`, `delegate`, `loose`, `ignores`, `operator` -- and deduped by
+    `(kind, position)` per name, which is the list `shapes()` returns.
+    """
+    hit = _SHAPES_CACHE.get(id(text))
+    if hit is not None and hit[0] is text:
+        return hit[1]
+    idx = collections.defaultdict(list)
+
+    def add(name, cand):
+        lst = idx[name.lower()]
+        if all(c[:2] != cand[:2] for c in lst):
+            lst.append(cand)
+
+    for m in ud()._SRC_FUNC.finditer(text):
+        a = anchor(text, m)
+        if a is not None:
+            add(m.group(2), ("strict", a, _has_body(text, m)))
+    for kind, rx in _LOOSE_ALL:
+        for m in rx.finditer(text):
+            a = anchor(text, m)
+            if a is not None:
+                add(m.group(1), (kind, a, _has_body(text, m)))
+    for m in _IGNORES_ALL.finditer(text):
+        span = text[m.start():m.end()].lower()
+        # `\b<name>\b` over the whole `ignores ... ;` span selects the name, and its position is the name's
+        # first lowercase occurrence in that span (measured: the character after the name).
+        for wm in _IDENT.finditer(text[m.start():m.end()]):
+            name = wm.group(0).lower()
+            at = span.find(name)
+            if at >= 0:
+                add(name, ("ignores", m.start() + at + len(name), False))
+    for name, lst in operator_decls(text).items():
+        for a, has_body in lst:
+            add(name, ("operator", a, has_body))
+    if len(_SHAPES_CACHE) > 64:
+        _SHAPES_CACHE.clear()
+    _SHAPES_CACHE[id(text)] = (text, idx)
+    return idx
+
+
 def shapes(text, fname):
     """`[(kind, position, has_body)]`: the candidates, and whether the declaration carries a `{ .. }` body.
 
     A declaration whose `;` comes before any `{` is bodyless (`native`/`delegate`/stub); a scripted export's pair
     cannot name one, which is what separates the four class-level `native function X(...);` + `function X(...)`
-    rows the derivation used to leave to the shipped pair.
+    rows the derivation used to leave to the shipped pair. The patterns are scanned once per class text
+    (`_shape_index`), not once per exported name.
     """
-    out = []
-    low = fname.lower()
-    for m in ud()._SRC_FUNC.finditer(text):
-        if m.group(2).lower() == low:
-            a = anchor(text, m)
-            if a is not None:
-                out.append(("strict", a, _has_body(text, m)))
-    for kind, pattern in LOOSE:
-        for m in re.finditer(pattern % re.escape(fname), text, re.I):
-            a = anchor(text, m)
-            if a is not None:
-                out.append((kind, a, _has_body(text, m)))
-    for m in re.finditer(IGNORES % re.escape(fname), text, re.I):
-        span = text[m.start():m.end()].lower()
-        at = span.find(low)
-        if at >= 0:
-            out.append(("ignores", m.start() + at + len(fname), False))
-    for a, has_body in operator_decls(text).get(low, []):
-        out.append(("operator", a, has_body))
-    seen, uniq = set(), []
-    for c in out:
-        if c[:2] not in seen:
-            seen.add(c[:2])
-            uniq.append(c)
-    return uniq
+    return list(_shape_index(text).get(fname.lower(), ()))
 
 
 def _has_body(text, m):
@@ -1380,6 +1423,72 @@ def _state_derive_selftest():
     return fails
 
 
+def _shapes_selftest():
+    """`shapes()` (the per-text index) against the per-name scan it replaced, on one synthetic class.
+
+    Every shape in one text: a strict declaration declared twice (class level and a state), a `delegate`, the
+    loose `native(N) ... function` spelling, an `ignores` list, a composed operator declaration and a
+    declaration inside a comment. The reference loop is the old per-name filter; the index must return the
+    same candidates for every name in the text and none for a name it does not declare.
+    """
+    text = ("class A extends B;\r\n\r\n"
+            "var int Health;\r\n"
+            "native function NativeFn(int A);\r\n"
+            "function Foo()\r\n{\r\n\tif (A != None)\r\n\t\tPlay(A);\r\n}\r\n\r\n"
+            "state S1\r\n{\r\n\tfunction Foo()\r\n\t{\r\n\t\tStop();\r\n\t}\r\n}\r\n\r\n"
+            "delegate OnAdjustVolume(float NewVolume);\r\n"
+            "native(225) static final function float VSize(vector V);\r\n"
+            "ignores Bar, Baz;\r\n"
+            "function Bar()\r\n{\r\n\tif (B) Stop();\r\n}\r\n\r\n"
+            "native(242) static final operator(24) bool == ( int A, int B );\r\n"
+            "// function Commented()\r\n// {\r\n//\tCommented();\r\n// }\r\n")
+    src = compiler_text(text)
+
+    def reference(t, fname):
+        out = []
+        low = fname.lower()
+        for m in ud()._SRC_FUNC.finditer(t):
+            if m.group(2).lower() == low:
+                a = anchor(t, m)
+                if a is not None:
+                    out.append(("strict", a, _has_body(t, m)))
+        for kind, pattern in LOOSE:
+            for m in re.finditer(pattern % re.escape(fname), t, re.I):
+                a = anchor(t, m)
+                if a is not None:
+                    out.append((kind, a, _has_body(t, m)))
+        for m in re.finditer(IGNORES % re.escape(fname), t, re.I):
+            span = t[m.start():m.end()].lower()
+            at = span.find(low)
+            if at >= 0:
+                out.append(("ignores", m.start() + at + len(fname), False))
+        for a, has_body in operator_decls(t).get(low, []):
+            out.append(("operator", a, has_body))
+        seen, uniq = set(), []
+        for c in out:
+            if c[:2] not in seen:
+                seen.add(c[:2])
+                uniq.append(c)
+        return uniq
+
+    fails = 0
+    for name in ("Foo", "Bar", "Baz", "VSize", "OnAdjustVolume", "EqualEqual_IntInt",
+                 "Commented", "NoSuch"):
+        want = reference(src, name)
+        got = shapes(src, name)
+        if got != want:
+            print("FAIL header-run: the shape index of %s is %r, the per-name scan gives %r"
+                  % (name, got, want))
+            fails += 1
+    if not any(k == "ignores" for k, _p, _b in shapes(src, "Bar")):
+        print("FAIL header-run: an `ignores` list offers no candidate for Bar")
+        fails += 1
+    if not any(k == "operator" for k, _p, _b in shapes(src, "EqualEqual_IntInt")):
+        print("FAIL header-run: an operator declaration offers no candidate for EqualEqual_IntInt")
+        fails += 1
+    return fails
+
+
 def check():
     """No dump: the artifact's own counts against the other generator that counts the same corpus."""
     rows = read_rows()
@@ -1394,7 +1503,7 @@ def check():
     mine = collections.Counter()
     for r in rows:
         mine[(r["package"], r["status"])] += 1
-    fails = _anchor_selftest() + _derive_selftest() + _state_derive_selftest()
+    fails = _anchor_selftest() + _derive_selftest() + _state_derive_selftest() + _shapes_selftest()
     for pkg, b in sorted(base.items()):
         for status, column in (("scripted", "scripted"), ("scriptless", "scriptless"), ("operator", "operator")):
             want, got = int(b[column] or 0), mine[(pkg, status)]

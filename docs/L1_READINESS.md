@@ -3041,3 +3041,19 @@ head slot by kind (4 for a `Struct`, 3 for a `Class`). Both refuse by the `ByteP
 type (`SheerAxis`, `ShaderOutputBlending`), which keeps the enum, instead of "carries no Enum export". The
 311 const/enum declarations of `Engine.u` and `StargateGame.u` were not swept: one spec costs 75 s and 184 s
 (the whole 590 would be about 9 hours at one writer run per spec). Nothing boots.
+
+
+## The const/enum sweep closes on the corpus, and the writer's shape scan is indexed (measured 2026-12-22)
+
+A compile loop has to take a declaration out and put it back, and the full population of declarations the
+package writer can target that way was never swept: one spec cost 75-184 s and the 311 declarations of `Engine.u`
+and `StargateGame.u` alone were about 9 hours. `tools/header-run.py`'s `shapes()` was the cost -- 140 s of 194 s
+in a profile, re-scanning each class text once per exported name -- and the per-text index makes one round trip
+**161.6 s -> 28.3 s** (6,845 class-function pairs compare identical to the old scan, 0 differences).
+
+The sweep (`tools/uscript-package-sweep.py`, `make package-roundtrip-all`,
+`inventory/package_roundtrip_all.csv`) then runs all **590** declarations in **12 min 11 s**: **368 of 368
+`const`** and **24 of 222 `enum`** declarations drop and add back byte for byte both ways, **198 enums refuse in
+two families** (144 named by a `ByteProperty` type reference -- a reference cascade the writer refuses by name --
+and 54 declared inline on a `var`, where the drop targets the `var`), and **0 differ**. Nothing boots; the
+rebuilt packages are the disc experiment's input.

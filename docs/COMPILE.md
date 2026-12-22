@@ -5565,3 +5565,71 @@ a full 590-declaration const/enum sweep is not measured here: the per-spec cost 
 packages is **75 s** for `Engine/Projectile.const:MAX_SPAWN_SOUNDS` and **184 s** for
 `StargateGame/BotEnemy.const:AVERAGECHARGETIME`, so the 311 declarations of those two packages alone would be
 about 9 hours at one spec per writer run.
+
+
+## The const/enum sweep closes on the corpus, and the writer's shape scan is indexed (measured 2026-12-22)
+
+The previous section left the full 590-declaration const/enum sweep unrun: one spec cost 75 s (`Engine.u`) and
+184 s (`StargateGame.u`), about 9 hours for those two packages alone. Two changes make it a 12-minute run, and
+the sweep then answers the population exactly.
+
+**The cost was `header-run.py`'s `shapes()` scanning each class text once per exported name.** `cProfile` on
+one `Engine/Projectile.const:MAX_SPAWN_SOUNDS` round trip (161.6 s wall) put **140 s of 194 s** in `shapes()`
+over 20,376 calls (6.9 ms each), each call running the four declaration patterns over the whole class text for
+one name. `tools/header-run.py` now builds `_shape_index(text)` once per class text -- each pattern run once
+and its matches keyed by lower-case name in the order the per-name filter appended them (`strict`, `delegate`,
+`loose`, `ignores`, `operator`) and deduped by `(kind, position)` -- and `shapes()` is one dict lookup;
+`state_spans()` gained the same per-text cache. The same round trip is **28.3 s** (and one `StargateGame.u` spec,
+`BotEnemy.const:AVERAGECHARGETIME`, is 19.6 s against the 184 s quoted before). The index returns the same
+candidate list: its `--check` runs a synthetic class holding every shape against the old per-name scan, and
+**6,845 class-function pairs** over `Engine`, `IpDrv`, `StargateMenus`, `Core` and `StargateGame` compare the
+old per-name scan with the index with **0 differences**; `header-run.py --check` reads the same 12,472-row
+baseline.
+
+**The sweep** (`tools/uscript-package-sweep.py`, `make package-roundtrip-all`, artifact
+`inventory/package_roundtrip_all.csv`, `--check` and `--check-doc` in `make ci`) runs
+`tools/uscript-package.py --roundtrip` for every `const` and `enum` the two censuses name
+(`inventory/const_exports.csv` 368 + `inventory/enum_exports.csv` 222 = **590**), in 105 chunks of up to six
+specs on eight worker processes, each chunk `--only` its package, against the fresh emit: **12 min 11 s** wall.
+Every row is one declaration with `drop->add` and `add->drop` whole-file comparisons.
+
+<!-- generated:roundtrip-all -->
+**392 of 590 `const`/`enum` declarations round-trip through the writer: 392 close byte for byte both ways, 198 refused by name, 0 differ.**
+
+| package | const closed / of | enum closed / of | refused | differs |
+|---|---:|---:|---:|---:|
+| `Core.u` | 9 / 9 | 4 / 5 | 1 | 0 |
+| `Editor.u` | - | 0 / 2 | 2 | 0 |
+| `Engine.u` | 88 / 88 | 11 / 122 | 111 | 0 |
+| `Fire.u` | - | 0 / 5 | 5 | 0 |
+| `GamePlay.u` | 3 / 3 | 0 / 4 | 4 | 0 |
+| `GUI.u` | 65 / 65 | 2 / 17 | 15 | 0 |
+| `IpDrv.u` | 1 / 1 | 3 / 13 | 10 | 0 |
+| `Sharpeffects.u` | - | 0 / 1 | 1 | 0 |
+| `StargateContent.u` | 64 / 64 | 0 / 13 | 13 | 0 |
+| `Stargateeffects.u` | 4 / 4 | - | 0 | 0 |
+| `StargateGame.u` | 72 / 72 | 2 / 29 | 27 | 0 |
+| `StargateMenus.u` | 9 / 9 | 0 / 1 | 1 | 0 |
+| `StargateVehicles.u` | 26 / 26 | 1 / 1 | 0 | 0 |
+| `UDebugMenu.u` | 2 / 2 | - | 0 | 0 |
+| `UWindow.u` | 25 / 25 | 1 / 9 | 8 | 0 |
+| **total** | **368 / 368** | **24 / 222** | **198** | **0** |
+
+| verdict | reason | count | declarations |
+|---|---|---:|---|
+| refused | a `ByteProperty` names it as its type (a type-reference cascade) | 144 | `Core/Object.enum:ESheerAxis`, `Editor/FractalTextureFactory.enum:EResolution`, `Engine/Actor.enum:EAffectType`, `Engine/Actor.enum:EDoubleClickDir`, ... (140 more) |
+| refused | declared inline on a `var` -- drop the `var` instead | 54 | `Editor/SheetBuilder.enum:ESheetAxis`, `Engine/ActionMoveCamera.enum:EPathStyle`, `Engine/Actor.enum:EDrawType`, `Engine/Actor.enum:ELightEffect`, ... (50 more) |
+<!-- /generated -->
+
+**What the sweep says.** **368 of 368 `const` declarations** drop and add back byte for byte both ways, and
+**24 of 222 `enum` declarations** do; **198 enums refuse, in exactly two families**: 144 are named by a
+`ByteProperty` whose type reference is the enum (the declaration still spells the enum's name), and 54 are
+declared inline on a `var` (`var() enum E X;`), which the writer answers by naming the `var` the drop should
+target. **No row `differs`**: no round trip wrote a file that did not close. Nothing was booted; a rebuilt
+package is the disc experiment's input (`docs/L1_READINESS.md`).
+
+**The `ByteProperty` family is a reference cascade, not a writer defect.** Dropping the enum leaves a
+`ByteProperty` record whose type reference names the removed export and a declaration (`var`, parameter,
+local or struct member) that spells the enum's name, so the drop refuses rather than writing an inconsistent
+package. The residual U81 named for `ESheerAxis` and `EOutputBlending` is this rule, now measured with its
+population.

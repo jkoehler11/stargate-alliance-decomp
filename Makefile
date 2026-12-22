@@ -83,6 +83,7 @@ help:
 	@echo "  package-superdrop  6.1: a Function other records override dropped -- every override remapped to its parent (needs the dump)"
 	@echo "  package-cascade  6.1: a Function that owns records (its parameters) dropped -- the records go with it, the table renumbered once (needs the dump)"
 	@echo "  package-order  6.3: the writer run three ways (two hash seeds, a reverse-order tree) -- the packages have to be the same bytes (needs the dump)"
+	@echo "  package-roundtrip-all  6.1/U81: every const and enum declaration dropped and added back through the writer -- 590, 392 close, 198 refuse by two rules (needs the dump)"
 	@echo "  property-record  6.1: every function-owned property record in the corpus, joined to the declaration the class text spells (needs the dump)"
 	@echo "  class-var-records  the `var` line -> PropertyFlags/Category/ArrayDim rule, 11,416 of 11,496 matched and dim_ok 11,416 of 11,416 (needs the dump)"
 	@echo "  enum-exports    the `Enum` export payload [0][0][Next][count][entries] against the class text declaration, 222 of 222 (needs the dump)"
@@ -761,6 +762,7 @@ ci:
 	@$(PYTHON) tools/l1-ready.py --check-doc docs/L1_READINESS.md
 	@$(PYTHON) tools/uscript-package.py --check-doc docs/COMPILE.md
 	@$(PYTHON) tools/uscript-constructs.py --check-doc docs/COMPILE.md
+	@$(PYTHON) tools/uscript-package-sweep.py --check-doc docs/COMPILE.md
 	@$(PYTHON) tools/engine-lineage.py --check-doc docs/ENGINE_LINEAGE.md
 	@$(PYTHON) tools/lineage-vtable-names.py --check
 	@$(PYTHON) tools/lineage-vtable-names.py --check-doc docs/LINEAGE_NAMES.md
@@ -2198,6 +2200,7 @@ uscript-calls: uscript-tree
 # result is the shipped file, which is what the artifact's `identical` column records (`--refresh-pairs` also
 # re-derives the class-text pair and counts where it disagrees: 11,668/19).
 EMIT ?= $(WORK)/emit
+SWEEP_WORKERS ?= 8
 package-emit: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
@@ -2217,6 +2220,20 @@ package-order:
 	@$(PYTHON) tools/package-order.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" --text-dir "$(WORK)/scripts-dedup" \
 		--work "$(WORK)/package-order" -o inventory/package_order.csv
 	@echo "wrote inventory/package_order.csv"
+
+# 6.1/U81's declaration round trip over the whole population: every `const` and `enum` the two censuses name
+# (368 + 222 = 590), each dropped and added back through `tools/uscript-package.py --roundtrip`, in chunks of
+# specs on parallel processes with `--only` each package. The writer's shape scan is indexed
+# (`header-run._shape_index`), so one spec is ~20-30 s and the 590 run is ~12 minutes on 8 workers; `--check`
+# validates the artifact against the two censuses without the dump, and `--check-doc` holds this page to it.
+.PHONY: package-roundtrip-all
+package-roundtrip-all:
+	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
+	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
+	@$(PYTHON) tools/uscript-package-sweep.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" --workers $(SWEEP_WORKERS) \
+		-o inventory/package_roundtrip_all.csv
+	@$(PYTHON) tools/uscript-package-sweep.py --write-doc docs/COMPILE.md
+	@echo "wrote inventory/package_roundtrip_all.csv and the block in docs/COMPILE.md"
 
 # A compile loop's cheapest edit is one that must not move a byte of bytecode: a comment. `make edit-invariance`
 # inserts one at the start of every body in the extracted tree, recompiles the corpus from that text, and requires
