@@ -1,11 +1,11 @@
 literal,va,sites,at,functions
 SetFilePointer Failed %i/%i: %i %s,0x004c8528,1,0x00018efd,no committed function
-Z:\splash.raw,0x004c8650,2,0x000121da 0x00012ba8,FUN_00012110 Core_UnObjBas
+Z:\splash.raw,0x004c8650,2,0x000121da 0x00012ba8,FUN_00012110 main
 0Allocs      % 6i Current / % 6i Total,0x004c88f6,0,,
 Peak Memory % 5.3fM / % 5.3fM,0x004c8944,1,0x00019a53,FUN_000199e0
 Curr Memory % 5.3fM / % 5.3fM,0x004c8980,1,0x00019a20,FUN_000199e0
  (Y/N): ,0x004c8adc,1,0x00019e1f,FFeedbackContextAnsi_YesNof
-auto,0x004c8af0,2,0x00019df1 0x000352f8,FFeedbackContextAnsi_YesNof Core_UExporter
+auto,0x004c8af0,2,0x00019df1 0x000352f8,FFeedbackContextAnsi_YesNof UExporter_ExportToFile
 h\\,0x004c8b8a,0,,
 ReadFile beyond EOF %i+%i/%i,0x004c8c5c,1,0x0001a23e,no committed function
 Z:\Animations,0x004c8c98,4,0x0001a77d 0x0001a792 0x0001a7b4 0x0001a7bf,FUN_0001a3b0
@@ -21,27 +21,27 @@ Z:\Maps,0x004c8d80,4,0x0001a477 0x0001a48c 0x0001a4ae 0x0001a4b9,FUN_0001a3b0
 Z:\Help,0x004c8d90,4,0x0001a421 0x0001a436 0x0001a458 0x0001a463,FUN_0001a3b0
 Z:\Cache,0x004c8da0,4,0x0001a3cb 0x0001a3e0 0x0001a402 0x0001a40d,FUN_0001a3b0
 D:\,0x004c8e1c,86,0x0001a3ba 0x0001d2b1 0x0001d2ed 0x0001d335 0x0001d349 0x0001d44b,FUN_0001a3b0 FUN_0001d290 FUN_0001d6d0 FUN_0001ddc0
-System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FUN_00027320 Engine_UExportCacheCommandlet Core_UnClass
+System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FUN_00027320 UExportCacheCommandlet_Main UCacheManager_ScanDirectories
 System,0x004d0e90,496,0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0,FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem
 System/,0x004d0ea0,1,0x000273c3,FUN_00027320
 D:\System\,0x004d0ff8,1,0x000288fb,FConfigCacheIni_Find
-D:\default.xbe,0x004d1144,12,0x0001696f 0x00016984 0x000169ac 0x000169b7 0x00016cdd 0x00016cff,Core_UnObjBas UD3DRenderDevice_Exec
-D:\splash.raw,0x004d1320,1,0x00012ba3,Core_UnObjBas
+D:\default.xbe,0x004d1144,12,0x0001696f 0x00016984 0x000169ac 0x000169b7 0x00016cdd 0x00016cff,main UD3DRenderDevice_Exec
+D:\splash.raw,0x004d1320,1,0x00012ba3,main
 \m_hWriteFile = %i,0x004d1b9e,0,,
 d:\,0x004d1e44,1,0x0002e24b,XboxAudio_XboxAudioSubsystem
 "Received new client/server viewport, requesting registration",0x004d2820,1,0x000329e2,XHVVoiceSubsystem_vt35
 ../,0x004d3104,1,0x0003433d,FFileManager_ExpandPath
 ..\,0x004d310c,1,0x00034329,FFileManager_ExpandPath
-Create %08x.%08X failed: Size=%i Pad=%i Align=%i NumLocked=%i BytesLocked=%i/%i,0x004d4008,1,0x00038972,Core_UnCache
-Property %s of %s struct type mismatch %s/%s,0x004d4ac0,1,0x0003c0c2,Core_UnClass
-Array bounds in %s of %s: %i/%i,0x004d4b20,1,0x0003c051,Core_UnClass
+Create %08x.%08X failed: Size=%i Pad=%i Align=%i NumLocked=%i BytesLocked=%i/%i,0x004d4008,1,0x00038972,FMemCache_Create
+Property %s of %s struct type mismatch %s/%s,0x004d4ac0,1,0x0003c0c2,UStruct_SerializeTaggedProperties
+Array bounds in %s of %s: %i/%i,0x004d4b20,1,0x0003c051,UStruct_SerializeTaggedProperties
 Accessed array '%s' out of bounds (%i/%i),0x004d96c0,2,0x00047273 0x000473ba,UObject_execArrayElement UObject_execDynArrayElement
 Bad name index when loading from file %i/%i,0x004da7f8,1,0x0005394f,LinkerLoad_member_0xb8_vt7
 Loaded Package: %s GlobalMem: %d/%d,0x004da928,1,0x00053168,LinkerLoad_vt31
-..%s%s,0x004db374,1,0x0005aff5,Core_UnMisc
+..%s%s,0x004db374,1,0x0005aff5,appInit
 "Hash: %i names, %i/%i hash bins",0x004db638,1,0x0005bd8e,FName_DisplayHash
-Auto,0x004dc798,5,0x0005e91b 0x0005e948 0x00134dbb 0x00138740 0x00139c2f,Core_UnName FUN_00134d40 FUN_00138680 Engine_UnGame
-Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014bfc8,Core_UnName UDownload_DownloadDone AActor_execGetCacheEntry AActor_execMoveCacheEntry
+Auto,0x004dc798,5,0x0005e91b 0x0005e948 0x00134dbb 0x00138740 0x00139c2f,FName_StaticInit FUN_00134d40 FUN_00138680 UGameEngine_Init
+Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014bfc8,FName_StaticInit UDownload_DownloadDone AActor_execGetCacheEntry AActor_execMoveCacheEntry
                                                         Function      usec/tick   calls/tick,0x004de2b0,1,0x00066fe5,UObject_DumpProfilingData
 %s (%s): Names=%i (%iK/%iK) Imports=%i (%iK) Exports=%i (%iK) Gen=%i Lazy=%i,0x004dfcb0,1,0x00072339,UObject_StaticExec
 %i Objects (%.3fM / %.3fM),0x004dfdbc,1,0x00072124,UObject_StaticExec
@@ -55,21 +55,21 @@ Memory available: Phys=%iK/%iK Pagef=%iK/%iK Virt=%iK/%iK,0x004e1f80,1,0x0007efa
 ..\System\LIPSincData\Controllers\,0x004eab18,4,0x000ba371 0x000ba3af 0x000ba880 0x000ba8b9,LIPSincInitGame LIPSincInitLevel
 ..\System\LIPSincData\Controllers\*.lad,0x004eab98,1,0x000ba2ef,LIPSincInitGame
 ../System/,0x004f8298,1,0x000ed2ed,FCacheFileManager_GetCacheDirectory
-%s\%s,0x004f9338,1,0x000faa20,Engine_UnCamera
-..\ScreenShots,0x004f93f8,1,0x000fa627,Engine_UnCamera
+%s\%s,0x004f9338,1,0x000faa20,UViewport_Exec
+..\ScreenShots,0x004f93f8,1,0x000fa627,UViewport_Exec
 Close Anomaly %i / %i,0x004fa784,1,0x00108b59,UChannel_ReceivedSequencedBunch
 "File='%s', %s=%i/%i ",0x004fa8b4,1,0x00109751,UFileChannel_Describe
-New actor channel received non-open packet: %i/%i/%i,0x004fade0,1,0x0010a771,Engine_UnChan
-Bunch data overflowed (%i %i+%i/%i),0x004fb738,1,0x0010f328,Engine_UnConn
+New actor channel received non-open packet: %i/%i/%i,0x004fade0,1,0x0010a771,UActorChannel_ReceivedBunch
+Bunch data overflowed (%i %i+%i/%i),0x004fb738,1,0x0010f328,UNetConnection_ReceivedPacket
 ..\Benchmark\Logs\ut2004-%s.log,0x004fc9c0,1,0x0011d24f,UDemoRecDriver_TickDispatch
 ..\Benchmark\Results\avgfps-%s.log,0x004fca20,1,0x0011d158,UDemoRecDriver_TickDispatch
 ..\Benchmark\benchmark.log,0x004fcb08,2,0x0011cfa2 0x0011d015,UDemoRecDriver_TickDispatch
 %s\cache.ini,0x004fd210,3,0x0011f554 0x0014b258 0x0014b533,UDownload_DownloadDone AActor_execGetCacheEntry AActor_execMoveCacheEntry
 %s\%s-%i.uxx,0x004fd264,1,0x0011f237,UDownload_DownloadDone
-..\MD5\%s\,0x00506cec,1,0x00125d6c,Core_UnObjBas
-..\MD5\*.*,0x00506d04,1,0x00125cfb,Core_UnObjBas
-..\%s\,0x00506d1c,1,0x00125c54,Core_UnObjBas
-..\*.*,0x00506d7c,1,0x00125bc6,Core_UnObjBas
+..\MD5\%s\,0x00506cec,1,0x00125d6c,UMasterMD5Commandlet_AddPackagesToDatabase
+..\MD5\*.*,0x00506d04,1,0x00125cfb,UMasterMD5Commandlet_AddPackagesToDatabase
+..\%s\,0x00506d1c,1,0x00125c54,UMasterMD5Commandlet_AddPackagesToDatabase
+..\*.*,0x00506d7c,1,0x00125bc6,UMasterMD5Commandlet_AddPackagesToDatabase
 Finished precaching geometry in %5.3f seconds. GlobalMem: %d/%d,0x005089a0,1,0x0013386f,UGameEngine_Draw
 Precaching Static Mesh: %s GlobalMem: %d/%d,0x00508a20,1,0x0013364d,UGameEngine_Draw
 Precaching: %s GlobalMem: %d/%d,0x00508a78,1,0x00133498,UGameEngine_Draw
@@ -86,9 +86,9 @@ Engine C++/UnrealScript class size mismatch,0x0050ac80,1,0x00145de9,Core_UnClass
 r=%i cli=%i act=%03.1f (%i) net=%03.1f pv/c=%i rep/c=%i rpc/c=%i,0x0050eb90,1,0x001679d3,no committed function
 ..\Movies\,0x00511424,2,0x0017d0de 0x0017d31a,UMovie_execPlay MovieTexture_vt58
 Profiles,0x00515650,1,0x001be3bf,FUN_001be350
-New shadow texture %d x %d GlobalMem: %d/%d,0x0051aa70,1,0x0021e480,ShadowBitmapMaterial_vt47
-Creating temp shadow target %d x %d GlobalMem: %d/%d,0x0051aac8,1,0x0021e2bd,ShadowBitmapMaterial_vt47
-BoneCollisionBoxModels/BoneCollisionBoxes Number Mismatch.,0x0051ca18,2,0x0023e05f 0x0023e6c8,Engine_UnSkeletalMeshCollision
+New shadow texture %d x %d GlobalMem: %d/%d,0x0051aa70,1,0x0021e480,UShadowBitmapMaterial_Get
+Creating temp shadow target %d x %d GlobalMem: %d/%d,0x0051aac8,1,0x0021e2bd,UShadowBitmapMaterial_Get
+BoneCollisionBoxModels/BoneCollisionBoxes Number Mismatch.,0x0051ca18,2,0x0023e05f 0x0023e6c8,USkeletalMesh_LineCheck USkeletalMesh_PointCheck
 ..\Music,0x00522220,1,0x00293044,UStreamInterface_execGetBaseDirectory
 Software/Hardware and settings used for encoding,0x00522280,1,0x0029760f,ctor_FrameTypeList
 Track number/Position in set,0x005224c0,1,0x0029733f,ctor_FrameTypeList
@@ -108,11 +108,11 @@ Creating new BLUR vertex shader...GlobalMem: %d/%d,0x00528418,1,0x002aec0e,UD3DR
 Creating new 1P BUMPSPEC vertex shader ...GlobalMem: %d/%d,0x00528658,1,0x002ae957,UD3DRenderDevice_GetVertexShader
 %s/%s,0x0052a8f6,0,,
 [SDS - created PixelShader!! GlobalMem: %d/%d,0x0052c5e0,1,0x002c0ac8,ShaderCompilePixel
-GET %s HTTP/1.1,0x0052c8f0,1,0x002c20de,Core_UnTemplate
+GET %s HTTP/1.1,0x0052c8f0,1,0x002c20de,UHTTPDownload_Tick
 ....,0x0052e90c,1,0x002ca481,FMasterServerClientLink_OnDataReceived
 %s: Socket queue %i / %i,0x005305b4,2,0x002d24f0 0x002d45f7,UTcpNetDriver_InitBase FUN_002d4330
-IpDrv C++/UnrealScript class size mismatch,0x00532550,1,0x002d8b3e,IpDrv_UnSocket
-%0.0f/%0.0f,0x0053662c,1,0x002ed87a,GUIProgressBar_vt31
+IpDrv C++/UnrealScript class size mismatch,0x00532550,1,0x002d8b3e,InitSockets
+%0.0f/%0.0f,0x0053662c,1,0x002ed87a,UGUIProgressBar_Draw
 /UGUIController,0x00538df6,0,,
 /UGUIListBase,0x005398b2,0,,
 [VL:XBOXLIVEINIT]: Setup Logon/Friends/Players,0x0053a348,1,0x00307e76,UUIXInteraction_InitUIX

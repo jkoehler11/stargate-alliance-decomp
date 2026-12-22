@@ -292,7 +292,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0002e210,XboxAudio_XboxAudioSubsystem,XboxAudio,.text,815,8,0,1,5,1,0,0,1,3,src,XboxAudio,cpp
 0x0002e540,FUN_0002e540,XboxAudio,.text,321,5,1,0,0,0,0,0,0,0,silent,,
 0x0002e900,XboxAudio_RegisterCounters,XboxAudio,.text,691,2,1,0,8,0,0,0,0,8,text,,
-0x0002ebc0,Core_UnTemplate,Core,.text,347,6,0,1,5,2,0,0,0,3,src,Core,h
+0x0002ebc0,UXBoxAudioSubsystem_Destroy,Core,.text,347,6,0,1,5,2,0,0,0,3,src,Core,h
 0x0002ed20,XboxAudio_FlushSounds,XboxAudio,.text,137,1,3,0,2,0,0,1,0,1,config,,
 0x0002edb0,XboxAudio_OpenStreamRead,XboxAudio,.text,301,4,1,0,1,0,0,0,1,0,format,,
 0x0002eee0,XboxAudio_XboxAudioSubsystem,XboxAudio,.text,571,5,3,0,3,1,0,0,1,1,src,XboxAudio,cpp
@@ -728,8 +728,8 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00053c10,dtor_LinkerLoadGame,Core,.text,89,1,1,0,0,0,0,0,0,0,silent,,
 0x00053c70,ctor_FGlobalMath,Core,.text,571,1,0,0,0,0,0,0,0,0,silent,,
 0x00053eb0,FVector_Rotation,Core,.text,102,1,29,0,0,0,0,0,0,0,silent,,
-0x00054c60,FUN_00054c60,Core,.text,309,1,0,0,0,0,0,0,0,0,silent,,
-0x00054da0,FUN_00054da0,Core,.text,920,1,1,0,0,0,0,0,0,0,silent,,
+0x00054c60,FQuatFindBetween,Core,.text,309,1,0,0,0,0,0,0,0,0,silent,,
+0x00054da0,FLineExtentBoxIntersection,Core,.text,920,1,1,0,0,0,0,0,0,0,silent,,
 0x000552d0,FUN_000552d0,Core,.text,151,3,0,0,0,0,0,0,0,0,silent,,
 0x00055370,Core_UnMath,Core,.text,307,2,0,0,2,1,0,0,0,1,src,Core,h
 0x000554b0,FVector_FindBestAxisVectors,Core,.text,515,1,5,0,0,0,0,0,0,0,silent,,
@@ -1044,7 +1044,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00077800,UProperty_CopyCompleteValue,Core,.text,72,1,0,6,0,0,0,0,0,0,silent,,
 0x00077860,UProperty_GetPrivateStaticClass,Core,.text,183,1,59,0,4,1,0,0,0,3,src,Core,cpp
 0x00077920,UProperty_InitializePrivateStaticClass,Core,.text,264,4,59,0,5,0,0,0,0,5,text,,
-0x00077b60,Core_UnProp,Core,.text,39,0,0,1,1,1,0,0,0,0,src,Core,cpp
+0x00077b60,UByteProperty_ClearValue,Core,.text,39,0,0,1,1,1,0,0,0,0,src,Core,cpp
 0x00077cb0,UIntProperty_ImportText,Core,.text,80,1,0,1,0,0,0,0,0,0,silent,,
 0x00077e40,UPointerProperty_ImportText,Core,.text,80,1,0,1,0,0,0,0,0,0,silent,,
 0x00077f90,UDelegateProperty_CleanupDestroyed,Core,.text,112,1,0,1,2,1,0,0,0,1,src,Core,cpp
@@ -1054,7 +1054,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00078450,UFloatProperty_ImportText,Core,.text,74,1,0,1,0,0,0,0,0,0,silent,,
 0x000784e0,UObjectProperty_CleanupDestroyed,Core,.text,105,1,0,2,2,1,0,0,0,1,src,Core,cpp
 0x00078680,UObjectProperty_NetSerializeItem,Core,.text,30,1,0,2,0,0,0,0,0,0,silent,,
-0x00078730,Core_UnProp,Core,.text,100,1,0,1,2,1,0,0,0,1,src,Core,cpp
+0x00078730,UClassProperty_Serialize,Core,.text,100,1,0,1,2,1,0,0,0,1,src,Core,cpp
 0x00078980,UFixedArrayProperty_CleanupDestroyed,Core,.text,56,1,0,1,0,0,0,0,0,0,silent,,
 0x000789c0,UFixedArrayProperty_Identical,Core,.text,96,1,0,1,0,0,0,0,0,0,silent,,
 0x00078a20,UFixedArrayProperty_SerializeItem,Core,.text,75,1,0,1,0,0,0,0,0,0,silent,,
@@ -2123,10 +2123,10 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000e1630,FSoundSource_Init,Engine,.text,195,1,0,1,0,0,0,0,0,0,silent,,
 0x000e18a0,USound_Destroy,Engine,.text,30,2,0,1,0,0,0,0,0,0,silent,,
 0x000e1980,USound_InitializePrivateStaticClass,Engine,.text,264,4,11,0,5,0,0,0,0,5,text,,
-0x000e1ac0,Engine_UnAudio,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e1b00,Engine_UnAudio,Engine,.text,60,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1ac0,UProceduralSound_GetData,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1b00,UProceduralSound_GetFileType,Engine,.text,60,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x000e1b40,Engine_UnAudio,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e1b80,Engine_UnAudio,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1b80,UProceduralSound_GetFilename,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x000e1bc0,UProceduralSound_GetOriginalSize,Engine,.text,31,1,0,1,0,0,0,0,0,0,silent,,
 0x000e1be0,UProceduralSound_GetHandle,Engine,.text,31,1,0,1,0,0,0,0,0,0,silent,,
 0x000e1c00,Engine_UnAudio,Engine,.text,50,0,0,1,2,1,0,0,0,1,src,Engine,cpp
@@ -2138,13 +2138,13 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000e1d50,UProceduralSound_Load,Engine,.text,29,1,0,1,0,0,0,0,0,0,silent,,
 0x000e1d70,UProceduralSound_Serialize,Engine,.text,108,2,0,1,0,0,0,0,0,0,silent,,
 0x000e1e00,UProceduralSound_PostEditChange,Engine,.text,122,2,0,1,0,0,0,0,0,0,silent,,
-0x000e1ea0,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e1ee0,Engine_UnAudio,Engine,.text,61,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1ea0,USoundGroup_GetData,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1ee0,USoundGroup_GetFileType,Engine,.text,61,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x000e1f20,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e1f60,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e1f60,USoundGroup_GetFilename,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x000e1fe0,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e2020,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
-0x000e2060,Engine_UnAudio,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e2020,USoundGroup_GetFlags,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x000e2060,USoundGroup_SetDuration,Engine,.text,51,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x000e20c0,FWaveModInfo_HalveReduce16to8,Engine,.text,128,1,1,0,0,0,0,0,0,0,silent,,
 0x000e2140,FWaveModInfo_Reduce16to8,Engine,.text,91,1,1,0,0,0,0,0,0,0,silent,,
 0x000e21b0,FWaveModInfo_HalveData,Engine,.text,227,1,1,0,0,0,0,0,0,0,silent,,
@@ -2156,7 +2156,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000e26b0,FUN_000e26b0,Engine,.text,50,1,1,0,0,0,0,0,0,0,silent,,
 0x000e26f0,UAudioSubsystem_SetVolume,Engine,.text,126,1,1,0,0,0,0,0,0,0,silent,,
 0x000e2770,FUN_000e2770,Engine,.text,555,2,0,1,0,0,0,0,0,0,silent,,
-0x000e2af0,Engine_UnAudio,Engine,.text,731,1,1,0,2,1,0,0,0,1,src,Engine,cpp
+0x000e2af0,FSoundSource_UpdateBase,Engine,.text,731,1,1,0,2,1,0,0,0,1,src,Engine,cpp
 0x000e2f40,USoundGroup_GetDuration,Engine,.text,87,0,0,1,4,2,0,0,0,2,src,Engine,cpp
 0x000e3020,USoundGroup_Load,Engine,.text,47,1,0,1,0,0,0,0,0,0,silent,,
 0x000e3050,FWaveModInfo_ReadWaveInfo,Engine,.text,395,2,3,0,1,0,0,0,0,1,text,,
@@ -2458,7 +2458,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00108520,ctor_ControlChannel,Engine,.text,32,0,0,0,0,0,0,0,0,0,silent,,
 0x00108600,ctor_FileChannel,Engine,.text,25,0,0,0,0,0,0,0,0,0,silent,,
 0x00108650,FUN_00108650,Engine,.text,95,4,1,0,0,0,0,0,0,0,silent,,
-0x001086e0,Engine_UnChan,Engine,.text,82,0,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x001086e0,UVoiceChannel_Serialize,Engine,.text,82,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x00108740,FUN_00108740,Engine,.text,296,3,1,0,0,0,0,0,0,0,silent,,
 0x00108870,FUN_00108870,Engine,.text,361,2,2,0,0,0,0,0,0,0,silent,,
 0x001089e0,FUN_001089e0,Engine,.text,123,3,1,0,0,0,0,0,0,0,silent,,
@@ -2471,18 +2471,18 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00108f30,UFileChannel_InitializePrivateStaticClass,Engine,.text,264,5,2,0,5,0,0,0,0,5,text,,
 0x00109040,UVoiceChannel_InitializePrivateStaticClass,Engine,.text,264,5,4,0,5,0,0,0,0,5,text,,
 0x00109150,UChannel_Describe,Engine,.text,211,3,4,2,2,0,0,0,0,2,text,,
-0x00109230,Engine_UnChan,Engine,.text,435,5,0,1,4,1,0,0,0,3,src,Engine,cpp
+0x00109230,UControlChannel_ReceivedBunch,Engine,.text,435,5,0,1,4,1,0,0,0,3,src,Engine,cpp
 0x001093f0,UControlChannel_Describe,Engine,.text,254,4,0,1,0,0,0,0,0,0,silent,,
 0x001094f0,UActorChannel_ReceivedNak,Engine,.text,113,2,0,1,0,0,0,0,0,0,silent,,
 0x00109570,UActorChannel_Describe,Engine,.text,307,7,0,1,2,0,0,0,1,1,format,,
 0x001096b0,UFileChannel_Describe,Engine,.text,334,5,0,1,3,0,0,0,1,2,format,,
 0x00109800,UVoiceChannel_GetPrivateStaticClass,Engine,.text,180,1,4,0,4,1,0,0,0,3,src,Engine,cpp
 0x001098c0,UChannel_Destroy,Engine,.text,356,2,0,1,12,6,0,0,0,6,src,Engine,cpp
-0x00109a30,Engine_UnChan,Engine,.text,117,1,0,1,4,2,0,0,0,2,src,Engine,cpp
+0x00109a30,UControlChannel_Destroy,Engine,.text,117,1,0,1,4,2,0,0,0,2,src,Engine,cpp
 0x00109ab0,ctor_ActorChannel,Engine,.text,92,0,0,0,0,0,0,0,0,0,silent,,
 0x00109b10,UActorChannel_SetClosingFlag,Engine,.text,37,2,0,1,0,0,0,0,0,0,silent,,
 0x00109b40,UActorChannel_Destroy,Engine,.text,519,4,0,1,18,9,0,0,0,9,src,Engine,cpp
-0x00109d50,Engine_UnChan,Engine,.text,173,1,0,1,4,2,0,0,0,2,src,Engine,cpp
+0x00109d50,UFileChannel_Destroy,Engine,.text,173,1,0,1,4,2,0,0,0,2,src,Engine,cpp
 0x00109e00,UChannel_ReceivedRawBunch,Engine,.text,403,3,1,0,8,3,0,0,0,5,src,Engine,cpp
 0x00109fa0,UChannel_SendBunch,Engine,.text,831,6,13,0,15,7,0,0,0,8,src,Engine,cpp
 0x0010a2e0,UControlChannel_Serialize,Engine,.text,250,6,0,1,1,0,0,0,0,1,text,,
@@ -2531,7 +2531,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0010de40,UNetConnection_HandleClientPlayer,Engine,.text,463,4,1,3,8,3,0,0,2,3,src,Engine,cpp
 0x0010e010,UNetConnection_ReceiveFile,Engine,.text,302,3,0,0,6,2,0,0,0,4,src,Engine,cpp
 0x0010e140,UNetConnection_SecureCDKeyHash,Engine,.text,490,8,3,0,2,0,0,0,2,0,format,,
-0x0010e330,Engine_UnConn,Engine,.text,362,5,0,3,5,2,0,0,1,2,src,Engine,cpp
+0x0010e330,UNetConnection_Destroy,Engine,.text,362,5,0,3,5,2,0,0,1,2,src,Engine,cpp
 0x0010e4a0,UNetConnection_SendPackageMap,Core,.text,1920,11,1,0,26,2,0,0,3,4,src,Core,h
 0x0010ec30,FUN_0010ec30,Engine,.text,129,4,2,4,0,0,0,0,0,0,silent,,
 0x0010ecc0,UNetConnection_ReceivedPacket,Engine,.text,1731,13,1,0,13,2,0,0,4,7,src,Engine,cpp
@@ -2757,7 +2757,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001291f0,AFluidSurfaceOscillator_InitializePrivateStaticClass,Engine,.text,264,5,5,0,5,0,0,0,0,5,text,,
 0x00129390,FUN_00129390,Engine,.text,188,1,2,0,0,0,0,0,0,0,silent,,
 0x00129450,FUN_00129450,Engine,.text,292,2,2,0,0,0,0,0,0,0,silent,,
-0x001298e0,Engine_UnFluidSurface,Engine,.text,1285,2,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x001298e0,UFluidSurfacePrimitive_LineCheck,Engine,.text,1285,2,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x00129fd0,UFluidSurfacePrimitive_GetCollisionBoundingBox,Engine,.text,54,2,0,1,0,0,0,0,0,0,silent,,
 0x0012a010,FUN_0012a010,Engine,.text,187,2,3,0,0,0,0,0,0,0,silent,,
 0x0012a0d0,FUN_0012a0d0,Engine,.text,439,1,1,0,0,0,0,0,0,0,silent,,
@@ -2855,7 +2855,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001345d0,Engine_UnGame,Engine,.text,188,5,0,1,7,1,0,0,0,6,src,Engine,cpp
 0x00134690,UGameEngine_CheckForRogues,Engine,.text,311,4,0,0,1,0,0,0,1,0,format,,
 0x001347d0,FUN_001347d0,Engine,.text,385,7,1,0,2,0,0,0,2,0,format,,
-0x00134960,FUN_00134960,Engine,.text,541,8,0,0,1,0,0,0,1,0,format,,
+0x00134960,UGameEngine_InitSpecial,Engine,.text,541,8,0,0,1,0,0,0,1,0,format,,
 0x00134d40,FUN_00134d40,Engine,.text,2472,20,1,0,13,0,0,0,3,10,format,,
 0x00135a40,FUN_00135a40,Engine,.text,1557,8,0,1,4,0,0,0,0,4,text,,
 0x00136190,APrecacheHack_GetPrivateStaticClass,Engine,.text,180,1,3,0,4,1,0,0,0,3,src,Engine,cpp
@@ -3375,7 +3375,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00174710,FUN_00174710,Core,.text,80,2,4,0,0,0,0,0,0,0,silent,,
 0x00174760,FUN_00174760,Core,.text,1095,6,2,0,0,0,0,0,0,0,silent,,
 0x00174bb0,FUN_00174bb0,Core,.text,150,2,2,0,0,0,0,0,0,0,silent,,
-0x00174c50,FUN_00174c50,Core,.text,148,2,19,0,0,0,0,0,0,0,silent,,
+0x00174c50,FProjectorRenderInfo_RemoveReference,Core,.text,148,2,19,0,0,0,0,0,0,0,silent,,
 0x00174cf0,FUN_00174cf0,Core,.text,296,5,2,0,0,0,0,0,0,0,silent,,
 0x00175120,UModel_InitializePrivateStaticClass,Engine,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x00175230,FUN_00175230,Engine,.text,17,1,1,0,0,0,0,0,0,0,silent,,
@@ -3390,7 +3390,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00177670,FUN_00177670,Core,.text,131,2,2,0,0,0,0,0,0,0,silent,,
 0x00177700,FUN_00177700,Core,.text,47,2,0,0,0,0,0,0,0,0,silent,,
 0x00177730,FUN_00177730,Core,.text,72,2,0,0,0,0,0,0,0,0,silent,,
-0x00177780,Core_UnTemplate,Core,.text,249,4,0,1,6,3,0,0,0,3,src,Core,h
+0x00177780,UModel_Destroy,Core,.text,249,4,0,1,6,3,0,0,0,3,src,Core,h
 0x00177880,UModel_ClearRenderData,Core,.text,187,3,1,0,0,0,0,0,0,0,silent,,
 0x00177950,UModel_BuildRenderData,Core,.text,2135,7,2,0,2,1,0,0,0,1,src,Core,h
 0x001781b0,UModel_EmptyModel,Core,.text,1122,12,2,0,7,3,0,0,0,4,src,Core,h
@@ -3942,7 +3942,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001ce530,AProjector_execAttachActor,Engine,.text,223,3,0,2,0,0,0,0,0,0,silent,,
 0x001ce660,AProjector_Attach,Engine,.text,1611,10,0,2,2,0,0,0,0,2,text,,
 0x001cecc0,AProjector_GetPrivateStaticClass,Engine,.text,183,1,8,0,4,1,0,0,0,3,src,Engine,cpp
-0x001cf120,Engine_UnProjector,Engine,.text,3651,1,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x001cf120,UProjectorPrimitive_LineCheck,Engine,.text,3651,1,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x001d0570,FUN_001d0570,Core,.text,998,4,1,0,0,0,0,0,0,0,silent,,
 0x001d0960,Core_UnTemplate,Core,.text,171,1,1,0,4,2,0,0,0,2,src,Core,h
 0x001d0a10,Core_UnTemplate,Core,.text,171,1,1,0,4,2,0,0,0,2,src,Core,h
@@ -4032,7 +4032,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x001eab00,Engine_UnRenderPrivate,Engine,.text,42,0,0,1,2,1,0,0,0,1,src,Engine,h
 0x001eab30,Engine_UnRenderPrivate,Engine,.text,42,0,0,1,2,1,0,0,0,1,src,Engine,h
 0x001eab60,Engine_UnRenderPrivate,Engine,.text,42,0,0,1,2,1,0,0,0,1,src,Engine,h
-0x001eab90,FUN_001eab90,Engine,.text,48,1,3,0,0,0,0,0,0,0,silent,,
+0x001eab90,dtor_FVertexPool,Engine,.text,48,1,3,0,0,0,0,0,0,0,silent,,
 0x001eabc0,Engine_UnRenderPool,Engine,.text,48,0,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x001eabf0,FUN_001eabf0,Engine,.text,24,1,1,0,0,0,0,0,0,0,silent,,
 0x001eac10,GetVertexPool,Engine,.text,161,2,2,0,1,0,0,0,0,1,text,,
@@ -4348,7 +4348,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0021ed30,dtor_ShadowBitmapMaterial,Engine,.text,79,2,1,0,0,0,0,0,0,0,silent,,
 0x0021ed80,FUN_0021ed80,Engine,.text,120,1,1,0,0,0,0,0,0,0,silent,,
 0x0021ee40,FUN_0021ee40,Engine,.text,97,2,1,0,0,0,0,0,0,0,silent,,
-0x0021eefb,FUN_0021eefb,Engine,.text,254,4,0,0,2,0,0,0,0,2,text,,
+0x0021eefb,FShadowBitmapRenderInterface_SetMaterial,Engine,.text,254,4,0,0,2,0,0,0,0,2,text,,
 0x0021f000,ctor_ShadowProjector,Engine,.text,18,0,0,0,0,0,0,0,0,0,silent,,
 0x0021f020,deleting_dtor_ShadowProjector,Engine,.text,33,1,0,1,0,0,0,0,0,0,silent,,
 0x0021f050,dtor_ShadowProjector,Engine,.text,79,1,1,0,0,0,0,0,0,0,silent,,
@@ -4376,7 +4376,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00225310,FUN_00225310,Engine,.text,68,1,6,0,0,0,0,0,0,0,silent,,
 0x00225360,FUN_00225360,Engine,.text,44,1,2,0,0,0,0,0,0,0,silent,,
 0x00225420,FUN_00225420,Engine,.text,44,1,1,0,0,0,0,0,0,0,silent,,
-0x00225450,FUN_00225450,Engine,.text,114,1,9,0,0,0,0,0,0,0,silent,,
+0x00225450,USkeletalMeshInstance_UpdateBlendAlpha,Engine,.text,114,1,9,0,0,0,0,0,0,0,silent,,
 0x002254d0,FUN_002254d0,Engine,.text,112,1,4,0,0,0,0,0,0,0,silent,,
 0x00225540,FUN_00225540,Engine,.text,54,1,2,0,0,0,0,0,0,0,silent,,
 0x00225580,USkeletalMeshInstance_BlendToAlpha,Engine,.text,71,1,5,0,0,0,0,0,0,0,silent,,
@@ -4417,7 +4417,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0022d9f0,USkeletalMeshInstance_GetPrivateStaticClass,Engine,.text,183,1,10,0,4,1,0,0,0,3,src,Engine,cpp
 0x0022dab0,USkeletalMeshInstance_UpdateAnimation,Engine,.text,1478,4,0,1,0,0,0,0,0,0,silent,,
 0x0022e090,USkeletalMeshInstance_GetFrame,Engine,.text,14676,27,0,1,0,0,0,0,0,0,silent,,
-0x00231a10,Core_UnObjBas,Core,.text,21654,51,0,1,11,0,0,0,6,5,format,,
+0x00231a10,USkeletalMeshInstance_Render,Core,.text,21654,51,0,1,11,0,0,0,6,5,format,,
 0x00237260,FUN_00237260,Core,.text,78,2,1,0,0,0,0,0,0,0,silent,,
 0x002372b0,FUN_002372b0,Core,.text,53,2,2,0,0,0,0,0,0,0,silent,,
 0x002372f0,FUN_002372f0,Core,.text,53,2,2,0,0,0,0,0,0,0,silent,,
@@ -4635,7 +4635,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0024b3e0,UStaticMeshInstance_GetPrivateStaticClass,Engine,.text,176,1,3,0,4,1,0,0,0,3,src,Engine,cpp
 0x0024b490,ctor_StaticMesh,Engine,.text,350,5,1,0,0,0,0,0,0,0,silent,,
 0x0024b690,UStaticMesh_GetPrivateStaticClass,Engine,.text,183,2,4,0,4,1,0,0,0,3,src,Engine,cpp
-0x0024b750,Engine_UnStaticMesh,Engine,.text,1235,27,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x0024b750,UStaticMesh_Serialize,Engine,.text,1235,27,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x0024bc30,UStaticMesh_Illuminate,Engine,.text,3058,9,0,1,1,0,0,0,0,1,text,,
 0x0024c830,FUN_0024c830,Core,.text,131,2,3,0,0,0,0,0,0,0,silent,,
 0x0024c8c0,FUN_0024c8c0,Core,.text,56,2,1,0,0,0,0,0,0,0,silent,,
@@ -4730,7 +4730,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00260880,ASVehicle_InitializePrivateStaticClass,Engine,.text,264,5,6,0,5,0,0,0,0,5,text,,
 0x00260990,USVehicleWheel_InitializePrivateStaticClass,Engine,.text,264,4,3,0,5,0,0,0,0,5,text,,
 0x00260aa0,ASVehicle_execUpdateVehicle,Engine,.text,95,1,0,2,0,0,0,0,0,0,silent,,
-0x00260b10,Engine_UnActor,Engine,.text,5,0,0,8,0,0,0,0,0,0,ret-stub,,
+0x00260b10,ASVehicle_Destroy,Engine,.text,5,0,0,8,0,0,0,0,0,0,ret-stub,,
 0x00260b20,ASVehicle_PostNetReceive,Engine,.text,39,3,4,2,0,0,0,0,0,0,silent,,
 0x00260b50,thunk_AActor_PostNetReceiveLocation,Engine,.text,5,1,0,8,0,0,0,0,0,0,ret-stub,,
 0x00260b60,ASVehicle_PostEditChange,Engine,.text,39,3,0,8,0,0,0,0,0,0,silent,,
@@ -4917,7 +4917,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0027f120,UModel_GetEncroachCenter,Core,.text,118,1,0,1,0,0,0,0,0,0,silent,,
 0x0027f1a0,FUN_0027f1a0,Core,.text,419,1,2,0,0,0,0,0,0,0,silent,,
 0x0027f350,UModel_GetCollisionBoundingBox,Engine,.text,78,2,0,1,0,0,0,0,0,0,silent,,
-0x0027f3a0,Engine_UnTrace,Engine,.text,654,5,0,1,2,1,0,0,0,1,src,Engine,cpp
+0x0027f3a0,UModel_PointCheck,Engine,.text,654,5,0,1,2,1,0,0,0,1,src,Engine,cpp
 0x0027f630,UModel_FastLineCheck,Engine,.text,78,2,6,0,0,0,0,0,0,0,silent,,
 0x00280020,FUN_00280020,Engine,.text,3,1,0,94,0,0,0,0,0,0,ret-stub,,
 0x00280064,FUN_00280064,Engine,.text,799,3,0,11,0,0,0,0,0,0,silent,,
@@ -5476,7 +5476,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002d2a30,UTcpipConnection_GetPrivateStaticClass,IpDrv,.text,183,1,3,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002d2af0,UTcpNetDriver_GetPrivateStaticClass,IpDrv,.text,183,1,1,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002d2bb0,UTcpNetDriver_InitConnect,IpDrv,.text,275,9,0,1,1,0,0,0,1,0,format,,
-0x002d2cd0,FUN_002d2cd0,IpDrv,.text,1746,17,0,1,5,0,0,0,4,1,format,,
+0x002d2cd0,UTcpNetDriver_TickDispatch,IpDrv,.text,1746,17,0,1,5,0,0,0,4,1,format,,
 0x002d33d0,FUN_002d33d0,IpDrv,.text,200,2,1,0,0,0,0,0,0,0,silent,,
 0x002d34a0,UTcpipConnectionXbox_InitializePrivateStaticClass,IpDrv,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x002d35c0,FUN_002d35c0,IpDrv,.text,101,3,2,0,0,0,0,0,0,0,silent,,
@@ -5487,9 +5487,9 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002d3960,Core_UnClass,Core,.text,103,1,4,0,2,1,0,0,0,1,src,Core,h
 0x002d39d0,FUN_002d39d0,Core,.text,354,3,8,0,5,0,0,0,1,1,format,,
 0x002d3b40,UTcpipConnectionXbox_Destroy,IpDrv,.text,118,2,0,1,0,0,0,0,0,0,silent,,
-0x002d3bc0,IpDrv_TcpNetDriverXbox,IpDrv,.text,956,7,0,1,10,3,0,0,2,5,src,IpDrv,cpp
-0x002d3fd0,FUN_002d3fd0,IpDrv,.text,296,5,0,1,5,0,0,0,1,4,format,,
-0x002d4200,FUN_002d4200,IpDrv,.text,293,4,0,1,4,0,0,0,1,3,format,,
+0x002d3bc0,UTcpipConnectionXbox_LowLevelSend,IpDrv,.text,956,7,0,1,10,3,0,0,2,5,src,IpDrv,cpp
+0x002d3fd0,UTcpipConnectionXbox_LowLevelDescribe,IpDrv,.text,296,5,0,1,5,0,0,0,1,4,format,,
+0x002d4200,UTcpNetDriverXbox_LowLevelDestroy,IpDrv,.text,293,4,0,1,4,0,0,0,1,3,format,,
 0x002d4330,FUN_002d4330,IpDrv,.text,1166,16,2,0,18,0,0,0,5,13,format,,
 0x002d47d0,IpDrv_TcpNetDriverXbox,IpDrv,.text,378,3,2,0,3,1,0,0,0,2,src,IpDrv,cpp
 0x002d4950,Core_UnClass,Core,.text,300,3,2,0,6,2,0,0,0,4,src,IpDrv,cpp
@@ -5499,7 +5499,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002d55f0,FUN_002d55f0,IpDrv,.text,434,7,2,0,1,0,0,0,0,0,silent,,
 0x002d57b0,IpDrv_TcpNetDriverXbox,IpDrv,.text,183,1,3,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002d5870,IpDrv_TcpNetDriverXbox,IpDrv,.text,183,1,3,0,4,1,0,0,0,3,src,IpDrv,cpp
-0x002d5c70,FUN_002d5c70,IpDrv,.text,1538,17,0,1,5,0,0,0,4,1,format,,
+0x002d5c70,UTcpNetDriverXbox_TickDispatch,IpDrv,.text,1538,17,0,1,5,0,0,0,4,1,format,,
 0x002d6280,UCompressCommandlet_InitializePrivateStaticClass,IpDrv,.text,264,5,1,0,5,0,0,0,0,5,text,,
 0x002d6390,UDecompressCommandlet_InitializePrivateStaticClass,IpDrv,.text,264,5,1,0,5,0,0,0,0,5,text,,
 0x002d64a0,UDecompressCommandlet_Main,IpDrv,.text,695,8,0,1,11,0,0,0,5,6,format,,
@@ -5630,7 +5630,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002ef5f0,UGUIVertScrollBar_InitializePrivateStaticClass,Gui,.text,264,5,1,0,3,0,0,0,0,3,text,,
 0x002ef700,UGUIHorzScrollButton_InitializePrivateStaticClass,Gui,.text,264,5,1,0,3,0,0,0,0,3,text,,
 0x002f0b70,UGUILabel_PreDraw,Gui,.text,1316,5,0,1,0,0,0,0,0,0,silent,,
-0x002f10a0,Gui_UnGUI,Gui,.text,1160,11,0,1,5,0,0,0,0,4,text,,
+0x002f10a0,UGUILabel_Draw,Gui,.text,1160,11,0,1,5,0,0,0,0,4,text,,
 0x002f1530,UGUIButton_Draw,Gui,.text,1204,6,4,7,0,0,0,0,0,0,silent,,
 0x002f2e70,FUN_002f2e70,Gui,.text,661,2,0,1,0,0,0,0,0,0,silent,,
 0x002f3110,UGUIHorzScrollZone_Draw,Gui,.text,248,4,0,1,0,0,0,0,0,0,silent,,
@@ -5748,7 +5748,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002f9920,UGUIStyles_execDraw,Core,.text,303,2,0,2,0,0,0,0,0,0,silent,,
 0x002f9a50,UGUIStyles_execDrawImage,Core,.text,513,3,0,2,0,0,0,0,0,0,silent,,
 0x002f9c60,UGUIStyles_execTextSize,Core,.text,433,3,0,2,0,0,0,0,0,0,silent,,
-0x002f9e20,Core_UnTemplate,Core,.text,2039,7,7,16,12,6,0,0,0,6,src,Core,h
+0x002f9e20,UGUIComponent_PreDraw,Core,.text,2039,7,7,16,12,6,0,0,0,6,src,Core,h
 0x002fa7d0,UGUIComponent_execGetProfileCharacterName,Gui,.text,166,2,0,2,0,0,0,0,0,0,silent,,
 0x002fa880,Gui_UnGUICore,Gui,.text,513,5,2,0,4,3,0,0,0,1,src,Gui,cpp
 0x002fab10,UGUIMultiComponent_PreDraw,Gui,.text,96,2,3,14,0,0,0,0,0,0,silent,,
@@ -5953,7 +5953,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00310be0,AStargateCar_InitializePrivateStaticClass,stargatevehicles,.text,264,5,1,0,5,0,0,0,0,5,text,,
 0x00310cf0,AStargateCar_PostNetReceive,stargatevehicles,.text,245,2,0,1,0,0,0,0,0,0,silent,,
 0x00310ea0,AStargateCar_PackState,stargatevehicles,.text,249,3,0,1,0,0,0,0,0,0,silent,,
-0x00311520,stargatevehicles_StargateCar,stargatevehicles,.text,541,3,0,1,5,3,0,0,0,2,src,stargatevehicles,cpp
+0x00311520,AStargateCar_Tick,stargatevehicles,.text,541,3,0,1,5,3,0,0,0,2,src,stargatevehicles,cpp
 0x00311740,AStargateCar_ProcessCarInput,stargatevehicles,.text,540,2,0,1,0,0,0,0,0,0,silent,,
 0x00312910,ucpp_Register_StargateCar,stargatevehicles,.text,180,1,1,0,4,1,0,0,0,3,src,stargatevehicles,cpp
 0x003129d0,Cast_AScriptedController,stargatevehicles,.text,85,2,1,0,1,0,0,0,0,1,text,,
@@ -5985,7 +5985,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x003167d0,USGScreenRadialBlur_InitializePrivateStaticClass,stargategame,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x003168e0,USGScreenEmissive_InitializePrivateStaticClass,stargategame,.text,264,5,3,0,5,0,0,0,0,5,text,,
 0x003169f0,USGScreenEmissiveWithBloom_InitializePrivateStaticClass,stargategame,.text,264,5,1,0,5,0,0,0,0,5,text,,
-0x00316b10,stargategame_SGCameraEffects,stargategame,.text,88,1,0,1,2,1,0,0,0,1,src,stargategame,cpp
+0x00316b10,USGScreenDOF_Destroy,stargategame,.text,88,1,0,1,2,1,0,0,0,1,src,stargategame,cpp
 0x00316b70,FUN_00316b70,stargategame,.text,316,2,1,0,0,0,0,0,0,0,silent,,
 0x00316cb0,FUN_00316cb0,stargategame,.text,565,2,1,0,0,0,0,0,0,0,silent,,
 0x00316ef0,ctor_SGScreenMotionBlur,stargategame,.text,25,0,0,0,0,0,0,0,0,0,silent,,

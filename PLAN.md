@@ -26633,3 +26633,15 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   consts (0 of 368) and struct-member/parameter-local dimension cascade rows (0) stay refused by name; a
   mid-table name's round trip still differs by the name-table rotation.
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the pre-fix and post-fix builds.
+
+### Execution notes (2026-12-21, overrides named from the class tables)
+
+- **Task.** PLAN 4.6 / 4.8: name virtual functions that were only known by a slot number.
+- **The change.** `tools/slot-override-names.py`: one slot of the class tables holds one method in the class that declares it and in all classes
+  below. If a named function in that family says which method it is, the others are its overrides. 354 functions got a name this way.
+- **Control.** The rule finds the name of 617 functions that already had one: 617 right, 0 wrong. Bodies shared by several slots are no witnesses,
+  and neither are names from this rule. The clients of UT2004 contradict none of the 354.
+- **Corrected.** `0x135700` is `MatchViewportsToActors`, which it logs. It had the name `UGameEngine_Serialize`, which belongs to `0x132240`, slot 11
+  of the class table. `0x135700` has no class in its name now, so it is the one function that lost its module.
+- **More from the clients.** With the new names `tools/linux-name-match.py` found 15 more.
+- **Measured.** **13,546 of 17,553 (77.17%)** named. That counts 684 source file labels and 342 slot placeholders; without both it is 12,520 (71.3%).

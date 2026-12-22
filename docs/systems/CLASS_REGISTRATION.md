@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2836 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2842 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2836 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 219 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2842 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 54 a `<Module>_<File>` assert token and 239 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -587,12 +587,12 @@ the interface's default, not an unimplemented slot.
 
 **The 49 member tables are interface vtables, and their slot 0 is not a class slot.** All 492 class tables the class-map census covers (489 of them named by the registration path) share one slot-0 body, `0x00062650`; none of the 49 member tables carry it, and their slot-0 values are 36 distinct bodies. A class dispatch table starts with the entry every class table starts with; an interface object's table starts with its own first method, which is why no slot here can be named `<Class>_vt<slot>`.
 
-**292 slots resolve to 115 distinct bodies, and 27 slots land outside the symbol map.** 24 slots are `__purecall`, 127 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 67 carry a real name in the map rather than a `FUN_` row, and 198 are `FUN_` rows the map covers.
+**292 slots resolve to 115 distinct bodies, and 27 slots land outside the symbol map.** 24 slots are `__purecall`, 127 are stubs of 8 bytes or less (`ret`, `xor eax,eax; ret` -- the default implementations of an interface whose real work is elsewhere), 97 carry a real name in the map rather than a `FUN_` row, and 168 are `FUN_` rows the map covers.
 **1 of the 27 slots outside the map are bodies U40's gap rule decodes** -- that is, **1 of the 269 gap bodies U40 counts in an unnamed table's slot are in these 49 member tables** and the rest are in the plain-only ones -- and the remaining 26 slots outside the map are bodies neither the map nor the padding rule reaches, so those interface methods are code nothing has decoded yet.
 
 **25 of the 49 tables fall into 7 families, and the widest is the 22-slot one.** `0x004fc35c`: 6 tables at 8 slots, varying 0, 1, 2, 3, 4, 5, 6, 7. `0x004c7860`: 5 tables at 22 slots, varying 0, 1, 4, 6, 7, 8, 9, 10, 11, 15, 16, 17. `0x004d03b8`: 4 tables at 1 slot, varying nothing. `0x004d03bc`: 4 tables at 2 slots, varying nothing. `0x004c7854`: 2 tables at 2 slots, varying nothing. `0x004c93c8`: 2 tables at 2 slots, varying nothing. `0x004d0314`: 2 tables at 1 slot, varying nothing.
 
-**In the `0x004fc35c` family the 6 tables are `0x004fc35c`, `0x004fc4cc`, `0x004fc568`, `0x004fc610`, `0x0050e88c`, `0x005139f4`.** They carry 8, 7, 6, 0 `__purecall` slots over 8 slots. 4 of them form a subsumption chain -- each rung implements exactly the slots the one below leaves `__purecall`, and the slots it implements resolve to 3=DemoPlayPendingLevel_member_0x28_vt3; 4=DemoPlayPendingLevel_member_0x28_vt4; 6=Engine_UnPenLev.
+**In the `0x004fc35c` family the 6 tables are `0x004fc35c`, `0x004fc4cc`, `0x004fc568`, `0x004fc610`, `0x0050e88c`, `0x005139f4`.** They carry 8, 7, 6, 0 `__purecall` slots over 8 slots. 4 of them form a subsumption chain -- each rung implements exactly the slots the one below leaves `__purecall`, and the slots it implements resolve to 3=DemoPlayPendingLevel_member_0x28_vt3; 4=UDemoPlayPendingLevel_NotifyReceivedText; 6=UPendingLevel_NotifyReceivedFile.
 
 **In the `0x004c7860` family the 5 tables are `0x004c7860`, `0x004da720`, `0x004da850`, `0x004da970`, `0x004daa48`.** They carry 0 `__purecall` slots over 22 slots.
 
@@ -832,18 +832,18 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
 | at-least | 37 | 36 | 0 | 13 | 1 | 0 |
-| plain-only | 205 | 193 | 7 | 35 | 8 | 4 |
+| plain-only | 205 | 196 | 8 | 36 | 9 | 0 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 173 are called only from bodies with no class symbol, 7 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 36 are built inside a class's own constructor -- 15 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 173 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
 
-**10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
+**11 tables have no `E8` caller. On 2 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
-**19 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 7 of them that is the only caller. The gap census names the enclosing body of 2 of those 7 (1 distinct heads: `0x002952d0`), and the other 5 sites land in gaps the pad-and-prologue rule leaves open.**
+**20 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 8 of them that is the only caller. The gap census names the enclosing body of 2 of those 8 (1 distinct heads: `0x002952d0`), and the other 6 sites land in gaps the pad-and-prologue rule leaves open.**
 
-**Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 41 are called only from bodies with no class symbol, 1 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
+**Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 40 are called only from bodies with no class symbol, 2 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
 <!-- /generated:class-installer-callers -->
 
 **The direct call is the rule, not the exception, and the control is the class's own lineage.** Of the
@@ -988,7 +988,7 @@ has a measured size. What none of the three is, is a class name: they say which 
 
 **A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **13 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 78 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 36 more.
 
-**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **13 of the 21 called, 7 of them only from a body inside a map gap, 7 with no `E8` and 1 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
+**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **13 of the 21 called, 8 of them only from a body inside a map gap, 8 with no `E8` and 0 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
 
 **1 stays unresolved** (0x0051b0cc): the instruction that defines the receiver is not a copy, an address, a load or a scaled add, and the artifact names its mnemonic.
 <!-- /generated:class-receiver-reads -->
@@ -1371,11 +1371,11 @@ and one slot cannot name a table), not about the tables being a separate populat
 | 0x58 | 3 | anonymous,member |
 | 0x2c | 2 | anonymous |
 | 0x38 | 2 | anonymous |
+| 0x40 | 2 | anonymous |
 | 0x4f90 | 2 | member |
 | 0x4fb4 | 2 | member |
 | 0x4fc8 | 2 | member |
-| 0xb0 | 2 | member |
-| no size read | 199 | anonymous,member,named |
+| no size read | 197 | anonymous,member,named |
 <!-- /generated:class-interface-shapes -->
 
 **A shape is the identity, and 27 tables are exact copies.** The 232 tables carry **216** distinct slot
@@ -2487,7 +2487,7 @@ than inferred.
 
 **The 342 bodies are 500 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 480 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
 
-**The control is the map's own names: 423 of 429 agree, 6 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 6 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
+**The control is the map's own names: 185 of 191 agree, 6 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 6 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
 
 **The gap census's own slot names survive the walk: 1 of 3 name the declarer, 0 name someone else, and 2 have no declarer to agree with.** The first-hit table agrees with the declaration walk where the subtree's root is the table the reference landed in, which is the common case; the artifact is what makes the difference checkable rather than assumed.
 
@@ -2513,7 +2513,7 @@ the class is the unnamed-table residue the rung census reads from the other side
 31) carry pointers and a slot, but their first-hit table is an *interface* or a *member* table, which has no
 class to name them with, so `gap_heads.csv` leaves `slot_class` empty. A class table holds them at the same
 index -- the first-hit channel recorded one of the tables and it was the wrong one -- and the walk named all
-five: they are `LodMeshInstance_vt42`, `MeshInstance_vt86`, `LodMeshInstance_vt91`, `MeshInstance_vt76` and
+five: they are `LodMeshInstance_vt42`, `UMeshInstance_GetFrame`, `ULodMeshInstance_GetMeshVerts`, `MeshInstance_vt76` and
 `NetPendingLevel_vt31` in the map now.
 
 **The 40 member-table bodies are an interface object's methods, and 38 of them are map rows now.**
@@ -3369,7 +3369,7 @@ The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=
 | `0x003ab310` | 680 | `operand-in-row` | FUN_003ab5c0 | - |
 | `0x003a5d20` | 615 | `operand-in-row` | FUN_003a5f90 | - |
 | `0x0039bf00` | 586 | `operand-in-row` | FUN_0039c150 | - |
-| `0x002d7a34` | 535 | `table-in-gap` | UdpLink_vt35 | - |
+| `0x002d7a34` | 535 | `table-in-gap` | AUdpLink_Tick | - |
 | `0x003aa9f0` | 531 | `operand-in-row` | FUN_003aac10 | - |
 | `0x003a66b0` | 500 | `operand-in-row` | FUN_003a68b0 | - |
 | `0x00055140` | 391 | `operand-in-row` | FD3DRenderInterface_SetMaterial | - |

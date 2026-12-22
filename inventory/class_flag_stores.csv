@@ -38,33 +38,33 @@ site,0x0006cf8e,UObject_ResetConfig,"load over `mov eax,DWORD PTR [ebp+0x498]`",
 site,0x00073d3a,FUN_00073cf0,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
 site,0x00076660,FUN_000765c0,"reader over `test DWORD PTR [edi+0x498],0x4000000`",boundary=map
 site,0x000786b2,UObjectProperty_Serialize,"reader over `test DWORD PTR [eax+0x498],0x200000`",boundary=map
-site,0x00078742,Core_UnProp,"reader over `test DWORD PTR [eax+0x498],0x200000`",boundary=map
+site,0x00078742,UClassProperty_Serialize,"reader over `test DWORD PTR [eax+0x498],0x200000`",boundary=map
 site,0x000c6add,AActor_PostLoad,"reader over `test BYTE PTR [eax+0x498],0x20`",boundary=map
 site,0x000cd689,AActor_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000cf6e0,APawn_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000cfa44,APawn_GetOptimizedRepList,"load over `mov eax,DWORD PTR [edx+0x498]`",boundary=map
 site,0x000d09f3,AVehicle_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
-site,0x000d0d73,Mover_vt30,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
+site,0x000d0d73,AMover_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x000d11c8,AVoiceChatReplicationInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d39f6,AController_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d3eb0,APickup_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d4072,AInventory_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d41a8,AInventoryAttachment_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
-site,0x000d5e32,WeaponAttachment_vt30,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
+site,0x000d5e32,AWeaponAttachment_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x000d5fe2,AAmmunition_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x000d60e2,APowerups_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
-site,0x000d74e2,StationaryWeapons_vt30,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
+site,0x000d74e2,AStationaryWeapons_GetOptimizedRepList,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x000d7a62,APlayerController_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d7db2,APhysicsVolume_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d817b,ALevelInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d853a,APlayerReplicationInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
-site,0x000d9217,SceneReplicationInfo_vt30,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
+site,0x000d9217,ASceneReplicationInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000d9365,AGameReplicationInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000daf1a,ATeamInfo_GetOptimizedRepList,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x000dd78e,ctor_GameInfo,"address over `lea eax,[esi+0x498]`",boundary=map
 site,0x000dda41,dtor_GameInfo,"address over `lea ecx,[esi+0x498]`",boundary=map
-site,0x000e69db,BeamEmitter_vt33,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
-site,0x000e69e7,BeamEmitter_vt33,"write over `movss DWORD PTR [esi+0x498],xmm1`",boundary=map
+site,0x000e69db,UBeamEmitter_Scale,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
+site,0x000e69e7,UBeamEmitter_Scale,"write over `movss DWORD PTR [esi+0x498],xmm1`",boundary=map
 site,0x000e6cfd,UBeamEmitter_SpawnParticle,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000e6dc0,UBeamEmitter_SpawnParticle,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000e810e,UBeamEmitter_UpdateBeamLength,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
@@ -98,12 +98,12 @@ site,0x0015975f,Engine_UnLevAct,"reader over `test BYTE PTR [ebx+0x498],0x1`",bo
 site,0x001598ad,Engine_UnLevAct,"reader over `test DWORD PTR [ebx+0x498],0x4000000`",boundary=map
 site,0x0015cd1b,ULevel_UpdateTime,"address over `lea edx,[eax+0x498]`",boundary=map
 site,0x00173390,UMeshEmitter_Initialize,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
-site,0x0017372e,MeshEmitter_vt39,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x00173839,MeshEmitter_vt39,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x001738d5,MeshEmitter_vt39,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x001738ec,MeshEmitter_vt39,"load over `mov ecx,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x00173910,MeshEmitter_vt39,"load over `mov edi,DWORD PTR [ebp+0x498]`",boundary=map
-site,0x00174477,MeshEmitter_vt39,"load over `mov edx,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x0017372e,UMeshEmitter_RenderParticles,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x00173839,UMeshEmitter_RenderParticles,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x001738d5,UMeshEmitter_RenderParticles,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x001738ec,UMeshEmitter_RenderParticles,"load over `mov ecx,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x00173910,UMeshEmitter_RenderParticles,"load over `mov edi,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x00174477,UMeshEmitter_RenderParticles,"load over `mov edx,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00180180,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x001802ce,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x001807cf,AFlyingPathNode_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
@@ -117,15 +117,15 @@ site,0x001d8f08,Core_UnClass,"load over `mov edi,DWORD PTR [edi+0x498]`",boundar
 site,0x0020c3f0,AActor_execShouldBeHidden,"reader over `test DWORD PTR [ecx+0x498],0x400000`",boundary=map
 site,0x00212b82,execPlaySound,"reader over `test DWORD PTR [eax+0x498],0x80000`",boundary=map
 site,0x002188a3,FUN_00218680,"reader over `test DWORD PTR [eax+0x498],ebx`",boundary=map
-site,0x002345b1,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x3`",boundary=map
-site,0x002348a8,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x4`",boundary=map
-site,0x00235e06,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x7`",boundary=map
-site,0x0023694a,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0xc`",boundary=map
-site,0x00236adb,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0xd`",boundary=map
-site,0x00236c4f,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0xf`",boundary=map
-site,0x00236e24,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x10`",boundary=map
-site,0x00244d26,SparkEmitter_vt30,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
-site,0x00245ac1,SpriteEmitter_vt30,"load over `mov cl,BYTE PTR [esi+0x498]`",boundary=map
+site,0x002345b1,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0x3`",boundary=map
+site,0x002348a8,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0x4`",boundary=map
+site,0x00235e06,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0x7`",boundary=map
+site,0x0023694a,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0xc`",boundary=map
+site,0x00236adb,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0xd`",boundary=map
+site,0x00236c4f,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0xf`",boundary=map
+site,0x00236e24,USkeletalMeshInstance_Render,"store over `mov BYTE PTR [esp+0x498],0x10`",boundary=map
+site,0x00244d26,USparkEmitter_Initialize,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
+site,0x00245ac1,USpriteEmitter_Initialize,"load over `mov cl,BYTE PTR [esi+0x498]`",boundary=map
 site,0x00246286,USpriteEmitter_FillVertexBuffer,"load over `mov al,BYTE PTR [ebp+0x498]`",boundary=map
 site,0x002840a6,UTrailEmitter_SetInitialPointColor,"reader over `cmp BYTE PTR [esi+0x498],0x1`",boundary=map
 site,0x0028fe40,dtor_VoiceChatReplicationInfo,"address over `lea ecx,[esi+0x498]`",boundary=map
@@ -141,22 +141,22 @@ store,0x0003965b,UClass_Register,"writes `mov DWORD PTR [esi+0x498],ecx`; source
 store,0x0003af99,FUN_0003af60,"writes `mov DWORD PTR [esi+0x498],ecx`; source=argument imm=0x12 slot=0x14",boundary=map; introduced=0x12; table=0x004d4870
 store,0x0003c49d,-,"writes `mov DWORD PTR [esi+0x498],eax`; source=argument imm=0x12 slot=0x14",boundary=pad; introduced=0x12; table=0x004d4870
 store,0x0006ce62,UObject_StaticAllocateObject,"writes `mov DWORD PTR [ebp+0x498],eax`; source=argument slot=0xc",boundary=map; introduced=0x0; table=-
-store,0x000e69e7,BeamEmitter_vt33,"writes `movss DWORD PTR [esi+0x498],xmm1`; source=read-modify-write",boundary=map; introduced=0x0; table=-
+store,0x000e69e7,UBeamEmitter_Scale,"writes `movss DWORD PTR [esi+0x498],xmm1`; source=read-modify-write",boundary=map; introduced=0x0; table=-
 store,0x001b721f,APawn_physFalling,writes `fsub DWORD PTR [esi+0x498]`; source=read-modify-write,boundary=map; introduced=0x0; table=-
-store,0x002345b1,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x3`; source=immediate imm=0x3",boundary=map; introduced=0x3; table=-
-store,0x002348a8,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x4`; source=immediate imm=0x4",boundary=map; introduced=0x4; table=-
-store,0x00235e06,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x7`; source=immediate imm=0x7",boundary=map; introduced=0x7; table=-
-store,0x0023694a,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xc`; source=immediate imm=0xc",boundary=map; introduced=0xc; table=-
-store,0x00236adb,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xd`; source=immediate imm=0xd",boundary=map; introduced=0xd; table=-
-store,0x00236c4f,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0xf`; source=immediate imm=0xf",boundary=map; introduced=0xf; table=-
-store,0x00236e24,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x10`; source=immediate imm=0x10",boundary=map; introduced=0x10; table=-
+store,0x002345b1,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0x3`; source=immediate imm=0x3",boundary=map; introduced=0x3; table=-
+store,0x002348a8,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0x4`; source=immediate imm=0x4",boundary=map; introduced=0x4; table=-
+store,0x00235e06,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0x7`; source=immediate imm=0x7",boundary=map; introduced=0x7; table=-
+store,0x0023694a,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0xc`; source=immediate imm=0xc",boundary=map; introduced=0xc; table=-
+store,0x00236adb,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0xd`; source=immediate imm=0xd",boundary=map; introduced=0xd; table=-
+store,0x00236c4f,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0xf`; source=immediate imm=0xf",boundary=map; introduced=0xf; table=-
+store,0x00236e24,USkeletalMeshInstance_Render,"writes `mov BYTE PTR [esp+0x498],0x10`; source=immediate imm=0x10",boundary=map; introduced=0x10; table=-
 reach,0x00039520,UClass_Register,"0 direct call site(s), 1 dword reference(s)",boundary=map
 reach,0x0003af60,FUN_0003af60,"493 direct call site(s), 0 dword reference(s)",boundary=map
 reach,0x0003c430,-,"0 direct call site(s), 0 dword reference(s)",boundary=pad
 reach,0x0006c8a0,UObject_StaticAllocateObject,"52 direct call site(s), 0 dword reference(s)",boundary=map
-reach,0x000e6940,BeamEmitter_vt33,"0 direct call site(s), 1 dword reference(s)",boundary=map
+reach,0x000e6940,UBeamEmitter_Scale,"0 direct call site(s), 1 dword reference(s)",boundary=map
 reach,0x001b6f90,APawn_physFalling,"0 direct call site(s), 13 dword reference(s)",boundary=map
-reach,0x00231a10,Core_UnObjBas,"0 direct call site(s), 1 dword reference(s)",boundary=map
+reach,0x00231a10,USkeletalMeshInstance_Render,"0 direct call site(s), 1 dword reference(s)",boundary=map
 call,0x000313f9,FUN_0003af60,flags argument 0x4,literal
 call,0x000349e6,FUN_0003af60,flags argument 0x1,literal
 call,0x00036066,FUN_0003af60,flags argument 0x1,literal

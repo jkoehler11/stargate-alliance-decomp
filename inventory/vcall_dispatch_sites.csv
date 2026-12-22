@@ -3,7 +3,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x0001db55,.text,19,0x4c,eax,0x0001db50,FUN_0001db50
 0x0001dbf3,.text,19,0x4c,eax,0x0001db50,FUN_0001db50+0xa3
 0x0007f097,.text,19,0x4c,edx,0x0007ef20,USystem_Exec
-0x0023292a,.text,19,0x4c,edx,0x00231a10,Core_UnObjBas
+0x0023292a,.text,19,0x4c,edx,0x00231a10,USkeletalMeshInstance_Render
 0x0029270c,.text,19,0x4c,eax,0x002926e0,UStreamBase_execIsCaseSensitive
 0x002c4924,.text,19,0x4c,eax,0x002c48e0,FTcpLink_Poll
 0x002c9827,.text,19,0x4c,eax,0x002c95a0,FMasterServerClientLink_OnDataReceived
@@ -64,7 +64,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x002d113c,.text,20,0x50,ecx,0x002d1030,FUN_002d1030
 0x002d1191,.text,20,0x50,edx,0x002d1030,FUN_002d1030
 0x002d13ba,.text,20,0x50,edx,0x002d1030,FUN_002d1030
-0x002d2ee6,.text,20,0x50,edi,0x002d2cd0,FUN_002d2cd0
+0x002d2ee6,.text,20,0x50,edi,0x002d2cd0,UTcpNetDriver_TickDispatch
 0x003300d3,.text,20,0x50,ecx,0x0033009c,?PlaySound@CLiveEngine@UIXNamespace@@QAEJW4_UIX_RES_AUDIO_ENUM@@@Z
 0x00333881,.text,20,0x50,edx,0x0033385e,?VoiceMailForPlayReady@CPlayersScreen@UIXNamespace@@QAEXXZ
 0x00333fec,.text,20,0x50,edx,0x00333fd3,?VoiceMailTaskError@CPlayersScreen@UIXNamespace@@QAEXJ@Z

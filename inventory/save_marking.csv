@@ -11,9 +11,9 @@ address,name,site,kind
 0x00066470,UObject_EndLoad,0x000665bb,forced
 0x00084e10,AxEmitter_Spawned,0x00084e1d,forced
 0x0008a7f0,AxProcMesh_Spawned,0x0008a7f9,forced
-0x0008c5e0,xWeatherEffect_vt40,0x0008c5f1,forced
+0x0008c5e0,AxWeatherEffect_Spawned,0x0008c5f1,forced
 0x00090cd0,KInitActorKarma,0x00090d41,forced
-0x000a73f0,KMeshProps_vt11,0x000a73f6,whole class
+0x000a73f0,UKMeshProps_Serialize,0x000a73f6,whole class
 0x000e1d70,UProceduralSound_Serialize,0x000e1d75,whole class
 0x000e3da0,USound_Serialize,0x000e3da5,whole class
 0x000e4e60,USoundGroup_Serialize,0x000e4e65,whole class
@@ -37,7 +37,7 @@ address,name,site,kind
 0x0020f5f0,execSetRotation,0x0020f63e,forced
 0x0020f870,execSetOwner,0x0020f8c1,forced
 0x002130a0,AActor_execSetRelativeRotation,0x002130f5,forced
-0x00271190,TerrainSector_vt11,0x002711ad,whole class
+0x00271190,UTerrainSector_Serialize,0x002711ad,whole class
 0x0027bf80,UPalette_Serialize,0x0027bf85,whole class
 0x0028d020,UVertMeshInstance_Serialize,0x0028d025,whole class
-0x0028ed60,VertMesh_vt11,0x0028ed66,whole class
+0x0028ed60,UVertMesh_Serialize,0x0028ed66,whole class
