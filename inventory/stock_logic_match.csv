@@ -91,6 +91,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00025600,UTexture_IsTransparent,class table,no evidence,agrees,same,,3
 0x000268f0,UTcpipConnection_InternalConstructor,name,no evidence,,same,,4
 0x00026900,UTcpNetDriver_InternalConstructor,name,no evidence,,same,,4
+0x00026b50,FFileManagerArc_CreateFileReader,name,no evidence,,not shown,instruction not modelled,
 0x00027560,FString_Left,call from a proven body,no evidence,,same,,14
 0x00027fb0,TMapBase_Dump,name,agrees,,not shown,unequal,
 0x000287d0,FConfigCacheIni_Find,name,differs,,not shown,stack not followed,
@@ -2885,6 +2886,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00286d30,AVehicle_PreNetReceive,class table,no evidence,agrees,same,,3
 0x00286d50,AVehicle_PostNetReceive,class table,no evidence,differs,same,,37
 0x00286e20,AVehicle_IsStuck,class table,agrees,agrees,same,,11
+0x00286ec0,AVehicle_SteerVehicle,name,differs,differs,not shown,too many paths,
 0x002877b0,AVehicle_rotateToward,class table,agrees,differs,not shown,stack not followed,
 0x00287c80,AVehicle_performPhysics,class table,no evidence,agrees,not shown,unequal,
 0x00287d40,AVehicle_setMoveTimer,class table,differs,agrees,not shown,unequal,

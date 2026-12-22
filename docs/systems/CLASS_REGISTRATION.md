@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2842 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2847 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2842 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 54 a `<Module>_<File>` assert token and 239 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2847 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 54 a `<Module>_<File>` assert token and 244 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -832,12 +832,12 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
 | at-least | 37 | 36 | 0 | 13 | 1 | 0 |
-| plain-only | 205 | 196 | 8 | 36 | 9 | 0 |
+| plain-only | 205 | 196 | 8 | 37 | 9 | 0 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 36 are built inside a class's own constructor -- 15 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 173 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
+**Of the 242 nameless tables, 36 are built inside a class's own constructor -- 15 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 172 are called only from bodies with no class symbol, 8 are called from a body inside a map gap and 10 have no `E8` caller at all.**
 
 **11 tables have no `E8` caller. On 2 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
@@ -1631,8 +1631,8 @@ before it is a question.
 | what the slot bodies are | tables | slots |
 |---|---|---|
 | `callee-file` | 41 | 525 |
-| `assert-only` | 9 | 95 |
-| `mapped-no-name` | 132 | 1477 |
+| `assert-only` | 8 | 73 |
+| `mapped-no-name` | 133 | 1499 |
 | `unmapped-only` | 42 | 372 |
 | `no-body` | 8 | 50 |
 

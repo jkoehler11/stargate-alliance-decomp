@@ -140,7 +140,7 @@ override,AlkeshBomber,StargateVehicles,0x004cea48,141,StargateCopter,0x004ce5d8,
 override,AlkeshBomber,StargateVehicles,0x004cea48,141,StargateCopter,0x004ce5d8,141,125,0x0030c2e0,0x002877b0,AAlkeshBomber_rotateToward,AVehicle_rotateToward,338
 class-slot,AlkeshBomberBot,StargateVehicles,0x004cf978,133,BotBase,0x004cd308,133,3,0x00024670,0x00023420,AlkeshBomberBot_vt3,BotBase_vt3,93
 class-slot,AlkeshLandingZone,StargateVehicles,0x004ce3e8,124,Keypoint,0x004c9e58,124,3,0x00023df0,0x000219e0,AlkeshLandingZone_vt3,deleting_dtor_Keypoint,93
-override,AlkeshLandingZone,StargateVehicles,0x004ce3e8,124,Keypoint,0x004c9e58,124,123,0x0030c440,0x00031e70,FUN_0030c440,FUN_00031e70,400
+override,AlkeshLandingZone,StargateVehicles,0x004ce3e8,124,Keypoint,0x004c9e58,124,123,0x0030c440,0x00031e70,AAlkeshLandingZone_DrawGroundLine,FUN_00031e70,400
 class-slot,AmbientSound,Engine,0x004ec3b8,124,Keypoint,0x004c9e58,124,3,0x000dc920,0x000219e0,deleting_dtor_AmbientSound,deleting_dtor_Keypoint,33
 override,AmbientSound,Engine,0x004ec3b8,124,Keypoint,0x004c9e58,124,35,0x000c5690,0x00164470,AAmbientSound_Tick,AActor_Tick,780
 override,AmbientSound,Engine,0x004ec3b8,124,Keypoint,0x004c9e58,124,76,0x000c5600,0x00155b90,AAmbientSound_PostBeginPlay,AActor_PostBeginPlay,139
@@ -299,7 +299,7 @@ override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,82,0x0030d7c0,0x00287c80,ADeathGlider_performPhysics,AVehicle_performPhysics,17
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,124,0x0030f020,0x00287e20,ADeathGlider_moveToward,AVehicle_moveToward,3492
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,125,0x0030d790,0x002877b0,ADeathGlider_rotateToward,AVehicle_rotateToward,3
-override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,135,0x0030d680,0x00286ec0,FUN_0030d680,FUN_00286ec0,266
+override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,135,0x0030d680,0x00286ec0,ADeathGlider_SteerVehicle,AVehicle_SteerVehicle,266
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,139,0x0030e440,0x00260b00,ADeathGlider_UpdateVehicle,ASVehicle_UpdateVehicle,3039
 added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,140,0x0030d920,,DeathGlider_vt140,,2026
 added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,141,0x0030d4e0,,ADeathGlider_PackState,,204
@@ -1110,7 +1110,7 @@ class-slot,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,
 override,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,33,10,0x00317750,0x00317010,USGScreenBloom_Destroy,USGScreenEmissive_Destroy,50
 override,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,33,30,0x00317800,0x00318c80,USGScreenBloom_PreRender,USGScreenEmissive_PreRender,705
 override,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,33,31,0x00319a30,0x0031abb0,USGScreenBloom_PostRender,USGScreenEmissive_PostRender,4480
-override,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,33,32,0x00317790,0x00317ad0,FUN_00317790,FUN_00317ad0,108
+override,SGScreenBloom,StargateGame,0x004ce360,33,SGScreenEmissive,0x004ce2d8,33,32,0x00317790,0x00317ad0,USGScreenBloom_FreeTargets,USGScreenEmissive_FreeTargets,108
 class-slot,SGScreenBlur,StargateGame,0x004c7e98,32,CameraEffect,0x004c7c78,32,3,0x000185d0,0x00017fc0,SGScreenBlur_vt3,deleting_dtor_CameraEffect,90
 override,SGScreenBlur,StargateGame,0x004c7e98,32,CameraEffect,0x004c7c78,32,30,0x00316b00,0x000ea7f0,USGScreenBlur_PreRender,FUN_000ea7f0,15
 override,SGScreenBlur,StargateGame,0x004c7e98,32,CameraEffect,0x004c7c78,32,31,0x00317e30,0x000ea7f0,USGScreenBlur_PostRender,FUN_000ea7f0,555
@@ -1123,12 +1123,12 @@ class-slot,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,3
 override,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,32,10,0x00317010,0x00063e20,USGScreenEmissive_Destroy,UObject_Destroy,19
 override,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,32,30,0x00318c80,0x000ea7f0,USGScreenEmissive_PreRender,FUN_000ea7f0,3
 override,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,32,31,0x0031abb0,0x000ea7f0,USGScreenEmissive_PostRender,FUN_000ea7f0,37
-added,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,32,32,0x00317ad0,,FUN_00317ad0,,85
+added,SGScreenEmissive,StargateGame,0x004ce2d8,33,CameraEffect,0x004c7c78,32,32,0x00317ad0,,USGScreenEmissive_FreeTargets,,85
 class-slot,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,3,0x000188f0,0x00017fc0,SGScreenEmissiveWithBloom_vt3,deleting_dtor_CameraEffect,90
 override,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,10,0x00317050,0x00063e20,USGScreenEmissiveWithBloom_Destroy,UObject_Destroy,52
 override,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,30,0x003170c0,0x000ea7f0,USGScreenEmissiveWithBloom_PreRender,FUN_000ea7f0,58
 override,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,31,0x00317b40,0x000ea7f0,USGScreenEmissiveWithBloom_PostRender,FUN_000ea7f0,92
-added,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,32,0x00317090,,FUN_00317090,,40
+added,SGScreenEmissiveWithBloom,StargateGame,0x004c80a8,33,CameraEffect,0x004c7c78,32,32,0x00317090,,USGScreenEmissiveWithBloom_FreeTargets,,40
 class-slot,SGScreenMenuPause,StargateGame,0x004c7e18,32,CameraEffect,0x004c7c78,32,3,0x00018500,0x00017fc0,SGScreenMenuPause_vt3,deleting_dtor_CameraEffect,90
 override,SGScreenMenuPause,StargateGame,0x004c7e18,32,CameraEffect,0x004c7c78,32,10,0x00317210,0x00063e20,USGScreenMenuPause_Destroy,UObject_Destroy,31
 override,SGScreenMenuPause,StargateGame,0x004c7e18,32,CameraEffect,0x004c7c78,32,30,0x00317c60,0x000ea7f0,USGScreenMenuPause_PreRender,FUN_000ea7f0,224
@@ -1137,7 +1137,7 @@ class-slot,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78
 override,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78,32,10,0x00316f10,0x00063e20,USGScreenMotionBlur_Destroy,UObject_Destroy,19
 override,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78,32,30,0x00316f50,0x000ea7f0,USGScreenMotionBlur_PreRender,FUN_000ea7f0,156
 override,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78,32,31,0x003181c0,0x000ea7f0,USGScreenMotionBlur_PostRender,FUN_000ea7f0,1792
-added,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78,32,32,0x00316f30,,FUN_00316f30,,31
+added,SGScreenMotionBlur,StargateGame,0x004c7fa0,33,CameraEffect,0x004c7c78,32,32,0x00316f30,,USGScreenMotionBlur_FreeTargets,,31
 class-slot,SGScreenRadialBlur,StargateGame,0x004c8028,32,CameraEffect,0x004c7c78,32,3,0x00018810,0x00017fc0,SGScreenRadialBlur_vt3,deleting_dtor_CameraEffect,90
 override,SGScreenRadialBlur,StargateGame,0x004c8028,32,CameraEffect,0x004c7c78,32,10,0x00316ff0,0x00063e20,USGScreenRadialBlur_Destroy,UObject_Destroy,5
 override,SGScreenRadialBlur,StargateGame,0x004c8028,32,CameraEffect,0x004c7c78,32,30,0x00317000,0x000ea7f0,USGScreenRadialBlur_PreRender,FUN_000ea7f0,15
@@ -1277,7 +1277,7 @@ override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,42,0x00310cf0,0x00260b20,AStargateCar_PostNetReceive,ASVehicle_PostNetReceive,245
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,124,0x00311960,0x00287e20,AStargateCar_moveToward,AVehicle_moveToward,2801
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,125,0x00310fa0,0x002877b0,AStargateCar_rotateToward,AVehicle_rotateToward,212
-override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,135,0x00312460,0x00286ec0,StargateCar_vt135,FUN_00286ec0,1189
+override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,135,0x00312460,0x00286ec0,AStargateCar_SteerVehicle,AVehicle_SteerVehicle,1189
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,139,0x00311080,0x00260b00,AStargateCar_UpdateVehicle,ASVehicle_UpdateVehicle,1173
 added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,140,0x00311740,,AStargateCar_ProcessCarInput,,540
 added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,141,0x00310df0,,StargateCar_vt141,,162
@@ -1293,8 +1293,8 @@ class-slot,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004cc
 override,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,35,0x00314370,0x00164470,AStargateHover_Tick,AActor_Tick,412
 override,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,42,0x003145d0,0x00260b20,AStargateHover_PostNetReceive,ASVehicle_PostNetReceive,191
 override,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,139,0x00314690,0x00260b00,AStargateHover_UpdateVehicle,ASVehicle_UpdateVehicle,2070
-added,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,140,0x00314510,,FUN_00314510,,192
-added,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,141,0x003142a0,,FUN_003142a0,,196
+added,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,140,0x00314510,,AStargateHover_PackState,,192
+added,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,141,0x003142a0,,AStargateHover_BlendAnimChannels,,196
 class-slot,StargatePlayer,StargateGame,0x004d0b68,134,UnrealPlayer,0x004d0950,134,3,0x00026a90,0x000269b0,StargatePlayer_vt3,UnrealPlayer_vt3,93
 class-slot,StargateVehicle,StargateGame,0x004ccaf8,140,SVehicle,0x004caa50,140,3,0x000230a0,0x00021ff0,StargateVehicle_vt3,deleting_dtor_SVehicle,93
 class-slot,StaticMeshActor,Engine,0x0051da50,123,Actor,0x004c9c60,123,3,0x0024e9d0,0x00021960,deleting_dtor_StaticMeshActor,deleting_dtor_Actor,33
@@ -1468,7 +1468,7 @@ override,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,124,0x00287e20,0x0019
 override,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,125,0x002877b0,0x00199a30,AVehicle_rotateToward,APawn_rotateToward,943
 override,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,126,0x00287b60,0x00195640,FUN_00287b60,FUN_00195640,275
 added,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,134,0x00286e20,,AVehicle_IsStuck,,152
-added,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,135,0x00286ec0,,FUN_00286ec0,,2285
+added,Vehicle,Engine,0x004ca830,136,Pawn,0x004ca618,134,135,0x00286ec0,,AVehicle_SteerVehicle,,2285
 class-slot,VehiclePart,Engine,0x004f3518,123,Actor,0x004c9c60,123,3,0x000df7b0,0x00021960,deleting_dtor_VehiclePart,deleting_dtor_Actor,33
 class-slot,VertexColor,Engine,0x0050f6d0,46,RenderedMaterial,0x004c7a10,46,3,0x0016fec0,0x00017270,deleting_dtor_VertexColor,deleting_dtor_RenderedMaterial,33
 class-slot,Vignette,Engine,0x004f4498,123,Actor,0x004c9c60,123,3,0x000dfd10,0x00021960,deleting_dtor_Vignette,deleting_dtor_Actor,33

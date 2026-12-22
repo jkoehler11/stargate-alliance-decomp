@@ -300,8 +300,8 @@ either. The control asks every witness's name of the other witnesses of its fami
 <!-- generated:slot-override-names -->
 | verdict | functions |
 |---|---:|
-| control: right | 617 |
-| named | 354 |
+| control: right | 619 |
+| named | 356 |
 <!-- /generated:slot-override-names -->
 
 The first run found a wrong name in the map: `UGameEngine_Serialize` was on `0x00135700`, which shares a string with the stock

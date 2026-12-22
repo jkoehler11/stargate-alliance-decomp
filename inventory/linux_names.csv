@@ -42,7 +42,6 @@ address,size,known_as,name,by_3236,by_3204,by_mac,verdict
 0x000265b0,101,FUN_000265b0,,,? (global),? (global),refused: the clients disagree
 0x00026c30,102,FUN_00026c30,,? (global),,,refused: a template or several names
 0x00026e00,145,FUN_00026e00,WildcardMatch,WildcardMatch (global),WildcardMatch (global),WildcardMatch (global),named: all three clients
-0x00026ea0,323,FUN_00026ea0,FFileManagerArc_FileSize,,,FFileManagerArc_FileSize (global),"refused: mac alone, global"
 0x00027560,91,FString_Left,ctor_FString,,ctor_FString (global),,"differs from the map: 3204 alone, global"
 0x00027fb0,100,TMapBase_Dump,,? (global),FConfigCacheIni_Dump (global),? (global),refused: the clients disagree
 0x00028020,429,FUN_00028020,FConfigCacheIni_Flush,,,FConfigCacheIni_Flush (global),"refused: mac alone, global"

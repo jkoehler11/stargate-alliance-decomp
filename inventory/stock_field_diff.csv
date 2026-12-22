@@ -1887,6 +1887,7 @@ address,name,by_constants,verdict,shared,here,stock,only_here,only_stock,undecla
 0x00286d30,AVehicle_PreNetReceive,no evidence,agrees,1,1,1,,,,
 0x00286d50,AVehicle_PostNetReceive,no evidence,differs,3,5,3,Vehicle.bEjectDriver;Vehicle.bStalled,,,
 0x00286e20,AVehicle_IsStuck,agrees,agrees,6,6,6,,,,
+0x00286ec0,AVehicle_SteerVehicle,differs,differs,14,15,15,Vehicle.OversteerDotFactor,Vehicle.bTurnInPlace,Vehicle.OversteerDotFactor,
 0x002877b0,AVehicle_rotateToward,agrees,differs,18,21,18,Pawn.bCanFly;Vehicle.bSeparateTurretFocus,,,
 0x00287c80,AVehicle_performPhysics,no evidence,agrees,5,5,5,,,,
 0x00287d40,AVehicle_setMoveTimer,differs,agrees,3,3,3,,,,
