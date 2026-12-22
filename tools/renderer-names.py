@@ -267,7 +267,7 @@ def edit_rows(path, edit):
         fh.writelines(lines)
 
 
-def apply(rows, tails, args, evidence=evidence):
+def apply(rows, tails, args, evidence=evidence, tool="renderer-names.py"):
     """The map takes one repair per address. So a placeholder that a repair put there is renamed in that repair's own row, and a
     repair of a fragment gives way to the row that drops the fragment."""
     actions = {r["address"]: r["action"] for r in lv.read_csv(lm.BOUNDARIES)}
@@ -276,7 +276,7 @@ def apply(rows, tails, args, evidence=evidence):
     placed = {a: (names[int(a, 16)][0], r["name"]) for a, r in todo.items() if actions.get(a) == "add"}
     lv.apply_names([dict(r, verdict=lv.NAMED) for a, r in todo.items() if a not in placed or placed[a][0].startswith("FUN_")],
                    args.functions, args.overrides, lambda r: "inferred: " + evidence(r))
-    drops = {"0x%08x" % t: "0x%08x,drop,0x%08x,,the middle of the body at 0x%08x; see tools/renderer-names.py\n" % (t, h, h) for t, h in tails.items()}
+    drops = {"0x%08x" % t: "0x%08x,drop,0x%08x,,the middle of the body at 0x%08x; see tools/%s\n" % (t, h, h, tool) for t, h in tails.items()}
 
     def boundary(cells):
         a = cells[0]

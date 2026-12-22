@@ -310,6 +310,50 @@ method. That function logs `MatchViewportsToActors`, and the Mac client has a pr
 
 `docs/STATUS.md` counts a placeholder such as `DeathGlider_vt124` as a name, so its share does not move when one gets its real name.
 
+## Plain C++ classes
+
+A class such as `FCollisionOctree` is no `UObject`, so nothing registers its table and the DLLs export none of its methods. The Mac
+client of build 3236 has a symbol for every class table, and each slot leads to a named function. GCC keeps two destructors in a table
+where the Xbox compiler keeps one. After that the order is the same, except for overloads, which are refused.
+
+`tools/plain-class-names.py` takes a table of the image for the table of a class when both have the same number of slots and either a
+constructor named after the class stores it, or a body only that table holds has the method's name in that slot. One contradiction
+refuses the table.
+
+The control is small, because few of these methods had a name. A second look does not use the rule: I read the short bodies. The seven
+`FStaticTexture` getters return the texture's `USize`, `VSize`, mip count, `Format`, `UClampMode` and `VClampMode` and the texture itself, and
+seven `FStaticCubemap` methods make a texture of a face and call the same slot of its table.
+
+<!-- generated:plain-class-names -->
+| verdict | functions |
+|---|---:|
+| added | 66 |
+| control: right | 13 |
+| named | 22 |
+| refused: another table holds the body | 103 |
+| refused: the end is not certain | 1 |
+
+| class | table | found by | named | added to the map |
+|---|---|---|---:|---:|
+| `FArchiveFileWriter` | `0x004c9858` | slot 15 | 3 | 1 |
+| `FCollisionHash` | `0x004ebb00` | slot 3 | 4 | 7 |
+| `FCollisionOctree` | `0x005124a4` | slot 4 11 | 5 | 5 |
+| `FVertexPool` | `0x00517778` | constructor | 5 | 0 |
+| `FSortedIndexBuffer` | `0x00517e88` | slot 3 | 0 | 2 |
+| `FSolidColorTexture` | `0x00518080` | constructor | 0 | 12 |
+| `FRawIndexBuffer` | `0x00518104` | constructor | 1 | 6 |
+| `FRawColorStream` | `0x005181a8` | constructor | 0 | 1 |
+| `FAnimMeshVertexStream` | `0x0051bc20` | constructor | 0 | 6 |
+| `FStaticTexture` | `0x0051ffd8` | slot 14 15 | 1 | 10 |
+| `FStaticCubemap` | `0x00520248` | constructor | 0 | 10 |
+| `FTrailIndexBuffer` | `0x0052075c` | slot 3 | 0 | 1 |
+| `FMasterServerClientLink` | `0x0052e0c8` | slot 18 19 22 24 | 1 | 2 |
+| `FServerQueryLink` | `0x0052eb78` | slot 4 6 | 1 | 0 |
+| `FMasterServerUplinkLink` | `0x0052f1c0` | slot 18 19 22 | 1 | 3 |
+<!-- /generated:plain-class-names -->
+
+Tables with one slot more or less than the Mac's are left out: the scene nodes and render targets have one more here.
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,
@@ -332,4 +376,5 @@ make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226>
 make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226> APPLY=1    # and the names
 make lineage-ut2004-names SG1_DUMP=<dump root> UT2004=<unpacked patch>/UT2004-Patch APPLY=1
 make slot-override-names SG1_DUMP=<dump root> APPLY=1
+make plain-class-names SG1_DUMP=<dump root> UT2004_LINUX=<folder of mac3236> APPLY=1
 ```

@@ -307,7 +307,7 @@ address,label
 0x000c1d50,Engine_UnActCol
 0x000c1fb0,Engine_UnActCol
 0x000c2670,Engine_UnActCol
-0x000c33e4,Engine_UnActCol
+0x000c33d0,Engine_UnActCol
 0x000c3960,Core_UnTemplate
 0x000c4300,Engine_UnActor
 0x000c5490,Engine_UnActor
@@ -877,7 +877,7 @@ address,label
 0x001f1440,Core_UnTemplate
 0x001f23b0,Engine_UnRenderUtil
 0x001f2400,Engine_UnRenderUtil
-0x001f259b,Engine_UnRenderUtil
+0x001f2590,Engine_UnRenderUtil
 0x001f6000,Core_UnTemplate
 0x001f6313,Core_UnTemplate
 0x001f6620,Engine_UnRenderUtil
