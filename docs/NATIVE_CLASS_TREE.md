@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **77, in 62 bodies** |
-| … of those, an object-layer body | 6, in 6 bodies |
-| … of those, a statically linked library body | **71, in 56 bodies** |
+| … inside a named function | **79, in 64 bodies** |
+| … of those, an object-layer body | 5, in 5 bodies |
+| … of those, a statically linked library body | **74, in 59 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
@@ -785,7 +785,7 @@ field, a stack slot, a frame slot or an argument, and no artifact in the tree ty
 | `0x0001c426` | 20 | `archive` | `0x004d3118` | 22 | - | no |
 | `0x00058670` | 20 | `config-object` | - | - | - | no |
 <!-- /generated:vcall-provenance -->
-**The writer, twice.** The two `this` copies are `FUN_0001daf0` and `FUN_0001db50`, and both bodies are
+**The writer, twice.** The two `this` copies are `FUN_0001daf0` and `FArchiveFileWriter_Close`, and both bodies are
 slots of the native table `0x004c9858`: 22 slots, and the literal `WindowsFileWriter` sits immediately after
 the last one, so the object in `this` is the file manager's writer, not a game object. Both call **its own
 slot 19** (`+0x4c`, `0x0001dc30`), which is the displacement collision stated exactly: an archive's `+0x4c` is

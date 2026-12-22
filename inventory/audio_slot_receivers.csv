@@ -8,9 +8,9 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0008bd5c,31,edx,AxWeatherEffect_Tick,0x0008b8b0,0x0008bd59,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,242,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0008bd34,ecx
 0x0008c97d,31,eax,AxWeatherEffect_Spawned,0x0008c5e0,0x0008c97a,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,185,yes,agree,call   DWORD PTR [eax+0x7c],field,0x0008c957,ecx
 0x000aa05e,31,edx,KInitSkeletonKarma,0x000a9840,0x000a9fc7,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,567,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
-0x000c2831,31,eax,Engine_UnActCol,0x000c2670,0x000c282e,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,116,yes,agree,call   DWORD PTR [eax+0x7c],stack,0x000c2810,ecx
-0x000c2d06,31,edx,,0x00000000,,00 00 00 53 51 8b 8c 24 e0 00 00 00 51 8b 4d 00 51 8d 4c 24 78 51 8b c8,,not-a-boundary,,,,,0,0,no,none,,,,
-0x000c32c2,31,edx,,0x00000000,,e0 00 00 00 51 8b 8c 24 e0 00 00 00 51 8b 4d 00 51 8d 4c 24 78 51 8b c8,,not-a-boundary,,,,,0,0,no,none,,,,
+0x000c2831,31,eax,FCollisionHash_ActorEncroachmentCheck,0x000c2670,0x000c282e,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,116,yes,agree,call   DWORD PTR [eax+0x7c],stack,0x000c2810,ecx
+0x000c2d06,31,edx,FCollisionHash_ActorLineCheck,0x000c2a30,0x000c2ce6,8b 10,"mov edx,[eax]",object-head,eax,,,,0,191,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x000c2cd9,eax
+0x000c32c2,31,edx,FCollisionHash_ActorLineCheck,0x000c2a30,0x000c3292,8b 10,"mov edx,[eax]",object-head,eax,,,,0,573,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x000c328c,eax
 0x000c6315,31,eax,AActor_IsOverlapping,0x000c62a0,0x000c6310,8b 03,"mov eax,[ebx]",object-head,ebx,,,,0,36,yes,agree,call   DWORD PTR [eax+0x7c],this,,ebx<-ecx
 0x000c6326,31,edx,AActor_IsOverlapping,0x000c62a0,0x000c6320,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,42,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
 0x000d431c,31,edx,AActor_SetCollision,0x000d41e0,0x000d4319,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,105,yes,agree,call   DWORD PTR [edx+0x7c],field,0x000d4310,ecx<-eax

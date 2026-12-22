@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2847;named_lib=2549;named_file=54;named_other=244;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
+census,-,-,population=19792;map=17617;pad=2175;dead_map=3176;dead_pad=553;seeds=3326;closure=3729;named=2845;named_lib=2549;named_file=52;named_other=244;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106080 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -198,7 +198,6 @@ run,0x0b4cf0,-,bodies=2;aligned=2;extent=0x0b4cf0-0x0b4fa0,unreachable bodies wi
 run,0x0b53b0,-,bodies=2;aligned=2;extent=0x0b53b0-0x0b55f0,unreachable bodies within 0x400 of each other
 run,0x0ba4d0,-,bodies=2;aligned=2;extent=0x0ba4d0-0x0ba4f0,unreachable bodies within 0x400 of each other
 run,0x0bf740,-,bodies=2;aligned=2;extent=0x0bf740-0x0bfb20,unreachable bodies within 0x400 of each other
-run,0x0c33e4,-,bodies=2;aligned=2;extent=0x0c33e4-0x0c3650,unreachable bodies within 0x400 of each other
 run,0x108010,-,bodies=2;aligned=2;extent=0x108010-0x108060,unreachable bodies within 0x400 of each other
 run,0x129450,-,bodies=2;aligned=2;extent=0x129450-0x1295d0,unreachable bodies within 0x400 of each other
 run,0x12ed30,-,bodies=2;aligned=2;extent=0x12ed30-0x12ef70,unreachable bodies within 0x400 of each other
@@ -211,7 +210,6 @@ run,0x1bf760,-,bodies=2;aligned=2;extent=0x1bf760-0x1bf780,unreachable bodies wi
 run,0x1c0400,-,bodies=2;aligned=2;extent=0x1c0400-0x1c0500,unreachable bodies within 0x400 of each other
 run,0x1d5190,-,bodies=2;aligned=2;extent=0x1d5190-0x1d51b0,unreachable bodies within 0x400 of each other
 run,0x1e3151,-,bodies=2;aligned=0;extent=0x1e3151-0x1e32f1,unreachable bodies within 0x400 of each other
-run,0x1f259b,-,bodies=2;aligned=1;extent=0x1f259b-0x1f2780,unreachable bodies within 0x400 of each other
 run,0x204550,-,bodies=2;aligned=2;extent=0x204550-0x204620,unreachable bodies within 0x400 of each other
 run,0x221ab0,-,bodies=2;aligned=2;extent=0x221ab0-0x221b00,unreachable bodies within 0x400 of each other
 run,0x223bb0,-,bodies=2;aligned=2;extent=0x223bb0-0x223c20,unreachable bodies within 0x400 of each other
@@ -285,6 +283,7 @@ run,0x0b47f0,-,bodies=1;aligned=1;extent=0x0b47f0-0x0b47f0,unreachable bodies wi
 run,0x0b8340,-,bodies=1;aligned=1;extent=0x0b8340-0x0b8340,unreachable bodies within 0x400 of each other
 run,0x0bdf70,-,bodies=1;aligned=1;extent=0x0bdf70-0x0bdf70,unreachable bodies within 0x400 of each other
 run,0x0c1c30,-,bodies=1;aligned=1;extent=0x0c1c30-0x0c1c30,unreachable bodies within 0x400 of each other
+run,0x0c3650,-,bodies=1;aligned=1;extent=0x0c3650-0x0c3650,unreachable bodies within 0x400 of each other
 run,0x0c6280,-,bodies=1;aligned=1;extent=0x0c6280-0x0c6280,unreachable bodies within 0x400 of each other
 run,0x0e32c0,-,bodies=1;aligned=1;extent=0x0e32c0-0x0e32c0,unreachable bodies within 0x400 of each other
 run,0x0ec190,-,bodies=1;aligned=1;extent=0x0ec190-0x0ec190,unreachable bodies within 0x400 of each other
@@ -330,6 +329,7 @@ run,0x1eb520,-,bodies=1;aligned=1;extent=0x1eb520-0x1eb520,unreachable bodies wi
 run,0x1ed200,-,bodies=1;aligned=1;extent=0x1ed200-0x1ed200,unreachable bodies within 0x400 of each other
 run,0x1ee0e0,-,bodies=1;aligned=1;extent=0x1ee0e0-0x1ee0e0,unreachable bodies within 0x400 of each other
 run,0x1f20c0,-,bodies=1;aligned=1;extent=0x1f20c0-0x1f20c0,unreachable bodies within 0x400 of each other
+run,0x1f2780,-,bodies=1;aligned=1;extent=0x1f2780-0x1f2780,unreachable bodies within 0x400 of each other
 run,0x1f2f20,-,bodies=1;aligned=1;extent=0x1f2f20-0x1f2f20,unreachable bodies within 0x400 of each other
 run,0x1f3cb0,-,bodies=1;aligned=1;extent=0x1f3cb0-0x1f3cb0,unreachable bodies within 0x400 of each other
 run,0x1f4840,-,bodies=1;aligned=1;extent=0x1f4840-0x1f4840,unreachable bodies within 0x400 of each other
@@ -752,7 +752,6 @@ body,0x0bef90,FUN_000bef90,start=map size=0x7a8 in=1 self=1 aligned=yes,0x0bfffd
 body,0x0bf740,-,start=pad size=0x3e0 in=0 self=0 aligned=yes,no edge in any section
 body,0x0bfb20,FUN_000bfb20,start=map size=0x50f in=0 self=0 aligned=yes,no edge in any section
 body,0x0c1c30,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any section
-body,0x0c33e4,Engine_UnActCol,start=map size=0x26c in=0 self=0 aligned=yes,no edge in any section
 body,0x0c3650,FUN_000c3650,start=map size=0x154 in=0 self=0 aligned=yes,no edge in any section
 body,0x0c4910,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x0c4920,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
@@ -956,7 +955,6 @@ body,0x1eb520,Engine_UnRenderResource,start=map size=0x3d in=0 self=0 aligned=ye
 body,0x1ed200,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x1ee0e0,RenderBatchedStaticMesh,start=map size=0x5b0 in=0 self=0 aligned=yes,no edge in any section
 body,0x1f20c0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
-body,0x1f259b,Engine_UnRenderUtil,start=map size=0x4f in=0 self=0 aligned=no,no edge in any section
 body,0x1f2780,-,start=pad size=0x3d0 in=0 self=0 aligned=yes,no edge in any section
 body,0x1f2f20,FUN_001f2f20,start=map size=0x1cc in=0 self=0 aligned=yes,no edge in any section
 body,0x1f3cb0,-,start=pad size=0x540 in=0 self=0 aligned=yes,no edge in any section

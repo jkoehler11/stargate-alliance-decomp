@@ -1046,8 +1046,19 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000bd570,UNullRenderDevice_InternalConstructor,name,no evidence,,same,,4
 0x000c0630,UExportCacheCommandlet_Main,name,agrees,,not shown,stack not followed,
 0x000c1bd0,GNewCollisionHash,name,agrees,,same,,5
+0x000c1c00,FCollisionHash_Tick,name,no evidence,,same,,4
+0x000c1c20,FCollisionHash_ActorOverlapCheck,name,no evidence,,same,,1
+0x000c1c90,FCollisionHash_CheckActorNotReferenced,name,no evidence,,same,,1
+0x000c1ca0,FCollisionHash_CheckIsEmpty,name,no evidence,,same,,1
+0x000c1cb0,FCollisionHash_CheckActorLocations,name,no evidence,,same,,1
+0x000c1cc0,FCollisionHash_GetActorExtent,name,no evidence,,same,,5
 0x000c1d50,FCollisionHash_RemoveActor,unique string,agrees,,not shown,too many paths,
-0x000c33e4,FCollisionHash_AddActor,unique string,agrees,,not shown,stack not followed,
+0x000c1fb0,FCollisionHash_ActorPointCheck,name,agrees,,not shown,too many paths,
+0x000c2320,FCollisionHash_ActorRadiusCheck,name,no evidence,,not shown,too many paths,
+0x000c2670,FCollisionHash_ActorEncroachmentCheck,name,agrees,,not shown,too many paths,
+0x000c2a30,FCollisionHash_ActorLineCheck,name,differs,,not shown,too many paths,
+0x000c33d0,FCollisionHash_AddActor,name,agrees,,not shown,unequal,
+0x000c3880,FCollisionHash_GetHashIndices,call from a proven body,agrees,,same,,105
 0x000c3b90,AActor_eventBump,name,no evidence,no evidence,same,,9
 0x000c3be0,AActor_eventUnTouch,name,no evidence,no evidence,same,,9
 0x000c3c30,AActor_eventTouch,name,no evidence,no evidence,same,,9
@@ -2100,11 +2111,20 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00183280,UNetDriver_Exec,unique string,agrees,,not shown,too many paths,
 0x001835e0,UNetDriver_Serialize,name,no evidence,,same,,7
 0x001839f0,UPackageMapLevel_InternalConstructor,name,no evidence,,same,,4
+0x00183fb0,FCollisionOctree_Tick,name,no evidence,,same,,1
+0x00183fc0,FCollisionOctree_CheckActorNotReferenced,name,no evidence,,same,,1
 0x00184190,FOctreeNode_CheckIsEmpty,unique string,agrees,,not shown,unequal,
 0x00184200,FOctreeNode_CheckActorNotReferenced,unique string,agrees,,not shown,unequal,
 0x00184270,FOctreeNode_ActorZeroExtentLineCheck,name,no evidence,,not shown,switch,
 0x001848e0,FOctreeNode_ActorNonZeroExtentLineCheck,name,agrees,,not shown,too many paths,
+0x001850a0,FOctreeNode_ActorRadiusCheck,name,no evidence,,not shown,too many paths,
+0x001852b0,FOctreeNode_ActorOverlapCheck,call from a proven body,no evidence,,not shown,too many paths,
 0x00185480,FCollisionOctree_ActorLineCheck,name,no evidence,,not shown,too many paths,
+0x00185a50,FCollisionOctree_ActorPointCheck,name,no evidence,,same,,41
+0x00185b80,FCollisionOctree_ActorRadiusCheck,name,no evidence,,same,,17
+0x00185c90,FCollisionOctree_ActorEncroachmentCheck,name,no evidence,,not shown,unequal,
+0x00185dc0,FCollisionOctree_ActorOverlapCheck,name,no evidence,,same,,28
+0x00185e20,FCollisionOctree_CheckIsEmpty,name,no evidence,,same,,2
 0x001864d0,FOctreeNode_RemoveAllActors,unique string,agrees,,not shown,too many paths,
 0x00186570,FOctreeNode_StoreActor,unique string,agrees,,not shown,unequal,
 0x00186890,FCollisionOctree_RemoveActor,unique string,agrees,,not shown,too many paths,
@@ -2368,12 +2388,32 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001ed1e0,USkinVertexBuffer_InternalConstructor,name,no evidence,,same,,4
 0x001f0ef0,FSortedIndexBuffer_GetContents,name,agrees,,not shown,instruction not modelled,
 0x001f1cd0,FConvexVolume_ClipPolygon,name,no evidence,,"same, two rounds",,591
+0x001f23f0,FRawIndexBuffer_Stripify,name,emptied,,not shown,unequal,
+0x001f2400,FRawIndexBuffer_CacheOptimize,name,differs,,not shown,unequal,
+0x001f2420,FRawIndexBuffer_GetCacheId,name,no evidence,,same,,1
+0x001f2430,FRawIndexBuffer_GetRevision,name,no evidence,,same,,1
+0x001f2440,FRawIndexBuffer_GetSize,name,no evidence,,same,,1
+0x001f2450,FRawIndexBuffer_GetIndexSize,name,no evidence,,same,,1
+0x001f24e0,FRawColorStream_GetComponents,name,no evidence,,same,,3
+0x001f2500,FSolidColorTexture_GetRevision,name,no evidence,,same,,1
+0x001f2510,FSolidColorTexture_GetCacheId,name,no evidence,,same,,1
+0x001f2520,FSolidColorTexture_GetWidth,name,no evidence,,same,,1
+0x001f2530,FSolidColorTexture_GetHeight,name,no evidence,,same,,1
+0x001f2540,FSolidColorTexture_GetUClamp,name,no evidence,,same,,1
+0x001f2550,FSolidColorTexture_GetVClamp,name,no evidence,,same,,1
+0x001f2560,FSolidColorTexture_GetFormat,name,no evidence,,same,,1
+0x001f2570,FSolidColorTexture_GetNumMips,name,no evidence,,same,,1
+0x001f2580,FSolidColorTexture_GetFirstMip,name,no evidence,,same,,1
+0x001f2590,FSolidColorTexture_GetTextureData,name,agrees,,same,,14
+0x001f25f0,FSolidColorTexture_GetRawTextureData,name,no evidence,,same,,1
+0x001f2600,FSolidColorTexture_GetUTexture,name,no evidence,,same,,1
 0x001f26a0,FLineBatcher_DrawLine,name,agrees,,not shown,unequal,
 0x001f2b50,FLineBatcher_DrawBox,name,no evidence,,not shown,unequal,
 0x001f2d60,FLineBatcher_DrawCircle,name,agrees,,not shown,unequal,
 0x001f30f0,FLineBatcher_DrawSphere,name,agrees,,"same, two rounds",,103
 0x001f3360,FLineBatcher_DrawCylinder,name,agrees,,not shown,unequal,
 0x001f37a0,FLineBatcher_DrawDirectionalArrow,name,agrees,,not shown,unequal,
+0x001f43a0,FRawIndexBuffer_GetContents,name,no evidence,,not shown,unequal,
 0x001f4700,FCanvasUtil_Flush,name,no evidence,,not shown,stack not followed,
 0x001f4870,FCanvasUtil_DrawLine,name,no evidence,,not shown,too many paths,
 0x001f4b00,FCanvasUtil_DrawPoint,name,no evidence,,not shown,too many paths,
@@ -2720,6 +2760,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002373f0,UAnimNotify_DestroyEffect_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00237400,UAnimNotify_Effect_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002374b0,UAnimation_InternalConstructor,name,no evidence,,same,,4
+0x00239e90,FAnimMeshVertexStream_GetSize,name,no evidence,,same,,2
+0x00239ea0,FAnimMeshVertexStream_GetComponents,name,no evidence,,same,,7
+0x00239ed0,FAnimMeshVertexStream_GetPartialSize,name,no evidence,,same,,5
+0x00239ef0,FAnimMeshVertexStream_SetPartialSize,name,no evidence,,same,,11
+0x00239f20,FAnimMeshVertexStream_GetStreamData,name,no evidence,,not shown,unequal,
+0x00239f50,FAnimMeshVertexStream_GetRawStreamData,name,no evidence,,same,,2
 0x0023c100,UAnimNotify_Sound_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0023cdf0,UMeshAnimation_GetAnimSeq,class table,no evidence,,"same, two rounds",,14
 0x0023ce30,UMeshAnimation_GetMovement,class table,no evidence,,not shown,unequal,
@@ -2834,6 +2880,18 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00279a80,UTexture_ConstantTimeTick,class table,no evidence,agrees,same,,11
 0x00279ab0,UTexture_Destroy,class table,differs,agrees,not shown,unequal,
 0x00279b00,UTexture_PostEditChange,class table,no evidence,agrees,same,,3
+0x00279d50,FStaticTexture_GetCacheId,name,no evidence,,same,,1
+0x00279d60,FStaticTexture_GetRevision,name,no evidence,,same,,5
+0x00279d80,FStaticTexture_GetWidth,name,no evidence,,same,,1
+0x00279d90,FStaticTexture_GetHeight,name,no evidence,,same,,1
+0x00279da0,FStaticTexture_GetNumMips,name,no evidence,,same,,1
+0x00279db0,FStaticTexture_GetFormat,name,no evidence,,same,,1
+0x00279dc0,FStaticTexture_GetUClamp,name,no evidence,,same,,1
+0x00279dd0,FStaticTexture_GetVClamp,name,no evidence,,same,,1
+0x00279de0,FStaticTexture_GetUTexture,name,no evidence,,same,,1
+0x00279df0,FStaticCubemap_GetFace,name,no evidence,,not shown,stack not followed,
+0x00279e40,FStaticCubemap_GetCacheId,name,no evidence,,same,,1
+0x00279e50,FStaticCubemap_GetRevision,name,no evidence,,not shown,too many paths,
 0x00279f50,UCubemap_GetRenderInterface,class table,no evidence,agrees,same,,1
 0x00279f60,UCubemap_Destroy,class table,differs,agrees,not shown,unequal,
 0x00279fd0,FGetHSV,call from a proven body,agrees,,not shown,unequal,
@@ -2841,8 +2899,17 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0027a210,UTexture_Tick,class table,agrees,agrees,not shown,instruction not modelled,
 0x0027a4d0,UTexture_ArithOp,class table,no evidence,agrees,not shown,switch,
 0x0027a830,UPalette_BestMatch,name,no evidence,agrees,"same, two rounds",,106
+0x0027b2a0,FStaticTexture_GetFirstMip,name,no evidence,,"same, two rounds",,48
 0x0027b300,FStaticTexture_GetRawTextureData,name,no evidence,,same,,4
+0x0027b340,FStaticTexture_UnloadRawTextureData,name,no evidence,,same,,6
 0x0027b370,FStaticTexture_GetTextureData,unique string,agrees,,not shown,too many paths,
+0x0027bae0,FStaticCubemap_GetWidth,name,no evidence,,same,,5
+0x0027bb10,FStaticCubemap_GetHeight,name,no evidence,,same,,5
+0x0027bb40,FStaticCubemap_GetNumMips,name,no evidence,,same,,5
+0x0027bb70,FStaticCubemap_GetFirstMip,name,no evidence,,same,,5
+0x0027bba0,FStaticCubemap_GetFormat,name,no evidence,,same,,5
+0x0027bbd0,FStaticCubemap_GetUClamp,name,no evidence,,same,,5
+0x0027bc00,FStaticCubemap_GetVClamp,name,no evidence,,same,,5
 0x0027bf80,UPalette_Serialize,class table,no evidence,agrees,not shown,unequal,
 0x0027bfd0,UTexture_Decompress,name,agrees,agrees,not shown,instruction not modelled,
 0x0027ca40,UTexture_Init,class table,agrees,agrees,not shown,unequal,

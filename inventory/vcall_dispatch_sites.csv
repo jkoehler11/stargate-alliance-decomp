@@ -1,7 +1,7 @@
 site_va,section,slot,disp,reg,function_va,function
 0x0001daf6,.text,19,0x4c,eax,0x0001daf0,FArchiveFileWriter_Seek
-0x0001db55,.text,19,0x4c,eax,0x0001db50,FUN_0001db50
-0x0001dbf3,.text,19,0x4c,eax,0x0001db50,FUN_0001db50+0xa3
+0x0001db55,.text,19,0x4c,eax,0x0001db50,FArchiveFileWriter_Close
+0x0001dbf3,.text,19,0x4c,eax,0x0001dba0,FArchiveFileWriter_Serialize
 0x0007f097,.text,19,0x4c,edx,0x0007ef20,USystem_Exec
 0x0023292a,.text,19,0x4c,edx,0x00231a10,USkeletalMeshInstance_Render
 0x0029270c,.text,19,0x4c,eax,0x002926e0,UStreamBase_execIsCaseSensitive
@@ -51,7 +51,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x000598ed,.text,20,0x50,edx,0x000597f0,FUN_000597f0
 0x0006dfc8,.text,20,0x50,edi,0x0006df00,Core_UnObj
 0x0006f57d,.text,20,0x50,esi,0x0006f4b0,Core_UnObjBas
-0x000c33b7,.text,20,0x50,ecx,0x000c2670,Engine_UnActCol+0xd47
+0x000c33b7,.text,20,0x50,ecx,0x000c2a30,FCollisionHash_ActorLineCheck
 0x001d6f3c,.text,20,0x50,edx,0x001d6e00,FCoronaRender_RenderCoronas
 0x001da536,.text,20,0x50,edx,0x001d9fa0,FLevelSceneNode_Render
 0x001eff39,.text,20,0x50,ebx,0x001ee690,Core_UnTemplate

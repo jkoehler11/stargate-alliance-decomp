@@ -1607,7 +1607,7 @@ object" -- is read here, one hop past the origin `inventory/vcall_receiver_sites
 `tools/vcall-provenance.py` (`make vcall-provenance`, `inventory/vcall_receiver_provenance.csv`) decodes the
 producer each site records and scores the receiver against the one fact that decides the question: is its
 first dword one of the 492 class tables? **Seven of the 55 sites have a receiver the image types, and none is
-a `UObject`.** Two are `this` inside `FUN_0001daf0`/`FUN_0001db50`, which are slots 15 and 20 of the native
+a `UObject`.** Two are `this` inside `FUN_0001daf0`/`FArchiveFileWriter_Close`, which are slots 15 and 20 of the native
 table `0x004c9858` -- 22 slots and the literal `WindowsFileWriter` right after them -- and both call that
 table's own slot 19. Two are the producer `+0x04` (`CreateFileReader`), whose static body installs
 `0x004d3118` on the object it returns (22 slots, again no class table): a reader. One is

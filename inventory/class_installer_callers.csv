@@ -42,7 +42,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004c9618,named,ctor-and-dtor,57,XboxViewport,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers UXboxClient_NewViewport, XboxViewport_vt3"
 0x004c96fc,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,Viewport,ctor,Viewport,0x004c93d0,,,second-table,"its only caller class is Viewport, whose own table is 0x004c93d0"
 0x004c9738,plain-only,installed-by-ctor,22,,3,15,16,0,,0/3,NetConnection,ctor,NetConnection,0x004d03c8,,,second-table,"its only caller class is NetConnection, whose own table is 0x004d03c8"
-0x004c9858,plain-only,ctor-and-dtor,22,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers FUN_0001dd30
+0x004c9858,plain-only,ctor-and-dtor,22,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FArchiveFileWriter
 0x004c9a98,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0001f490
 0x004c9b50,plain-only,ctor-and-dtor,22,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0001f490, FUN_0001fb90"
 0x004c9c60,named,ctor-and-dtor,123,Actor,2,43,43,0,,0/2,AntiPortalActor|AvoidanceWaypoint|Brush|Controller|DamageType|DecoCollideActor,dtor,Actor,0x004c9c60,,class,control-class,"42 caller class(es), dca Actor"
@@ -215,8 +215,8 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004eb0a8,named,ctor-and-dtor,48,NullRenderDevice,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_NullRenderDevice
 0x004eb2b0,named,ctor-and-dtor,58,TextureEditable,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TextureEditable
 0x004eb420,named,ctor-and-dtor,31,ExportCacheCommandlet,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ExportCacheCommandlet
-0x004eb914,plain-only,unclassified,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_000c3a10, FUN_00187020"
-0x004ebb00,plain-only,ctor-and-dtor,12,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers FUN_000c3a10
+0x004eb914,plain-only,unclassified,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers deleting_dtor_FCollisionHash, deleting_dtor_FCollisionOctree"
+0x004ebb00,plain-only,ctor-and-dtor,12,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers deleting_dtor_FCollisionHash
 0x004ebb38,named,ctor-and-dtor,30,ReachSpec,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ReachSpec
 0x004ebdd0,named,ctor-and-dtor,30,LogEntry,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_LogEntry
 0x004ebe48,named,ctor-and-dtor,30,LevelSummary,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_LevelSummary
@@ -407,7 +407,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00511380,plain-only,ctor-and-dtor,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0017cd90, FUN_0017d5f0"
 0x005113b0,plain-only,ctor-and-dtor,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0017d5f0, FUN_002c0b80"
 0x00511538,named,ctor-and-dtor,59,MovieTexture,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MovieTexture
-0x005124a4,plain-only,ctor-and-dtor,12,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers FUN_00187020
+0x005124a4,plain-only,ctor-and-dtor,12,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FCollisionOctree
 0x00512798,named,ctor-and-dtor,31,PackageCheckInfo,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_PackageCheckInfo
 0x00512938,named,ctor-and-dtor,46,ParticleMaterial,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ParticleMaterial
 0x005139f4,at-least,ctor-and-dtor,8,,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers Engine_UnGame, deleting_dtor_NetPendingLevel"
@@ -569,7 +569,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051fc18,named,ctor-and-dtor,46,TerrainMaterial,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TerrainMaterial
 0x0051fcd0,named,ctor-and-dtor,30,TerrainSector,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers ATerrainInfo_SetupSectors, deleting_dtor_TerrainSector"
 0x0051fda8,named,ctor-and-dtor,123,TerrainInfo,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TerrainInfo
-0x0051ffd8,plain-only,installed-by-ctor,18,,1,7,15,7,0x0027bba0 0x0027bbd0 0x0027bc00,0/1,Texture,ctor,Texture,0x004cfba0,,,second-table,"its only caller class is Texture, whose own table is 0x004cfba0"
+0x0051ffd8,plain-only,installed-by-ctor,18,,1,14,15,0,,0/1,Texture,ctor,Texture,0x004cfba0,,,second-table,"its only caller class is Texture, whose own table is 0x004cfba0"
 0x00520248,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,Cubemap,ctor,Cubemap,0x005205c8,,,second-table,"its only caller class is Cubemap, whose own table is 0x005205c8"
 0x00520288,named,ctor-and-dtor,30,Palette,2,10,10,0,,0/2,,,,,,,callers-unnamed,"callers UFireTexture_Init, UFireTexture_PostLoad, UFluidTexture_Init"
 0x005205c8,named,ctor-and-dtor,58,Cubemap,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Cubemap
@@ -624,7 +624,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0052ef34,plain-only,installed-by-ctor,8,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002cd2e0, IpDrv_MasterServerUplink"
 0x0052ef54,plain-only,installed-by-ctor,8,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers IpDrv_MasterServerUplink
 0x0052ef78,named,ctor-and-dtor,123,MasterServerGameStats,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MasterServerGameStats
-0x0052f1c0,plain-only,ctor-and-dtor,25,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers AMasterServerUplink_execLogStatLine, AMasterServerUplink_execReconnect, FUN_002ce210"
+0x0052f1c0,plain-only,ctor-and-dtor,25,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers AMasterServerUplink_execLogStatLine, AMasterServerUplink_execReconnect, deleting_dtor_FMasterServerUplinkLink"
 0x0052f4a0,named,ctor-and-dtor,124,MasterServerUplink,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MasterServerUplink
 0x00530000,named,ctor-and-dtor,123,TcpLink,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TcpLink
 0x00531710,named,ctor-and-dtor,31,CompressCommandlet,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_CompressCommandlet

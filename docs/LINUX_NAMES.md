@@ -59,23 +59,23 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: all three clients | 1494 |
-| refused: the clients disagree | 307 |
-| refused: a template or several names | 197 |
-| refused: mac alone, global | 160 |
-| refused: 3236 and mac | 140 |
-| named: 3236 and 3204 | 108 |
-| refused: 3236 alone, global | 67 |
-| named: 3204 and mac | 63 |
+| named: all three clients | 1497 |
+| refused: the clients disagree | 305 |
+| refused: a template or several names | 195 |
+| refused: mac alone, global | 162 |
+| refused: 3236 and mac | 141 |
+| named: 3236 and 3204 | 107 |
+| refused: 3236 alone, global | 68 |
+| named: 3204 and mac | 64 |
 | known before | 62 |
-| refused: 3204 alone, global | 62 |
 | differs from the map: all three clients | 60 |
+| refused: 3204 alone, global | 59 |
 | refused: the name is taken | 31 |
-| refused: 3236 alone, local | 28 |
-| refused: mac alone, local | 28 |
-| read in the code | 27 |
+| refused: 3236 alone, local | 29 |
+| read in the code | 28 |
+| refused: mac alone, local | 25 |
 | named: 3236 and mac, order | 19 |
-| refused: 3204 alone, local | 15 |
+| refused: 3204 alone, local | 16 |
 | differs from the map: mac alone, global | 14 |
 | named: 3236 alone, order | 13 |
 | refused: a class of the Linux build | 13 |
@@ -99,23 +99,23 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 131 | 6 |
-| 3204 alone, local | 68 | 0 |
-| 3204 alone, order | 36 | 0 |
-| 3204 and mac | 74 | 0 |
-| 3204 and mac, order | 1 | 0 |
-| 3236 alone, global | 26 | 10 |
-| 3236 alone, local | 41 | 8 |
-| 3236 alone, order | 46 | 3 |
-| 3236 and 3204 | 47 | 1 |
-| 3236 and 3204, order | 33 | 0 |
-| 3236 and mac | 122 | 1 |
-| 3236 and mac, order | 26 | 0 |
-| all three clients | 763 | 4 |
-| mac alone, global | 66 | 8 |
-| mac alone, local | 15 | 3 |
-| mac alone, order | 31 | 0 |
-| the clients disagree | 0 | 89 |
+| 3204 alone, global | 132 | 4 |
+| 3204 alone, local | 60 | 0 |
+| 3204 alone, order | 33 | 0 |
+| 3204 and mac | 64 | 0 |
+| 3204 and mac, order | 3 | 0 |
+| 3236 alone, global | 27 | 8 |
+| 3236 alone, local | 43 | 8 |
+| 3236 alone, order | 44 | 2 |
+| 3236 and 3204 | 50 | 0 |
+| 3236 and 3204, order | 35 | 0 |
+| 3236 and mac | 133 | 6 |
+| 3236 and mac, order | 32 | 0 |
+| all three clients | 765 | 6 |
+| mac alone, global | 83 | 7 |
+| mac alone, local | 18 | 0 |
+| mac alone, order | 40 | 0 |
+| the clients disagree | 0 | 87 |
 <!-- /generated:linux-names -->
 
 ## Names that were wrong
@@ -134,8 +134,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 684 functions still have only a label and 341
-only a slot placeholder such as `Factory_vt30`, so 12,574 of 17,553 (71.6%) have a name of their own.
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 672 functions still have only a label and 340
+only a slot placeholder such as `Factory_vt30`, so 12,669 of 17,617 (71.9%) have a name of their own.
 
 ## More builds do not help
 
