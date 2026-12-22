@@ -3019,4 +3019,25 @@ enum round trips now close byte for byte (83,120 -> 83,055 -> 83,120 and 83,120 
 `Core.Object`'s `RF_Standalone`/`MaxInt`/`EDetailMode` and the tail-name `UWindow` const; a class that
 re-bases under an edited ancestor (`Engine/TexMatrix` extends `Modifier`, `Engine/TexModifier` drops
 `noteditinlinenew`) builds with no cascade row and `TexMatrix` at its base-only control's flags. Still open:
-`Core/Object.const:Pi` and `enum:ESheerAxis` do not close (`docs/COMPILE.md`); nothing boots.
+`Core/Object.const:Pi` and `enum:ESheerAxis` do not close (`docs/COMPILE.md`; closed in the closing section: `Pi` closes with the operator-front read and `ESheerAxis` refuses by the `ByteProperty` that names it); nothing boots.
+
+## An operator front moves with the table, a struct enum is located, and a stale emit dir is named (measured 2026-12-22)
+
+`tools/uscript-package.py`'s two table passes (`relocate_records`, `renumber_after_removal`) read a named
+front through `front_at`, whose name check refuses an operator `Function`'s sixth front value (its **symbol**'s
+name index, not the record's): `front_any` reads those raw and remaps only `Super`/`Next`/`Children`.
+`Core/Object.const:Pi`'s round trip, which differed by two bytes in `Not_PreBool`'s `Next`, now closes both ways
+(**79,165 -> 79,077 -> 79,165**); so does `Core/Object.enum:EDetailMode`.
+
+The `DoNo` difference the previous section left open was the `--emit-dir` (`$WORK/full-emit`, written
+2026-12-15) carrying one residue body (`stargatemenus/MainMenu.InitComponent`, an older tree's `"Build: X"`
+literal), not the writer: a fresh full emit has **0 residue rows** (11,690 rows) and `DoNo` closes
+(**285,884 -> 285,782 -> 285,884**). `run_roundtrip` now names the emit dir's differing bodies before its table
+(`emit_differing_bodies`) and in a failing row's note.
+
+`enum_declaration_export` now finds an `Enum` whose `Outer` is a `Struct` the class declares (2 of 222:
+`Core.Object.ESheerAxis`, `Engine.MultiPassMaterial.EOutputBlending`), and the drop takes that owner with its
+head slot by kind (4 for a `Struct`, 3 for a `Class`). Both refuse by the `ByteProperty` that names them as its
+type (`SheerAxis`, `ShaderOutputBlending`), which keeps the enum, instead of "carries no Enum export". The
+311 const/enum declarations of `Engine.u` and `StargateGame.u` were not swept: one spec costs 75 s and 184 s
+(the whole 590 would be about 9 hours at one writer run per spec). Nothing boots.

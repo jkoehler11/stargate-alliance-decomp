@@ -9736,3 +9736,17 @@ build are in `docs/COMPILE.md`.
 **Still open.** `Core/Object.const:Pi` differs both ways after its drop passes; `Core/Object.enum:ESheerAxis`
 has no row (drop refused); a full 590-name round-trip sweep has not been run; nothing boots (the runtime
 stream's disc experiment).
+
+**Addendum (measured 2026-12-22).** `Core/Object.const:Pi` now round-trips both ways (79,165 -> 79,077 ->
+79,165): `relocate_records` and `renumber_after_removal` read a named front at its kind's length, so an
+operator `Function`'s sixth value (its symbol's name index) is read raw (`front_any`) and only
+`Super`/`Next`/`Children` move with the table. `Core/Object.enum:ESheerAxis` 62 and
+`Engine.MultiPassMaterial.enum:EOutputBlending` 5948 are `Enum` exports whose `Outer` is a `Struct` the class
+declares (2 of 222); the locator now resolves them through the class's `Struct` children and the drop takes
+that owner (head slot 4), and both refuse by the `ByteProperty` that names them as its type (`SheerAxis`,
+`ShaderOutputBlending`), which keeps the enum -- not "carries no Enum export". The `DoNo` difference was not a
+writer defect: `$WORK/full-emit` (2026-12-15) carried one residue body (`MainMenu.InitComponent`), a fresh
+emit has 0 residue rows and `DoNo` closes (285,884 -> 285,782 -> 285,884); `run_roundtrip` now names the emit
+dir's differing bodies (`emit_differing_bodies`). Still not run: a full 590-declaration sweep -- the 311
+declarations of `Engine.u` and `StargateGame.u` cost 75 s and 184 s per spec one writer run at a time.
+Nothing boots.

@@ -26729,3 +26729,32 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `tools/stock-logic-match.py` crashed on a path that calls a constant.
 - **Open.** Functions with an array method inlined beside other code, `AddItem` of elements with their own copy constructor, and `TMap`'s other methods.
 - **Measured.** **14,018 of 17,632 (79.50%)** named, 13,271 (75.3%) without source file labels and slot placeholders.
+
+### Execution notes (2026-12-22, an operator front shifts with the table, a struct enum is located, and a stale emit dir is named)
+
+- **Task.** U81's three residuals: `Core/Object.const:Pi` differed both ways, `Core/Object.enum:ESheerAxis` had no
+  row, and a const/enum round-trip sweep; plus the previous note's `DoNo` difference.
+- **Found.** `front_at`'s name check refuses an operator `Function`'s sixth front value (its symbol's name index,
+  not the record's), and `relocate_records`/`renumber_after_removal` caught that as `fronts_unread` and left the
+  record's links at the pre-move slots (`Pi`: 79,165 -> 79,077 -> 79,165, with `Not_PreBool`'s `Next` 677 shipped
+  against 906 added). `ESheerAxis` (Core.Object 62) and `EOutputBlending` (Engine.MultiPassMaterial 5948) are
+  `Enum` exports whose `Outer` is a `Struct`, so the class-only locator answered "carries no Enum export". The
+  `DoNo` difference was `$WORK/full-emit` (2026-12-15) holding one residue body (`MainMenu.InitComponent`, an
+  older tree's `"Build: X"` literal) which the writer writes over the shipped payload.
+- **The change.** `tools/uscript-package.py`: `front_any` (raw read of a symbol front; only slots 0/2/4 move),
+  `emit_differing_bodies` and the round-trip note, `enum_declaration_export` searches the class's `Struct`
+  children, the enum drop takes its owner from the export's `Outer` with the head slot 3/4 by kind; three
+  `--check` fixtures.
+- **Measured.** `Core/Object.const:Pi` and `Core/Object.enum:EDetailMode` identical both ways; a fresh full emit
+  (`pkg-script-text --tree` + `uscript-emit.py`, 11,690 rows) has **0 residue rows** and
+  `StargateMenus/SinglePlayerNewGame.DoNo` closes (285,884 -> 285,782 -> 285,884, both ways) where the old emit
+  dir gave 285,885; `Core/Object.enum:ESheerAxis` and `Engine/MultiPassMaterial.enum:EOutputBlending` now refuse
+  as named by a `ByteProperty`'s type reference (`SheerAxis`, `ShaderOutputBlending`). Per-spec sweep cost on the
+  two big packages: 75 s (`Engine/Projectile.const:MAX_SPAWN_SOUNDS`), 184 s
+  (`StargateGame/BotEnemy.const:AVERAGECHARGETIME`).
+- **Docs.** `docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U81 addendum, this note.
+- **Not in this PR.** A full 590-declaration const/enum sweep (the 311 declarations of `Engine.u` and
+  `StargateGame.u` alone are ~9 hours at one writer run per spec); neither struct-owned enum can drop without a
+  reference cascade; nothing boots (the disc experiment is the runtime stream's instrument).
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the round-trip rows above.
+

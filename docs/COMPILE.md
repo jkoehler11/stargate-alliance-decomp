@@ -5518,6 +5518,50 @@ a descendant of the edited ancestor, and no cascade row is written for it).
 
 **What it does not prove.** Nothing boots. A complete const/enum round-trip sweep was not run: the measured
 set is the six rows above plus `Core/Object.const:Pi` (now passes the drop after `set_front_soft` but still
-differs both ways: 79,165 -> 79,077 -> 79,165) and `Core/Object.enum:ESheerAxis` (no row; drop refused). The
+differs both ways: 79,165 -> 79,077 -> 79,165) *(superseded in the closing section: it closes with the operator-front read, and the `DoNo` difference below was a residue body in that emit dir)* and `Core/Object.enum:ESheerAxis` (no row; drop refused). The
 `--emit-dir` used for the round trips is `$WORK/full-emit`; `StargateMenus/SinglePlayerNewGame.DoNo` differs
 on it (285,884 -> 285,783 -> 285,885) on `origin/main` as well, so that difference predates this change.
+
+## An operator front moves with the table, a struct enum is located, and a stale emit dir is named (measured 2026-12-22)
+
+A `Function` front is six compact values ending on the export's name; an **operator** declaration's sixth value
+is its **symbol**'s name index (`!`, `==`) rather than the record's composed name (`Not_PreBool`), so
+`front_at`'s name check refuses it. Two table passes caught the `ValueError` as `fronts_unread` and left the
+record's `Super`/`Next`/`Children` where they were: `relocate_records` (`--at`) and `renumber_after_removal`.
+`Core/Object.const:Pi` sits right after `Not_PreBool` in `Object`'s member chain, so its drop->add round trip
+wrote `Not_PreBool`'s `Next` as the appended slot `906` (`4a 0e`) where the shipped table has `677` (`65 0a`):
+**79,165 -> 79,077 -> 79,165 bytes, differing both ways**, and the add->drop pass differed at the same two
+bytes. `front_any` reads a named front at its kind's length and falls back to the raw values for the symbol
+front: the last slot is a name index and is never remapped, while `Super`/`Next`/`Children` (slots 0/2/4)
+shift with the table. After the change `Core/Object.const:Pi` is **79,165 -> 79,077 -> 79,165 identical both
+ways** and `Core/Object.enum:EDetailMode` **79,165 -> 79,057 -> 79,165 identical both ways**; `--check` drives
+both passes with an operator front whose symbol index sits inside the remapping range, so a slot-5 remap
+would show.
+
+**The `StargateMenus/SinglePlayerNewGame.DoNo` difference was the emit dir, not the writer.** The `--emit-dir`
+those round trips read (`$WORK/full-emit`) was written 2026-12-15 and carried one residue body
+(`stargatemenus/MainMenu.InitComponent`: an older tree's `"Build: X"` literal, 51 bytes, against the shipped
+50-byte `"Build: "` body), which `emit_bodies` writes over the shipped payload -- so every StargateMenus round
+trip came out 285,885 bytes. A fresh full emit from the current emitter (`tools/pkg-script-text.py --tree` into
+`$WORK/rt-tree`, then `tools/uscript-emit.py --tree $WORK/rt-tree --dump $SYSTEM -o $WORK/rt-emit
+--residue-out $WORK/rt-emit/res`: 11,690 rows, **0 residue rows**) closes it: `DoNo` is **285,884 -> 285,782 ->
+285,884 bytes, identical both ways**. `run_roundtrip` now names the emit dir's differing bodies before its
+table and inside a failing row's note (`emit_differing_bodies`), so a stale emit cannot be read as a
+round-trip defect again.
+
+**Two of the 222 `Enum` exports are members of a `Struct` the class text declares**, not of the class's own
+chain: `Core.Object` 62 (`struct Scale { enum ESheerAxis ... }`) and `Engine.MultiPassMaterial` 5948 (`struct`
+holding `enum EOutputBlending`). `enum_declaration_export` matched only an `Enum` whose `Outer` is the class, so
+`Core/Object.enum:ESheerAxis` was refused with "Object carries no `Enum` export" -- a wrong reason. The locator
+now looks in the class's `Struct` children too, and the drop takes its owner from the enum's `Outer` with the
+head slot by kind (4 for a `Struct`, 3 for a `Class`, the same rule the function drop already used). Both now
+refuse by the actual rule: each is named by a `ByteProperty`'s type reference (`SheerAxis`,
+`ShaderOutputBlending`), which keeps the enum. `Core/Object.enum:ESheerAxis` now reads `drop refused:
+Object.enum ESheerAxis is named by ByteProperty SheerAxis names it as its type; a record that names the enum
+keeps it`, and `Engine/MultiPassMaterial.enum:EOutputBlending` the same for `ShaderOutputBlending`.
+
+**What it does not prove.** Nothing boots. Neither struct-owned enum can drop without a reference cascade, and
+a full 590-declaration const/enum sweep is not measured here: the per-spec cost measured on the two big
+packages is **75 s** for `Engine/Projectile.const:MAX_SPAWN_SOUNDS` and **184 s** for
+`StargateGame/BotEnemy.const:AVERAGECHARGETIME`, so the 311 declarations of those two packages alone would be
+about 9 hours at one spec per writer run.
