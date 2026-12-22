@@ -32,7 +32,6 @@ D3DRenderDevice,D3DDrv,0x002b3cf9,D3DDrv_D3DRenderDevice,D3DDrv,assert,1,unanimo
 DecompressCommandlet,IpDrv,0x002d6899,UDecompressCommandlet_GetPrivateStaticClass,IpDrv,assert,1,unanimous
 DelegateProperty,Core,0x0007ca69,UDelegateProperty_GetPrivateStaticClass,Core,assert,1,unanimous
 DemoPlayPendingLevel,Engine,0x0011be49,UDemoPlayPendingLevel_GetPrivateStaticClass,Engine,assert,1,unanimous
-DemoPlayPendingLevel_member_0x28,,,,,,0,no-site
 DemoRecConnection,Engine,0x0011d599,UDemoRecConnection_GetPrivateStaticClass,Engine,assert,1,unanimous
 DemoRecDriver,Engine,0x0011d659,UDemoRecDriver_GetPrivateStaticClass,Engine,assert,1,unanimous
 Download,Engine,0x0011e9d9,UDownload_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -59,10 +58,8 @@ LevelBase,Engine,0x0015c989,ULevelBase_GetPrivateStaticClass,Engine,assert,1,una
 Linker,Core,0x000696f9,ULinker_GetPrivateStaticClass,Core,assert,1,unanimous
 LinkerLoad,Core,0x000697b9,ULinkerLoad_GetPrivateStaticClass,Core,assert,1,unanimous
 LinkerLoadGame,Core,0x00069879,Core_UnObj,Core,assert,1,unanimous
-LinkerLoad_member_0xb8,,,,,,0,no-site
 LinkerSave,Core,0x00069939,ULinkerSave_GetPrivateStaticClass,Core,assert,1,unanimous
 LinkerSaveGame,Core,0x000699f9,Core_UnObj,Core,assert,1,unanimous
-LinkerSave_member_0xb8,,,,,,0,no-site
 LodMesh,Engine,0x001687d9,ULodMesh_GetPrivateStaticClass,Engine,assert,1,unanimous
 LodMeshInstance,Engine,0x001684c6,ULodMeshInstance_GetPrivateStaticClass,Engine,assert,1,unanimous
 MapProperty,Core,0x0007d129,UMapProperty_GetPrivateStaticClass,Core,assert,1,unanimous
@@ -75,7 +72,6 @@ NameProperty,Core,0x0007ce29,UNameProperty_GetPrivateStaticClass,Core,assert,1,u
 NetConnection,Engine,0x0010d6a9,UNetConnection_GetPrivateStaticClass,Engine,assert,1,unanimous
 NetDriver,Engine,0x00183599,UNetDriver_GetPrivateStaticClass,Engine,assert,1,unanimous
 NetPendingLevel,Engine,0x001a6919,UNetPendingLevel_GetPrivateStaticClass,Engine,assert,1,unanimous
-NetPendingLevel_member_0x28,,,,,,0,no-site
 NullRenderDevice,Engine,0x000bd309,UNullRenderDevice_GetPrivateStaticClass,Engine,assert,1,unanimous
 NullRenderDevice_member_0xb8,,,,,,0,no-site
 ObjectExporterT3D,Core,0x000356f5,UObjectExporterT3D_GetPrivateStaticClass,Core,assert,1,unanimous
@@ -84,7 +80,6 @@ Package,Core,0x000683c5,UPackage_GetPrivateStaticClass,Core,assert,1,unanimous
 PackageCheckInfo,Engine,0x001873c5,UPackageCheckInfo_GetPrivateStaticClass,Engine,assert,1,unanimous
 PackageMap,Core,0x0003ed36,UPackageMap_GetPrivateStaticClass,Core,assert,1,unanimous
 PackageMapLevel,Engine,0x00183986,UPackageMapLevel_GetPrivateStaticClass,Engine,assert,1,unanimous
-PackageMapLevel_member_0x28,,,,,,0,no-site
 PendingLevel,Engine,0x001a51d9,UPendingLevel_GetPrivateStaticClass,Engine,assert,1,unanimous
 PointerProperty,Core,0x0007c9a9,UPointerProperty_GetPrivateStaticClass,Core,assert,1,unanimous
 Polys,Engine,0x00131799,UPolys_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -106,7 +101,6 @@ Struct,Core,0x0003b338,UStruct_GetPrivateStaticClass,Core,assert,1,unanimous
 StructProperty,Core,0x0007d1e9,UStructProperty_GetPrivateStaticClass,Core,assert,1,unanimous
 TcpNetDriver,IpDrv,0x002d2b69,UTcpNetDriver_GetPrivateStaticClass,IpDrv,assert,1,unanimous
 TcpNetDriverXbox,IpDrv,0x002d58e9,IpDrv_TcpNetDriverXbox,IpDrv,assert,1,unanimous
-TcpNetDriverXbox_member_0x28,,,,,,0,no-site
 TcpipConnection,IpDrv,0x002d2aa9,UTcpipConnection_GetPrivateStaticClass,IpDrv,assert,1,unanimous
 TcpipConnectionXbox,IpDrv,0x002d5829,IpDrv_TcpNetDriverXbox,IpDrv,assert,1,unanimous
 TerrainPrimitive,Engine,0x0026b355,UTerrainPrimitive_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -114,7 +108,6 @@ TerrainSector,Engine,0x00271738,UTerrainSector_GetPrivateStaticClass,Engine,asse
 TexCoordMaterial,Engine,0x0016c1b5,UTexCoordMaterial_GetPrivateStaticClass,Engine,assert,1,unanimous
 TextBuffer,Core,0x00067d45,UTextBuffer_GetPrivateStaticClass,Core,assert,1,unanimous
 TextBufferFactory,Core,0x00069ff5,UTextBufferFactory_GetPrivateStaticClass,Core,assert,1,unanimous
-TextBuffer_member_0x28,,,,,,0,no-site
 UModUnpackCommandlet,Engine,0x001223e9,UUModUnpackCommandlet_GetPrivateStaticClass,Engine,assert,1,unanimous
 VertMesh,Engine,0x0028ef38,UVertMesh_GetPrivateStaticClass,Engine,assert,1,unanimous
 VertMeshInstance,Engine,0x0028d848,UVertMeshInstance_GetPrivateStaticClass,Engine,assert,1,unanimous
@@ -133,6 +126,4 @@ XHVVoiceSubsystem_member_0x28,,,,,,0,no-site
 XHVVoiceSubsystem_member_0x2c,,,,,,0,no-site
 XboxClient,XboxDrv,0x0032cc69,XboxDrv_XboxClient,XboxDrv,assert,1,unanimous
 XboxViewport,XboxDrv,0x0032d9d9,XboxDrv_XboxViewport,XboxDrv,assert,1,unanimous
-XboxViewport_member_0x28,,,,,,0,no-site
-XboxViewport_member_0x2c,,,,,,0,no-site
 new,Core,0x0007f559,USystem_GetPrivateStaticClass,Core,assert,1,unanimous

@@ -20,6 +20,7 @@ address,known_as,name,rule,verdict
 0x00036dc0,appStrnicmp,appStrnicmp,order,right
 0x00036e20,appQsort,appQsort,order,right
 0x00036f50,appGetGMTRef,appGetGMTRef,neighbours,right
+0x000379b0,ctor_FBitWriter,ctor_FBitWriter,neighbours,right
 0x00037aa0,ctor_FBitReader,ctor_FBitReader,neighbours,right
 0x00037c90,FMemCache_FlushItem,FMemCache_FlushItem,neighbours,right
 0x00038380,FMemCache_Exec,FMemCache_Exec,neighbours,right
@@ -94,6 +95,7 @@ address,known_as,name,rule,verdict
 0x00068b20,UObject_CacheDrivers,UObject_CacheDrivers,neighbours,right
 0x00069a40,ctor_TextBufferFactory,ctor_TextBufferFactory,neighbours,right
 0x0006c100,UObject_ClearConfig,UObject_ClearConfig,neighbours,right
+0x0006df00,UObject_SavePackage,UObject_SavePackage,neighbours,right
 0x00070cb0,UObject_StaticExec,UObject_StaticExec,neighbours,right
 0x00077630,UProperty_Serialize,UProperty_Serialize,neighbours,right
 0x00078090,UBoolProperty_ExportTextItem,UBoolProperty_ExportTextItem,neighbours,right
@@ -153,6 +155,7 @@ address,known_as,name,rule,verdict
 0x000e4e20,ctor_ProceduralSound,ctor_ProceduralSound,neighbours,right
 0x000e5660,ctor_SoundGroup,ctor_SoundGroup,order,right
 0x000e5a70,USoundGroup_RefreshGroup,USoundGroup_RefreshGroup,order,right
+0x000eaab0,ctor_FOutBunch,ctor_FOutBunch,order,right
 0x000eab70,ctor_FInBunch,ctor_FInBunch,order,right
 0x000ec3d0,UCacheManager_ParseCrosshair,UCacheManager_ParseCrosshair,neighbours,right
 0x000ec6a0,UCacheManager_CreateMapEntry,UCacheManager_CreateMapEntry,neighbours,right
@@ -331,6 +334,7 @@ address,known_as,name,rule,verdict
 0x001cbcc0,AProjector_RenderWireframe,AProjector_RenderWireframe,neighbours,right
 0x001ce660,AProjector_Attach,AProjector_Attach,neighbours,right
 0x001d2e20,UReachSpec_defineFor,UReachSpec_defineFor,neighbours,right
+0x001df420,ctor_FStaticMeshBatch,ctor_FStaticMeshBatch,neighbours,right
 0x001f4450,ctor_FSolidColorTexture,ctor_FSolidColorTexture,order,right
 0x001f5e50,ctor_FRawIndexBuffer,ctor_FRawIndexBuffer,order,right
 0x001f7620,ctor_FRawColorStream,ctor_FRawColorStream,order,right
@@ -390,6 +394,7 @@ address,known_as,name,rule,verdict
 0x0024af30,UStaticMesh_StaticConstructor,UStaticMesh_StaticConstructor,neighbours,right
 0x0024b490,ctor_StaticMesh,ctor_StaticMesh,neighbours,right
 0x0024b750,UStaticMesh_Serialize,UStaticMesh_Serialize,order,right
+0x0024bc30,UStaticMesh_Illuminate,UStaticMesh_Illuminate,neighbours,right
 0x002501d0,UStaticMesh_Build,UStaticMesh_Build,neighbours,right
 0x00252af0,UStaticMesh_PointCheck,UStaticMesh_PointCheck,order,right
 0x00253470,FStats_UpdateString,FStats_UpdateString,neighbours,right

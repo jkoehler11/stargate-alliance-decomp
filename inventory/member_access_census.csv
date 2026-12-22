@@ -10,8 +10,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b8,0x000e685f,UBeamEmitter_Initialize,,BeamEmitter@30,table,field,esi,,"mov eax,[esi+0x4b8]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
 0x4b8,0x0010b719,UActorChannel_ReplicateActor,,,plain,field,eax,,"mov ecx,[eax+0x4b8]",1,ecx,8,0x0010b71f,"mov esi,[ecx+edx*8]",324,,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
 0x4b8,0x00114e6b,AController_FindPath,,,plain,store,esi,,"mov [esi+0x4b8],edx",2,,,,,42,store,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
-0x4b8,0x001be0a8,FUN_001bdf20,,,plain,field,ecx,,"mov eax,[ecx+0x4b8]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
-0x4b8,0x001be0bb,FUN_001bdf20,,,plain,field,eax,,"mov ecx,[eax+0x4b8]",2,ecx,,,,57,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
+0x4b8,0x001be0a8,UPlayer_Exec,,,plain,field,ecx,,"mov eax,[ecx+0x4b8]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
+0x4b8,0x001be0bb,UPlayer_Exec,,,plain,field,eax,,"mov ecx,[eax+0x4b8]",2,ecx,,,,57,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
 0x4b8,0x0020be09,ctor_SceneManager,,,plain,store,esi,,"mov [esi+0x4b8],eax",2,,,,,17,store,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
 0x4b8,0x002c2023,UHTTPDownload_Tick,,HTTPDownload@33,table,lea-field,esi,,"lea ecx,[esi+0x4b8]",2,ecx,,,,413,no indexed use in 12,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
 0x4b8,0x00308a20,Core_UnTemplate,,,plain,field,esi,,"mov eax,[esi+0x4b8]",2,eax,4,0x00308a26,"mov ecx,[eax+edi*4]",19,,Class GameReplicationInfo,Class=8 GameReplicationInfo=4
@@ -162,7 +162,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4e8,0x001d1b09,ctor_FTriangleClipper,,,plain,field,edi,,"mov eax,[edi+0x4e8]",1,eax,,,,277,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x001d1b98,ctor_FTriangleClipper,,,plain,field,edi,,"mov eax,[edi+0x4e8]",1,eax,,,,239,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x001d9104,Core_UnClass,,,plain,field,edi,,"mov ecx,[edi+0x4e8]",2,ecx,,,,114,no indexed use in 12,Class Weapon,Class=1
-0x4e8,0x001dd1e8,Core_UnClass,,,plain,field,esi,,"mov eax,[esi+0x4e8]",2,eax,,,,116,no indexed use in 12,Class Weapon,Class=1
+0x4e8,0x001dd1e8,FDynamicActor_Render,,,plain,field,esi,,"mov eax,[esi+0x4e8]",2,eax,,,,116,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x001ea529,Core_UnClass,,,plain,field,edi,,"mov eax,[edi+0x4e8]",2,eax,,,,21,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x001ee7d5,Core_UnTemplate,,,plain,field,ecx,,"mov edx,[ecx+0x4e8]",2,edx,,,,2785,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x001ef19c,Core_UnTemplate,,,plain,field,ecx,,"mov edx,[ecx+0x4e8]",2,edx,,,,2017,no indexed use in 12,Class Weapon,Class=1

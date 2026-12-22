@@ -2,6 +2,7 @@ kind,class,game,stock,bodies,seen_in
 element size,,80,68,1,UCanvas_SetScreenLight
 element size,,100,88,1,UMeshAnimation_MoveSequenceByIndex
 element size,,160,112,14,USkeletalMeshInstance_IsAnimating USkeletalMeshInstance_FreezeAnimAt USkeletalMeshInstance_IsAnimTweening USkeletalMeshInstance_IsAnimLooping
+element size,,176,164,1,FLightMapTexture_GetChild
 member,DemoRecConnection,108,112,1,UDemoRecConnection_LowLevelSend
 member,Level,268,260,1,ULevel_CompactActors
 member,Linker,136,132,1,ULinker_Serialize

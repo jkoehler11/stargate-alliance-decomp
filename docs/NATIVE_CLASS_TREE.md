@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **87, in 70 bodies** |
-| … of those, an object-layer body | 5, in 5 bodies |
-| … of those, a statically linked library body | **82, in 65 bodies** |
+| … inside a named function | **88, in 71 bodies** |
+| … of those, an object-layer body | 4, in 4 bodies |
+| … of those, a statically linked library body | **84, in 67 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
@@ -551,15 +551,15 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 <!-- generated:native-class-packages -->
 | the native classes' package | classes | functions named after them |
 | --- | --- | --- |
-| `Engine` | 63 | 865 |
-| `Core` | 36 | 495 |
-| `IpDrv` | 7 | 74 |
+| `Engine` | 63 | 874 |
+| `Core` | 36 | 500 |
+| `IpDrv` | 7 | 75 |
 | `XboxAudio` | 2 | 23 |
-| `XboxDrv` | 2 | 36 |
+| `XboxDrv` | 2 | 37 |
 | `D3DDrv` | 1 | 27 |
-| **total** | **111** | **1520** |
+| **total** | **111** | **1536** |
 
-111 class(es) resolve, 0 conflict, 0 land in no attributed body, 26 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
+111 class(es) resolve, 0 conflict, 0 land in no attributed body, 17 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->
 
 ## Status
@@ -1100,7 +1100,7 @@ problem actually lives.
 exactly twice, which is what one constructor and one destructor of the class look like, against 114
 unmapped tables installed once and a long tail: `0x4c7860` (22 slots) has 41 stores in 41 bodies,
 `Core_UnObjBas`, `Core_UnObj`, `Core_UnClass` and `Engine_UnChan` among them, and `0x53d590` (4 slots)
-18 stores across 18 sibling `FUN_00329c80`-`FUN_0032a7b0` factory bodies.
+18 stores: it is `XboxLiveOnlineTask`, and they are the constructors and destructors of its fourteen tasks (`docs/LINEAGE_NAMES.md`).
 
 **The table count itself had to be fixed first: the store rule read three addressing forms short.**
 `immediate_store` accepted `c7 /0` only for mod 00/01/10 **without a SIB byte**, so

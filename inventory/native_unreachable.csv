@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19798;map=17738;pad=2060;dead_map=3173;dead_pad=553;seeds=3323;closure=3726;named=2861;named_lib=2549;named_file=49;named_other=263;aligned=1827;runs=403;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106101 data dword, 2442 immediate"
+census,-,-,population=19803;map=17819;pad=1984;dead_map=3171;dead_pad=553;seeds=3321;closure=3724;named=2865;named_lib=2549;named_file=48;named_other=268;aligned=1827;runs=402;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106108 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -151,7 +151,6 @@ run,0x190fd0,-,bodies=3;aligned=3;extent=0x190fd0-0x191310,unreachable bodies wi
 run,0x193760,-,bodies=3;aligned=3;extent=0x193760-0x193aa0,unreachable bodies within 0x400 of each other
 run,0x194bb0,-,bodies=3;aligned=3;extent=0x194bb0-0x194d00,unreachable bodies within 0x400 of each other
 run,0x1c3fa0,-,bodies=3;aligned=3;extent=0x1c3fa0-0x1c4000,unreachable bodies within 0x400 of each other
-run,0x1ea31e,-,bodies=3;aligned=2;extent=0x1ea31e-0x1ea440,unreachable bodies within 0x400 of each other
 run,0x1f5ee0,-,bodies=3;aligned=2;extent=0x1f5ee0-0x1f6313,unreachable bodies within 0x400 of each other
 run,0x23db10,-,bodies=3;aligned=3;extent=0x23db10-0x23db70,unreachable bodies within 0x400 of each other
 run,0x24a120,-,bodies=3;aligned=3;extent=0x24a120-0x24a1f0,unreachable bodies within 0x400 of each other
@@ -208,6 +207,7 @@ run,0x198cf0,-,bodies=2;aligned=2;extent=0x198cf0-0x198f20,unreachable bodies wi
 run,0x1bf760,-,bodies=2;aligned=2;extent=0x1bf760-0x1bf780,unreachable bodies within 0x400 of each other
 run,0x1c0400,-,bodies=2;aligned=2;extent=0x1c0400-0x1c0500,unreachable bodies within 0x400 of each other
 run,0x1d5190,-,bodies=2;aligned=2;extent=0x1d5190-0x1d51b0,unreachable bodies within 0x400 of each other
+run,0x1ea3a0,-,bodies=2;aligned=2;extent=0x1ea3a0-0x1ea440,unreachable bodies within 0x400 of each other
 run,0x204550,-,bodies=2;aligned=2;extent=0x204550-0x204620,unreachable bodies within 0x400 of each other
 run,0x221ab0,-,bodies=2;aligned=2;extent=0x221ab0-0x221b00,unreachable bodies within 0x400 of each other
 run,0x223bb0,-,bodies=2;aligned=2;extent=0x223bb0-0x223c20,unreachable bodies within 0x400 of each other
@@ -337,7 +337,6 @@ run,0x2050f0,-,bodies=1;aligned=1;extent=0x2050f0-0x2050f0,unreachable bodies wi
 run,0x205cb0,-,bodies=1;aligned=1;extent=0x205cb0-0x205cb0,unreachable bodies within 0x400 of each other
 run,0x209060,-,bodies=1;aligned=1;extent=0x209060-0x209060,unreachable bodies within 0x400 of each other
 run,0x2176e0,-,bodies=1;aligned=1;extent=0x2176e0-0x2176e0,unreachable bodies within 0x400 of each other
-run,0x21eefb,-,bodies=1;aligned=0;extent=0x21eefb-0x21eefb,unreachable bodies within 0x400 of each other
 run,0x220c20,-,bodies=1;aligned=1;extent=0x220c20-0x220c20,unreachable bodies within 0x400 of each other
 run,0x221290,-,bodies=1;aligned=1;extent=0x221290-0x221290,unreachable bodies within 0x400 of each other
 run,0x223320,-,bodies=1;aligned=1;extent=0x223320-0x223320,unreachable bodies within 0x400 of each other
@@ -945,8 +944,7 @@ body,0x1deb30,-,start=pad size=0x610 in=0 self=0 aligned=yes,no edge in any sect
 body,0x1df4f0,-,start=pad size=0x70 in=1 self=0 aligned=yes,0x1def46 call from 0x1deb30
 body,0x1e07d0,FUN_001e07d0,start=map size=0x61 in=0 self=0 aligned=yes,no edge in any section
 body,0x1e6ff0,FUN_001e6ff0,start=map size=0x7a in=0 self=0 aligned=yes,no edge in any section
-body,0x1ea31e,Engine_UnRenderLight,start=map size=0x37 in=0 self=0 aligned=no,no edge in any section
-body,0x1ea3a0,FUN_001ea3a0,start=map size=0x95 in=0 self=0 aligned=yes,no edge in any section
+body,0x1ea3a0,ctor_FLightMapTexture,start=map size=0x95 in=0 self=0 aligned=yes,no edge in any section
 body,0x1ea440,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any section
 body,0x1eb520,Engine_UnRenderResource,start=map size=0x3d in=0 self=0 aligned=yes,no edge in any section
 body,0x1ed200,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
@@ -970,7 +968,6 @@ body,0x2050f0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any secti
 body,0x205cb0,FUN_00205cb0,start=map size=0xf6 in=1 self=0 aligned=yes,0x2090e2 call from 0x209060
 body,0x209060,-,start=pad size=0xd0 in=0 self=0 aligned=yes,no edge in any section
 body,0x2176e0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
-body,0x21eefb,FShadowBitmapRenderInterface_SetMaterial,start=map size=0xfe in=0 self=0 aligned=no,no edge in any section
 body,0x220c20,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x221290,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x221ab0,FUN_00221ab0,start=map size=0x4d in=0 self=0 aligned=yes,no edge in any section
@@ -1346,11 +1343,11 @@ body,0x327ac0,FUN_00327ac0,start=map size=0x152 in=0 self=0 aligned=yes,no edge 
 body,0x328430,FUN_00328430,start=map size=0x1f in=0 self=0 aligned=yes,no edge in any section
 body,0x328840,FUN_00328840,start=map size=0x47 in=0 self=0 aligned=yes,no edge in any section
 body,0x329950,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x32a0c0,FUN_0032a0c0,start=map size=0x85 in=1 self=0 aligned=yes,0x327729 call from 0x3276e0
-body,0x32a170,FUN_0032a170,start=map size=0x85 in=1 self=0 aligned=yes,0x327809 call from 0x3277c0
-body,0x32a230,FUN_0032a230,start=map size=0x77 in=1 self=0 aligned=yes,0x3278f0 call from 0x3278b0
-body,0x32a2b0,FUN_0032a2b0,start=map size=0x83 in=1 self=0 aligned=yes,0x3279e2 call from 0x3279a0
-body,0x32a410,FUN_0032a410,start=map size=0x77 in=1 self=0 aligned=yes,0x327b26 call from 0x327ac0
+body,0x32a0c0,ctor_StatsReadTask,start=map size=0x85 in=1 self=0 aligned=yes,0x327729 call from 0x3276e0
+body,0x32a170,ctor_StatsEnumerateTask,start=map size=0x85 in=1 self=0 aligned=yes,0x327809 call from 0x3277c0
+body,0x32a230,ctor_StatsResetTask,start=map size=0x77 in=1 self=0 aligned=yes,0x3278f0 call from 0x3278b0
+body,0x32a2b0,ctor_StatsLadderWriteTask,start=map size=0x83 in=1 self=0 aligned=yes,0x3279e2 call from 0x3279a0
+body,0x32a410,ctor_MuteListQueryTask,start=map size=0x77 in=1 self=0 aligned=yes,0x327b26 call from 0x327ac0
 body,0x32aef0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x32af00,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x32af20,-,start=pad size=0x200 in=0 self=0 aligned=yes,no edge in any section

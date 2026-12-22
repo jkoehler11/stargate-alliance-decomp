@@ -2843,7 +2843,7 @@ The globals it touches, in the order it first touches them:
 | `0x6c2194` pending objects, data | the array pointer copied into the local list |
 | `0x6c2198` pending objects, count | zero skips the pass; drained before the list is copied |
 | `0x6c219c` pending objects, max | cleared with the count when the list is emptied |
-| `0x6c2100` the tail's counter | a zero skips the export-map sweep; incremented by the 28-byte record constructor `FUN_0004fa50` and cleared by the tail |
+| `0x6c2100` the tail's counter | a zero skips the import-map sweep; incremented by the 28-byte record constructor `ctor_FObjectImport` and cleared by the tail |
 | `0x6c2188` loaded packages, data | the array the tail walks, one loaded package per element |
 | `0x6c218c` loaded packages, count | the tail's outer loop bound |
 | `0x5bf508` the log handle | the first argument of the `Loading objects...` log |
@@ -2856,7 +2856,7 @@ section proposed: `endload-zero` `0x664bf` (the body only the last EndLoad of a 
 never returned), `postload` `0x665e1` (the second pass), `post-endload` `0x73712` (the wrapper resumes) and
 `open` carried in as the reach control. The set is `tools/xemu/arms/load-preload.tsv`.
 
-## The tail is an export-map sweep, and the second loop is the post-load dispatch (2026-11-30)
+## The tail is an import-map sweep, and the second loop is the post-load dispatch (2026-11-30)
 
 The residue list named three calls the checkpoint's `EndLoad` could be inside and two post-load virtuals nothing had
 named. One read of the body's back half -- now six more arms in `inventory/loadgame_endload_blocks.csv` -- and one
@@ -2871,15 +2871,16 @@ dword scan of the three slots answer both without a boot.
   `0x20000000` into `ObjectFlags` -- so the pair agrees: the callee is the object's `PostLoad`, and `0x62f40` is the
   conditional dispatch around it. `UObject::EndLoad`'s second loop is therefore one `ConditionalPostLoad` per loaded
   object.
-- **The tail is gated on a counter, and it clears export-map object pointers.** The body only enters the tail when
+- **The tail is gated on a counter, and it clears import-map object pointers.** The body only enters the tail when
   the dword at **`0x6c2100`** is non-zero, and it clears that word at `0x66641`. The same word is incremented by
-  `FUN_0004fa50`, a 61-byte constructor of a 28-byte record (two words off the object's class at `+0`/`+0x4`,
-  zero at `+0x8`, the object's outer at `+0xc`, the object itself at `+0x10`, zero at `+0x14`, `-1` at `+0x18`),
+  `ctor_FObjectImport`, a 61-byte constructor of a 28-byte record (the names of its class's package and
+  of its class at `+0`/`+0x4`, zero at `+0x8`, its own name at `+0xc`, the object itself at `+0x10`, zero at `+0x14`, `-1` at `+0x18`),
   so the counter counts those records alive. The sweep walks the loaded-package array (`0x6c2188` data / `0x6c218c` count), each package's entry array
   at `+0x7c` with count `+0x80`, at a 28-byte stride (`imul eax,eax,0x1c` at `0x66623`), and zeroes an entry's
   object pointer at `+0x10` when that object does not carry flag `0x4000000`. `Core_UnLinker` walks the same array
-  at the same stride (`imul edi,edi,0x1c` over `[ecx+0x7c]` at `0x50af1`), so the entries are the linker's export
-  records and the tail is dropping objects out of export maps the load is about to hand back.
+  at the same stride (`imul edi,edi,0x1c` over `[ecx+0x7c]` at `0x50af1`), so the entries are the linker's import
+  records and the tail makes the import maps let go of every object without that flag. (Until 2026-12-22 this page said export records. The
+  constructor's name, from the Linux client, and its fields settle it: an import holds two class names and no serial offset.)
 - **Both post-load virtuals resolve by table, and neither is named by a string.** Read out of every class table
   (`inventory/xbe_class_tables.csv`, 492 of them): slot `0x6c` holds one body everywhere -- `0x00062520`, 70 bytes,
   `ret 8`, which sets `ObjectFlags` bit `0x8000` when the class word `+0x498` carries `0x4000000` and the flags lack
@@ -3152,7 +3153,7 @@ census above: 42 arms in 6 sets). Two boots ran it with `SG1_BRK_KEEP=1` and dif
 - **The tail fires on an ordinary load.** `accJ` (two stops per arm): submit at +26.0 s, then `package-head`
   **+26.3 s**, `second-loop` **+26.5 s**, `conditional-postload` **+26.7 s**, `package-slot-clear` **+26.9 s**.
   `accL` (six stops per arm) reaches the same four in the same order at +26.2, +26.8, +27.4 and +27.9 s. So the
-  export-map sweep is not dead code: the loop head, the per-object post-load dispatch and the entry clear all run
+  import-map sweep is not dead code: the loop head, the per-object post-load dispatch and the entry clear all run
   before that load returns.
 - **A kept Z0 arm re-traps on the instruction it stopped at, so its budget counts resumes, not evaluations.**
   `accL` spends each arm's six stops **at one site, in half a second, at ~0.1 s spacing** (`package-head` stops 1-6
@@ -3236,10 +3237,10 @@ the HUD frame follows the same boot's `r1b-30` shot.
   to two calls: the checkpoint's walk gets its preload back and reaches both per-object post-load calls
   (`0x665b1` at +35.2 s in `accI`, +34.6 s in `accJ` and +36.3 s in `accL`, `0x665bb` after it in each -- one
   occurrence per boot, since a kept arm's second stop is a re-trap and not a second object), then stops. Both remaining calls are named now
-  (*The tail is an export-map sweep, and the second loop is the post-load dispatch*): the second loop is
+  (*The tail is an import-map sweep, and the second loop is the post-load dispatch*): the second loop is
   `UObject::ConditionalPostLoad` (`0x62f40` -- clears `ObjectFlags` bit `0x01000000`, calls the object's `PostLoad`
   in slot `0x24`, warns `%s failed to route PostLoad` when the callee did not set `0x20000000`) and the tail is the
-  loaded packages' export-map sweep, gated on the counter at `0x6c2100`. Which of the two the checkpoint's pass
+  loaded packages' import-map sweep, gated on the counter at `0x6c2100`. Which of the two the checkpoint's pass
   reaches is still unread -- the travel's own pass spends those labels nine seconds before the checkpoint is typed,
   a six-stop budget only buys more re-traps at the same visit, and `accK` was void -- so the next boot arms a second
   window after the travel's pass (*Two kept budgets*) -- that window is now built and censused, and its first two

@@ -7,7 +7,6 @@ address,size,rule,template,type,method,name,verdict
 0x0001fd50,65,clients,TArray,FString,Empty,TArray_FString_Empty,control: right
 0x0001fda0,159,clients,TArray,FString,operator=,TArray_FString_Assign,control: right
 0x000285c0,178,clients,TMapBase,"FString,FConfigSection",Rehash,TMap_FString_FConfigSection_Rehash,named
-0x000286c0,65,clients,TArray,"TMapBase<FString,FConfigFile>::TPair",Empty,TArray_Size48_Empty,control: right
 0x00028710,136,clients,TMapBase,"FString,FConfigFile",Remove,TMap_FString_FConfigFile_Remove,named
 0x00028dc0,147,clients,TMapBase,"FString,FConfigSection",Find,TMap_FString_FConfigSection_Find,named
 0x00028e60,127,clients,TMapBase,"FString,FString",Add,TMap_FString_FString_Add,named
@@ -37,12 +36,16 @@ address,size,rule,template,type,method,name,verdict
 0x00074500,147,clients,TMapBase,"FString,int",Find,TMap_FString_int_Find,named
 0x000745a0,102,clients,TArray,FString,FindItemIndex,TArray_FString_FindItemIndex,named
 0x00074610,125,clients,TMapBase,"int,FString",Rehash,TMap_int_FString_Rehash,named
+0x00074690,144,clients,TMapBase,"FName,FName",Add,TMap_FName_FName_Add,named
+0x000747b0,178,clients,TMapBase,"FString,int",Rehash,TMap_FString_int_Rehash,named
 0x00075120,215,clients,TMultiMap,"FString,FString",MultiFind,TMultiMap_FString_FString_MultiFind,named
 0x00075460,115,element,,FRegistryObjectInfo,dtor,dtor_FRegistryObjectInfo,named
 0x00075e50,142,clients,TMapBase,"int,FString",Add,TMap_int_FString_Add,named
+0x00075ee0,165,clients,TMapBase,"FString,int",Add,TMap_FString_int_Add,named
 0x00075f90,62,class,,UObject,FindObject,FindObject_UObject,named
 0x00076880,174,clients,TMapBase,"int,FString",Set,TMap_int_FString_Set,named
 0x00076930,190,clients,TMultiMap,"FString,FString",Num,TMultiMap_FString_FString_Num,named
+0x000769f0,140,clients,TMapBase,"FString,int",Set,TMap_FString_int_Set,named
 0x00076e90,169,clients,TMultiMap,"FString,FString",MultiRemove,TMultiMap_FString_FString_MultiRemove,named
 0x00076f40,135,clients,TMapBase,"FString,FString",Remove,TMap_FString_FString_Remove,named
 0x0007d6e0,126,clients,TFieldIterator,UFunction,IterateToNext,TFieldIterator_UFunction_IterateToNext,named
@@ -103,6 +106,7 @@ address,size,rule,template,type,method,name,verdict
 0x00238350,38,lazy,TLazyArray,Size12,Unload,TLazyArray_Size12_Unload,named
 0x00238380,90,clients,TLazyArray,FVector,dtor,TLazyArray_FVector_dtor,named
 0x002383e0,69,lazy,TLazyArray,FVector,Load,TLazyArray_FVector_Load,named
+0x002395d0,306,clients,TArray,FNamedBone,Serialize,TArray_FNamedBone_Serialize,named
 0x00239c90,90,lazy,TLazyArray,Size8,dtor,TLazyArray_Size8_dtor,named
 0x0023ad20,38,lazy,TLazyArray,Size8,Unload,TLazyArray_Size8_Unload,named
 0x0023ad50,90,lazy,TLazyArray,Size8,dtor,TLazyArray_Size8_dtor,named

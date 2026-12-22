@@ -4,6 +4,7 @@ table,class,found_by,slot,address,size,name,verdict
 0x004c7860,FArchive,reading,2,0x00019240,78,FArchive_SerializeBits,named
 0x004c7860,FArchive,reading,3,0x0001b230,46,FArchive_SerializeInt,named
 0x004c7860,FArchive,reading,4,0x00031e70,3,FArchive_Preload,refused: another table holds the body
+0x004c7860,FArchive,reading,6,0x0025ff30,5,FArchive_op_ls_UObject,refused: another table holds the body
 0x004c7860,FArchive,reading,8,0x00018b70,5,FArchive_MapName,refused: another table holds the body
 0x004c7860,FArchive,reading,10,0x00016ec0,4,FArchive_Tell,refused: another table holds the body
 0x004c7860,FArchive,reading,12,0x00016ed0,40,FArchive_AtEnd,named
@@ -63,7 +64,17 @@ table,class,found_by,slot,address,size,name,verdict
 0x004c8db8,FFileManagerXbox,reading,14,0x0001c4f0,32,FFileManagerXbox_GetDefaultDirectory,added
 0x004c8db8,FFileManagerXbox,reading,16,0x0001a800,99,FFileManagerXbox_CompareFileTimes,added
 0x004c9038,FBitWriter,slot 1 3,0,0x0001b7e0,33,deleting_dtor_FBitWriter,refused: another table holds the body
-0x004c9038,FBitWriter,slot 1 3,2,0x00037570,118,FBitWriter_SerializeBits,refused: another table holds the body
+0x004c9038,FBitWriter,slot 3,1,0x000375f0,70,FBitWriter_Serialize,control: right
+0x004c9038,FBitWriter,slot 1 3,2,0x00037570,118,FBitWriter_SerializeBits,named
+0x004c9038,FBitWriter,slot 1,3,0x00037640,125,FBitWriter_SerializeInt,control: right
+0x004c96fc,FViewportRenderTarget,reading,0,0x0001cf10,7,FViewportRenderTarget_GetCacheId,refused: another table holds the body
+0x004c96fc,FViewportRenderTarget,reading,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
+0x004c96fc,FViewportRenderTarget,reading,3,0x000171c0,3,FBaseTexture_GetCubemapInterface,refused: another table holds the body
+0x004c96fc,FViewportRenderTarget,reading,7,0x000f97b0,10,FViewportRenderTarget_GetWidth,added
+0x004c96fc,FViewportRenderTarget,reading,8,0x000f97c0,10,FViewportRenderTarget_GetHeight,added
+0x004c96fc,FViewportRenderTarget,reading,11,0x000f97d0,27,FViewportRenderTarget_GetFormat,added
+0x004c9738,FOutBunch,reading,6,0x000eaa00,70,FOutBunch_op_ls_UObject,added
+0x004c9738,FOutBunch,reading,7,0x000ea9d0,35,FOutBunch_op_ls_FName,named
 0x004c9858,FArchiveFileWriter,slot 15,0,0x0001dd30,33,deleting_dtor_FArchiveFileWriter,named
 0x004c9858,FArchiveFileWriter,slot 15,1,0x0001dba0,141,FArchiveFileWriter_Serialize,added
 0x004c9858,FArchiveFileWriter,slot 15,19,0x0001dc30,248,FArchiveFileWriter_Flush,named
@@ -114,9 +125,14 @@ table,class,found_by,slot,address,size,name,verdict
 0x004d3ba0,FBitReader,reading,2,0x00037890,150,FBitReader_SerializeBits,control: right
 0x004d3ba0,FBitReader,reading,3,0x00037930,106,FBitReader_SerializeInt,named
 0x004d3ba0,FBitReader,reading,12,0x00037280,24,FBitReader_AtEnd,added
+0x004d40d0,FPropertyTag_FArchiveCountSize,reading,1,0x00038c20,15,FPropertyTag_FArchiveCountSize_Serialize,added
+0x004d40d0,FPropertyTag_FArchiveCountSize,reading,6,0x00038bc0,40,FPropertyTag_FArchiveCountSize_op_ls_UObject,added
+0x004d40d0,FPropertyTag_FArchiveCountSize,reading,7,0x00038bf0,38,FPropertyTag_FArchiveCountSize_op_ls_FName,added
 0x004da720,ULinkerLoad,reading,0,0x00053910,11,deleting_dtor_ULinkerLoad,added
 0x004da720,ULinkerLoad,reading,1,0x0004fb40,11,ULinkerLoad_Serialize,refused: the name is taken
 0x004da720,ULinkerLoad,reading,4,0x0004fc50,453,ULinkerLoad_Preload,control: right
+0x004da720,ULinkerLoad,reading,6,0x00053980,63,ULinkerLoad_op_ls_UObject,named
+0x004da720,ULinkerLoad,reading,7,0x00053920,94,ULinkerLoad_op_ls_FName,named
 0x004da720,ULinkerLoad,reading,10,0x0004fb20,11,ULinkerLoad_Tell,added
 0x004da720,ULinkerLoad,reading,11,0x0004fb30,11,ULinkerLoad_TotalSize,added
 0x004da720,ULinkerLoad,reading,15,0x0004fb10,11,ULinkerLoad_Seek,added
@@ -124,6 +140,8 @@ table,class,found_by,slot,address,size,name,verdict
 0x004da720,ULinkerLoad,reading,17,0x00051f70,85,ULinkerLoad_DetachLazyLoader,control: right
 0x004da850,ULinkerSave,reading,0,0x00053a80,11,deleting_dtor_ULinkerSave,added
 0x004da850,ULinkerSave,reading,1,0x0004fba0,8,ULinkerSave_Serialize,added
+0x004da850,ULinkerSave,reading,6,0x00053ac0,62,ULinkerSave_op_ls_UObject,named
+0x004da850,ULinkerSave,reading,7,0x00053a90,45,ULinkerSave_op_ls_FName,named
 0x004da850,ULinkerSave,reading,8,0x00050020,15,ULinkerSave_MapName,named
 0x004da850,ULinkerSave,reading,9,0x00050030,25,ULinkerSave_MapObject,named
 0x004da850,ULinkerSave,reading,10,0x0004fb90,8,ULinkerSave_Tell,added
@@ -131,7 +149,32 @@ table,class,found_by,slot,address,size,name,verdict
 0x004da970,ULinkerSaveGame,reading,0,0x00053b30,11,deleting_dtor_ULinkerSaveGame,added
 0x004daa48,ULinkerLoadGame,reading,0,0x00053bd0,11,deleting_dtor_ULinkerLoadGame,added
 0x004dd250,FArchiveCountMem,reading,5,0x00062410,27,FArchiveCountMem_CountBytes,added
+0x004dd488,FArchiveShowReferences,reading,6,0x00073f40,301,FArchiveShowReferences_op_ls_UObject,added
+0x004dd4e0,FArchiveFindCulprit,reading,6,0x00073bd0,19,FArchiveFindCulprit_op_ls_UObject,added
+0x004dd538,FArchiveSaveTagExports,reading,6,0x00073c20,198,FArchiveSaveTagExports_op_ls_UObject,named
+0x004dd640,FArchiveSaveTagImports,reading,6,0x00074070,177,FArchiveSaveTagImports_op_ls_UObject,named
+0x004dd640,FArchiveSaveTagImports,reading,7,0x00074130,57,FArchiveSaveTagImports_op_ls_FName,refused: another table holds the body
+0x004ddd50,FArchiveListRefs,reading,0,0x000759c0,33,deleting_dtor_FArchiveListRefs,named
+0x004ddd50,FArchiveListRefs,reading,6,0x00074dc0,70,FArchiveListRefs_op_ls_UObject,added
 0x004de3c0,FArchiveTagUsed,reading,0,0x00075c00,33,deleting_dtor_FArchiveTagUsed,named
+0x004de3c0,FArchiveTagUsed,reading,6,0x00075b70,106,FArchiveTagUsed_op_ls_UObject,named
+0x004de3c0,FArchiveTagUsed,reading,7,0x00075be0,24,FArchiveTagUsed_op_ls_FName,added
+0x004de558,FArchiveTraceRoute,reading,6,0x00076420,132,FArchiveTraceRoute_op_ls_UObject,named
+0x004e3520,FWeatherQuadStream,reading,0,0x001dfe40,7,FWeatherQuadStream_GetCacheId,refused: another table holds the body
+0x004e3520,FWeatherQuadStream,reading,1,0x001df4e0,4,FWeatherQuadStream_GetRevision,refused: another table holds the body
+0x004e3520,FWeatherQuadStream,reading,2,0x0024e1b0,6,FWeatherQuadStream_GetStride,refused: another table holds the body
+0x004e3520,FWeatherQuadStream,reading,3,0x0008b2e0,10,FWeatherQuadStream_GetSize,added
+0x004e3520,FWeatherQuadStream,reading,6,0x002a1260,47,FWeatherQuadStream_GetComponents,refused: another table holds the body
+0x004e3520,FWeatherQuadStream,reading,7,0x0008caa0,2992,FWeatherQuadStream_GetStreamData,control: right
+0x004e3520,FWeatherQuadStream,reading,8,0x0008a940,13,FWeatherQuadStream_GetRawStreamData,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,2,0x000bd350,8,FNullRenderInterface_SetRenderTarget,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,10,0x001271f0,3,FNullRenderInterface_SetVertexShaderConstant,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,17,0x000bd370,3,FNullRenderInterface_EnableLighting,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,23,0x00018bd0,5,FNullRenderInterface_SetMaterial,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,29,0x000bd390,3,FNullRenderInterface_SetStencilOp,named
+0x004eaf68,FNullRenderInterface,reading,33,0x000bd1f0,156,FNullRenderInterface_SetDynamicStream,control: right
+0x004eaf68,FNullRenderInterface,reading,34,0x00018bb0,5,FNullRenderInterface_SetIndexBuffer,refused: another table holds the body
+0x004eaf68,FNullRenderInterface,reading,36,0x0023a2d0,3,FNullRenderInterface_DrawPrimitive,refused: another table holds the body
 0x004ebb00,FCollisionHash,slot 3,0,0x000c3a10,33,deleting_dtor_FCollisionHash,named
 0x004ebb00,FCollisionHash,slot 3,1,0x000c1c00,18,FCollisionHash_Tick,added
 0x004ebb00,FCollisionHash,slot 3,2,0x000c33d0,640,FCollisionHash_AddActor,added
@@ -143,39 +186,68 @@ table,class,found_by,slot,address,size,name,verdict
 0x004ebb00,FCollisionHash,slot 3,9,0x000c1c90,3,FCollisionHash_CheckActorNotReferenced,added
 0x004ebb00,FCollisionHash,slot 3,10,0x000c1ca0,1,FCollisionHash_CheckIsEmpty,added
 0x004ebb00,FCollisionHash,slot 3,11,0x000c1cb0,3,FCollisionHash_CheckActorLocations,added
+0x004f7690,FParticleVertexStream_FBeamVertex,reading,0,0x00179920,7,FParticleVertexStream_FBeamVertex_GetCacheId,refused: another table holds the body
+0x004f7690,FParticleVertexStream_FBeamVertex,reading,3,0x0024e1a0,10,FParticleVertexStream_FBeamVertex_GetSize,refused: another table holds the body
+0x004f7690,FParticleVertexStream_FBeamVertex,reading,7,0x0024e1e0,39,FParticleVertexStream_FBeamVertex_GetStreamData,refused: another table holds the body
+0x004f7690,FParticleVertexStream_FBeamVertex,reading,8,0x0024e210,22,FParticleVertexStream_FBeamVertex_GetRawStreamData,refused: another table holds the body
 0x004f7868,FInBunch,reading,0,0x000eabe0,33,deleting_dtor_FInBunch,named
-0x00510e6c,FBspVertexStream,reading,0,0x00179920,7,FBspVertexStream_GetCacheId,refused: another table holds the body
+0x004f7868,FInBunch,reading,6,0x000ea960,67,FInBunch_op_ls_UObject,added
+0x004f7868,FInBunch,reading,7,0x000ea9b0,32,FInBunch_op_ls_FName,named
+0x00507bb8,FFluidSurfaceVertexStream,reading,2,0x002783f0,6,FFluidSurfaceVertexStream_GetStride,refused: another table holds the body
+0x00507bb8,FFluidSurfaceVertexStream,reading,3,0x0012a7d0,61,FFluidSurfaceVertexStream_GetSize,added
+0x00507bb8,FFluidSurfaceVertexStream,reading,6,0x00129590,49,FFluidSurfaceVertexStream_GetComponents,added
+0x00507bb8,FFluidSurfaceVertexStream,reading,7,0x0012c380,42,FFluidSurfaceVertexStream_GetStreamData,added
+0x00507c7c,FFluidSurfaceIndexBuffer,reading,2,0x0012a810,65,FFluidSurfaceIndexBuffer_GetSize,added
+0x00507c7c,FFluidSurfaceIndexBuffer,reading,3,0x0012a860,88,FFluidSurfaceIndexBuffer_GetContents,added
+0x00507c7c,FFluidSurfaceIndexBuffer,reading,4,0x00275ed0,6,FFluidSurfaceIndexBuffer_GetIndexSize,refused: another table holds the body
 0x00510e6c,FBspVertexStream,reading,1,0x00179930,4,FBspVertexStream_GetRevision,refused: another table holds the body
 0x00510e6c,FBspVertexStream,reading,2,0x001798d0,6,FBspVertexStream_GetStride,added
 0x00510e6c,FBspVertexStream,reading,3,0x001798c0,10,FBspVertexStream_GetSize,added
-0x00510e6c,FBspVertexStream,reading,4,0x000171c0,3,FVertexStream_HintDynamic,refused: another table holds the body
 0x00510e6c,FBspVertexStream,reading,6,0x001798e0,57,FBspVertexStream_GetComponents,added
 0x00510e6c,FBspVertexStream,reading,7,0x00179940,39,FBspVertexStream_GetStreamData,added
 0x00510e6c,FBspVertexStream,reading,8,0x00179970,22,FBspVertexStream_GetRawStreamData,added
+0x00510eb8,FStaticLightMapTexture,reading,0,0x00179a90,7,FStaticLightMapTexture_GetCacheId,added
+0x00510eb8,FStaticLightMapTexture,reading,7,0x001ec800,4,FStaticLightMapTexture_GetWidth,refused: another table holds the body
+0x00510eb8,FStaticLightMapTexture,reading,8,0x002c12a0,4,FStaticLightMapTexture_GetHeight,refused: another table holds the body
+0x00510eb8,FStaticLightMapTexture,reading,9,0x001e6330,30,FStaticLightMapTexture_GetFirstMip,added
+0x00510eb8,FStaticLightMapTexture,reading,11,0x00179a80,5,FStaticLightMapTexture_GetFormat,added
+0x00510eb8,FStaticLightMapTexture,reading,14,0x001ea300,85,FStaticLightMapTexture_GetRawTextureData,added
+0x00510eb8,FStaticLightMapTexture,reading,15,0x001ea290,103,FStaticLightMapTexture_GetTextureData,named
+0x00510eb8,FStaticLightMapTexture,reading,16,0x001e6310,21,FStaticLightMapTexture_UnloadRawTextureData,added
+0x00510f00,FLightMapTexture,reading,0,0x00179b10,7,FLightMapTexture_GetCacheId,added
+0x00510f00,FLightMapTexture,reading,1,0x0003f9b0,4,FLightMapTexture_GetRevision,refused: another table holds the body
+0x00510f00,FLightMapTexture,reading,7,0x00179b00,6,FLightMapTexture_GetWidth,refused: another table holds the body
+0x00510f00,FLightMapTexture,reading,11,0x0021ac30,6,FLightMapTexture_GetFormat,refused: another table holds the body
+0x00510f00,FLightMapTexture,reading,14,0x001eaaf0,4,FLightMapTexture_GetNumChildren,refused: another table holds the body
+0x00510f00,FLightMapTexture,reading,15,0x001ea250,63,FLightMapTexture_GetChild,named
 0x00510f78,FLightMap,slot 15,0,0x0017a7e0,5,FLightMap_GetCacheId,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,1,0x001df570,4,FLightMap_GetRevision,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,7,0x0017a7d0,4,FLightMap_GetWidth,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,8,0x002c7240,4,FLightMap_GetHeight,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,11,0x0021ac30,6,FLightMap_GetFormat,refused: another table holds the body
+0x00516fa8,FSceneNode,reading,0,0x001ddd50,33,deleting_dtor_FSceneNode,named
 0x00516fd4,FLevelSceneNode,slot 2,0,0x001ddd80,33,deleting_dtor_FLevelSceneNode,named
+0x0051700c,FMirrorSceneNode,reading,0,0x001dddb0,33,deleting_dtor_FMirrorSceneNode,refused: another table holds the body
+0x0051700c,FMirrorSceneNode,reading,2,0x001d9fa0,1880,FLevelSceneNode_Render,control: right
+0x0051700c,FMirrorSceneNode,reading,10,0x001d5510,2854,FLevelSceneNode_GetViewFrustum,named
+0x0051700c,FMirrorSceneNode,reading,11,0x001d6040,862,FLevelSceneNode_FilterActor,control: right
+0x0051700c,FMirrorSceneNode,reading,12,0x001d4d00,8,FLevelSceneNode_FilterAttachment,named
+0x0051700c,FMirrorSceneNode,reading,13,0x001d63a0,296,FLevelSceneNode_FilterProjector,named
 0x0051707c,FSpriteVertexStream,reading,0,0x001ddcf0,7,FSpriteVertexStream_GetCacheId,added
-0x0051707c,FSpriteVertexStream,reading,2,0x0024e1b0,6,FSpriteVertexStream_GetStride,refused: another table holds the body
 0x0051707c,FSpriteVertexStream,reading,3,0x001ddd00,6,FSpriteVertexStream_GetSize,added
-0x0051707c,FSpriteVertexStream,reading,6,0x002a1260,47,FSpriteVertexStream_GetComponents,refused: another table holds the body
 0x0051707c,FSpriteVertexStream,reading,7,0x001ddd10,21,FSpriteVertexStream_GetStreamData,added
 0x0051707c,FSpriteVertexStream,reading,8,0x001ddd30,20,FSpriteVertexStream_GetRawStreamData,added
 0x005170f4,FCameraSceneNode,slot 2,0,0x001dddf0,33,deleting_dtor_FCameraSceneNode,named
 0x00517134,FPlayerSceneNode,slot 2,0,0x001dde20,33,deleting_dtor_FPlayerSceneNode,refused: another table holds the body
-0x00517214,FCompositeVertexStream,reading,2,0x001eaaf0,4,FCompositeVertexStream_GetStride,refused: another table holds the body
+0x005171b4,FActorSceneNode,reading,2,0x001dd3b0,1597,FActorSceneNode_Render,control: right
+0x005171b4,FActorSceneNode,reading,14,0x001d64d0,1665,FCameraSceneNode_UpdateMatrices,named
 0x00517214,FCompositeVertexStream,reading,3,0x001ddf20,4,FCompositeVertexStream_GetSize,refused: another table holds the body
 0x00517214,FCompositeVertexStream,reading,6,0x001dde50,84,FCompositeVertexStream_GetComponents,added
 0x00517214,FCompositeVertexStream,reading,7,0x001ddeb0,106,FCompositeVertexStream_GetStreamData,added
-0x00517214,FCompositeVertexStream,reading,8,0x0008a940,13,FCompositeVertexStream_GetRawStreamData,refused: another table holds the body
 0x00517238,FCompositeIndexBuffer,reading,3,0x001ddf30,113,FCompositeIndexBuffer_GetContents,named
-0x00517238,FCompositeIndexBuffer,reading,4,0x00275ed0,6,FCompositeIndexBuffer_GetIndexSize,refused: another table holds the body
-0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,0,0x001dfe40,7,FStaticMeshBatchIndexBuffer_GetCacheId,refused: another table holds the body
-0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,2,0x001df4e0,4,FStaticMeshBatchIndexBuffer_GetSize,refused: another table holds the body
+0x00517260,FStaticMeshBatchVertexStream,reading,6,0x001ddfb0,124,FStaticMeshBatchVertexStream_GetComponents,added
+0x00517260,FStaticMeshBatchVertexStream,reading,7,0x001de1a0,2070,FStaticMeshBatchVertexStream_GetStreamData,added
+0x005172ec,FSortedStaticMeshBatchIndexBuffer,reading,0,0x001df560,7,FSortedStaticMeshBatchIndexBuffer_GetCacheId,added
+0x005172ec,FSortedStaticMeshBatchIndexBuffer,reading,3,0x001df5e0,1367,FSortedStaticMeshBatchIndexBuffer_GetContents,added
 0x00517430,FBspIndexBuffer,reading,2,0x001dfe50,12,FBspIndexBuffer_GetSize,added
 0x00517430,FBspIndexBuffer,reading,3,0x001e3080,182,FBspIndexBuffer_GetContents,added
 0x00517444,FBspLightVertexStream,reading,0,0x001eaab0,7,FBspLightVertexStream_GetCacheId,refused: another table holds the body
@@ -241,17 +313,37 @@ table,class,found_by,slot,address,size,name,verdict
 0x005181a8,FRawColorStream,constructor,6,0x001f24e0,25,FRawColorStream_GetComponents,added
 0x005181a8,FRawColorStream,constructor,7,0x001f4400,36,FRawColorStream_GetStreamData,added
 0x005181a8,FRawColorStream,constructor,8,0x001f4430,19,FRawColorStream_GetRawStreamData,added
+0x005181dc,FZoneInfo,reading,0,0x002007a0,33,deleting_dtor_FZoneInfo,named
+0x005181dc,FZoneInfo,reading,1,0x00200730,109,FZoneInfo_Visible_FSphere,added
+0x005181dc,FZoneInfo,reading,2,0x00200620,264,FZoneInfo_Visible_FBox,named
 0x0051a27c,FScriptedPortalSceneNode,reading,1,0x0021eed0,16,FScriptedPortalSceneNode_GetLodSceneNode,refused: another table holds the body
 0x0051a27c,FScriptedPortalSceneNode,reading,2,0x001da840,1573,FCameraSceneNode_Render,control: right
-0x0051a27c,FScriptedPortalSceneNode,reading,11,0x001d6040,862,FLevelSceneNode_FilterActor,control: right
-0x0051a27c,FScriptedPortalSceneNode,reading,12,0x001d4d00,8,FLevelSceneNode_FilterAttachment,named
-0x0051a27c,FScriptedPortalSceneNode,reading,13,0x001d63a0,296,FLevelSceneNode_FilterProjector,named
-0x0051a27c,FScriptedPortalSceneNode,reading,14,0x001d64d0,1665,FCameraSceneNode_UpdateMatrices,named
-0x0051a3c4,FScriptedRenderTarget,reading,0,0x0001cf10,7,FScriptedRenderTarget_GetCacheId,refused: another table holds the body
 0x0051a3c4,FScriptedRenderTarget,reading,1,0x0021ac00,7,FScriptedRenderTarget_GetRevision,added
 0x0051a3c4,FScriptedRenderTarget,reading,7,0x0021ac10,7,FScriptedRenderTarget_GetWidth,added
 0x0051a3c4,FScriptedRenderTarget,reading,8,0x0021ac20,7,FScriptedRenderTarget_GetHeight,added
-0x0051a9e4,FShadowSceneNode,reading,2,0x001dd3b0,1597,FActorSceneNode_Render,control: right
+0x0051a810,FShadowBitmapRenderInterface,reading,0,0x0021eab0,7,FShadowBitmapRenderInterface_PushState,added
+0x0051a810,FShadowBitmapRenderInterface,reading,1,0x0021eac0,8,FShadowBitmapRenderInterface_PopState,added
+0x0051a810,FShadowBitmapRenderInterface,reading,2,0x0021ead0,8,FShadowBitmapRenderInterface_SetRenderTarget,added
+0x0051a810,FShadowBitmapRenderInterface,reading,3,0x0021eae0,8,FShadowBitmapRenderInterface_PopRenderTarget,added
+0x0051a810,FShadowBitmapRenderInterface,reading,4,0x0021eaf0,8,FShadowBitmapRenderInterface_GetRenderTarget,added
+0x0051a810,FShadowBitmapRenderInterface,reading,6,0x0021eb00,8,FShadowBitmapRenderInterface_SetViewport,added
+0x0051a810,FShadowBitmapRenderInterface,reading,7,0x0021eb10,8,FShadowBitmapRenderInterface_Clear,added
+0x0051a810,FShadowBitmapRenderInterface,reading,9,0x0021ebf0,8,FShadowBitmapRenderInterface_SetRenderStateNow,added
+0x0051a810,FShadowBitmapRenderInterface,reading,10,0x0021ec30,8,FShadowBitmapRenderInterface_SetVertexShaderConstant,added
+0x0051a810,FShadowBitmapRenderInterface,reading,11,0x0021eb20,8,FShadowBitmapRenderInterface_PushHit,added
+0x0051a810,FShadowBitmapRenderInterface,reading,12,0x0021eb30,8,FShadowBitmapRenderInterface_PopHit,added
+0x0051a810,FShadowBitmapRenderInterface,reading,22,0x0021eb40,8,FShadowBitmapRenderInterface_SetTransform,added
+0x0051a810,FShadowBitmapRenderInterface,reading,23,0x0021eef0,265,FShadowBitmapRenderInterface_SetMaterial,added
+0x0051a810,FShadowBitmapRenderInterface,reading,26,0x0021eb70,8,FShadowBitmapRenderInterface_EnableStencil,added
+0x0051a810,FShadowBitmapRenderInterface,reading,27,0x0021eb80,8,FShadowBitmapRenderInterface_EnableZ,added
+0x0051a810,FShadowBitmapRenderInterface,reading,29,0x0021eb60,8,FShadowBitmapRenderInterface_SetStencilOp,added
+0x0051a810,FShadowBitmapRenderInterface,reading,30,0x0021eb90,8,FShadowBitmapRenderInterface_SetPrecacheMode,added
+0x0051a810,FShadowBitmapRenderInterface,reading,31,0x0021eb50,8,FShadowBitmapRenderInterface_SetZBias,added
+0x0051a810,FShadowBitmapRenderInterface,reading,32,0x0021eba0,34,FShadowBitmapRenderInterface_SetVertexStreams,added
+0x0051a810,FShadowBitmapRenderInterface,reading,33,0x0021ebd0,29,FShadowBitmapRenderInterface_SetDynamicStream,added
+0x0051a810,FShadowBitmapRenderInterface,reading,34,0x0021ec40,11,FShadowBitmapRenderInterface_SetIndexBuffer,added
+0x0051a810,FShadowBitmapRenderInterface,reading,35,0x0021ec50,11,FShadowBitmapRenderInterface_SetDynamicIndexBuffer,added
+0x0051a810,FShadowBitmapRenderInterface,reading,36,0x0021ec60,11,FShadowBitmapRenderInterface_DrawPrimitive,added
 0x0051a9e4,FShadowSceneNode,reading,12,0x0021eeb0,28,FShadowSceneNode_FilterAttachment,added
 0x0051bc20,FAnimMeshVertexStream,constructor,0,0x0024e2d0,7,FAnimMeshVertexStream_GetCacheId,refused: another table holds the body
 0x0051bc20,FAnimMeshVertexStream,constructor,3,0x00239e90,9,FAnimMeshVertexStream_GetSize,added
@@ -260,8 +352,36 @@ table,class,found_by,slot,address,size,name,verdict
 0x0051bc20,FAnimMeshVertexStream,constructor,8,0x00239f50,21,FAnimMeshVertexStream_GetRawStreamData,added
 0x0051bc20,FAnimMeshVertexStream,constructor,9,0x00239ed0,20,FAnimMeshVertexStream_GetPartialSize,added
 0x0051bc20,FAnimMeshVertexStream,constructor,10,0x00239ef0,43,FAnimMeshVertexStream_SetPartialSize,added
+0x0051bc4c,FSkinVertexStream,reading,0,0x0023a1c0,7,FSkinVertexStream_GetCacheId,refused: another table holds the body
+0x0051bc4c,FSkinVertexStream,reading,1,0x002a1250,4,FSkinVertexStream_GetRevision,refused: another table holds the body
+0x0051bc4c,FSkinVertexStream,reading,2,0x002208f0,14,FSkinVertexStream_GetStride,added
+0x0051bc4c,FSkinVertexStream,reading,3,0x002208b0,56,FSkinVertexStream_GetSize,named
+0x0051bc4c,FSkinVertexStream,reading,6,0x0023a1d0,73,FSkinVertexStream_GetComponents,added
+0x0051bc4c,FSkinVertexStream,reading,7,0x002219a0,95,FSkinVertexStream_GetStreamData,added
+0x0051bc4c,FSkinVertexStream,reading,8,0x00221a00,65,FSkinVertexStream_GetRawStreamData,added
 0x0051d300,FSparkVertexStream,slot 7,3,0x002455d0,20,FSparkVertexStream_GetSize,added
+0x0051d37c,FParticleVertexStream_FSpriteParticleVertex,reading,3,0x00247df0,7,FParticleVertexStream_FSpriteParticleVertex_GetSize,added
+0x0051d37c,FParticleVertexStream_FSpriteParticleVertex,reading,6,0x00247e10,16,FParticleVertexStream_FSpriteParticleVertex_GetComponents,refused: another table holds the body
+0x0051d37c,FParticleVertexStream_FSpriteParticleVertex,reading,7,0x00247e60,36,FParticleVertexStream_FSpriteParticleVertex_GetStreamData,added
+0x0051d37c,FParticleVertexStream_FSpriteParticleVertex,reading,8,0x00247e90,21,FParticleVertexStream_FSpriteParticleVertex_GetRawStreamData,refused: another table holds the body
+0x0051d444,FSpriteParticleVertexStream,reading,3,0x00247f50,7,FSpriteParticleVertexStream_GetSize,added
+0x0051d444,FSpriteParticleVertexStream,reading,7,0x00247f60,87,FSpriteParticleVertexStream_GetStreamData,added
+0x0051d7c4,FStaticMeshVertexStream,reading,6,0x0024e1c0,32,FStaticMeshVertexStream_GetComponents,added
+0x0051d7e8,FStaticMeshUVStream,reading,3,0x0024e290,7,FStaticMeshUVStream_GetSize,added
+0x0051d7e8,FStaticMeshUVStream,reading,6,0x0024e2b0,27,FStaticMeshUVStream_GetComponents,added
+0x0051d7e8,FStaticMeshUVStream,reading,7,0x0024e2e0,36,FStaticMeshUVStream_GetStreamData,added
+0x0051d7e8,FStaticMeshUVStream,reading,8,0x0024e310,19,FStaticMeshUVStream_GetRawStreamData,added
 0x0051d830,FStaticMeshColorStream,reading,6,0x0024e480,25,FStaticMeshColorStream_GetComponents,added
+0x0051f6d8,FTerrainIndexBuffer,reading,2,0x00275e70,34,FTerrainIndexBuffer_GetSize,added
+0x0051f6d8,FTerrainIndexBuffer,reading,3,0x00275ff0,86,FTerrainIndexBuffer_GetContents,added
+0x0051f6ec,FTerrainWireframeIndexBuffer,reading,2,0x00275ea0,9,FTerrainWireframeIndexBuffer_GetSize,added
+0x0051f6ec,FTerrainWireframeIndexBuffer,reading,3,0x00276050,36,FTerrainWireframeIndexBuffer_GetContents,added
+0x0051f700,FDynamicTerrainProjector,reading,2,0x00275eb0,28,FDynamicTerrainProjector_GetSize,added
+0x0051f700,FDynamicTerrainProjector,reading,3,0x00276080,2593,FDynamicTerrainProjector_GetContents,named
+0x0051faa0,FTerrainVertexStream,reading,3,0x002784b0,10,FTerrainVertexStream_GetSize,added
+0x0051faa0,FTerrainVertexStream,reading,6,0x00237430,49,FTerrainVertexStream_GetComponents,refused: another table holds the body
+0x0051faa0,FTerrainVertexStream,reading,7,0x002784c0,39,FTerrainVertexStream_GetStreamData,added
+0x0051faa0,FTerrainVertexStream,reading,8,0x002784f0,22,FTerrainVertexStream_GetRawStreamData,added
 0x0051ffd8,FStaticTexture,slot 14 15,0,0x00279d50,7,FStaticTexture_GetCacheId,added
 0x0051ffd8,FStaticTexture,slot 14 15,1,0x00279d60,30,FStaticTexture_GetRevision,added
 0x0051ffd8,FStaticTexture,slot 14 15,7,0x00279d80,7,FStaticTexture_GetWidth,added
@@ -285,8 +405,20 @@ table,class,found_by,slot,address,size,name,verdict
 0x00520248,FStaticCubemap,constructor,12,0x0027bbd0,45,FStaticCubemap_GetUClamp,added
 0x00520248,FStaticCubemap,constructor,13,0x0027bc00,45,FStaticCubemap_GetVClamp,added
 0x00520248,FStaticCubemap,constructor,14,0x00279df0,69,FStaticCubemap_GetFace,added
-0x0052075c,FTrailIndexBuffer,slot 3,0,0x0023a1c0,7,FTrailIndexBuffer_GetCacheId,refused: another table holds the body
 0x0052075c,FTrailIndexBuffer,slot 3,2,0x00283c80,6,FTrailIndexBuffer_GetSize,added
+0x0052086c,FTrailVertexStream,reading,3,0x00284220,10,FTrailVertexStream_GetSize,added
+0x0052086c,FTrailVertexStream,reading,7,0x00284230,2727,FTrailVertexStream_GetStreamData,added
+0x00523340,FDynVertStream,reading,6,0x00298550,141,FDynVertStream_GetComponents,added
+0x00523340,FDynVertStream,reading,7,0x002985e0,33,FDynVertStream_GetStreamData,added
+0x00523490,FProjectorCubeMapFace,reading,7,0x002aa730,4,FProjectorCubeMapFace_GetWidth,refused: another table holds the body
+0x00523490,FProjectorCubeMapFace,reading,15,0x002aa740,781,FProjectorCubeMapFace_GetTextureData,named
+0x0052352c,FProjectorCubeMap,reading,0,0x002aaeb0,13,FProjectorCubeMap_GetCacheId,added
+0x0052352c,FProjectorCubeMap,reading,1,0x002aaec0,7,FProjectorCubeMap_GetRevision,added
+0x0052352c,FProjectorCubeMap,reading,7,0x002aaed0,7,FProjectorCubeMap_GetWidth,refused: another table holds the body
+0x0052352c,FProjectorCubeMap,reading,14,0x002aaee0,,FProjectorCubeMap_GetFace,refused: the end is not certain
+0x0052bbf8,FD3DRenderInterface,reading,0,0x002b5b10,266,FD3DRenderInterface_PushState,named
+0x0052bbf8,FD3DRenderInterface,reading,12,0x002b8780,829,FD3DRenderInterface_PopHit,named
+0x0052bbf8,FD3DRenderInterface,reading,36,0x002b7560,1334,FD3DRenderInterface_DrawPrimitive,named
 0x0052cefc,FUdpLink,slot 3 4,0,0x002c3d90,27,FInternetLink_HasBudgetToRecv,added
 0x0052cefc,FUdpLink,slot 3 4,1,0x002c3db0,12,FInternetLink_NetworkError,named
 0x0052cefc,FUdpLink,slot 3 4,2,0x002c7000,62,deleting_dtor_FUdpLink,named
@@ -344,6 +476,23 @@ table,class,found_by,slot,address,size,name,verdict
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19,22,0x002ce0e0,73,FMasterServerUplinkLink_OnConnectionFailed,control: right
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,23,0x002ce050,11,FMasterServerUplinkLink_OnClosed,added
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,24,0x002ce490,,FMasterServerUplinkLink_OnDataReceived,refused: the end is not certain
+0x0053d590,XboxLiveOnlineTask,reading,0,0x0032a490,33,deleting_dtor_XboxLiveOnlineTask,refused: another table holds the body
+0x0053d5c8,SessionQueryTask,reading,2,0x00329520,257,SessionQueryTask_Finshed,control: right
+0x0053d5fc,SessionStartTask,reading,2,0x00328890,606,SessionStartTask_Finsh,added
+0x0053d630,SessionEndTask,reading,2,0x00324bc0,19,SessionEndTask_Finished,added
+0x0053d660,QuickMatchQueryTask,reading,2,0x003259c0,,QuickMatchQueryTask_Finished,refused: the end is not certain
+0x0053d698,OptiMatchQueryTask,reading,2,0x00325ba0,512,OptiMatchQueryTask_Finished,named
+0x0053d6fc,RetrieveExtraInfoTask,reading,2,0x00326760,428,RetrieveExtraInfoTask_Finished,named
+0x0053d70c,StatsWriteTask,reading,2,0x00324be0,30,StatsWriteTask_Finished,named
+0x0053d73c,StatsReadTask,reading,2,0x00325da0,429,StatsReadTask_Finished,control: right
+0x0053d768,StatsEnumerateTask,reading,2,0x00328af0,754,StatsEnumerateTask_Finished,control: right
+0x0053d7fc,StatsLadderWriteTask,reading,0,0x0032a370,33,deleting_dtor_StatsLadderWriteTask,named
+0x0053d7fc,StatsLadderWriteTask,reading,2,0x00325f50,965,StatsLadderWriteTask_Finished,named
+0x0053d80c,MuteListQueryTask,reading,2,0x00324c00,52,MuteListQueryTask_Finished,named
+0x0053e3dc,StatsQueryTask,reading,0,0x0032a910,33,deleting_dtor_StatsQueryTask,named
+0x0053e3dc,StatsQueryTask,reading,2,0x00326910,726,StatsQueryTask_Finished,named
+0x0053ec54,StatsLadderReadTask,reading,0,0x0032adb0,33,deleting_dtor_StatsLadderReadTask,named
+0x0053ec54,StatsLadderReadTask,reading,2,0x00329ab0,219,StatsLadderReadTask_Finished,added
 0x004c8410,FArchiveCompressedFileReader,structor,0,0x0001a120,37,dtor_FArchiveCompressedFileReader,named
 0x004c84d0,FArchiveFileReader,structor,0,0x0001a340,108,dtor_FArchiveFileReader,named
 0x004c9858,FArchiveFileWriter,structor,0,0x0001dd60,84,dtor_FArchiveFileWriter,named
@@ -351,13 +500,19 @@ table,class,found_by,slot,address,size,name,verdict
 0x004d0de8,FFileManagerArc_FFileReaderArc,structor,0,0x00026cd0,32,dtor_FFileManagerArc_FFileReaderArc,control: right
 0x004d3248,FBufferArchive,structor,0,0x00035840,69,dtor_FBufferArchive,named
 0x004d3ba0,FBitReader,structor,0,0x00037bc0,67,dtor_FBitReader,named
+0x004ddd50,FArchiveListRefs,structor,0,0x00074e10,67,dtor_FArchiveListRefs,named
 0x004de3c0,FArchiveTagUsed,structor,0,0x00074e60,77,dtor_FArchiveTagUsed,named
 0x004ebb00,FCollisionHash,structor,0,0x000c37b0,135,dtor_FCollisionHash,named
 0x004f7868,FInBunch,structor,0,0x000eac10,67,dtor_FInBunch,named
+0x00516fa8,FSceneNode,structor,0,0x001d4070,7,dtor_FSceneNode,named
 0x00516fd4,FLevelSceneNode,structor,0,0x001d4cf0,7,dtor_FLevelSceneNode,named
 0x005170f4,FCameraSceneNode,structor,0,0x001d4d10,7,dtor_FCameraSceneNode,named
+0x005181dc,FZoneInfo,structor,0,0x002004c0,7,dtor_FZoneInfo,named
 0x0052d528,FArchiveUdpWriter,structor,0,0x002c7370,67,dtor_FArchiveUdpWriter,named
 0x0052d7d0,FArchiveTcpReader,structor,0,0x002c7520,67,dtor_FArchiveTcpReader,named
+0x0053d7fc,StatsLadderWriteTask,structor,0,0x0032a3a0,109,dtor_StatsLadderWriteTask,named
+0x0053e3dc,StatsQueryTask,structor,0,0x0032a940,109,dtor_StatsQueryTask,named
+0x0053ec54,StatsLadderReadTask,structor,0,0x0032ade0,109,dtor_StatsLadderReadTask,named
 0x004c7860,FArchive,structor,-,0x00016f60,83,ctor_FArchive,named
 0x004c84d0,FArchiveFileReader,structor,-,0x00018da0,237,ctor_FArchiveFileReader,named
 0x004c8410,FArchiveCompressedFileReader,structor,-,0x00018be0,124,ctor_FArchiveCompressedFileReader,named
@@ -385,3 +540,73 @@ table,class,found_by,slot,address,size,name,verdict
 0x0052ef14,FNATHeartbeatLink,structor,-,0x002ccdb0,75,ctor_FNATHeartbeatLink,named
 0x0052ef34,FServerQueryInterface,structor,-,0x002cce10,88,ctor_FServerQueryInterface,named
 0x0052ef54,FServerLANInterface,structor,-,0x002cd2e0,184,ctor_FServerLANInterface,named
+0x004c9738,FOutBunch,structor,-,0x000eaab0,177,ctor_FOutBunch,named
+0x004d40d0,FPropertyTag_FArchiveCountSize,structor,-,0x00038b50,107,ctor_FPropertyTag_FArchiveCountSize,named
+0x004ddd50,FArchiveListRefs,structor,-,0x00074d10,162,ctor_FArchiveListRefs,named
+0x004de558,FArchiveTraceRoute,structor,-,0x00076250,459,ctor_FArchiveTraceRoute,named
+0x004e3520,FWeatherQuadStream,structor,-,0x0008b280,96,ctor_FWeatherQuadStream,named
+0x004c96fc,FViewportRenderTarget,structor,-,0x000fb890,112,ctor_FViewportRenderTarget,named
+0x004f7690,FParticleVertexStream_FBeamVertex,structor,-,0x000ea6a0,96,ctor_FParticleVertexStream_FBeamVertex,named
+0x0051d238,FParticleVertexStream_FSparkVertex,structor,-,0x002454c0,96,ctor_FParticleVertexStream_FSparkVertex,named
+0x0051d37c,FParticleVertexStream_FSpriteParticleVertex,structor,-,0x00247d90,96,ctor_FParticleVertexStream_FSpriteParticleVertex,named
+0x005207a4,FParticleVertexStream_FTrailVertex,structor,-,0x00284020,96,ctor_FParticleVertexStream_FTrailVertex,named
+0x00507bb8,FFluidSurfaceVertexStream,structor,-,0x00128f70,91,ctor_FFluidSurfaceVertexStream,named
+0x00507c7c,FFluidSurfaceIndexBuffer,structor,-,0x0012d750,84,ctor_FFluidSurfaceIndexBuffer,named
+0x00510eb8,FStaticLightMapTexture,structor,-,0x00179a10,105,ctor_FStaticLightMapTexture,named
+0x00510f00,FLightMapTexture,structor,-,0x00179ab0,76,ctor_FLightMapTexture,named
+0x00516fa8,FSceneNode,structor,-,0x001d3f70,252,ctor_FSceneNode,named
+0x0051700c,FMirrorSceneNode,structor,-,0x001d5050,121,ctor_FMirrorSceneNode,named
+0x00517044,FWarpZoneSceneNode,structor,-,0x001d50d0,177,ctor_FWarpZoneSceneNode,named
+0x005170a8,FSkySceneNode,structor,-,0x001d6b60,667,ctor_FSkySceneNode,named
+0x005171b4,FActorSceneNode,structor,-,0x001dbed0,102,ctor_FActorSceneNode,control: right
+0x00517260,FStaticMeshBatchVertexStream,structor,-,0x001de090,260,ctor_FStaticMeshBatchVertexStream,named
+0x0051a810,FShadowBitmapRenderInterface,structor,-,0x0021ed80,120,ctor_FShadowBitmapRenderInterface,named
+0x0051bc4c,FSkinVertexStream,structor,-,0x0023a140,116,ctor_FSkinVertexStream,named
+0x0051d7c4,FStaticMeshVertexStream,structor,-,0x0024e140,88,ctor_FStaticMeshVertexStream,named
+0x0051d7e8,FStaticMeshUVStream,structor,-,0x0024e230,91,ctor_FStaticMeshUVStream,named
+0x0051faa0,FTerrainVertexStream,structor,-,0x00278450,88,ctor_FTerrainVertexStream,named
+0x00523340,FDynVertStream,structor,-,0x002984e0,103,ctor_FDynVertStream,named
+0x0052352c,FProjectorCubeMap,structor,-,0x002aaae0,971,ctor_FProjectorCubeMap,named
+0x0053d5c8,SessionQueryTask,structor,-,0x00329c80,133,ctor_SessionQueryTask,named
+0x0053d5fc,SessionStartTask,structor,-,0x00329d10,119,ctor_SessionStartTask,named
+0x0053d630,SessionEndTask,structor,-,0x00329d90,119,ctor_SessionEndTask,named
+0x0053d660,QuickMatchQueryTask,structor,-,0x00329e10,120,ctor_QuickMatchQueryTask,named
+0x0053d698,OptiMatchQueryTask,structor,-,0x00329eb0,120,ctor_OptiMatchQueryTask,named
+0x0053d6fc,RetrieveExtraInfoTask,structor,-,0x00329f30,135,ctor_RetrieveExtraInfoTask,named
+0x0053d70c,StatsWriteTask,structor,-,0x0032a040,119,ctor_StatsWriteTask,named
+0x0053d73c,StatsReadTask,structor,-,0x0032a0c0,133,ctor_StatsReadTask,named
+0x0053d768,StatsEnumerateTask,structor,-,0x0032a170,133,ctor_StatsEnumerateTask,named
+0x0053d7a0,StatsResetTask,structor,-,0x0032a230,119,ctor_StatsResetTask,named
+0x0053d7fc,StatsLadderWriteTask,structor,-,0x0032a2b0,131,ctor_StatsLadderWriteTask,named
+0x0053d80c,MuteListQueryTask,structor,-,0x0032a410,119,ctor_MuteListQueryTask,named
+0x0053e3dc,StatsQueryTask,structor,-,0x0032a7b0,137,ctor_StatsQueryTask,named
+0x0053ec54,StatsLadderReadTask,structor,-,0x0032ad20,131,ctor_StatsLadderReadTask,named
+0x004c9738,FOutBunch,reading,also,0x0001cf20,111,ctor_FOutBunch,named
+0x004c9738,FOutBunch,reading,also,0x000eaa50,93,ctor_FOutBunch,named
+0x004c9038,FBitWriter,reading,also,0x0001b7e0,33,deleting_dtor_FBitWriter,named
+0x004c9038,FBitWriter,reading,also,0x0001b6c0,67,dtor_FBitWriter,named
+0x004c9038,FBitWriter,reading,also,0x000379b0,232,ctor_FBitWriter,named
+0x004c9038,FBitWriter,reading,also,0x0001b770,99,ctor_FBitWriter,named
+0x004d0ec8,FConfigCacheIni,reading,also,0x00027c10,122,ctor_FConfigCacheIni,named
+0x004d0ec8,FConfigCacheIni,reading,also,0x0002a1b0,115,dtor_FConfigCacheIni,named
+0x004d0ec8,FConfigCacheIni,reading,also,0x0002a120,93,FConfigCacheIni_Factory,named
+0x00510f00,FLightMapTexture,reading,also,0x001ea3a0,149,ctor_FLightMapTexture,named
+0x00516fd4,FLevelSceneNode,reading,also,0x001d48b0,1075,ctor_FLevelSceneNode,named
+0x00517260,FStaticMeshBatch,reading,also,0x001df420,188,ctor_FStaticMeshBatch,named
+0x00507bb8,AFluidSurfaceInfo,reading,also,0x0012bbf0,1207,AFluidSurfaceInfo_Render,named
+0x00507bb8,FDynamicActor,reading,also,0x001dbfd0,5076,FDynamicActor_Render,named
+0x004dd538,UObject,reading,also,0x0006df00,5548,UObject_SavePackage,named
+0x004c9338,UPlayer,FExec,0,0x001bdf20,540,UPlayer_Exec,named
+0x004c93c8,UViewport,FOutputDevice,0,0x000f9b70,134,UViewport_Serialize_TCHAR,named
+0x004c960c,UXboxViewport,FExec,0,0x0032cde0,1397,UXboxViewport_Exec,named
+0x004d03bc,UNetConnection,FOutputDevice,0,0x0010d5c0,30,UNetConnection_Serialize_TCHAR,named
+0x004d0688,UTcpNetDriverXbox,FExec,0,0x002d53a0,592,UTcpNetDriverXbox_Exec,named
+0x004ddf70,UTextBuffer,FOutputDevice,0,0x000637d0,16,UTextBuffer_Serialize_TCHAR,named
+0x004fc4cc,ULevelBase,FNetworkNotify,7,0x0015ce70,35,ULevelBase_NotifyProgress,named
+0x004fc610,UDemoPlayPendingLevel,FNetworkNotify,3,0x0011b6c0,3,UDemoPlayPendingLevel_NotifyGetLevel,named
+0x004fc610,UDemoPlayPendingLevel,FNetworkNotify,5,0x00167f40,5,UDemoPlayPendingLevel_NotifySendingFile,refused: another table holds the body
+0x0050e88c,ULevel,FNetworkNotify,3,0x00162f00,4,ULevel_NotifyGetLevel,added
+0x005139f4,UNetPendingLevel,FNetworkNotify,0,0x001a5360,3,UNetPendingLevel_NotifyAcceptingConnection,named
+0x005139f4,UNetPendingLevel,FNetworkNotify,1,0x001a5370,3,UNetPendingLevel_NotifyAcceptedConnection,named
+0x005139f4,UNetPendingLevel,FNetworkNotify,2,0x001a5380,5,UNetPendingLevel_NotifyAcceptingChannel,named
+0x005139f4,UNetPendingLevel,FNetworkNotify,3,0x001a5390,3,UNetPendingLevel_NotifyGetLevel,named

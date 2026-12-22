@@ -26823,3 +26823,18 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Control.** 30 right, 0 wrong. The short bodies were read.
 - **Measured.** **14,420 of 17,738 (81.29%)** named, 13,721 (77.4%) without source file labels and slot placeholders.
 - **Open.** 3,318 functions without any name. About 60 plain tables that share slots with a known class still have no class; most are vertex streams.
+
+### Execution notes (2026-12-22, the scene nodes, vertex streams and Xbox Live tasks)
+
+- **Tool.** `tools/plain-class-names.py` reads 54 more tables: the scene nodes, the light map textures, the vertex streams of particles, terrain,
+  water and static meshes, the shadow and null render interfaces, `FOutBunch`, four archives and the fifteen Xbox Live tasks, which name
+  themselves. It also reads the `FExec`, `FOutputDevice` and `FNetworkNotify` tables of a `UObject`, and names the two `operator<<` of an archive.
+- **Named.** 202 functions got a name of their own, 83 of them new in the map; 14 came from the other matchers. Among them are
+  `UObject_SavePackage`, `FDynamicActor_Render`, `AFluidSurfaceInfo_Render` and `FLevelSceneNode_GetViewFrustum`.
+- **Corrected.** `FShadowBitmapRenderInterface_SetMaterial` began 11 bytes late in the map. The records `EndLoad` lets go of are imports, not
+  exports (`docs/systems/CHECKPOINTS.md`).
+- **Control.** 39 right, 0 wrong. The table of `FD3DRenderInterface` is left out of it, because its list comes from the map.
+- **Refused.** A body a `UObject` table holds too, after `UDemoPlayPendingLevel_NotifySendingFile` turned out to be merged with another method.
+- **Measured.** **14,593 of 17,819 (81.90%)** named, 13,922 (78.1%) without source file labels and slot placeholders.
+- **Open.** 3,226 functions without any name. The plain tables left are classes of this game that no client has: two vertex streams of the lights,
+  the full screen effects' vertices, a video texture, and the savegame twins of the two `SavePackage` archives.

@@ -1863,11 +1863,11 @@ emulator run had found too, except `TArray::Remove`: they give that name to dest
 used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and it copies a struct with several strings.
 
 <!-- generated:template-names -->
-101 functions named.
+106 functions named.
 
 | rule | named | control right | control wrong |
 |---|---:|---:|---:|
-| two clients agree on the template and the method | 59 | 41 | 0 |
+| two clients agree on the template and the method | 64 | 40 | 0 |
 | the class it asks for | 4 |  |  |
 | a lazy array: class table, archive and array | 23 |  |  |
 | called by the array methods of the type | 15 |  |  |
@@ -1875,11 +1875,11 @@ used either. Both clients call `0x22540` a constructor of `TArray<FString>`, and
 | template | methods named |
 |---|---|
 | `FindObject` | `FindObject` 4 |
-| `TArray` | `FindItem` 1, `FindItemIndex` 1, `Pop` 1, `Serialize` 19 |
+| `TArray` | `FindItem` 1, `FindItemIndex` 1, `Pop` 1, `Serialize` 20 |
 | `TFieldFlagIterator` | `IterateToNext` 1 |
 | `TFieldIterator` | `IterateToNext` 6 |
 | `TLazyArray` | `Load` 9, `Serialize` 2, `Unload` 6, `dtor` 9 |
-| `TMapBase` | `Add` 3, `Find` 3, `FindRef` 2, `Rehash` 7, `Remove` 4, `Set` 3 |
+| `TMapBase` | `Add` 5, `Find` 3, `FindRef` 2, `Rehash` 8, `Remove` 4, `Set` 4 |
 | `TMultiMap` | `FindPair` 1, `MultiFind` 1, `MultiRemove` 1, `Num` 1, `RemovePair` 1 |
 | elements | `Serialize` 8, `dtor` 7 |
 <!-- /generated:template-names -->
