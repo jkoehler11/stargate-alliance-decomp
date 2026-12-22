@@ -844,8 +844,8 @@ address,label
 0x001dbfd0,Core_UnClass
 0x001dd3b0,Engine_UnRender
 0x001df350,Engine_UnRenderBatch
-0x001e3151,Engine_UnRenderBSP
-0x001e32f1,Engine_UnRenderBSP
+0x001e3140,Engine_UnRenderBSP
+0x001e32e0,Engine_UnRenderBSP
 0x001e75b0,Engine_UnRenderLight
 0x001ea290,Engine_UnRenderLight
 0x001ea31e,Engine_UnRenderLight

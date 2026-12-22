@@ -59,31 +59,31 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: all three clients | 1503 |
-| refused: a template or several names | 312 |
-| refused: the clients disagree | 197 |
+| named: all three clients | 1509 |
+| refused: a template or several names | 314 |
+| refused: the clients disagree | 198 |
 | refused: mac alone, global | 161 |
-| refused: 3236 and mac | 134 |
-| named: 3236 and 3204 | 105 |
-| named: 3204 and mac | 68 |
+| refused: 3236 and mac | 137 |
+| named: 3236 and 3204 | 106 |
+| named: 3204 and mac | 71 |
 | refused: 3236 alone, global | 68 |
-| known before | 62 |
-| refused: 3204 alone, global | 62 |
+| known before | 63 |
 | differs from the map: all three clients | 61 |
+| refused: 3204 alone, global | 57 |
 | read in the code | 32 |
 | refused: the name is taken | 31 |
-| refused: 3236 alone, local | 27 |
-| refused: mac alone, local | 25 |
+| refused: 3236 alone, local | 30 |
+| refused: mac alone, local | 27 |
 | named: 3236 and mac, order | 20 |
-| refused: 3204 alone, local | 18 |
+| refused: 3204 alone, local | 16 |
+| differs from the map: 3236 and 3204 | 13 |
 | differs from the map: mac alone, global | 13 |
 | named: 3236 alone, order | 13 |
 | refused: a class of the Linux build | 13 |
-| differs from the map: 3236 and 3204 | 12 |
 | differs from the map: 3204 alone, global | 11 |
 | differs from the map: 3236 alone, global | 8 |
+| differs from the map: 3236 and mac | 8 |
 | differs from the map: 3236 and mac, order | 8 |
-| differs from the map: 3236 and mac | 7 |
 | named: mac alone, order | 7 |
 | differs from the map: 3236 alone, local | 5 |
 | named: 3204 and mac, order | 3 |
@@ -99,23 +99,23 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 132 | 4 |
-| 3204 alone, local | 83 | 4 |
-| 3204 alone, order | 35 | 0 |
-| 3204 and mac | 72 | 0 |
+| 3204 alone, global | 119 | 6 |
+| 3204 alone, local | 55 | 0 |
+| 3204 alone, order | 37 | 0 |
+| 3204 and mac | 82 | 0 |
 | 3204 and mac, order | 3 | 0 |
-| 3236 alone, global | 26 | 9 |
-| 3236 alone, local | 35 | 9 |
-| 3236 alone, order | 39 | 1 |
-| 3236 and 3204 | 53 | 2 |
-| 3236 and 3204, order | 39 | 0 |
-| 3236 and mac | 118 | 7 |
+| 3236 alone, global | 23 | 6 |
+| 3236 alone, local | 40 | 14 |
+| 3236 alone, order | 47 | 1 |
+| 3236 and 3204 | 52 | 1 |
+| 3236 and 3204, order | 34 | 0 |
+| 3236 and mac | 145 | 6 |
 | 3236 and mac, order | 35 | 0 |
-| all three clients | 754 | 8 |
-| mac alone, global | 78 | 8 |
-| mac alone, local | 21 | 1 |
-| mac alone, order | 40 | 0 |
-| the clients disagree | 0 | 88 |
+| all three clients | 760 | 5 |
+| mac alone, global | 71 | 6 |
+| mac alone, local | 15 | 0 |
+| mac alone, order | 47 | 0 |
+| the clients disagree | 0 | 89 |
 <!-- /generated:linux-names -->
 
 ## By neighbours
@@ -135,14 +135,14 @@ with little evidence, and six of the first run were wrong. They led to these rul
   `0x19320`, which has 22 of its callers and is the step of an object iterator. `0x67280`, `0x11d460` and `0x2f9020` were wrong with it.
 * `0xab1e0` and `0x1e0420` pass every rule and are still wrong. `MISTAKEN` in the tool says why.
 
-All 36 names given on neighbours alone were compared with the client's callers, callees and strings. Of the others, those with one kind of
+All 37 names given on neighbours alone were compared with the client's callers, callees and strings. Of the others, those with one kind of
 evidence or at most two shared neighbours were compared too. The rest were not read.
 
 <!-- generated:client-neighbours -->
 | rule | named | control right | control wrong |
 |---|---:|---:|---:|
-| neighbours and strings alone | 36 | 352 | 1 |
-| and linux-name-match had the same name | 88 | 118 | 10 |
+| neighbours and strings alone | 37 | 353 | 1 |
+| and linux-name-match had the same name | 91 | 124 | 10 |
 
 | control, wrong or another spelling | in the map | this tool |
 |---|---|---|
@@ -175,8 +175,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 376 functions still have only a label and 328
-only a slot placeholder such as `Factory_vt30`, so 13,528 of 17,646 (76.7%) have a name of their own. That includes 486 array methods named
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 373 functions still have only a label and 326
+only a slot placeholder such as `Factory_vt30`, so 13,721 of 17,738 (77.4%) have a name of their own. That includes 467 array methods named
 after the size of the element, such as `TArray_Size24_Empty` (`docs/NATIVE_NOTES.md`); several functions can share such a name.
 
 ## More builds do not help

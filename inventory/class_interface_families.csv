@@ -1,7 +1,7 @@
 family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,rep_size,rep_installers,rep_callers,rep_literals,read_owed,verdict,evidence
 0x004c7800,1,21,0,0,1,0x004c7800,anonymous,,21,0x30,2,5,,yes,anonymous,1 table(s) of 21 slot(s); rep 0x004c7800 anonymous
 0x004c7854,2,2,0,2,0,0x004c7854,member,"ControlChannel,TextBuffer@0x28/0x64",2,,3,NetConnection|Viewport,,no,member-held,2 table(s) of 2 slot(s); rep 0x004c7854 member-held
-0x004c7860,33,22,0,5,28,0x004c7860,member,"LinkerLoad,LinkerSave@0xb8",22,0x58,35,DemoRecConnection|LinkerLoadGame|LinkerSaveGame|TcpipConnection|TcpipConnectionXbox,,no,member-held,33 table(s) of 22 slot(s); rep 0x004c7860 member-held
+0x004c7860,33,22,0,5,28,0x004c7860,member,"LinkerLoad,LinkerSave@0xb8",22,0x58,36,DemoRecConnection|LinkerLoadGame|LinkerSaveGame|TcpipConnection|TcpipConnectionXbox,,no,member-held,33 table(s) of 22 slot(s); rep 0x004c7860 member-held
 0x004c78b8,2,1,0,1,1,0x004c78b8,member,Subsystem@0x28,1,,1,AudioSubsystem|Engine|Input|NetDriver|RenderDevice|VoiceSubsystem,,no,member-held,2 table(s) of 1 slot(s); rep 0x004c78b8 member-held
 0x004c85b0,2,25,0,0,2,0x004c85b0,anonymous,,25,,1,0,,yes,anonymous,2 table(s) of 25 slot(s); rep 0x004c85b0 anonymous
 0x004c8db8,1,25,0,0,1,0x004c8db8,anonymous,,25,,1,1,,yes,anonymous,1 table(s) of 25 slot(s); rep 0x004c8db8 anonymous
@@ -42,7 +42,7 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x005124a4,1,12,0,0,1,0x005124a4,anonymous,,12,,2,1,,yes,anonymous,1 table(s) of 12 slot(s); rep 0x005124a4 anonymous
 0x00516fa8,1,10,0,0,1,0x00516fa8,anonymous,,10,,5,16,,yes,anonymous,1 table(s) of 10 slot(s); rep 0x00516fa8 anonymous
 0x00516fd4,4,14,0,0,4,0x00516fd4,anonymous,,14,,2,FCameraSceneNode,,yes,anonymous,4 table(s) of 14 slot(s); rep 0x00516fd4 anonymous
-0x005170f4,5,15,0,0,5,0x005170f4,anonymous,,15,,1,FActorSceneNode|FPlayerSceneNode,,yes,anonymous,5 table(s) of 15 slot(s); rep 0x005170f4 anonymous
+0x005170f4,5,15,0,0,5,0x005170f4,anonymous,,15,,1,FActorSceneNode|FPlayerSceneNode|FScriptedPortalSceneNode,,yes,anonymous,5 table(s) of 15 slot(s); rep 0x005170f4 anonymous
 0x00517214,1,9,0,0,1,0x00517214,anonymous,,9,,1,1,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517214 anonymous
 0x00517238,2,5,0,0,2,0x00517238,anonymous,,5,,1,1,,yes,anonymous,2 table(s) of 5 slot(s); rep 0x00517238 anonymous
 0x00517260,1,9,0,0,1,0x00517260,anonymous,,9,,1,1,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517260 anonymous
@@ -96,7 +96,7 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x0052be7c,1,5,0,0,1,0x0052be7c,anonymous,,5,0x60,2,3,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x0052be7c anonymous
 0x0052c2b8,2,5,0,0,2,0x0052c2b8,anonymous,,5,,3,3,,yes,anonymous,2 table(s) of 5 slot(s); rep 0x0052c2b8 anonymous
 0x0052c498,2,5,0,0,2,0x0052c498,anonymous,,5,0x38,3,3,,yes,anonymous,2 table(s) of 5 slot(s); rep 0x0052c498 anonymous
-0x0052cefc,2,7,0,0,2,0x0052cefc,anonymous,,7,,4,4,,yes,anonymous,2 table(s) of 7 slot(s); rep 0x0052cefc anonymous
+0x0052cefc,2,7,0,0,2,0x0052cefc,anonymous,,7,,4,FNATHeartbeatLink|FServerQueryInterface,,yes,anonymous,2 table(s) of 7 slot(s); rep 0x0052cefc anonymous
 0x0052d3e8,3,25,0,0,3,0x0052d3e8,anonymous,,25,,2,FMasterServerUplinkLink,,yes,anonymous,3 table(s) of 25 slot(s); rep 0x0052d3e8 anonymous
 0x0052d7d0,1,24,0,0,1,0x0052d7d0,anonymous,,24,,1,1,,yes,anonymous,1 table(s) of 24 slot(s); rep 0x0052d7d0 anonymous
 0x0052ef14,3,8,0,0,3,0x0052ef14,anonymous,,8,,1,FMasterServerUplinkLink,,yes,anonymous,3 table(s) of 8 slot(s); rep 0x0052ef14 anonymous

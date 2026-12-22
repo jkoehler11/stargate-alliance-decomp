@@ -9,7 +9,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x002c9827,.text,19,0x4c,eax,0x002c95a0,FMasterServerClientLink_OnDataReceived
 0x002c9cb1,.text,19,0x4c,eax,0x002c95a0,FMasterServerClientLink_OnDataReceived
 0x002c9dc3,.text,19,0x4c,edx,0x002c95a0,FMasterServerClientLink_OnDataReceived
-0x002ccea0,.text,19,0x4c,edx,0x002cce70,FUN_002cce70
+0x002ccea0,.text,19,0x4c,edx,0x002cce70,FServerQueryInterface_SendSmallPing
 0x002cd1d5,.text,19,0x4c,eax,0x002cd190,FUN_002cd190
 0x002cd211,.text,19,0x4c,eax,0x002cd190,FUN_002cd190
 0x002cd273,.text,19,0x4c,eax,0x002cd220,FUN_002cd220
@@ -36,11 +36,11 @@ site_va,section,slot,disp,reg,function_va,function
 0x00012a67,.text,20,0x50,edx,0x00012620,main
 0x0001672a,.text,20,0x50,eax,0x00012620,main
 0x00016901,.text,20,0x50,eax,0x00012620,main
-0x0001c0cc,.text,20,0x50,eax,0x0001bc30,FFeedbackContextAnsi_Serialize+0x49c
-0x0001c426,.text,20,0x50,eax,0x0001bc30,FFeedbackContextAnsi_Serialize+0x7f6
-0x0001f766,.text,20,0x50,edx,0x0001f5c0,FUN_0001f5c0+0x1a6
-0x0001f772,.text,20,0x50,eax,0x0001f5c0,FUN_0001f5c0+0x1b2
-0x0001fa28,.text,20,0x50,edx,0x0001f9d0,FUN_0001f9d0
+0x0001c0cc,.text,20,0x50,eax,0x0001bf10,FFileManagerGeneric_Copy
+0x0001c426,.text,20,0x50,eax,0x0001bf10,FFileManagerGeneric_Copy
+0x0001f766,.text,20,0x50,edx,0x0001f740,FReaderSaveLinear_Close
+0x0001f772,.text,20,0x50,eax,0x0001f740,FReaderSaveLinear_Close
+0x0001fa28,.text,20,0x50,edx,0x0001f9d0,FReaderLoadLinear_Close
 0x0003c211,.text,20,0x50,ecx,0x0003bdc0,UStruct_SerializeTaggedProperties
 0x00047654,.text,20,0x50,ecx,0x00047540,UObject_execDynArrayRemove
 0x00058670,.text,20,0x50,edx,0x00058580,appExit

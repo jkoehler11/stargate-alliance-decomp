@@ -101,9 +101,9 @@ Every executable section is scanned; this image has nine, and the block lists ea
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | **83, in 68 bodies** |
+| … inside a named function | **87, in 70 bodies** |
 | … of those, an object-layer body | 5, in 5 bodies |
-| … of those, a statically linked library body | **78, in 63 bodies** |
+| … of those, a statically linked library body | **82, in 65 bodies** |
 
 | section | sites | slot 19 | slot 20 |
 |---|---:|---:|---:|
@@ -552,12 +552,12 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 | the native classes' package | classes | functions named after them |
 | --- | --- | --- |
 | `Engine` | 63 | 865 |
-| `Core` | 36 | 485 |
+| `Core` | 36 | 495 |
 | `IpDrv` | 7 | 74 |
 | `XboxAudio` | 2 | 23 |
 | `XboxDrv` | 2 | 36 |
 | `D3DDrv` | 1 | 27 |
-| **total** | **111** | **1510** |
+| **total** | **111** | **1520** |
 
 111 class(es) resolve, 0 conflict, 0 land in no attributed body, 26 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->

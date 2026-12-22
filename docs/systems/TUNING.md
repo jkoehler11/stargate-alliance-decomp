@@ -356,7 +356,7 @@ reader's own code, and it answers **one file**. Four bodies, all read from the i
 The file-existence gate is not a second answer to this. When the reader's second argument is 0 it asks the file
 manager singleton `[0x005bf514]` for slot `+0x0c` (`0x28a13`) and skips the parse on a negative answer; that slot
 is `-1`-answering in the *static* error table (`0x000341e0`), but the live table `0x004c8db8` overrides it with
-`FUN_0001ddc0` (818 bytes), so `CHECKPOINTS.md`'s "why a `Tweak_` ini is never found" is a statement about the
+`FFileManagerXbox_FileSize` (818 bytes), so `CHECKPOINTS.md`'s "why a `Tweak_` ini is never found" is a statement about the
 fallback object, not about the tuning reader.
 
 **Why an address census finds no caller, and what that means for the next read.** The cache is reached through a

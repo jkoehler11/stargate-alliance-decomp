@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 948 |
-| differs | 184 |
-| emptied | 10 |
+| agrees | 952 |
+| differs | 185 |
+| emptied | 11 |
 | filled | 0 |
-| no evidence | 2398 |
-| **paired** | **3540** |
+| no evidence | 2452 |
+| **paired** | **3600** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 943 | 187 | 10 | 0 | 2395 |
-| the game against 3236 | 946 | 183 | 10 | 0 | 2396 |
-| the game against 3270 | 943 | 188 | 10 | 0 | 2394 |
-| the game against 3323 | 938 | 192 | 10 | 0 | 2395 |
-| the game against 3339 | 934 | 195 | 10 | 0 | 2396 |
-| the game against 3355 | 933 | 196 | 10 | 0 | 2396 |
-| the game against 3369 | 929 | 200 | 10 | 0 | 2396 |
-| the game against 3236, the function next in size | 15 | 1413 | 10 | 2 | 2099 |
+| the game against 3204 | 947 | 188 | 11 | 0 | 2449 |
+| the game against 3236 | 950 | 184 | 11 | 0 | 2450 |
+| the game against 3270 | 947 | 189 | 11 | 0 | 2448 |
+| the game against 3323 | 942 | 193 | 11 | 0 | 2449 |
+| the game against 3339 | 938 | 196 | 11 | 0 | 2450 |
+| the game against 3355 | 937 | 197 | 11 | 0 | 2450 |
+| the game against 3369 | 933 | 201 | 11 | 0 | 2450 |
+| the game against 3236, the function next in size | 14 | 1419 | 11 | 2 | 2153 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 32 | 71 | 30 |
+| string | 32 | 72 | 30 |
 | float | 27 | 24 | 12 |
 
 | floats in 3236 | floats here | functions |
@@ -138,7 +138,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | 6 | 0.1 | `USkeletalMeshInstance_GetFrame` |
 | 0.35 | 6 | `USkeletalMeshInstance_Render` |
 
-Emptied: `AInterpolationPoint_PostEditMove`, `FRawIndexBuffer_Stripify`, `UGUIComponent_MouseHover`, `USkeletalMesh_CreateAuthenticationKey`, `USkeletalMesh_ValidateAuthenticationKey`, `UTerrainPrimitive_Illuminate`, `UTrailEmitter_SpawnParticle`, `UTrailEmitter_UpdateParticle`, `UTrailEmitter_UpdateParticles`, `appClipboardCopy`.
+Emptied: `AInterpolationPoint_PostEditMove`, `FRawIndexBuffer_Stripify`, `UGUIComponent_MouseHover`, `USkeletalMesh_CreateAuthenticationKey`, `USkeletalMesh_ValidateAuthenticationKey`, `UTerrainPrimitive_Illuminate`, `UTrailEmitter_SpawnParticle`, `UTrailEmitter_UpdateParticle`, `UTrailEmitter_UpdateParticles`, `appBaseDir`, `appClipboardCopy`.
 
 Filled: none.
 <!-- /generated:stock-native-diff -->
@@ -174,16 +174,16 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | agrees | 319 | 73 | 126 |
 | differs | 40 | 45 | 29 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 502 | 97 | 1039 |
-| **all** | **861** | **219** | **1195** |
+| no evidence | 503 | 97 | 1039 |
+| **all** | **862** | **219** | **1195** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 860 | 381 | 220 | 1192 |
-| the game against 3236 | 861 | 380 | 219 | 1192 |
-| the game against 3270 | 859 | 379 | 221 | 1192 |
-| the game against 3369 | 856 | 375 | 224 | 1192 |
-| the game against 3236, the next function of the class | 204 | 26 | 902 | 913 |
+| the game against 3204 | 861 | 381 | 220 | 1192 |
+| the game against 3236 | 862 | 380 | 219 | 1192 |
+| the game against 3270 | 860 | 379 | 221 | 1192 |
+| the game against 3369 | 857 | 375 | 224 | 1192 |
+| the game against 3236, the next function of the class | 204 | 26 | 903 | 913 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -294,18 +294,18 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 153 | 31 | 10 | 754 |
-| constants differ | 2 | 0 | 0 | 192 |
-| no constants, fields agree | 235 | 53 | 5 | 209 |
+| constants agree | 153 | 31 | 10 | 758 |
+| constants differ | 2 | 0 | 0 | 194 |
+| no constants, fields agree | 235 | 54 | 5 | 209 |
 | no constants, fields differ | 1 | 1 | 1 | 94 |
-| neither | 1326 | 77 | 35 | 361 |
-| **all** | 1717 | 162 | 51 | 1610 |
+| neither | 1354 | 78 | 38 | 382 |
+| **all** | 1745 | 164 | 54 | 1637 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 857 |
-| too many paths | 403 |
-| stack not followed | 243 |
+| unequal | 878 |
+| too many paths | 407 |
+| stack not followed | 245 |
 | instruction not modelled | 69 |
 | switch | 38 |
 
@@ -313,9 +313,9 @@ Controls:
 |---|---:|---:|---:|
 | links with the known partners hidden | 107 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 50 | 2830 |
+| the next function of the class, three steps or fewer |  | 50 | 2876 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 187 |
+| pairs whose constants differ |  | 1 | 189 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
 | functions linked by a call from a proven body | 638 |
@@ -340,6 +340,7 @@ Controls:
 | member | `Linker` | 170 | 166 | 1 |
 | member | `LinkerLoad` | 136 | 132 | 1 |
 | member | `LinkerLoad` | 1104 | 1100 | 1 |
+| member | `LinkerLoad` | 1116 | 1112 | 3 |
 | member | `LinkerSave` | 256 | 248 | 1 |
 | member | `NetConnection` | 108 | 112 | 3 |
 | member | `NetConnection` | 112 | 116 | 1 |

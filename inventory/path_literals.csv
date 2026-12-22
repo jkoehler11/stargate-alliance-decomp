@@ -1,13 +1,13 @@
 literal,va,sites,at,functions
-SetFilePointer Failed %i/%i: %i %s,0x004c8528,1,0x00018efd,no committed function
+SetFilePointer Failed %i/%i: %i %s,0x004c8528,1,0x00018efd,FArchiveFileReader_Seek
 Z:\splash.raw,0x004c8650,2,0x000121da 0x00012ba8,FUN_00012110 main
 0Allocs      % 6i Current / % 6i Total,0x004c88f6,0,,
-Peak Memory % 5.3fM / % 5.3fM,0x004c8944,1,0x00019a53,FUN_000199e0
-Curr Memory % 5.3fM / % 5.3fM,0x004c8980,1,0x00019a20,FUN_000199e0
+Peak Memory % 5.3fM / % 5.3fM,0x004c8944,1,0x00019a53,FMallocWindows_DumpAllocs
+Curr Memory % 5.3fM / % 5.3fM,0x004c8980,1,0x00019a20,FMallocWindows_DumpAllocs
  (Y/N): ,0x004c8adc,1,0x00019e1f,FFeedbackContextAnsi_YesNof
 auto,0x004c8af0,2,0x00019df1 0x000352f8,FFeedbackContextAnsi_YesNof UExporter_ExportToFile
 h\\,0x004c8b8a,0,,
-ReadFile beyond EOF %i+%i/%i,0x004c8c5c,1,0x0001a23e,no committed function
+ReadFile beyond EOF %i+%i/%i,0x004c8c5c,1,0x0001a23e,FArchiveFileReader_Serialize
 Z:\Animations,0x004c8c98,4,0x0001a77d 0x0001a792 0x0001a7b4 0x0001a7bf,FUN_0001a3b0
 Z:\Textures,0x004c8cb4,4,0x0001a727 0x0001a73c 0x0001a75e 0x0001a769,FUN_0001a3b0
 Z:\System,0x004c8ccc,4,0x0001a6d1 0x0001a6e6 0x0001a708 0x0001a713,FUN_0001a3b0
@@ -20,7 +20,7 @@ Z:\Music,0x004c8d6c,4,0x0001a4cd 0x0001a4e2 0x0001a504 0x0001a50f,FUN_0001a3b0
 Z:\Maps,0x004c8d80,4,0x0001a477 0x0001a48c 0x0001a4ae 0x0001a4b9,FUN_0001a3b0
 Z:\Help,0x004c8d90,4,0x0001a421 0x0001a436 0x0001a458 0x0001a463,FUN_0001a3b0
 Z:\Cache,0x004c8da0,4,0x0001a3cb 0x0001a3e0 0x0001a402 0x0001a40d,FUN_0001a3b0
-D:\,0x004c8e1c,86,0x0001a3ba 0x0001d2b1 0x0001d2ed 0x0001d335 0x0001d349 0x0001d44b,FUN_0001a3b0 FUN_0001d290 FUN_0001d6d0 FUN_0001ddc0
+D:\,0x004c8e1c,86,0x0001a3ba 0x0001d2b1 0x0001d2ed 0x0001d335 0x0001d349 0x0001d44b,FUN_0001a3b0 FFileManagerXbox_CreateFileReader FFileManagerXbox_CreateFileWriter FFileManagerXbox_FileSize
 System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FFileManagerArc_FromArchivePath UExportCacheCommandlet_Main UCacheManager_ScanDirectories
 System,0x004d0e90,496,0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0,FFileManagerArc_ToArchivePath no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem
 System/,0x004d0ea0,1,0x000273c3,FFileManagerArc_FromArchivePath
