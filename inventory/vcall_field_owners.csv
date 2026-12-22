@@ -3,7 +3,7 @@ site_va,slot,function,field_va,field_bytes,field_form,field_base,field_offset,or
 0x002c9827,19,FMasterServerClientLink_OnDataReceived,0x002c981f,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,(other named),yes,,,,,,,function is no table slot; no direct caller,this,,,,,,,,
 0x002c9cb1,19,FMasterServerClientLink_OnDataReceived,0x002c9ca9,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,(other named),yes,,,,,,,function is no table slot; no direct caller,this,,,,,,,,
 0x002c9dc3,19,FMasterServerClientLink_OnDataReceived,0x002c9dbe,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,(other named),yes,,,,,,,function is no table slot; no direct caller,this,,,,,,,,
-0x002cdbb0,19,FUN_002cdb50,0x002cdba8,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,IpDrv,yes,,,0x2cd54f;0x2cf8a9,,,,function is no table slot; no caller is a table slot,this,,,,,,,,
+0x002cdbb0,19,FUN_002cdb50,0x002cdba8,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,(other named),yes,,,0x2cd54f;0x2cf8a9,,,,function is no table slot; no caller is a table slot,this,,,,,,,,
 0x002ce6a4,19,dtor_MasterServerUplink+0x2d4,0x002ce69c,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,IpDrv,yes,,,0x2ce3a3,,,,function is no table slot; no caller is a table slot,stack,0x2ce473,"mov    ecx,DWORD PTR [esp+0x8]",,,,,,
 0x002cf045,19,dtor_MasterServerUplink+0xc75,0x002cf03d,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,IpDrv,yes,,,0x2ce3a3,,,,function is no table slot; no caller is a table slot,stack,0x2ce473,"mov    ecx,DWORD PTR [esp+0x8]",,,,,,
 0x002cf14b,19,FUN_002cf100,0x002cf143,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,Core,yes,,,0x2ce780,,,,function is no table slot; no caller is a table slot,this,,,,,,,,

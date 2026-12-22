@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 911 |
+| agrees | 915 |
 | differs | 172 |
 | emptied | 10 |
 | filled | 0 |
-| no evidence | 2324 |
-| **paired** | **3417** |
+| no evidence | 2341 |
+| **paired** | **3438** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 907 | 174 | 10 | 0 | 2321 |
-| the game against 3236 | 909 | 171 | 10 | 0 | 2322 |
-| the game against 3270 | 906 | 176 | 10 | 0 | 2320 |
-| the game against 3323 | 902 | 179 | 10 | 0 | 2321 |
-| the game against 3339 | 898 | 182 | 10 | 0 | 2322 |
-| the game against 3355 | 897 | 183 | 10 | 0 | 2322 |
-| the game against 3369 | 893 | 187 | 10 | 0 | 2322 |
-| the game against 3236, the function next in size | 15 | 1352 | 10 | 1 | 2038 |
+| the game against 3204 | 911 | 174 | 10 | 0 | 2338 |
+| the game against 3236 | 913 | 171 | 10 | 0 | 2339 |
+| the game against 3270 | 910 | 176 | 10 | 0 | 2337 |
+| the game against 3323 | 906 | 179 | 10 | 0 | 2338 |
+| the game against 3339 | 902 | 182 | 10 | 0 | 2339 |
+| the game against 3355 | 901 | 183 | 10 | 0 | 2339 |
+| the game against 3369 | 897 | 187 | 10 | 0 | 2339 |
+| the game against 3236, the function next in size | 15 | 1358 | 10 | 2 | 2052 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |

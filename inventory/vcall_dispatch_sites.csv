@@ -15,7 +15,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x002cd273,.text,19,0x4c,eax,0x002cd220,FUN_002cd220
 0x002cd2d6,.text,19,0x4c,edx,0x002cd220,FUN_002cd220
 0x002cd78c,.text,19,0x4c,edx,0x002cd660,FUN_002cd660
-0x002cdbb0,.text,19,0x4c,edx,0x002cdb50,FUN_002cdb50
+0x002cdbb0,.text,19,0x4c,edx,0x002cdb50,FMasterServerUplinkLink_SendStatLine
 0x002ce6a4,.text,19,0x4c,eax,0x002ce3d0,dtor_MasterServerUplink+0x2d4
 0x002cf045,.text,19,0x4c,edx,0x002ce3d0,dtor_MasterServerUplink+0xc75
 0x002cf14b,.text,19,0x4c,eax,0x002cf100,FUN_002cf100
@@ -58,7 +58,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x001f1f93,.text,20,0x50,edx,0x001f1f50,FUN_001f1f50
 0x001f473a,.text,20,0x50,edx,0x001f4700,FCanvasUtil_Flush
 0x002a21a1,.text,20,0x50,ebx,0x002a1b70,FUN_002a1b70
-0x002c48c5,.text,20,0x50,edx,0x002c46f0,FTcpLink_Listen+0x1d5
+0x002c48c5,.text,20,0x50,edx,0x002c47e0,FTcpLink_WaitForConnections
 0x002d0d6e,.text,20,0x50,edx,0x002d0c70,ATcpLink_execReadText
 0x002d1126,.text,20,0x50,edx,0x002d1030,FUN_002d1030
 0x002d113c,.text,20,0x50,ecx,0x002d1030,FUN_002d1030

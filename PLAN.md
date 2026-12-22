@@ -26702,3 +26702,15 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   run (`docs/COMPILE.md` names the measured set); `StargateMenus/SinglePlayerNewGame.DoNo` differs on this
   emit dir on `origin/main` as well.
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the round-trip rows above, the two builds.
+
+### Execution notes (2026-12-21, inherited methods of the plain C++ classes)
+
+- **Task.** PLAN 4.8: the slots `tools/plain-class-names.py` refused because another table holds the same body.
+- **The change.** Such a body gets a name when it is in the same slot of every table that has it and the Mac says one of the classes inherits it. A
+  table with more slots than the Mac's lines up as far as its last known method. 27 more functions, 16 of them new in the map, most of `FTcpLink`.
+- **Control.** 18 right, 0 wrong. I read the new bodies: `FTcpLink_Close` calls `closesocket`, `FTcpLink_WaitForConnections` calls `select`,
+  `FTcpLink_Resolve` calls `inet_addr`, and `FArchive_AtEnd` compares `Tell` with `TotalSize`.
+- **Guard.** A body only one table holds no longer gets the name of a base class. No name in the map came from that case.
+- **Corrected.** `0x2c563b` was an assert in the middle of `FTcpLink_Recv`.
+- **More from the clients.** `FMasterServerUplinkLink_SendStatLine`.
+- **Measured.** **13,708 of 17,632 (77.75%)** named, 12,697 (72.0%) without source file labels and slot placeholders.

@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19792;map=17617;pad=2175;dead_map=3176;dead_pad=553;seeds=3326;closure=3729;named=2845;named_lib=2549;named_file=52;named_other=244;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106080 data dword, 2442 immediate"
+census,-,-,population=19794;map=17632;pad=2162;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2844;named_lib=2549;named_file=51;named_other=244;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106089 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -162,7 +162,6 @@ run,0x2806f0,-,bodies=3;aligned=3;extent=0x2806f0-0x2809d0,unreachable bodies wi
 run,0x2926a0,-,bodies=3;aligned=3;extent=0x2926a0-0x2929b0,unreachable bodies within 0x400 of each other
 run,0x2942e0,-,bodies=3;aligned=3;extent=0x2942e0-0x2946d0,unreachable bodies within 0x400 of each other
 run,0x2b5820,-,bodies=3;aligned=3;extent=0x2b5820-0x2b5af0,unreachable bodies within 0x400 of each other
-run,0x2c4f1c,-,bodies=3;aligned=2;extent=0x2c4f1c-0x2c563b,unreachable bodies within 0x400 of each other
 run,0x2d35b0,-,bodies=3;aligned=3;extent=0x2d35b0-0x2d38e0,unreachable bodies within 0x400 of each other
 run,0x2d8370,-,bodies=3;aligned=3;extent=0x2d8370-0x2d8500,unreachable bodies within 0x400 of each other
 run,0x2dd9c0,-,bodies=3;aligned=3;extent=0x2dd9c0-0x2ddb20,unreachable bodies within 0x400 of each other
@@ -221,6 +220,7 @@ run,0x284cf0,-,bodies=2;aligned=2;extent=0x284cf0-0x284d10,unreachable bodies wi
 run,0x2954a0,-,bodies=2;aligned=2;extent=0x2954a0-0x295540,unreachable bodies within 0x400 of each other
 run,0x2998b0,-,bodies=2;aligned=2;extent=0x2998b0-0x2998c0,unreachable bodies within 0x400 of each other
 run,0x2b4fe0,-,bodies=2;aligned=2;extent=0x2b4fe0-0x2b5000,unreachable bodies within 0x400 of each other
+run,0x2c4f1c,-,bodies=2;aligned=2;extent=0x2c4f1c-0x2c5290,unreachable bodies within 0x400 of each other
 run,0x2d1e40,-,bodies=2;aligned=2;extent=0x2d1e40-0x2d1e50,unreachable bodies within 0x400 of each other
 run,0x2d9070,-,bodies=2;aligned=2;extent=0x2d9070-0x2d91a0,unreachable bodies within 0x400 of each other
 run,0x2d9680,-,bodies=2;aligned=2;extent=0x2d9680-0x2d9830,unreachable bodies within 0x400 of each other
@@ -1121,8 +1121,7 @@ body,0x2c3fb0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any secti
 body,0x2c41d0,-,start=pad size=0x220 in=1 self=0 aligned=yes,0x2c44e4 call from 0x2c44a0
 body,0x2c44a0,-,start=pad size=0xa0 in=0 self=0 aligned=yes,no edge in any section
 body,0x2c4f1c,FUdpLink_BindPort,start=map size=0x191 in=0 self=0 aligned=yes,no edge in any section
-body,0x2c5290,-,start=pad size=0x1a0 in=0 self=0 aligned=yes,no edge in any section
-body,0x2c563b,Core_UnTemplate,start=map size=0x46 in=0 self=0 aligned=no,no edge in any section
+body,0x2c5290,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x2d1e40,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2d1e50,FUN_002d1e50,start=map size=0x65 in=0 self=0 aligned=yes,no edge in any section
 body,0x2d35b0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
