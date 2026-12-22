@@ -1126,7 +1126,7 @@ address,label
 0x002c46f0,IpDrv_InternetLink
 0x002c4d20,IpDrv_InternetLink
 0x002c5430,Core_UnTemplate
-0x002c563b,Core_UnTemplate
+0x002c5600,Core_UnTemplate
 0x002c69d0,IpDrv_InternetLink
 0x002c7b10,IpDrv_MasterServerClient
 0x002c7bd0,IpDrv_MasterServerClient

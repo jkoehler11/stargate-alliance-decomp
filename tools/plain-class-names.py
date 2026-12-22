@@ -8,10 +8,14 @@ keeps one that also frees the object. After that the methods are in the same ord
 A table of the image (`inventory/class_plain_tables.csv`) is the table of class C when both have the same number of slots and
 
 * a constructor or destructor the map names after C stores the table, or
-* a body only this table holds has the name of C's method in that slot.
+* a slot holds a body with the name of C's method in that slot.
 
-One slot with another name of a body only this table holds refuses the table, and so does a second class or a second table.
-Then a body only this table holds takes the name of its slot. Overloads are refused, because the two compilers order them differently.
+A slot with another name, of a body only this table holds, refuses the table. So does a second class. When several tables fit one class,
+only one that a constructor of the class stores is taken. A table with more slots than the Mac's lines up as far as its last known method.
+
+A body only this table holds takes the name of its slot. A body several tables share takes it when it is in the same slot of all of them,
+none is the table of a UObject, and the Mac says one of them inherits it. A name of a base class on a body only one table holds is
+refused: the game has an override there. Overloads are refused, because the two compilers order them differently.
 
 The control takes each slot whose body has a name already, finds the class without that slot, and compares.
 
@@ -98,46 +102,68 @@ def mac_tables(path):
     return out
 
 
-def claims(bodies, slots, names, unique, cls, skip=None):
-    """The slots that say this is the table of `cls`, and those that contradict it."""
-    pairs = [(i, names[va], n) for i, (va, n) in enumerate(zip(bodies, slots)) if n and n != PURE and i != skip and va in names and va in unique]
-    return [i for i, a, b in pairs if a == b and a.startswith(cls + "_")], [i for i, a, b in pairs if a != b and not b.startswith("deleting_")]
-
-
-def solve(tables, mac, names, stores):
-    """[row] for every slot of a table whose class is certain. `names` holds real names only, `stores` {table: classes whose ctor stores it}."""
-    held = collections.Counter(va for bodies in tables.values() for va in set(bodies))
-    unique = {va for va, n in held.items() if n == 1}
+def solve(tables, mac, names, stores, objects=()):
+    """[row] for every slot of a table whose class is certain. `names` holds real names only, `stores` {table: classes whose constructor
+    stores it}, `objects` the tables that belong to a UObject."""
+    held = collections.defaultdict(set)
+    for table, bodies in tables.items():
+        for i, va in enumerate(bodies):
+            held[va].add((table, i))
 
     def class_of(table, skip=None):
-        found = {}
+        """(class, evidence, number of slots that line up), or None."""
+        found = []
         for cls, slots in mac.items():
-            if len(slots) != len(tables[table]):
+            more = len(tables[table]) - len(slots)
+            if more < 0:
                 continue
-            good, bad = claims(tables[table], slots, names, unique, cls, skip)
-            if (good or cls in stores.get(table, ())) and not bad:
-                found[cls] = "slot %s" % " ".join(map(str, good)) if good else "constructor"
-        return next(iter(found.items())) if len(found) == 1 else (None, None)
-    sure = {t: class_of(t) for t in tables}
-    twice = {c for c, n in collections.Counter(c for c, _h in sure.values() if c).items() if n > 1}
-    rows = []
-    for table, bodies in sorted(tables.items()):
-        for i, va in enumerate(bodies):
+            pairs = [(i, va, n) for i, (va, n) in enumerate(zip(tables[table], slots)) if n and n != PURE and i != skip and va in names]
+            good = [i for i, va, n in pairs if names[va] == n and n.startswith(cls + "_")]
+            deep = max(good, default=-1) + 1 if more else len(slots)
+            bad = [i for i, va, n in pairs if i < deep and names[va] != n and len(held[va]) == 1 and not n.startswith("deleting_")]
+            built = cls in stores.get(table, ())
+            if deep and not bad and (good or built):
+                found.append((cls, "slot %s" % " ".join(map(str, good)) if good else "constructor", deep, built))
+        return found[0] if len(found) == 1 else None
+    sure = {t: c for t, c in ((t, class_of(t)) for t in tables if t not in objects) if c}
+    claimed = collections.defaultdict(list)
+    for t, c in sure.items():
+        claimed[c[0]].append(t)
+    for claimants in claimed.values():
+        built = [t for t in claimants if sure[t][3]]
+        for t in claimants if len(claimants) > 1 else ():
+            if built != [t]:
+                del sure[t]
+
+    def inherited(va):
+        """The one name for a body several tables share: the same slot everywhere, and a base class's method for one of them."""
+        if len({i for _t, i in held[va]}) > 1 or any(t in objects for t, _i in held[va]):
+            return None
+        said = {(sure[t][0], mac[sure[t][0]][i]) for t, i in held[va] if t in sure and i < sure[t][2]}
+        found = {n for _c, n in said}
+        return found.pop() if len(found) == 1 and any(n and not n.startswith((c + "_", "deleting_")) for c, n in said) else None
+    rows, done = [], set()
+    for table in sorted(sure):
+        for i, va in enumerate(tables[table][:sure[table][2]]):
             known = names.get(va, "")
-            cls, how = class_of(table, i) if known else sure[table]
-            if not cls or cls in twice:
+            cls, how, deep, _built = (class_of(table, i) if known else sure[table]) or ("", "", 0, False)
+            if va in done or i >= deep:
                 continue
-            name = mac[cls][i]
-            if not name or name == PURE or (known and va not in unique):
+            name, alone = mac[cls][i], len(held[va]) == 1
+            if not name or name == PURE or (known and not alone and inherited(va) != name):
                 continue
+            own = name.startswith((cls + "_", "deleting_"))
             if known:
                 verdict = RIGHT if known == name else WRONG
-            elif va not in unique:
+            elif not alone and inherited(va) != name:
                 verdict = "refused: another table holds the body"
+            elif alone and not own:
+                verdict = "refused: the class overrides it only here"
             elif mac[cls].count(name) > 1:
                 verdict = "refused: an overload"
             else:
                 verdict = NAMED
+            done.add(va)
             rows.append({"table": "0x%08x" % table, "class": cls, "found_by": how, "slot": i, "address": "0x%08x" % va, "name": name, "verdict": verdict})
     return rows
 
@@ -162,11 +188,12 @@ def generate(args):
                 if struct.pack("<I", table) in blob:
                     stores[table].add(m[1])
     # A body that a UObject's table holds too was folded by the linker.
+    objects = {int(r["table_va"], 16) for r in lv.read_csv(lv.TABLES)} - set(tables)
     for r in lv.read_csv(lv.TABLES):
         va, n = int(r["table_va"], 16), int(r["slots"])
-        if va not in tables:
+        if va in objects:
             tables[va] = struct.unpack("<%dI" % n, xbe.read_va(va, 4 * n))
-    rows = solve(tables, mac_tables(args.mac), names, stores)
+    rows = solve(tables, mac_tables(args.mac), names, stores, objects)
     starts = [int(r["address"], 16) for r in rows if int(r["address"], 16) not in functions]
     sizes = lm.measure(starts, xbe.read_va, lm.limits(starts, functions))
     # A row the map has for an assert inside a body cuts the body in two. Such a row gives way when the whole body closes behind it.
@@ -208,12 +235,15 @@ def report(rows):
 
 def selftest():
     mac = {"FOne": ["deleting_dtor_FOne", "FOne_Get", "FOne_Set", "FOne_Put", "FOne_Put"], "FTwo": ["deleting_dtor_FTwo", "FTwo_Get", PURE],
-           "FSix": ["FSix_A", "FSix_B", "FSix_C"]}
-    # Table 1 has an anchor and an overload, table 2 a constructor, table 3 the right length and no evidence, table 4 a contradiction.
-    tables = {1: (10, 11, 12, 13, 14), 2: (20, 21, 99), 3: (30, 31, 99), 4: (40, 41, 42)}
-    got = {int(r["address"], 16): (r["name"], r["verdict"]) for r in solve(tables, mac, {11: "FOne_Get", 40: "FSix_A", 41: "FSix_X"}, {2: {"FTwo"}})}
+           "FSix": ["FSix_A", "FSix_B", "FSix_C"], "FKid": ["FKid_A", "FSix_B", "FSix_C"], "FBig": ["FBig_A", "FBig_B", "FBig_C"]}
+    # Table 1 has an anchor and an overload, 2 a constructor, 3 the right length and no evidence. Table 4 is a base and 5 its child: 41 is
+    # inherited, and 52 is an override the Mac's class does not have. Table 6 has more slots than FBig and lines up to slot 1.
+    tables = {1: (10, 11, 12, 13, 14), 2: (20, 21, 99), 3: (30, 31, 99), 4: (40, 41, 42), 5: (50, 41, 52), 6: (60, 61, 62, 63)}
+    names = {11: "FOne_Get", 40: "FSix_A", 50: "FKid_A", 61: "FBig_B"}
+    got = {int(r["address"], 16): (r["name"], r["verdict"]) for r in solve(tables, mac, names, {2: {"FTwo"}})}
     want = {10: ("deleting_dtor_FOne", NAMED), 12: ("FOne_Set", NAMED), 13: ("FOne_Put", "refused: an overload"), 14: ("FOne_Put", "refused: an overload"),
-            20: ("deleting_dtor_FTwo", NAMED), 21: ("FTwo_Get", NAMED), 41: ("FSix_B", WRONG)}
+            20: ("deleting_dtor_FTwo", NAMED), 21: ("FTwo_Get", NAMED), 41: ("FSix_B", NAMED), 42: ("FSix_C", NAMED),
+            52: ("FSix_C", "refused: the class overrides it only here"), 60: ("FBig_A", NAMED)}
     return [] if got == want else ["synthetic tables: %r" % got]
 
 

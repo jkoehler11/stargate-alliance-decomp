@@ -1,23 +1,30 @@
 table,class,found_by,slot,address,size,name,verdict
 0x004c9858,FArchiveFileWriter,slot 15,0,0x0001dd30,33,deleting_dtor_FArchiveFileWriter,named
 0x004c9858,FArchiveFileWriter,slot 15,1,0x0001dba0,141,FArchiveFileWriter_Serialize,added
-0x004c9858,FArchiveFileWriter,slot 15,2,0x00019240,78,FArchive_SerializeBits,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,3,0x0001b230,46,FArchive_SerializeInt,refused: another table holds the body
+0x004c9858,FArchiveFileWriter,slot 15,2,0x00019240,78,FArchive_SerializeBits,named
+0x004c9858,FArchiveFileWriter,slot 15,3,0x0001b230,46,FArchive_SerializeInt,named
 0x004c9858,FArchiveFileWriter,slot 15,4,0x00031e70,3,FArchive_Preload,refused: another table holds the body
 0x004c9858,FArchiveFileWriter,slot 15,5,0x000ea7f0,3,FArchive_CountBytes,refused: another table holds the body
 0x004c9858,FArchiveFileWriter,slot 15,8,0x00018b70,5,FArchive_MapName,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,9,0x00018b70,5,FArchive_MapObject,refused: another table holds the body
 0x004c9858,FArchiveFileWriter,slot 15,10,0x0001db40,4,FArchiveFileWriter_Tell,refused: another table holds the body
 0x004c9858,FArchiveFileWriter,slot 15,11,0x00016ec0,4,FArchive_TotalSize,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,12,0x00016ed0,40,FArchive_AtEnd,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,13,0x00016f00,36,FArchive_AtStopper,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,14,0x00016f30,10,FArchive_SetStopper,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,16,0x00031e70,3,FArchive_AttachLazyLoader,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,17,0x00031e70,3,FArchive_DetachLazyLoader,refused: another table holds the body
-0x004c9858,FArchiveFileWriter,slot 15,18,0x00031e70,3,FArchive_Precache,refused: another table holds the body
+0x004c9858,FArchiveFileWriter,slot 15,12,0x00016ed0,40,FArchive_AtEnd,named
+0x004c9858,FArchiveFileWriter,slot 15,13,0x00016f00,36,FArchive_AtStopper,named
+0x004c9858,FArchiveFileWriter,slot 15,14,0x00016f30,10,FArchive_SetStopper,named
 0x004c9858,FArchiveFileWriter,slot 15,19,0x0001dc30,248,FArchiveFileWriter_Flush,named
 0x004c9858,FArchiveFileWriter,slot 15,20,0x0001db50,73,FArchiveFileWriter_Close,named
-0x004c9858,FArchiveFileWriter,slot 15,21,0x00016f50,4,FArchive_GetError,refused: another table holds the body
+0x004c9858,FArchiveFileWriter,slot 15,21,0x00016f50,4,FArchive_GetError,named
+0x004d0d80,FFileManagerArc,slot 0 12,1,0x00026b50,133,FFileManagerArc_CreateFileReader,control: right
+0x004d0d80,FFileManagerArc,slot 0 1 12,2,0x00026af0,8,FFileManagerArc_CreateFileWriter,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,3,0x00026ff0,40,FFileManagerArc_FileSize,added
+0x004d0d80,FFileManagerArc,slot 0 1 12,4,0x00026b00,8,FFileManagerArc_Delete,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,5,0x00026b10,8,FFileManagerArc_IsReadOnly,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,6,0x00026b20,8,FFileManagerArc_Copy,added
+0x004d0d80,FFileManagerArc,slot 0 1 12,7,0x00026b30,8,FFileManagerArc_Move,added
+0x004d0d80,FFileManagerArc,slot 0 1 12,8,0x00026b40,8,FFileManagerArc_GetGlobalTime,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,9,0x00018fc0,8,FFileManagerArc_SetGlobalTime,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,10,0x00018fd0,8,FFileManagerArc_MakeDirectory,refused: another table holds the body
+0x004d0d80,FFileManagerArc,slot 0 1 12,11,0x00018fe0,8,FFileManagerArc_DeleteDirectory,refused: another table holds the body
 0x004ebb00,FCollisionHash,slot 3,0,0x000c3a10,33,deleting_dtor_FCollisionHash,named
 0x004ebb00,FCollisionHash,slot 3,1,0x000c1c00,18,FCollisionHash_Tick,added
 0x004ebb00,FCollisionHash,slot 3,2,0x000c33d0,640,FCollisionHash_AddActor,added
@@ -33,19 +40,10 @@ table,class,found_by,slot,address,size,name,verdict
 0x00510f78,FLightMap,slot 15,1,0x001df570,4,FLightMap_GetRevision,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,3,0x000171c0,3,FBaseTexture_GetCubemapInterface,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,4,0x0001b520,3,FTexture_GetTextureInterface,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,5,0x000171c0,3,FBaseTexture_GetCompositeTextureInterface,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,6,0x000171c0,3,FBaseTexture_GetRenderTargetInterface,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,7,0x0017a7d0,4,FLightMap_GetWidth,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,8,0x002c7240,4,FLightMap_GetHeight,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,9,0x000171c0,3,FLightMap_GetFirstMip,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,10,0x002783d0,6,FLightMap_GetNumMips,refused: another table holds the body
 0x00510f78,FLightMap,slot 15,11,0x0021ac30,6,FLightMap_GetFormat,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,12,0x002783d0,6,FLightMap_GetUClamp,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,13,0x002783d0,6,FLightMap_GetVClamp,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,14,0x00018b70,5,FLightMap_GetRawTextureData,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,16,0x00031e70,3,FLightMap_UnloadRawTextureData,refused: another table holds the body
-0x00510f78,FLightMap,slot 15,17,0x000171c0,3,FLightMap_GetUTexture,refused: another table holds the body
 0x005124a4,FCollisionOctree,slot 4 11,0,0x00187020,33,deleting_dtor_FCollisionOctree,named
 0x005124a4,FCollisionOctree,slot 4 11,1,0x00183fb0,1,FCollisionOctree_Tick,added
 0x005124a4,FCollisionOctree,slot 4 11,2,0x00186cd0,660,FCollisionOctree_AddActor,named
@@ -58,30 +56,23 @@ table,class,found_by,slot,address,size,name,verdict
 0x005124a4,FCollisionOctree,slot 4 11,9,0x00183fc0,3,FCollisionOctree_CheckActorNotReferenced,added
 0x005124a4,FCollisionOctree,slot 4 11,10,0x00185e20,8,FCollisionOctree_CheckIsEmpty,added
 0x005124a4,FCollisionOctree,slot 4,11,0x00186a10,294,FCollisionOctree_CheckActorLocations,control: right
+0x00516fd4,FLevelSceneNode,slot 2,0,0x001ddd80,33,deleting_dtor_FLevelSceneNode,named
+0x005170f4,FCameraSceneNode,slot 2,0,0x001dddf0,33,deleting_dtor_FCameraSceneNode,named
+0x00517134,FPlayerSceneNode,slot 2,0,0x001dde20,33,deleting_dtor_FPlayerSceneNode,refused: another table holds the body
 0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,0,0x001dfe40,7,FStaticMeshBatchIndexBuffer_GetCacheId,refused: another table holds the body
-0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,1,0x002783d0,6,FStaticMeshBatchIndexBuffer_GetRevision,refused: another table holds the body
 0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,2,0x001df4e0,4,FStaticMeshBatchIndexBuffer_GetSize,refused: another table holds the body
 0x0051724c,FStaticMeshBatchIndexBuffer,slot 3,4,0x00275ed0,6,FStaticMeshBatchIndexBuffer_GetIndexSize,refused: another table holds the body
 0x00517778,FVertexPool,constructor,0,0x001eaab0,7,FVertexPool_GetCacheId,refused: another table holds the body
 0x00517778,FVertexPool,constructor,1,0x001eabc0,48,FVertexPool_GetRevision,named
 0x00517778,FVertexPool,constructor,2,0x001eaac0,42,FVertexPool_GetStride,named
 0x00517778,FVertexPool,constructor,3,0x001eaaf0,4,FVertexPool_GetSize,refused: another table holds the body
-0x00517778,FVertexPool,constructor,4,0x002783d0,6,FVertexPool_HintDynamic,refused: another table holds the body
-0x00517778,FVertexPool,constructor,5,0x002783d0,6,FVertexPool_UseNPatches,refused: another table holds the body
 0x00517778,FVertexPool,constructor,6,0x001eab00,42,FVertexPool_GetComponents,named
 0x00517778,FVertexPool,constructor,7,0x001eab30,42,FVertexPool_GetStreamData,named
 0x00517778,FVertexPool,constructor,8,0x001eab60,42,FVertexPool_GetRawStreamData,named
 0x00517e88,FSortedIndexBuffer,slot 3,0,0x001ed1f0,7,FSortedIndexBuffer_GetCacheId,added
-0x00517e88,FSortedIndexBuffer,slot 3,1,0x002783d0,6,FSortedIndexBuffer_GetRevision,refused: another table holds the body
 0x00517e88,FSortedIndexBuffer,slot 3,2,0x001f0e40,23,FSortedIndexBuffer_GetSize,added
-0x00517e88,FSortedIndexBuffer,slot 3,4,0x00275ed0,6,FSortedIndexBuffer_GetIndexSize,refused: another table holds the body
 0x00518080,FSolidColorTexture,constructor,0,0x001f2510,7,FSolidColorTexture_GetCacheId,added
 0x00518080,FSolidColorTexture,constructor,1,0x001f2500,4,FSolidColorTexture_GetRevision,added
-0x00518080,FSolidColorTexture,constructor,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
-0x00518080,FSolidColorTexture,constructor,3,0x000171c0,3,FBaseTexture_GetCubemapInterface,refused: another table holds the body
-0x00518080,FSolidColorTexture,constructor,4,0x0001b520,3,FTexture_GetTextureInterface,refused: another table holds the body
-0x00518080,FSolidColorTexture,constructor,5,0x000171c0,3,FBaseTexture_GetCompositeTextureInterface,refused: another table holds the body
-0x00518080,FSolidColorTexture,constructor,6,0x000171c0,3,FBaseTexture_GetRenderTargetInterface,refused: another table holds the body
 0x00518080,FSolidColorTexture,constructor,7,0x001f2520,6,FSolidColorTexture_GetWidth,added
 0x00518080,FSolidColorTexture,constructor,8,0x001f2530,6,FSolidColorTexture_GetHeight,added
 0x00518080,FSolidColorTexture,constructor,9,0x001f2580,3,FSolidColorTexture_GetFirstMip,added
@@ -91,7 +82,6 @@ table,class,found_by,slot,address,size,name,verdict
 0x00518080,FSolidColorTexture,constructor,13,0x001f2550,3,FSolidColorTexture_GetVClamp,added
 0x00518080,FSolidColorTexture,constructor,14,0x001f25f0,6,FSolidColorTexture_GetRawTextureData,added
 0x00518080,FSolidColorTexture,constructor,15,0x001f2590,90,FSolidColorTexture_GetTextureData,added
-0x00518080,FSolidColorTexture,constructor,16,0x00031e70,3,FSolidColorTexture_UnloadRawTextureData,refused: another table holds the body
 0x00518080,FSolidColorTexture,constructor,17,0x001f2600,3,FSolidColorTexture_GetUTexture,added
 0x00518104,FRawIndexBuffer,constructor,0,0x001f2420,7,FRawIndexBuffer_GetCacheId,added
 0x00518104,FRawIndexBuffer,constructor,1,0x001f2430,4,FRawIndexBuffer_GetRevision,added
@@ -104,29 +94,20 @@ table,class,found_by,slot,address,size,name,verdict
 0x005181a8,FRawColorStream,constructor,1,0x001f24b0,4,FRawColorStream_GetRevision,refused: another table holds the body
 0x005181a8,FRawColorStream,constructor,2,0x001f24d0,6,FRawColorStream_GetStride,refused: another table holds the body
 0x005181a8,FRawColorStream,constructor,3,0x001f24c0,7,FRawColorStream_GetSize,refused: another table holds the body
-0x005181a8,FRawColorStream,constructor,4,0x000171c0,3,FVertexStream_HintDynamic,refused: another table holds the body
-0x005181a8,FRawColorStream,constructor,5,0x000171c0,3,FVertexStream_UseNPatches,refused: another table holds the body
 0x005181a8,FRawColorStream,constructor,6,0x001f24e0,25,FRawColorStream_GetComponents,added
 0x005181a8,FRawColorStream,constructor,7,0x001f4400,36,FRawColorStream_GetStreamData,refused: another table holds the body
 0x005181a8,FRawColorStream,constructor,8,0x001f4430,19,FRawColorStream_GetRawStreamData,refused: another table holds the body
 0x0051bc20,FAnimMeshVertexStream,constructor,0,0x0024e2d0,7,FAnimMeshVertexStream_GetCacheId,refused: another table holds the body
-0x0051bc20,FAnimMeshVertexStream,constructor,1,0x0017a7d0,4,FAnimMeshVertexStream_GetRevision,refused: another table holds the body
 0x0051bc20,FAnimMeshVertexStream,constructor,2,0x00247e00,6,FAnimMeshVertexStream_GetStride,refused: another table holds the body
 0x0051bc20,FAnimMeshVertexStream,constructor,3,0x00239e90,9,FAnimMeshVertexStream_GetSize,added
-0x0051bc20,FAnimMeshVertexStream,constructor,4,0x000171c0,3,FVertexStream_HintDynamic,refused: another table holds the body
-0x0051bc20,FAnimMeshVertexStream,constructor,5,0x000171c0,3,FVertexStream_UseNPatches,refused: another table holds the body
 0x0051bc20,FAnimMeshVertexStream,constructor,6,0x00239ea0,46,FAnimMeshVertexStream_GetComponents,added
 0x0051bc20,FAnimMeshVertexStream,constructor,7,0x00239f20,38,FAnimMeshVertexStream_GetStreamData,added
 0x0051bc20,FAnimMeshVertexStream,constructor,8,0x00239f50,21,FAnimMeshVertexStream_GetRawStreamData,added
 0x0051bc20,FAnimMeshVertexStream,constructor,9,0x00239ed0,20,FAnimMeshVertexStream_GetPartialSize,added
 0x0051bc20,FAnimMeshVertexStream,constructor,10,0x00239ef0,43,FAnimMeshVertexStream_SetPartialSize,added
+0x0051d300,FSparkVertexStream,slot 7,3,0x002455d0,20,FSparkVertexStream_GetSize,added
 0x0051ffd8,FStaticTexture,slot 14 15,0,0x00279d50,7,FStaticTexture_GetCacheId,added
 0x0051ffd8,FStaticTexture,slot 14 15,1,0x00279d60,30,FStaticTexture_GetRevision,added
-0x0051ffd8,FStaticTexture,slot 14 15,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
-0x0051ffd8,FStaticTexture,slot 14 15,3,0x000171c0,3,FBaseTexture_GetCubemapInterface,refused: another table holds the body
-0x0051ffd8,FStaticTexture,slot 14 15,4,0x0001b520,3,FTexture_GetTextureInterface,refused: another table holds the body
-0x0051ffd8,FStaticTexture,slot 14 15,5,0x000171c0,3,FBaseTexture_GetCompositeTextureInterface,refused: another table holds the body
-0x0051ffd8,FStaticTexture,slot 14 15,6,0x000171c0,3,FBaseTexture_GetRenderTargetInterface,refused: another table holds the body
 0x0051ffd8,FStaticTexture,slot 14 15,7,0x00279d80,7,FStaticTexture_GetWidth,added
 0x0051ffd8,FStaticTexture,slot 14 15,8,0x00279d90,7,FStaticTexture_GetHeight,added
 0x0051ffd8,FStaticTexture,slot 14 15,9,0x0027b2a0,87,FStaticTexture_GetFirstMip,named
@@ -140,11 +121,6 @@ table,class,found_by,slot,address,size,name,verdict
 0x0051ffd8,FStaticTexture,slot 14 15,17,0x00279de0,4,FStaticTexture_GetUTexture,added
 0x00520248,FStaticCubemap,constructor,0,0x00279e40,7,FStaticCubemap_GetCacheId,added
 0x00520248,FStaticCubemap,constructor,1,0x00279e50,253,FStaticCubemap_GetRevision,added
-0x00520248,FStaticCubemap,constructor,2,0x0001b520,3,FBaseTexture_GetBaseTextureInterface,refused: another table holds the body
-0x00520248,FStaticCubemap,constructor,3,0x0001b520,3,FCubemap_GetCubemapInterface,refused: another table holds the body
-0x00520248,FStaticCubemap,constructor,4,0x000171c0,3,FBaseTexture_GetTextureInterface,refused: another table holds the body
-0x00520248,FStaticCubemap,constructor,5,0x000171c0,3,FBaseTexture_GetCompositeTextureInterface,refused: another table holds the body
-0x00520248,FStaticCubemap,constructor,6,0x000171c0,3,FBaseTexture_GetRenderTargetInterface,refused: another table holds the body
 0x00520248,FStaticCubemap,constructor,7,0x0027bae0,48,FStaticCubemap_GetWidth,added
 0x00520248,FStaticCubemap,constructor,8,0x0027bb10,48,FStaticCubemap_GetHeight,added
 0x00520248,FStaticCubemap,constructor,9,0x0027bb70,45,FStaticCubemap_GetFirstMip,added
@@ -154,50 +130,38 @@ table,class,found_by,slot,address,size,name,verdict
 0x00520248,FStaticCubemap,constructor,13,0x0027bc00,45,FStaticCubemap_GetVClamp,added
 0x00520248,FStaticCubemap,constructor,14,0x00279df0,69,FStaticCubemap_GetFace,added
 0x0052075c,FTrailIndexBuffer,slot 3,0,0x0023a1c0,7,FTrailIndexBuffer_GetCacheId,refused: another table holds the body
-0x0052075c,FTrailIndexBuffer,slot 3,1,0x002783d0,6,FTrailIndexBuffer_GetRevision,refused: another table holds the body
 0x0052075c,FTrailIndexBuffer,slot 3,2,0x00283c80,6,FTrailIndexBuffer_GetSize,added
-0x0052075c,FTrailIndexBuffer,slot 3,4,0x00275ed0,6,FTrailIndexBuffer_GetIndexSize,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,0,0x002c7250,33,FTcpLink_HasBudgetToRecv,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,1,0x002c3db0,12,FInternetLink_NetworkError,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,2,0x002c7240,4,FTcpLink_InternalDataAvailable,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,3,0x002c7280,52,FTcpLink_HasSendPending,refused: another table holds the body
+0x0052d3e8,FTcpLink,slot 10 11 12 15,0,0x002c7250,33,FTcpLink_HasBudgetToRecv,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,1,0x002c3db0,12,FInternetLink_NetworkError,named
+0x0052d3e8,FTcpLink,slot 10 11 12 15,3,0x002c7280,52,FTcpLink_HasSendPending,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,4,0x002c72e0,33,deleting_dtor_FTcpLink,named
+0x0052d3e8,FTcpLink,slot 10 11 12 15,5,0x002c62c0,387,FTcpLink_Send,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,6,0x002c5600,133,FTcpLink_Recv,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,7,0x002c5690,21,FTcpLink_PeekData,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,8,0x002c72c0,18,FTcpLink_DataAvailable,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,9,0x002c6ed0,239,FTcpLink_SetLinkMode,named
+0x0052d3e8,FTcpLink,slot 11 12 15,10,0x002c46f0,235,FTcpLink_Listen,control: right
+0x0052d3e8,FTcpLink,slot 10 12 15,11,0x002c4d20,337,FTcpLink_Connect,control: right
+0x0052d3e8,FTcpLink,slot 10 11 15,12,0x002c48e0,820,FTcpLink_Poll,control: right
+0x0052d3e8,FTcpLink,slot 10 11 12 15,13,0x002c47e0,243,FTcpLink_WaitForConnections,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,14,0x002c52d0,340,FTcpLink_ReceivePendingData,added
+0x0052d3e8,FTcpLink,slot 10 11 12,15,0x002c5430,450,FTcpLink_SendPendingData,control: right
+0x0052d3e8,FTcpLink,slot 10 11 12 15,16,0x002c4c20,49,FTcpLink_Close,added
+0x0052d3e8,FTcpLink,slot 10 11 12 15,17,0x002c4c60,182,FTcpLink_Resolve,added
 0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,4,0x002c88d0,33,deleting_dtor_FMasterServerClientLink,named
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,5,0x002c62c0,387,FTcpLink_Send,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,6,0x002c5600,133,FTcpLink_Recv,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,7,0x002c5690,21,FTcpLink_PeekData,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,8,0x002c72c0,18,FTcpLink_DataAvailable,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,9,0x002c6ed0,239,FTcpLink_SetLinkMode,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,13,0x002c47e0,243,FTcpLink_WaitForConnections,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,14,0x002c52d0,340,FTcpLink_ReceivePendingData,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,16,0x002c4c20,49,FTcpLink_Close,refused: another table holds the body
-0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,17,0x002c4c60,182,FTcpLink_Resolve,refused: another table holds the body
 0x0052e0c8,FMasterServerClientLink,slot 19 22 24,18,0x002c8550,200,FMasterServerClientLink_OnResolved,control: right
 0x0052e0c8,FMasterServerClientLink,slot 18 22 24,19,0x002c84f0,89,FMasterServerClientLink_OnResolveFailed,control: right
 0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,21,0x002c8420,20,FMasterServerClientLink_OnConnectionSucceeded,added
 0x0052e0c8,FMasterServerClientLink,slot 18 19 24,22,0x002c8440,71,FMasterServerClientLink_OnConnectionFailed,control: right
 0x0052e0c8,FMasterServerClientLink,slot 18 19 22 24,23,0x002c8490,93,FMasterServerClientLink_OnClosed,added
 0x0052e0c8,FMasterServerClientLink,slot 18 19 22,24,0x002c95a0,5183,FMasterServerClientLink_OnDataReceived,control: right
-0x0052eb78,FServerQueryLink,slot 4 6,0,0x002c3d90,27,FInternetLink_HasBudgetToRecv,refused: another table holds the body
-0x0052eb78,FServerQueryLink,slot 4 6,1,0x002c3db0,12,FInternetLink_NetworkError,refused: another table holds the body
+0x0052eb78,FServerQueryLink,slot 4 6,0,0x002c3d90,27,FInternetLink_HasBudgetToRecv,added
 0x0052eb78,FServerQueryLink,slot 4 6,2,0x002ccd30,33,deleting_dtor_FServerQueryLink,named
-0x0052eb78,FServerQueryLink,slot 6,4,0x002cbcf0,369,FServerQueryLink_Poll,control: right
-0x0052eb78,FServerQueryLink,slot 4 6,5,0x002c6590,220,FUdpLink_SendTo,refused: another table holds the body
+0x0052eb78,FServerQueryLink,slot 4 6,3,0x002c4f10,12,FUdpLink_BindPort,control: right
+0x0052eb78,FServerQueryLink,slot 4 6,5,0x002c6590,220,FUdpLink_SendTo,added
 0x0052eb78,FServerQueryLink,slot 4,6,0x002cbe70,3377,FServerQueryLink_OnReceivedData,control: right
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,0,0x002c7250,33,FTcpLink_HasBudgetToRecv,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,1,0x002c3db0,12,FInternetLink_NetworkError,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,2,0x002c7240,4,FTcpLink_InternalDataAvailable,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,3,0x002c7280,52,FTcpLink_HasSendPending,refused: another table holds the body
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,4,0x002ce210,33,deleting_dtor_FMasterServerUplinkLink,named
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,5,0x002c62c0,387,FTcpLink_Send,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,6,0x002c5600,133,FTcpLink_Recv,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,7,0x002c5690,21,FTcpLink_PeekData,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,8,0x002c72c0,18,FTcpLink_DataAvailable,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,9,0x002c6ed0,239,FTcpLink_SetLinkMode,refused: another table holds the body
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,12,0x002cfad0,149,FMasterServerUplinkLink_Poll,added
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,13,0x002c47e0,243,FTcpLink_WaitForConnections,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,14,0x002c52d0,340,FTcpLink_ReceivePendingData,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,16,0x002c4c20,49,FTcpLink_Close,refused: another table holds the body
-0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,17,0x002c4c60,182,FTcpLink_Resolve,refused: another table holds the body
 0x0052f1c0,FMasterServerUplinkLink,slot 19 22,18,0x002ce130,212,FMasterServerUplinkLink_OnResolved,control: right
 0x0052f1c0,FMasterServerUplinkLink,slot 18 22,19,0x002ce060,73,FMasterServerUplinkLink_OnResolveFailed,control: right
 0x0052f1c0,FMasterServerUplinkLink,slot 18 19 22,21,0x002ce0b0,44,FMasterServerUplinkLink_OnConnectionSucceeded,added
