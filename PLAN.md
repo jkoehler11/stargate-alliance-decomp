@@ -26672,3 +26672,33 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Open.** Tables with more slots than the Mac's. The scene nodes have a new slot in the middle (`FLevelSceneNode_FilterActor` is at 11, not 10). The file
   managers have four more at the end, so their first slots could be named up to the last one that is known. Also `FSoundSource` and `FAuxRenderTarget`.
 - **Measured.** **13,681 of 17,617 (77.66%)** named, 12,669 (71.9%) without source file labels and slot placeholders.
+
+
+### Execution notes (2026-12-22, a mid-table name round trip closes, and a re-based class under an edited ancestor builds)
+
+- **Task.** The previous note's `Not in this PR` left a mid-table name's round trip differing by the table's
+  rotation, and a class whose own edit changes its `extends` base beside an edited ancestor unbuilt.
+- **Measured.** `--roundtrip` via `tools/uscript-package.py --emit-dir $WORK/full-emit`: `IpDrv`'s
+  `MSUPROPNUM` 83,120 -> 83,055 -> 83,120 and `EServerToMaster` 83,120 -> 82,909 -> 83,120, the tail-name
+  `UWindow` const 652,275 -> 652,204 -> 652,275 and `Core.Object`'s `RF_Standalone`/`MaxInt`/`EDetailMode`
+  all drop->add and add->drop byte-identical. Builds (`tools/build.sh --target hybrid --emit`, every stage
+  PASS, nothing boots): `Engine/TexMatrix` re-based `TexModifier -> Modifier` alone gives `Engine.u` 3,090,613
+  sha `cc92dc3f...` with `TexMatrix` `Super=Modifier` `ClassFlags 0x3012`; adding the ancestor edit
+  (`Engine/TexModifier` drops `noteditinlinenew`) gives sha `89fc8b8e...` with `TexModifier` 0x2012 -> 0x3012
+  and `TexMatrix` unchanged from the control; `flag-cascade.csv` and `group-cascade.csv` header-only.
+- **Found.** Three writer defects: `--add` appended a pruned name at the tail so a mid-table round trip
+  rotated the table; the `at` branch packed record-order offsets onto `pkg.exports` so every later record's
+  `pkg.data` slice named another export (Core.u's two `Commandlet` defaults blocks read unread); the chain
+  relink called the named `set_front` on an operator `Function`'s front, whose sixth value is the symbol's
+  name index.
+- **The change.** `tools/uscript-package.py`: `renumber_names` (after `prune_names`; `--roundtrip` passes the
+  shipped name order, a `--check` fixture for both width directions and the identity), `set_front_soft` at the
+  five drop relink loops and `link_member`, the `at` seed as `st["_seed_offsets"]`; `tools/pkg-write.py`:
+  `relayout_blobs(..., offsets=None, record_order=False)`.
+- **Docs.** `docs/COMPILE.md` closing section with the round-trip table and the two builds,
+  `docs/L1_READINESS.md` closing section, `docs/UNKNOWNS.md` U81, this note.
+- **Not in this PR.** Nothing boots; `Core/Object.const:Pi` differs both ways after its drop passes;
+  `Core/Object.enum:ESheerAxis` has no row (drop refused); a full 590-name const/enum round-trip sweep was not
+  run (`docs/COMPILE.md` names the measured set); `StargateMenus/SinglePlayerNewGame.DoNo` differs on this
+  emit dir on `origin/main` as well.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the round-trip rows above, the two builds.

@@ -9717,3 +9717,22 @@ its own declaration fields lifts from `cascade_rows_for` to the two own writers 
 `5bfb62dd...` (`TexMatrix` 0x3052), 3,090,787 sha `8471f399...` (`cfg=sgprobecfg`), and the cross-axis run
 3,090,782 sha `1e132da2...` (repeated). **Still open:** a mid-table name's round trip rotates the name table;
 expression-valued consts and struct-member/dimension cascade rows (0 in corpus); nothing boots.
+
+
+## U81. A relocated table's records carried a packed offset, and a mid-table name round trip rotated the table -- answered (measured 2026-12-22)
+
+**Observed.** A drop-then-add round trip of a mid-table `const`/`enum` differed by the name table's rotation
+(84 of 445 rows for `IpDrv/MasterServerUplink.const:MSUPROPNUM`), and the add build's placement walk read
+`Core.u`'s `SimpleCommandlet` and `HelloWorldCommandlet` defaults blocks as unread.
+
+**Measured.** `tools/pkg-write.py`'s `relayout_blobs` takes `offsets` (the seed) and `record_order`; the `at`
+branch of `rebuild_package` no longer writes packed record-order offsets onto `pkg.exports` (after an
+insertion they named other exports' bytes, so `pkg.data[e["offset"]..]` was the wrong slice). `renumber_names`
+restores the shipped name order and renumbers every name-index site in both directions (`--roundtrip` passes
+the shipped table); `set_front_soft` reads an operator `Function`'s front raw when relinking
+(`Core/Object.const:Pi`'s predecessor is an operator declaration). Rows and the re-based-under-edited-ancestor
+build are in `docs/COMPILE.md`.
+
+**Still open.** `Core/Object.const:Pi` differs both ways after its drop passes; `Core/Object.enum:ESheerAxis`
+has no row (drop refused); a full 590-name round-trip sweep has not been run; nothing boots (the runtime
+stream's disc experiment).

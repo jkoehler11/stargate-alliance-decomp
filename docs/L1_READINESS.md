@@ -3004,3 +3004,19 @@ inherited-word cascade is not written`) and the group composition passed with `T
 (`Engine.u`, every stage PASS, nothing boots) write `TexMatrix` `ClassFlags` 0x3052 (`3,090,630` sha
 `5bfb62dd...`) and `cfg=sgprobecfg` `within=Actor` (`3,090,787` sha `8471f399...`), the cross-axis run
 `3,090,782` sha `1e132da2...` repeated. Tables and the boundary are in `docs/COMPILE.md`.
+
+
+## A mid-table name round trip closes (measured 2026-12-22)
+
+The name table is a position like every other index: `--add` appending a pruned name at the tail rotated the
+table, so a declaration whose name sits mid-table differed by that rotation when dropped and added back
+(`docs/COMPILE.md` carries the rows). `tools/uscript-package.py`'s `renumber_names` moves the appended entry
+back to its rank, renumbering every name-index site in both directions across a compact width; `relayout_blobs`
+now takes the record-order layout seed as a map instead of writing it onto `pkg.exports` (whose offsets the
+defaults walk slices `pkg.data` with -- `Core.u`'s `SimpleCommandlet` and `HelloWorldCommandlet` read as
+unread), and `set_front_soft` relinks a chain through an operator declaration's front. `IpDrv`'s const and
+enum round trips now close byte for byte (83,120 -> 83,055 -> 83,120 and 83,120 -> 82,909 -> 83,120), as do
+`Core.Object`'s `RF_Standalone`/`MaxInt`/`EDetailMode` and the tail-name `UWindow` const; a class that
+re-bases under an edited ancestor (`Engine/TexMatrix` extends `Modifier`, `Engine/TexModifier` drops
+`noteditinlinenew`) builds with no cascade row and `TexMatrix` at its base-only control's flags. Still open:
+`Core/Object.const:Pi` and `enum:ESheerAxis` do not close (`docs/COMPILE.md`); nothing boots.
