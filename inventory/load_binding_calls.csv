@@ -9,13 +9,13 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,call,0x00134dd6,0x0001b260,FUN_0001b260,unnamed,
 0x00134d40,FUN_00134d40,call,0x00134df2,0x001be450,FUN_001be450,unnamed,
 0x00134d40,FUN_00134d40,call,0x00134e07,0x0001b2c0,TArray_Size2_Assign,-,
-0x00134d40,FUN_00134d40,call,0x00134e18,0x0001b310,FUN_0001b310,unnamed,
+0x00134d40,FUN_00134d40,call,0x00134e18,0x0001b310,dtor_FString,-,
 0x00134d40,FUN_00134d40,literal,0x00134e2b,0x00508cd4,,,defaultdevice
 0x00134d40,FUN_00134d40,call,0x00134e30,0x0001b260,FUN_0001b260,unnamed,
 0x00134d40,FUN_00134d40,call,0x00134e4b,0x001be450,FUN_001be450,unnamed,
 0x00134d40,FUN_00134d40,call,0x00134e60,0x0001b2c0,TArray_Size2_Assign,-,
-0x00134d40,FUN_00134d40,call,0x00134e71,0x0001b310,FUN_0001b310,unnamed,
-0x00134d40,FUN_00134d40,call,0x00134e82,0x0001b310,FUN_0001b310,unnamed,
+0x00134d40,FUN_00134d40,call,0x00134e71,0x0001b310,dtor_FString,-,
+0x00134d40,FUN_00134d40,call,0x00134e82,0x0001b310,dtor_FString,-,
 0x00134d40,FUN_00134d40,literal,0x00134e9c,0x004d491c,,,%s%s
 0x00134d40,FUN_00134d40,call,0x00134ea2,0x00036c90,appSprintf,-,
 0x00134d40,FUN_00134d40,global_read,0x00134ea7,0x005bf500,,,unnamed global
@@ -88,7 +88,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x00135688,0x005bf500,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x00135697,0x00508d70,,,Disconnect
 0x00134d40,FUN_00134d40,slot,0x0013569c,,,,[edx]
-0x00134d40,FUN_00134d40,call,0x001356ad,0x0001b310,FUN_0001b310,unnamed,
+0x00134d40,FUN_00134d40,call,0x001356ad,0x0001b310,dtor_FString,-,
 0x00134d40,FUN_00134d40,global_read,0x001356b4,0x005fbed0,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x001356ba,0x00508cf0,,,[VL:LOADGAME]: Loading save game: FAILED because
 0x00134d40,FUN_00134d40,call,0x001356c0,0x000574d0,FUN_000574d0,unnamed,
@@ -111,8 +111,8 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x001347d0,FUN_001347d0,literal,0x0013482c,0x00508cd4,,,defaultdevice
 0x001347d0,FUN_001347d0,call,0x00134840,0x0001b260,FUN_0001b260,unnamed,
 0x001347d0,FUN_001347d0,call,0x0013485c,0x001be450,FUN_001be450,unnamed,
-0x001347d0,FUN_001347d0,call,0x00134870,0x0001b310,FUN_0001b310,unnamed,
-0x001347d0,FUN_001347d0,call,0x00134881,0x0001b310,FUN_0001b310,unnamed,
+0x001347d0,FUN_001347d0,call,0x00134870,0x0001b310,dtor_FString,-,
+0x001347d0,FUN_001347d0,call,0x00134881,0x0001b310,dtor_FString,-,
 0x001347d0,FUN_001347d0,literal,0x001348a4,0x004d491c,,,%s%s
 0x001347d0,FUN_001347d0,call,0x001348aa,0x00036c90,appSprintf,-,
 0x001347d0,FUN_001347d0,global_read,0x001348af,0x005bf500,,,unnamed global
@@ -120,10 +120,10 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x001347d0,FUN_001347d0,call,0x001348c0,0x000574d0,FUN_000574d0,unnamed,
 0x001347d0,FUN_001347d0,call,0x001348cd,0x0001b260,FUN_0001b260,unnamed,
 0x001347d0,FUN_001347d0,call,0x001348dd,0x001be7d0,FUN_001be7d0,unnamed,
-0x001347d0,FUN_001347d0,call,0x001348ee,0x0001b310,FUN_0001b310,unnamed,
+0x001347d0,FUN_001347d0,call,0x001348ee,0x0001b310,dtor_FString,-,
 0x001347d0,FUN_001347d0,global_read,0x001348f3,0x005bf514,,,unnamed global
 0x001347d0,FUN_001347d0,slot,0x00134904,,,,[edx+0x10]
-0x001347d0,FUN_001347d0,call,0x00134918,0x0001b310,FUN_0001b310,unnamed,
+0x001347d0,FUN_001347d0,call,0x00134918,0x0001b310,dtor_FString,-,
 0x001347d0,FUN_001347d0,global_write,0x00134928,0x00000000,,,unnamed global
 0x001347d0,FUN_001347d0,global_write,0x00134941,0x00000000,,,unnamed global
 0x00134960,UGameEngine_InitSpecial,global_read,0x00134967,0x00000000,,,unnamed global

@@ -13,7 +13,7 @@ differently: the count is the array's *first* field, adjacent to its first eleme
 That fixes the array's position too. `UClass::Serialize` writes `UStruct::Serialize` first (the record's 3-6 byte
 prefix, measured) and then, unconditionally, `UState::Serialize`'s 22 bytes and five dwords -- so the array's head
 is at `prefix_end + 42` on every class, not wherever a scan likes. The bytes after it are fields, not the end of
-the record: `FUN_0003d160` on `+0x4dc` (a `TArray<FName>`: a compact count then two compact indices per element)
+the record: `TArray_FName_Serialize` on `+0x4dc` (a `TArray<FName>`: a compact count then two compact indices per element)
 and, on version > `0x62`, the same again on `+0x4f4`. The version gate means the number of name arrays (`k`) is
 0, 1 or 2, and until now the walk assumed both:
 

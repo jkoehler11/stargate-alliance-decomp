@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The cooked package's saving archive: its vtable, and what each slot the record writers use writes.
 
-`FUN_0003d160` and `FUN_0003d900` do not encode their own elements -- they hand each one to a slot of the archive
+`TArray_FName_Serialize` and `FUN_0003d900` do not encode their own elements -- they hand each one to a slot of the archive
 object they are passed (`+0x18` for an object reference, `+0x1c` for an `FName`) -- so the *file* width of an
 element is the width of whatever those slots write. `docs/NATIVE_VM.md` has read both arrays as two compact indices
 per element since the writers were first read; this tool measures the slots instead of assuming them:

@@ -3374,3 +3374,5 @@ address,action,target,size,evidence
 0x00076240,rename,thunk_TMap_Size12_dtor,,"`jmp 0x00075c30` in 5 bytes, no fall-through; the map names the target TMap_Size12_dtor, so the row spells its address instead of its name"
 0x0017a960,rename,thunk_TArray_Size64_dtor,,"`jmp 0x0017a250` in 5 bytes, no fall-through; the map names the target TArray_Size64_dtor, so the row spells its address instead of its name"
 0x00279200,rename,thunk_TArray_Size64_dtor,,"`jmp 0x00278780` in 5 bytes, no fall-through; the map names the target TArray_Size64_dtor, so the row spells its address instead of its name"
+0x000f6d10,rename,thunk_dtor_FString,,"`jmp 0x0001b310` in 5 bytes, no fall-through; the map names the target dtor_FString, so the row spells its address instead of its name"
+0x001d2fc0,rename,thunk_dtor_FString,,"`jmp 0x0001b310` in 5 bytes, no fall-through; the map names the target dtor_FString, so the row spells its address instead of its name"

@@ -100,7 +100,7 @@ def walk_elements(buf, p, nimp, nex):
 
 
 def walk_names(buf, p, nnames):
-    """One `TArray<FName>` as `FUN_0003d160` streams it: a compact count then two compact indices per element."""
+    """One `TArray<FName>` as `TArray_FName_Serialize` streams it: a compact count then two compact indices per element."""
     got = read_count(buf, p)
     if not got:
         return None

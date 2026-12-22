@@ -1470,7 +1470,7 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `appStrnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `KInitActorKarma`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `TArray_Size4_dtor`, `FArray_Realloc`, `TArray_Size2_dtor`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `appStrnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `FUN_0001b260`, `FUN_001be450`, `TArray_Size2_Assign`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FUN_000574d0`, `KTermActorKarma`, `KTermLevelKarma`, `FUN_00073660`, `FUN_000574d0`, `KInitLevelKarma`, `KInitActorKarma`, `AGameInfo_GetPrivateStaticClass`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `AAntiPortalActor_GetPrivateStaticClass`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `UObject_ResetLoaders`, `TArray_Size4_dtor`, `FArray_Realloc`, `TArray_Size2_dtor`, `FUN_000574d0`, `dtor_FString`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
@@ -1482,7 +1482,7 @@ asserts belong to where the map does.
 
 `FUN_001347d0` (`0x001347d0`)
 
-* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `FUN_0001b310`, `FUN_0001b310`
+* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `dtor_FString`, `dtor_FString`, `appSprintf`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `dtor_FString`, `dtor_FString`
 * literals (3): `defaultdevice`, `%s%s`, `[VL:DELGAME]: Deleting save game: %s`
 * slots (1): `[edx+0x10]` x1
 

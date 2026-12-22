@@ -14,7 +14,7 @@ decomposing the gap instead of naming its fields:
   and, per record, one compact reference plus eight raw bytes. Its count, its byte length (`second_len`), whether
   every reference lands inside the package's object tables, and whether its count matches the first array's;
 * **the rest** -- the bytes from that array's end to the defaults start, their length and their leading byte;
-  read as the writer's *other* array (`FUN_0003d160`: a count and that many *single* compact fields, one `FName`
+  read as the writer's *other* array (`TArray_FName_Serialize`: a count and that many *single* compact fields, one `FName`
   each -- `tools/archive-slots.py` measures the archive's name slot writing exactly one index per element) it is
   `list_count` / `list_len` / `list_exact`, and `rest == 0` is a record that carries no list field at all;
 * **the config-name reading, side by side** -- the 8 bytes immediately in front of the list are what the "name
@@ -27,7 +27,7 @@ decomposing the gap instead of naming its fields:
   "a copy" and "a second class-reference list" are different rows rather than different opinions;
 * **the reader's own field order** -- the gap re-read as `+0x4dc` names, the config `FName`, then `+0x4f4`
   names (`docs/NATIVE_VM.md`, *Only one call site writes the record array, and its reader stages the second member
-  under that call*): `FUN_0003d160` calls the archive's name slot once per element and that slot writes one compact
+  under that call*): `TArray_FName_Serialize` calls the archive's name slot once per element and that slot writes one compact
   index, so all three are one stream of that shape. `nm_exact` says it closes on the defaults start,
   `nm_ctl_exact` how many shifted starts do, and `nm_fits` records the arithmetic bound a name array cannot cross
   (a count plus at most five bytes per element) so a 20-byte middle is not a name array of two whatever it parses as.
@@ -132,7 +132,7 @@ def walk_array(buf, p):
 
 
 def walk_names(buf, p):
-    """`FUN_0003d160`'s file stream: a compact count, then count x ONE compact field per `FName`.
+    """`TArray_FName_Serialize`'s file stream: a compact count, then count x ONE compact field per `FName`.
 
     The writer reserves `count*4` in memory and calls the archive's name slot once per element; that slot
     (`0x38bf0`, the archive vtable's `+0x1c` entry at `0x4d40d0`) converts the element to one index through its
@@ -173,9 +173,9 @@ def walk_name_gap(data, start, block, nnames, prefix="nm"):
     """The same gap in the reader's own field order: `+0x4dc` names, the config name, then `+0x4f4` names.
 
     `UClass::Serialize` writes three things between the record array's tail and the defaults buffer, in this order:
-    the `+0x4dc` array through `FUN_0003d160`, the config name through two archive slots on adjacent members
+    the `+0x4dc` array through `TArray_FName_Serialize`, the config name through two archive slots on adjacent members
     (`+0x18` on `+0x4b0`, then `+0x1c` on `+0x4b4`), and the `+0x4f4` array through the same writer -- and
-    `FUN_0003d160`'s file element is ONE compact index per `FName`, so the whole gap is one stream of that shape.
+    `TArray_FName_Serialize`'s file element is ONE compact index per `FName`, so the whole gap is one stream of that shape.
     Closing exactly on the defaults start is what distinguishes this split from the twelve-byte second array the
     same bytes also parse as; the shifted starts are the control, and `<prefix>_fits` is the arithmetic bound.
 

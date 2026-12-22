@@ -1,0 +1,135 @@
+address,size,rule,template,type,method,name,verdict
+0x0001adf0,90,lazy,TLazyArray,unsignedchar,dtor,TLazyArray_unsignedchar_dtor,named
+0x0001ae50,38,lazy,TLazyArray,unsignedchar,Unload,TLazyArray_unsignedchar_Unload,named
+0x0001ae80,69,lazy,TLazyArray,unsignedchar,Load,TLazyArray_unsignedchar_Load,named
+0x0001aed0,96,clients,TArray,unsignedchar,Serialize,TArray_unsignedchar_Serialize,named
+0x0001b310,79,element,,FString,dtor,dtor_FString,named
+0x0001fd50,65,clients,TArray,FString,Empty,TArray_FString_Empty,control: right
+0x0001fda0,159,clients,TArray,FString,operator=,TArray_FString_Assign,control: right
+0x000285c0,178,clients,TMapBase,"FString,FConfigSection",Rehash,TMap_FString_FConfigSection_Rehash,named
+0x00028e60,127,clients,TMapBase,"FString,FString",Add,TMap_FString_FString_Add,named
+0x00029030,99,clients,TArray,"TMapBase<FString,FString>::TPair",operator=,TArray_Size28_Assign,control: right
+0x00029160,65,clients,TArray,"TMapBase<FString,FString>::TPair",Empty,TArray_Size28_Empty,control: right
+0x000292c0,134,clients,TArray,"TMapBase<FString,FString>::TPair",TArray,TArray_Size28_copy_ctor,control: right
+0x00029350,65,clients,TArray,"TMapBase<FString,FConfigSection>::TPair",Empty,TArray_Size36_Empty,control: right
+0x000294d0,102,clients,TArray,"TMapBase<FString,FConfigSection>::TPair",operator=,TArray_Size36_Assign,control: right
+0x00029ed0,136,clients,TMapBase,"FString,FConfigSection",Remove,TMap_FString_FConfigSection_Remove,named
+0x00035b60,265,clients,TArray,FString,Serialize,TArray_FString_Serialize,control: right
+0x0003cb90,88,clients,TFieldFlagIterator,"UProperty,(EClassFlags)32768",IterateToNext,TFieldFlagIterator_UProperty_IterateToNext,named
+0x0003d160,219,clients,TArray,FName,Serialize,TArray_FName_Serialize,named
+0x0003dd30,126,clients,TFieldIterator,UField,IterateToNext,TFieldIterator_UField_IterateToNext,named
+0x0003dde0,126,clients,TFieldIterator,UStruct,IterateToNext,TFieldIterator_UStruct_IterateToNext,named
+0x0003ee10,78,clients,TMapBase,"AActor*,UActorChannel*",FindRef,TMap_AActorPtr_UActorChannelPtr_FindRef,named
+0x0003ee60,136,clients,TMapBase,"UObject*,int",Rehash,TMap_UObjectPtr_int_Rehash,named
+0x0003eef0,97,clients,TMapBase,"UObject*,FFieldNetCache*",FindRef,TMap_UObjectPtr_FFieldNetCachePtr_FindRef,named
+0x0004ebd0,126,clients,TFieldIterator,UProperty,IterateToNext,TFieldIterator_UProperty_IterateToNext,named
+0x00053450,62,class,,UClass,FindObject,FindObject_UClass,named
+0x00058850,478,element,,FString,Serialize,FString_Serialize,named
+0x0005b660,202,clients,TMultiMap,"FString,FString",FindPair,TMultiMap_FString_FString_FindPair,named
+0x0005b8a0,181,clients,TMultiMap,"FString,FString",RemovePair,TMultiMap_FString_FString_RemovePair,named
+0x000742c0,59,clients,TArray,int,Pop,TArray_int_Pop,named
+0x00074500,147,clients,TMapBase,"FString,int",Find,TMap_FString_int_Find,named
+0x000745a0,102,clients,TArray,FString,FindItemIndex,TArray_FString_FindItemIndex,named
+0x00074610,125,clients,TMapBase,"int,FString",Rehash,TMap_int_FString_Rehash,named
+0x00075120,215,clients,TMultiMap,"FString,FString",MultiFind,TMultiMap_FString_FString_MultiFind,named
+0x00075460,115,element,,FRegistryObjectInfo,dtor,dtor_FRegistryObjectInfo,named
+0x00075e50,142,clients,TMapBase,"int,FString",Add,TMap_int_FString_Add,named
+0x00075f90,62,class,,UObject,FindObject,FindObject_UObject,named
+0x00076880,174,clients,TMapBase,"int,FString",Set,TMap_int_FString_Set,named
+0x00076930,190,clients,TMultiMap,"FString,FString",Num,TMultiMap_FString_FString_Num,named
+0x00076e90,169,clients,TMultiMap,"FString,FString",MultiRemove,TMultiMap_FString_FString_MultiRemove,named
+0x00076f40,135,clients,TMapBase,"FString,FString",Remove,TMap_FString_FString_Remove,named
+0x0007d6e0,126,clients,TFieldIterator,UFunction,IterateToNext,TFieldIterator_UFunction_IterateToNext,named
+0x0007d760,59,clients,TArray,FName,FindItem,TArray_FName_FindItem,named
+0x00091a50,77,element,,FKConvexElem,dtor,dtor_FKConvexElem,named
+0x0009df50,134,clients,TMapBase,"unsignedlonglong,int",Rehash,TMap_unsignedlonglong_int_Rehash,named
+0x000a72c0,76,element,,FKBoneLifter,dtor,dtor_FKBoneLifter,named
+0x000a7950,221,clients,TArray,FKConvexElem,Serialize,TArray_FKConvexElem_Serialize,named
+0x000a7a30,259,clients,TArray,FVector,Serialize,TArray_FVector_Serialize,named
+0x000a7b60,65,clients,TArray,FKConvexElem,Empty,TArray_FKConvexElem_Empty,control: right
+0x000a7ce0,65,clients,TArray,FKBoneLifter,Empty,TArray_FKBoneLifter_Empty,control: right
+0x000dc030,289,clients,TArray,FStaticProjectorInfo*,Serialize,TArray_FStaticProjectorInfoPtr_Serialize,named
+0x000e5d60,344,clients,TLazyArray,unsignedchar,Serialize,TLazyArray_unsignedchar_Serialize,named
+0x000f6db0,180,element,,FGameRecord,dtor,dtor_FGameRecord,named
+0x000f6e70,89,element,,FVehicleRecord,dtor,dtor_FVehicleRecord,named
+0x000f6ed0,102,element,,FAnnouncerRecord,dtor,dtor_FAnnouncerRecord,named
+0x000f81c0,65,clients,TArray,FMutatorRecord,Empty,TArray_FMutatorRecord_Empty,control: right
+0x000f8210,159,clients,TArray,FMutatorRecord,operator=,TArray_FMutatorRecord_Assign,control: right
+0x000f8320,65,clients,TArray,FMapRecord,Empty,TArray_FMapRecord_Empty,control: right
+0x000f8370,146,clients,TArray,FMapRecord,operator=,TArray_FMapRecord_Assign,control: right
+0x000f8480,65,clients,TArray,FWeaponRecord,Empty,TArray_FWeaponRecord_Empty,control: right
+0x000f84d0,146,clients,TArray,FWeaponRecord,operator=,TArray_FWeaponRecord_Assign,control: right
+0x000f85e0,65,clients,TArray,FVehicleRecord,Empty,TArray_FVehicleRecord_Empty,control: right
+0x000f8630,159,clients,TArray,FVehicleRecord,operator=,TArray_FVehicleRecord_Assign,control: right
+0x000f8740,159,clients,TArray,FCrosshairRecord,operator=,TArray_FCrosshairRecord_Assign,control: right
+0x000f8850,71,clients,TArray,FGameRecord,Empty,TArray_FGameRecord_Empty,control: right
+0x000f88a0,167,clients,TArray,FGameRecord,operator=,TArray_FGameRecord_Assign,control: right
+0x000f89c0,65,clients,TArray,FAnnouncerRecord,Empty,TArray_FAnnouncerRecord_Empty,control: right
+0x000f8a10,146,clients,TArray,FAnnouncerRecord,operator=,TArray_FAnnouncerRecord_Assign,control: right
+0x0010d250,110,clients,TMapBase,"AActor*,UActorChannel*",Remove,TMap_AActorPtr_UActorChannelPtr_Remove,named
+0x0011b480,362,clients,TArray,FConvexVolumeFace,Serialize,TArray_FConvexVolumeFace_Serialize,named
+0x0012e0f0,121,clients,TMapBase,"wchar_t,wchar_t",Rehash,TMap_wchar_t_wchar_t_Rehash,named
+0x00148ec0,209,clients,TMapBase,"FString,FString",Set,TMap_FString_FString_Set,named
+0x0014e480,126,clients,TFieldIterator,UByteProperty,IterateToNext,TFieldIterator_UByteProperty_IterateToNext,named
+0x0014e500,126,clients,TFieldIterator,UFloatProperty,IterateToNext,TFieldIterator_UFloatProperty_IterateToNext,named
+0x00162250,95,clients,TArray,int,AddUniqueItem,TArray_Size4_AddUniqueItem,control: right
+0x00162cd0,283,clients,TArray,"TMapBase<FString,FString>::TPair",Serialize,TArray_TPair_FString_FString_Serialize,named
+0x00168940,222,clients,TArray,unsignedshort,Serialize,TArray_unsignedshort_Serialize,control: right
+0x00170f50,62,class,,UShader,FindObject,FindObject_UShader,named
+0x001713a0,62,class,,UTexEnvMap,FindObject,FindObject_UTexEnvMap,named
+0x00172fa0,115,element,,FMeshAnimSeq,Serialize,FMeshAnimSeq_Serialize,named
+0x001730d0,376,clients,TArray,FMeshAnimNotify,Serialize,TArray_FMeshAnimNotify_Serialize,named
+0x00174cf0,296,element,,FBspSurf,Serialize,FBspSurf_Serialize,named
+0x001767d0,481,element,,FBspNode,Serialize,FBspNode_Serialize,named
+0x00178e50,222,clients,TArray,int,Serialize,TArray_int_Serialize,control: right
+0x0017a4f0,251,clients,TArray,FBspSurf,Serialize,TArray_FBspSurf_Serialize,control: right
+0x0017ad30,251,clients,TArray,FBspNode,Serialize,TArray_FBspNode_Serialize,control: right
+0x001c4d10,125,clients,TMapBase,"FName,FName",Rehash,TMap_FName_FName_Rehash,named
+0x001ecd50,187,clients,TArray,FUV2Data,Serialize,TArray_FUV2Data_Serialize,named
+0x001ecf00,167,clients,TArray,FPosNormTexData,Serialize,TArray_FPosNormTexData_Serialize,named
+0x001f7680,35,element,,FRawColorStream,Serialize,FRawColorStream_Serialize,named
+0x001f7df0,308,clients,TArray,FColor,Serialize,TArray_FColor_Serialize,named
+0x00237630,38,lazy,TLazyArray,unsignedshort,Unload,TLazyArray_unsignedshort_Unload,named
+0x00237660,90,lazy,TLazyArray,unsignedshort,dtor,TLazyArray_unsignedshort_dtor,named
+0x002376c0,69,lazy,TLazyArray,unsignedshort,Load,TLazyArray_unsignedshort_Load,named
+0x00238090,332,clients,TArray,FSkinPoint,Serialize,TArray_FSkinPoint_Serialize,named
+0x002382f0,90,lazy,TLazyArray,Size12,dtor,TLazyArray_Size12_dtor,named
+0x00238350,38,lazy,TLazyArray,Size12,Unload,TLazyArray_Size12_Unload,named
+0x00238380,90,clients,TLazyArray,FVector,dtor,TLazyArray_FVector_dtor,named
+0x002383e0,69,lazy,TLazyArray,FVector,Load,TLazyArray_FVector_Load,named
+0x00239c90,90,lazy,TLazyArray,Size8,dtor,TLazyArray_Size8_dtor,named
+0x0023ad20,38,lazy,TLazyArray,Size8,Unload,TLazyArray_Size8_Unload,named
+0x0023ad50,90,lazy,TLazyArray,Size8,dtor,TLazyArray_Size8_dtor,named
+0x0023adb0,69,lazy,TLazyArray,Size8,Load,TLazyArray_Size8_Load,named
+0x0023af60,69,lazy,TLazyArray,Size12,Load,TLazyArray_Size12_Load,named
+0x0023b110,69,lazy,TLazyArray,Size8,Load,TLazyArray_Size8_Load,named
+0x0023b330,32,lazy,TLazyArray,Size4,Unload,TLazyArray_Size4_Unload,named
+0x0023b350,90,lazy,TLazyArray,Size4,dtor,TLazyArray_Size4_dtor,named
+0x0023b3b0,69,lazy,TLazyArray,Size4,Load,TLazyArray_Size4_Load,named
+0x0023b4a0,90,lazy,TLazyArray,Size12,dtor,TLazyArray_Size12_dtor,named
+0x0023b500,69,lazy,TLazyArray,Size12,Load,TLazyArray_Size12_Load,named
+0x0023c3b0,353,clients,TArray,AnalogTrack,Serialize,TArray_AnalogTrack_Serialize,named
+0x0023c590,251,clients,TArray,FMeshAnimSeq,Serialize,TArray_FMeshAnimSeq_Serialize,control: right
+0x00249900,188,element,,FStaticMeshVertex,Serialize,FStaticMeshVertex_Serialize,named
+0x0024a260,853,element,,FStaticMeshTriangle,Serialize,FStaticMeshTriangle_Serialize,named
+0x0024cba0,209,clients,TArray,FStaticMeshTriangle,TArray,TArray_Size260_copy_ctor,control: right
+0x0024cee0,265,clients,TArray,FStaticMeshVertex,Serialize,TArray_FStaticMeshVertex_Serialize,control: right
+0x0024cff0,251,clients,TArray,FStaticMeshUV,Serialize,TArray_FStaticMeshUV_Serialize,named
+0x0024d7f0,268,clients,TArray,FStaticMeshTriangle,Serialize,TArray_FStaticMeshTriangle_Serialize,control: right
+0x0024e4a0,41,lazy,TLazyArray,FStaticMeshTriangle,Unload,TLazyArray_FStaticMeshTriangle_Unload,named
+0x0024e4d0,90,lazy,TLazyArray,FStaticMeshTriangle,dtor,TLazyArray_FStaticMeshTriangle_dtor,named
+0x0024e530,69,lazy,TLazyArray,FStaticMeshTriangle,Load,TLazyArray_FStaticMeshTriangle_Load,named
+0x0024e580,352,clients,TLazyArray,FStaticMeshTriangle,Serialize,TLazyArray_FStaticMeshTriangle_Serialize,named
+0x0024e6e0,313,clients,TArray,FStaticMeshLightInfo,Serialize,TArray_FStaticMeshLightInfo_Serialize,named
+0x0024efb0,309,clients,TArray,FStaticMeshUVStream,Serialize,TArray_FStaticMeshUVStream_Serialize,named
+0x0024f160,251,clients,TArray,FRawColorStream,Serialize,TArray_FRawColorStream_Serialize,control: right
+0x0024f260,543,element,,FStaticMeshSection,Serialize,FStaticMeshSection_Serialize,named
+0x0024f600,298,clients,TArray,FStaticMeshSection,Serialize,TArray_FStaticMeshSection_Serialize,control: right
+0x00278730,65,clients,TArray,FTerrainRenderCombination,Empty,TArray_FTerrainRenderCombination_Empty,control: right
+0x00278ef0,267,clients,TArray,FTerrainSectorLightInfo,Serialize,TArray_FTerrainSectorLightInfo_Serialize,named
+0x00279000,313,clients,TArray,FTerrainRenderCombination,Serialize,TArray_FTerrainRenderCombination_Serialize,named
+0x00279650,65,clients,TArray,FDecorationLayerData,Empty,TArray_FDecorationLayerData_Empty,control: right
+0x002c8c70,65,clients,TArray,FCrosshairRecord,Empty,TArray_FCrosshairRecord_Empty,control: right
+0x002caf10,250,clients,TArray,FQueryData,Serialize,TArray_FQueryData_Serialize,named
+0x002cbb90,71,clients,TArray,FOutstandingPingInfo,Empty,TArray_FOutstandingPingInfo_Empty,control: right
+0x00300410,65,clients,TArray,FGUIListElem,Empty,TArray_FGUIListElem_Empty,control: right

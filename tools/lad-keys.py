@@ -14,7 +14,7 @@ with its own key count:
 count, and it holds in all 2,231 blocks. A group opens with a tag, then a **name** -- an `FString`, whose count
 byte is `0` in all 58,006 groups, so no group in the corpus is named -- then its key array. `FUN_000bc330` is the
 reader: a 28-byte record (`u32`, a 12-byte `FString`, a 12-byte `TArray`) whose string and key array go through
-`FUN_00058850` and `FUN_000bb650`. The varint sets bit `0x40` in its first byte when a second byte follows and
+`FString_Serialize` and `FUN_000bb650`. The varint sets bit `0x40` in its first byte when a second byte follows and
 contributes `<< 6`, so a group of 69 keys opens `45 01`. Times are non-decreasing inside every group -- that is
 the test that says the middle field is time -- and the block's last byte is `0x00`.
 

@@ -637,7 +637,7 @@ candidate for the tail's 9-byte unit is a guess until that body is read.
 Three writers give the record's field widths (`docs/NATIVE_VM.md`, *The record's field widths are compact*): a
 `TArray` count is an `FCompactIndex` in a cooked package (`FUN_000637e0`), the 12-byte-record array streams one
 object reference plus two dwords per record (`FUN_0003d900`), and the two "dword" arrays are `TArray<FName>` whose
-elements go through the archive's name method (`FUN_0003d160`). **The stride-9 unit this page measured in the
+elements go through the archive's name method (`TArray_FName_Serialize`). **The stride-9 unit this page measured in the
 residue is one of those streamed records** -- a one-byte reference and two dwords, the first repeating -- so the
 "fixed-size table the candidate started inside" reading is not needed to explain it.
 

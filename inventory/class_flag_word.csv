@@ -42,7 +42,7 @@ access,0x0003a850,UClass_Serialize,"address lea eax,[esi+0x498]",aligned
 access,0x0003aaba,UClass_Serialize,"dword test [esi+0x498],0x1000000",aligned
 access,0x0003af99,FUN_0003af60,"dword mov [esi+0x498],ecx",aligned
 access,0x0003c49d,-,"dword mov [esi+0x498],eax",unmapped
-access,0x0003cbb6,FUN_0003cb90,"dword test [ecx+0x498],edi",aligned
+access,0x0003cbb6,TFieldFlagIterator_UProperty_IterateToNext,"dword test [ecx+0x498],edi",aligned
 access,0x0003e90f,UPackageMap_GetClassNetCache,"dword mov ecx,[eax+0x498]",aligned
 access,0x0003ea48,UPackageMap_GetClassNetCache,"dword mov ecx,[eax+0x498]",aligned
 access,0x00046fb8,UObject_execLocalVariable,"dword test [edx+0x498],0x10000",aligned

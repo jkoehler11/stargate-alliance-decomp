@@ -341,7 +341,7 @@ loses small angles to float resolution. **`FUN_000b1bf0` cannot name the fields*
 and seven scalars" and the 3 + 4 grouping is measured from the data.
 **A group is a named key array, and the name is empty everywhere (2026-11-09).** `FUN_000bc330` reads the key
 block as 26 elements of a **28-byte** record -- a `u32` tag, a 12-byte `FString` and a 12-byte `TArray` of keys
-(`FUN_00058850` and `FUN_000bb650`) -- so the `u8 0` the format notes called a group flag is the **name's count
+(`FString_Serialize` and `FUN_000bb650`) -- so the `u8 0` the format notes called a group flag is the **name's count
 byte**, and the varint after it is the key array's count, in the same encoding the strings use. `lad-keys.py`
 now reads the name and counts it: **58,006 groups in 2,231 tracks, 0 named** (`inventory/lipsinc_keys.csv`, a
 `named` column, `--check` refusing a named row), with the corpus totals unchanged and no block refused. That is
@@ -3549,7 +3549,7 @@ i.e. L1 by the mapping tiers in `AGENTS.md`, with PLAN 3.8's comparator for the 
 **2026-11-12: the field widths are measured from the writers, and the 9-byte unit is named.** A cooked
 package is a saving archive, so `FUN_000637e0` writes every `TArray` count as an `FCompactIndex`, not a dword;
 `FUN_0003d900` streams a 12-byte record as one object reference plus two dwords (9 bytes when the reference is one
-byte), which is exactly the stride-9 unit this entry's residue had measured without an owner; `FUN_0003d160`'s
+byte), which is exactly the stride-9 unit this entry's residue had measured without an owner; `TArray_FName_Serialize`'s
 elements go through the archive's *name* method, so the two tail arrays are `TArray<FName>` and not `n x 4` dwords;
 and `UState::Serialize` (`0x000394c0`) writes 8 + 8 + 2 + 4 bytes before `UClass`'s five dwords -- 22 bytes the
 field table did not carry. The forward walk with all of that (`tools/class-record-fields.py`, artifact
@@ -3702,7 +3702,7 @@ as `UClass`'s defaults are. Numbers: `docs/NATIVE_VM.md`, *The walk back continu
 note asked for `FUN_0003d900`'s caller and its `push count; call operator new` pair. There is no such caller:
 `tools/call-census.py --target 0x3d900 --names` finds **one** `E8` site in the 6.2 MB image, `0x3a8a6` inside
 `UClass::Serialize` (`0x0003a800`), which passes the archive and the class object's own member at `+0x4d0` (with
-`+0x4dc` going to the `FUN_0003d160` call at `0x3a8af`, and `+0x4f4` to the one at `0x3a904` on version > `0x62`).
+`+0x4dc` going to the `TArray_FName_Serialize` call at `0x3a8af`, and `+0x4f4` to the one at `0x3a904` on version > `0x62`).
 `FUN_0003d900` writes that member in place through `FUN_000637e0` on its `Num` word -- a compact index whenever
 either archive flag is set -- and then one element per unit. So the count is the array's **first field**, written
 by the function that writes the elements, and the reading in which it is a field of the record *before* the body is
@@ -3873,7 +3873,7 @@ arrays are not the same list, and the count matching on 319 rows makes them para
 contents separate them further: the second array's references are **93.5% exports of class `Class`** (738 of 789
 resolvable) and 94.4% of its imports, against 4.0% of the corpus's exports, while the first array is 80.3% classes
 padded with 735 nulls. **What would settle it now** is the writer: the reader `0x0003a800` calls the record writer
-`FUN_0003d900` once (`0x3a8a6`) and the pair writer `FUN_0003d160` twice (`0x3a8af`, `0x3a904`), so a 20-byte
+`FUN_0003d900` once (`0x3a8a6`) and the pair writer `TArray_FName_Serialize` twice (`0x3a8af`, `0x3a904`), so a 20-byte
 two-record array at the tail is not packed by that body -- a census of the `0x3d900` call sites and the member
 displacement each one passes names the offset the second array occupies without a boot. Numbers:
 `docs/NATIVE_VM.md`, *The second array is a different member, not `+0x4d0` written twice*.
@@ -3883,16 +3883,16 @@ census (`tools/record-writer-calls.py`, `inventory/record_writer_calls.csv`) sca
 `E8 rel32` into the two record writers and decodes back to the instruction that wrote the pushed argument's
 register. `FUN_0003d900` -- the 12-byte-record writer -- has **one** call site (`0x3a8a6`, member `+0x4d0`), so a
 second array of that element grammar is packed by nothing anywhere in this build, and the "second member packed
-elsewhere" reading is dead. `FUN_0003d160` (name array, archive slot `+0x1c` per element) has seven: `+0x4f4`
+elsewhere" reading is dead. `TArray_FName_Serialize` (name array, archive slot `+0x1c` per element) has seven: `+0x4f4`
 (`0x3a904`), `+0x70` (`0x500a1`), `+0x2ec`/`+0x2f8` (one function at `0x22d53f`), two whose single pushed argument is
 the archive the previous call returned (`0x3a8af` after `0x3d900`, `0x172fe4` after `0x172fe0`), and one from the
 stack (`0x66a93`). No site in the image is handed `+0x4dc`, which is the offset the previous block gave the reader's
 second call. **What would settle the 20-byte middle now** is what `0x3a8af` invokes with one argument: whether
-`FUN_0003d160` has a one-argument entry reachable there, or the reader's field order is off by one call. Numbers:
+`TArray_FName_Serialize` has a one-argument entry reachable there, or the reader's field order is off by one call. Numbers:
 `docs/NATIVE_VM.md`, *Only one call site writes the record array, and the reader's second call is not a member*.
 
 **2026-11-13 (seventh): the reader's second call *is* handed a member, staged under the previous call's pushes.**
-This entry's question was whether `0x3a8af` invokes a one-argument entry of `FUN_0003d160` or the field order is off
+This entry's question was whether `0x3a8af` invokes a one-argument entry of `TArray_FName_Serialize` or the field order is off
 by one call; it is neither. The reader emits `LEA EDX,[ESI+0x4dc]; PUSH EDX` at `0x3a897`, before the `+0x4d0`/`EBP`
 pair, `FUN_0003d900` is handed two arguments and pops neither, and the `ADD ESP,0x8` at `0x3a8ab` skips exactly those
 two -- so `+0x4dc` is still on the stack when `0x3d160` runs and the call is handed `(archive, &+0x4dc)`. The frame
@@ -3909,14 +3909,14 @@ bytes to their last one is the field's shape. Numbers: `inventory/record_writer_
 the reader's second call is not a member*.
 
 **2026-11-13 (eighth): the reader's field order does not account for the gap either.** The seventh entry named the
-middle's writer (`FUN_0003d160`, handed `+0x4dc` at `0x3a8af`) and proposed reading the middle as that writer's own
+middle's writer (`TArray_FName_Serialize`, handed `+0x4dc` at `0x3a8af`) and proposed reading the middle as that writer's own
 stream. Measured on all 549 located classes (`tools/class-record-gap.py`, `inventory/class_record_gap.csv`, `nm_*`
 columns): the three-part reading -- `+0x4dc` names as a compact count plus compact pairs, the config name as two
 compact fields, `+0x4f4` names again, the last ending exactly on the defaults start -- closes on **0 of 549**, and
 the shifted-start control closes on 15, so the model is wrong rather than the position. The middle read as a
 count-plus-pairs list *alone* parses on 408 of 549 but consumes a median of 6 bytes and leaves 21, matching the
 leading count of the twelve-byte array rather than a field. Both grammars therefore fit the bytes and neither fits
-the position. **What would settle it** is the writer's reservation rather than another grammar: `FUN_0003d160`
+the position. **What would settle it** is the writer's reservation rather than another grammar: `TArray_FName_Serialize`
 reserves `count*4` through archive slot `+0x14` and then calls `+0x1c` once per element, so a name element carries a
 4-byte proxy in memory -- read the middle's leading byte against that, and the count that the two grammars disagree
 about (2 for the twelve-byte parse) becomes decidable. Numbers: `docs/NATIVE_VM.md`, *The gap does not decompose in
@@ -4244,8 +4244,8 @@ variable-width value, and not before the flags* and *The code combines the two m
 **2026-11-29 (twenty-third): the residue is the array's count and first reference, and one bit of fourteen has a
 declaration.** Both questions the previous entry left are answered from the writer and from the population. (1) The
 record array's count goes through the archive's index codec (`FUN_000637e0`, called from `FUN_0003d900` and
-`FUN_0003d160`), so it is one byte below 64 and two above; the reservation is `Num*0xc` at `0x3d91e` (`0x3d177`'s `count*4` is
-`FUN_0003d160`'s other array). A
+`TArray_FName_Serialize`), so it is one byte below 64 and two above; the reservation is `Num*0xc` at `0x3d91e` (`0x3d177`'s `count*4` is
+`TArray_FName_Serialize`'s other array). A
 reference is one to three bytes (max 2 on 1,008 of 1,181 fronts, 3 on 111), so an element is **9 to 13** bytes and
 the "at least nine" bound that refuted this head was a lower bound. Walked from the field list's own end, the array
 plus the closing group lands exactly on the block start on **998 of 1,185** rows and on **14 of the 25** short ones;
@@ -5909,10 +5909,10 @@ fails on if a third appears or either loses it.
 is **0 or 1**; nothing about the 790 payloads the earlier reading left over was a second body shape, their
 records simply end on 0.
 
-**The field widths are the archive's overloads, read from the body that calls them.** `FUN_0024e6e0` -- the
+**The field widths are the archive's overloads, read from the body that calls them.** `TArray_FStaticMeshLightInfo_Serialize` -- the
 record array `UStaticMeshInstance::Serialize` (`0x0024b5f0`) hands `this+0x28` to -- preloads `count * 0x14` and
 writes each element's three members in order: `+0` through the archive slot at `+0x18` (`FUN_000637e0`, the
-`FCompactIndex` writer, called with the member's address), `+4` as a `TArray<BYTE>` (`FUN_0001aed0`: preload,
+`FCompactIndex` writer, called with the member's address), `+4` as a `TArray<BYTE>` (`TArray_unsignedchar_Serialize`: preload,
 compact count, then `Ar.Serialize(data, count)` through the raw slot at `+4`), and `+0x10` as a raw dword
 (`FUN_00037110`, slot `+4`, length 4). `4 + 12 + 4` is the 0x14 the preload sizes, so the three members are the
 20 bytes and no fourth field exists between them.
@@ -5967,7 +5967,7 @@ the dword is a mark the bake wrote per map and re-wrote for the payloads it re-b
 of the 20-byte record array at `this+0x28`. 206 payloads carry no record at all and still carry the dword, so the
 two members are separable in the bytes and the census pins it (`palette_empty`). **The old-version writer route is
 answered, and it cannot name the field:** `TArray_FRawColorStream_Serialize` (`0x24f160`) writes an *array* of the same 0x1c-byte records
-(`count * 0x1c`, element constructor `0x001f7620`, element writer `FUN_001f7680`), so a payload this image wrote
+(`count * 0x1c`, element constructor `0x001f7620`, element writer `FRawColorStream_Serialize`), so a payload this image wrote
 would put the member in exactly the same place. **The sweep route is measured dead:** `FieldReaders.java` records
 the base register, and of 3,447 accesses to `+0x4c` in 1,229 functions, keeping only object bases and requiring a
 second class member on the same register still leaves 374 functions -- that offset is generic UObject ground, not

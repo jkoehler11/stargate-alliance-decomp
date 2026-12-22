@@ -3,7 +3,7 @@ pairs,0x0003d160,0x0003a8af,UClass_Serialize,1,2,eax,member,1244,0x4dc,"lea edx,
 pairs,0x0003d160,0x0003a904,UClass_Serialize,1,2,ebp,member,1268,0x4f4,"lea ecx,[esi+0x4f4]",ebp | ecx,0,
 pairs,0x0003d160,0x000500a1,ULinker_Serialize,1,2,esi,member,112,0x70,"lea edx,[edi+0x70]",esi | edx,0,
 pairs,0x0003d160,0x00066a93,UEnum_Serialize,1,2,edi,other,,,"mov edi,[esp+0xc]",edi | esi,0,
-pairs,0x0003d160,0x00172fe4,FUN_00172fa0,1,1,eax,call-result,,,call 0x00172fe0,eax,0,
+pairs,0x0003d160,0x00172fe4,FMeshAnimSeq_Serialize,1,1,eax,call-result,,,call 0x00172fe0,eax,0,
 pairs,0x0003d160,0x0022d53f,USkeletalMesh_Serialize,1,2,esi,member,748,0x2ec,"lea ecx,[edi+0x2ec]",esi | ecx,0,
 pairs,0x0003d160,0x0022d54c,USkeletalMesh_Serialize,1,2,esi,member,760,0x2f8,"lea edx,[edi+0x2f8]",esi | edx,0,
 record,0x0003d900,0x0003a8a6,UClass_Serialize,1,2,ebp,member,1232,0x4d0,"lea eax,[esi+0x4d0]",ebp | eax,1,0x4dc

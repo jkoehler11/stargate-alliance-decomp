@@ -594,10 +594,10 @@ Three residues this page carried were one read each, and none of them was the me
 
 **The palette record's body is `[compact export index][compact length][bytes][dword flag]`, and the flag is 0 as
 often as 1.** The 790 payloads the earlier reading left over were not a second body shape: their records end on
-the dword **0**, not 1. `FUN_0024e6e0` -- the record array `UStaticMeshInstance::Serialize` hands `this+0x28` to
+the dword **0**, not 1. `TArray_FStaticMeshLightInfo_Serialize` -- the record array `UStaticMeshInstance::Serialize` hands `this+0x28` to
 -- preloads `count * 0x14` and writes the element's three members in order: `+0` through the archive's compact
 slot at `+0x18` (`FUN_000637e0`, the `FCompactIndex` writer, called with the member's own address), `+4` as a
-`TArray<BYTE>` (`FUN_0001aed0`: preload, compact count, then `Ar.Serialize(data, count)` through the raw slot at
+`TArray<BYTE>` (`TArray_unsignedchar_Serialize`: preload, compact count, then `Ar.Serialize(data, count)` through the raw slot at
 `+4`), and `+0x10` as a raw dword (`FUN_00037110`, slot `+4` with length 4). Those three members are the 20 bytes
 the preload sizes -- `4 + 12 + 4` -- so the element's field widths are the archive's serialisation overloads and
 not a payload convention, which is what U31 asked for. Accepting both flag values closes **33,509 of 33,509**
@@ -675,7 +675,7 @@ the section at the end of this page).
 
 **The terrain record ends with the terrain's own vertex colours, so the class's tail is no longer untouched.**
 `ATerrainInfo::Serialize`'s last member (for a package version above `0x74`) is
-`FUN_001f7df0(Ar, this+0x1404)` -- **the same `TArray<FColor>` writer** the static-mesh colour table uses. So
+`TArray_FColor_Serialize(Ar, this+0x1404)` -- **the same `TArray<FColor>` writer** the static-mesh colour table uses. So
 the record's last member is `[compact count][4 bytes per vertex]`, and the count is a vertex grid:
 **66 of 66** `TerrainInfo` exports close on it, **313,344** colours in total, in five grid sizes -- 16x16
 (`256`, 5 exports), 32x32 (`1024`, 21), 64x64 (`4096`, 13), 128x128 (`16384`, 1) and 256x256 (`65536`, 3). The
@@ -813,7 +813,7 @@ bytes (`U32`) stay counted, not named.
 
 The record after the colour table was read to its extent last time; its **middle member is a bitmask over that
 table**, and the length is the test. `UStaticMeshInstance::Serialize` writes each record's `TArray<BYTE>` through
-`FUN_0001aed0`, and on **466,858 of 466,858** records the array is exactly `ceil(colours/8)` bytes, `colours`
+`TArray_unsignedchar_Serialize`, and on **466,858 of 466,858** records the array is exactly `ceil(colours/8)` bytes, `colours`
 being the payload's own colour count: one bit per colour entry, so a record is "this light bakes these colours".
 
 | measure | value |
@@ -834,7 +834,7 @@ mask total at 466,858.
 against the masks it is not: the record count (the two agree on 2,706 payloads, all where both are 2), the colour
 count (0 of 33,509), the largest number of lights over one colour (225 of 1,200 sampled, and 2 where the column
 maximum is 11), the masks' byte total, the number of non-empty masks, or the flag-0 count. It is the instance
-record's own member (`rec+0x18`, written by `FUN_00037110` after the colour array in `FUN_001f7680`), so its name
+record's own member (`rec+0x18`, written by `FUN_00037110` after the colour array in `FRawColorStream_Serialize`), so its name
 lives in the code that reads `UStaticMeshInstance+0x4c` -- which the displacement sweep cannot isolate:
 `+0x28`, `+0x2c`, `+0x34`, `+0x38`, `+0x3c` and `+0x4c` are displacements 40,474 instructions in 5,280 functions
 carry, and 1,231 functions read `+0x4c`.
@@ -864,13 +864,13 @@ members are these:
 
 **`UStaticMeshInstance::Serialize` (`0x0024b5f0`) writes that record in one of three shapes.** A package version
 below `0x70` writes an *array* of them (`TArray_FRawColorStream_Serialize` at `0x24f160`: preload `count * 0x1c`, construct each with `0x001f7620`,
-serialize each with `FUN_001f7680`); `0x70` and above write the single record the object embeds at `this+0x34`
-(`FUN_001f7680`); and `0x6e` and above then write the 20-byte record array the object holds at `this+0x28`. The
+serialize each with `FRawColorStream_Serialize`); `0x70` and above write the single record the object embeds at `this+0x34`
+(`FRawColorStream_Serialize`); and `0x6e` and above then write the 20-byte record array the object holds at `this+0x28`. The
 payload is therefore `[instance record][record list]`, and the head belongs to the first member, not to the second:
 **206 of the 33,509 payloads carry an empty record list and every one of them still carries a head** (196 read 2),
 which `palette_empty` and its gate pin.
 
-**`FUN_001f7680` is literally a two-member writer.** It chains the array writer `FUN_001f7df0` and the four-byte
+**`FRawColorStream_Serialize` is literally a two-member writer.** It chains the array writer `TArray_FColor_Serialize` and the four-byte
 writer `FUN_00037110` on `record+0x18`; the compiled form pushes `record+0x18` before calling the array writer and
 leaves it on the stack as the *next* call's argument, which is why an earlier reading saw a third argument that the
 array writer never reads.

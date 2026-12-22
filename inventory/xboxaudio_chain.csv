@@ -67,10 +67,10 @@ edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e164,call,0x0007e12
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e16d,call,0x004a077d,_XWaveFileCreateMediaObject@12,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e17b,literal,0x004d1cf0,"wide ""Couldn't create """,data,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e181,call,0x000574d0,FUN_000574d0,call,
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1a4,call,0x0001b310,FUN_0001b310,call,
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1a4,call,0x0001b310,dtor_FString,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1a9,jmp,0x0002e09c,XboxAudio_SetNextStream+0xac,call,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1c2,vcall,0x00000020, +0x20 of [ecx],vcall,
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1f4,call,0x0001b310,FUN_0001b310,call,
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1f4,call,0x0001b310,dtor_FString,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e1fe,jmp,0x0002e09e,XboxAudio_SetNextStream+0xae,call,
 body,0x0002a2f0,XboxAudio_CreateVoiceCodecs,104,XboxAudio,seed: calls _XVoiceCreateMediaObjectEx@28,,,,,,callers=1 refs=0 stdcall 4 args bytes
 edge,0x0002a2f0,XboxAudio_CreateVoiceCodecs,104,XboxAudio,,0x0002a2fe,literal,0x0002a2d0,bytes 8b 44 24 04 8b 50 04 8b,data,
@@ -281,7 +281,6 @@ edge,0x0002a7c0,XboxAudio_ApplyBufferParams,165,XboxAudio,,0x0002a857,call,0x004
 edge,0x0002a7c0,XboxAudio_ApplyBufferParams,165,XboxAudio,,0x0002a862,ret,0x0000000c,stdcall 12 args bytes,width,
 stop,0x00019320,FUN_00019320,60,,"callee of 0x0002fa90, 64 callers outside the chain",,,,,,
 stop,0x0001b260,FUN_0001b260,84,,"callee of 0x0002e900, 161 callers outside the chain",,,,,,
-stop,0x0001b310,FUN_0001b310,79,,"callee of 0x0002dff0, 484 callers outside the chain",,,,,,
 stop,0x0002a360,FUN_0002a360,47,,"callee of 0x0002a6f0, 1 callers outside the chain",,,,,,
 stop,0x0002aef0,FUN_0002aef0,89,,"callee of 0x0002b320, 1 callers outside the chain",,,,,,
 stop,0x0002cfd0,FUN_0002cfd0,234,,"callee of 0x0002fd70, 1 callers outside the chain",,,,,,
@@ -407,4 +406,4 @@ slot31,0x00317b40,USGScreenEmissiveWithBloom_PostRender,92,stargategame,.text,0x
 slot31,0x003197a0,USGScreenSniperOverlay_PostRender,79,stargategame,.text,0x003197d3,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x003197a0,USGScreenSniperOverlay_PostRender,79,stargategame,.text,0x003197dd,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x0032d6c0,XboxDrv_XboxViewport,207,XboxDrv,.text,0x0032d715,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-census,,chain,6849,,,,,,api=26 bodies=32 edges=248 library_edges=12 stops=13 slot31_sites=115 slot31_in_module=0 slot31_multi=18 closed,,
+census,,chain,6849,,,,,,api=26 bodies=32 edges=248 library_edges=12 stops=12 slot31_sites=115 slot31_in_module=0 slot31_multi=18 closed,,
