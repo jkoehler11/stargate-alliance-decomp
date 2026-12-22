@@ -288,7 +288,7 @@ def synthetic():
     return problems
 
 
-def check(path, symbols):
+def check(path, symbols, modules):
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
     problems = list(synthetic())
     if not rows:
@@ -298,6 +298,11 @@ def check(path, symbols):
     n_symbols = sum(1 for _ in open(symbols, encoding="utf-8")) - 1
     if len(rows) != n_symbols:
         problems.append("%d rows against %d symbols" % (len(rows), n_symbols))
+    # module-split and this tool read each other's output. Run at the same time, this one keeps the modules of the run before.
+    split = {r["address"]: (r["name"], r["module"]) for r in csv.DictReader(open(modules, encoding="utf-8"))}
+    stale = [r["address"] for r in rows if split.get(r["address"]) != (r["name"], r["asserted_module"])]
+    if stale:
+        problems.append("%d rows differ from %s, first %s: run module-split, then module-attribution" % (len(stale), os.path.basename(modules), stale[0]))
     prev = None
     for r in rows:
         va = int(r["address"], 16)
@@ -346,7 +351,7 @@ def main():
     args = ap.parse_args()
     path = os.path.join(args.out, "function_module_attribution.csv")
     if args.check:
-        return check(path, args.symbols)
+        return check(path, args.symbols, args.modules)
     if not args.xbe:
         sys.exit("--xbe is required (this reads the image; --check is the dump-free half)")
     xbe = Xbe(args.xbe)
