@@ -19,7 +19,7 @@ field +0x0a0,0x0028f121,ctor_VertMeshInstance,Engine,store,4,,"mov [esi+0xa0],ea
 field +0x0a0,0x00297d4c,ctor_StreamTag,Engine,store,4,,"mov [esi+0xa0],ebx",
 field +0x0a0,0x002b116b,FD3DStats_Init,(other named),store,4,,"mov [esi+0xa0],eax",
 field +0x0a0,0x002e58e6,UFractalTexture_Prime,Fire,store,1,,"mov byte [esi+0xa0],eax",
-field +0x0a0,0x0031b2bd,SGScreenDOF_vt31,stargategame,store,4,,"mov [ecx+0xa0],edx",
+field +0x0a0,0x0031b2bd,USGScreenDOF_PostRender,stargategame,store,4,,"mov [ecx+0xa0],edx",
 field +0x0a0,0x00349a13,?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z,(other named),store,4,0x1,"mov [ebx+0xa0],imm",
 field +0x0a0,0x00349a6b,?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z,(other named),store,4,0x0,"and [ebx+0xa0],imm",
 field +0x0a0,0x0034e129,_prvDecodePacketHeader,(other named),store,4,,"mov [esi+0xa0],ecx",

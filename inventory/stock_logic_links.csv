@@ -176,7 +176,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00094550,,??0AKBSJoint@@IAE@XZ,ctor_KBSJoint,AKBSJoint_InternalConstructor,not shown,named
 0x0009d550,,Engine+0xa9170,,AActor_execKEnableCollision,not shown,no stock name
 0x0009d590,,Engine+0xa9210,,AActor_execKDisableCollision,not shown,no stock name
-0x0009dfe0,,Core+0x361b0,,ULinkerLoad_DetachLazyLoader,"same, two rounds",no stock name
 0x000a08d0,,?KGetRigidBodyState@AActor@@QAEXPAU_FKRigidBodyState@@@Z,AActor_KGetRigidBodyState,AActor_execKGetRigidBodyState,not shown,named
 0x000a0a30,,?KIsAwake@AActor@@QAEHXZ,AActor_KIsAwake,AActor_execKIsAwake,not shown,named
 0x000a0ab0,,?KAddAngularImpulse@AActor@@QAEXVFVector@@@Z,AActor_KAddAngularImpulse,AActor_execKAddAngularImpulse,not shown,named
@@ -462,7 +461,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x002222a0,,?SetBoneDirection@USkeletalMeshInstance@@QAEHVFName@@VFRotator@@VFVector@@MH@Z,USkeletalMeshInstance_SetBoneDirection,AActor_execSetBoneDirection,not shown,named
 0x002223d0,,Engine+0x1d7330,,USkeletalMeshInstance_ActualizeAnimLinkups,not shown,no stock name
 0x00222c80,,?SetSkelAnim@USkeletalMeshInstance@@QAEHPAVUMeshAnimation@@PAVUSkeletalMesh@@@Z,USkeletalMeshInstance_SetSkelAnim,0x00222d00,"same, two rounds",named
-0x00222d00,,Engine+0x1d3ce0,,USkeletalMeshInstance_CurrentSkelAnim,same,no stock name
+0x00222d00,VerifyAnimationPresent,Engine+0x1d3ce0,,USkeletalMeshInstance_CurrentSkelAnim,same,no stock name
 0x00223360,,?GetBoneCoords@USkeletalMeshInstance@@QAE?AVFCoords@@K@Z,USkeletalMeshInstance_GetBoneCoords,AActor_GetRootLocation,not shown,named
 0x00223cd0,,?GetRootLocationDelta@USkeletalMeshInstance@@QAE?AVFVector@@XZ,USkeletalMeshInstance_GetRootLocationDelta,AActor_execGetRootLocationDelta,not shown,named
 0x00223da0,,?EnableChannelNotify@USkeletalMeshInstance@@QAEHHH@Z,USkeletalMeshInstance_EnableChannelNotify,AActor_execEnableChannelNotify,"same, other layout",named

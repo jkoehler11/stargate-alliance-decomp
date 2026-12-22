@@ -29,7 +29,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c4,0x001fd005,FUN_001fc630,,,plain,store,ecx,,"mov [ecx+0x4c4],imm",2,,,,,597,store,Class GameReplicationInfo,Class=4
 0x4c4,0x001fd018,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,594,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0020be21,ctor_SceneManager,,,plain,store,esi,,"mov [esi+0x4c4],eax",2,,,,,13,store,Class GameReplicationInfo,Class=4
-0x4c4,0x00244d5f,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c4],eax",2,,,,,21,store,Class GameReplicationInfo,Class=4
+0x4c4,0x00244d5f,USparkEmitter_Initialize,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c4],eax",2,,,,,21,store,Class GameReplicationInfo,Class=4
 0x4c4,0x00245602,FSparkVertexStream_GetStreamData,,,plain,field,eax,,"mov ebx,[eax+0x4c4]",2,ebx,,,,173,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x00245872,FSparkVertexStream_GetStreamData,,,plain,field,eax,,"mov ebx,[eax+0x4c4]",1,ebx,,,,20,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c8,0x0003ad9e,ctor_Class,,,plain,store,esi,,"mov [esi+0x4c8],edi",2,,,,,25,store,PlayerReplicationInfo,
@@ -60,7 +60,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c8,0x0017f1ff,ALadder_InitForPathFinding,,Ladder@126,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,6,store,PlayerReplicationInfo,
 0x4c8,0x0018225b,ALadder_ClearPaths,,Ladder@128,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,5,store,PlayerReplicationInfo,
 0x4c8,0x001958f5,FUN_00195830,,,plain,field,ebx,,"mov ebp,[ebx+0x4c8]",2,ebp,,,,1151,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x00244d4d,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c8],ecx",2,,,,,24,store,PlayerReplicationInfo,
+0x4c8,0x00244d4d,USparkEmitter_Initialize,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c8],ecx",2,,,,,24,store,PlayerReplicationInfo,
 0x4c8,0x0030800a,Gui_UnUIXInteraction,,,plain,lea-field,esi,,"lea ebx,[esi+0x4c8]",2,ebx,,,,143,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x00308110,Gui_UnUIXInteraction,,,plain,field,esi,,"mov ecx,[esi+0x4c8]",2,ecx,,,,58,no indexed use in 12,PlayerReplicationInfo,
 0x4cc,0x0003ada4,ctor_Class,,,plain,store,esi,,"mov [esi+0x4cc],edi",2,,,,,24,store,LevelInfo,
@@ -70,7 +70,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4cc,0x000db344,FUN_000db2e0,,,plain,field,esi,,"mov ecx,[esi+0x4cc]",2,ecx,,,,40,no indexed use in 12,LevelInfo,
 0x4cc,0x000e02c0,dtor_LevelInfo,,,plain,lea-field,esi,,"lea ecx,[esi+0x4cc]",2,ecx,,,,19,no indexed use in 12,LevelInfo,
 0x4cc,0x001958e9,FUN_00195830,,,plain,field,ebx,,"mov ecx,[ebx+0x4cc]",2,ecx,,,,1153,no indexed use in 12,LevelInfo,
-0x4cc,0x00244d53,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4cc],ecx",2,,,,,23,store,LevelInfo,
+0x4cc,0x00244d53,USparkEmitter_Initialize,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4cc],ecx",2,,,,,23,store,LevelInfo,
 0x4cc,0x00308002,Gui_UnUIXInteraction,,,plain,field,esi,,"mov eax,[esi+0x4cc]",2,eax,,,,145,no indexed use in 12,LevelInfo,
 0x4cc,0x003080bc,Gui_UnUIXInteraction,,,plain,field,esi,,"mov eax,[esi+0x4cc]",2,eax,,,,85,no indexed use in 12,LevelInfo,
 0x4cc,0x00308106,Gui_UnUIXInteraction,,,plain,field,esi,,"mov ecx,[esi+0x4cc]",2,ecx,,,,61,no indexed use in 12,LevelInfo,

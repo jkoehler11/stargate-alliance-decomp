@@ -59,39 +59,39 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: all three clients | 1492 |
-| refused: the clients disagree | 300 |
-| refused: a template or several names | 199 |
-| refused: mac alone, global | 160 |
-| refused: 3236 and mac | 139 |
-| named: 3236 and 3204 | 91 |
-| named: 3204 and mac | 71 |
+| named: all three clients | 1494 |
+| refused: the clients disagree | 307 |
+| refused: a template or several names | 197 |
+| refused: mac alone, global | 161 |
+| refused: 3236 and mac | 140 |
+| named: 3236 and 3204 | 108 |
 | refused: 3236 alone, global | 67 |
-| refused: 3204 alone, global | 63 |
+| named: 3204 and mac | 63 |
 | known before | 62 |
-| differs from the map: all three clients | 59 |
-| refused: 3236 alone, local | 31 |
+| refused: 3204 alone, global | 62 |
+| differs from the map: all three clients | 60 |
 | refused: the name is taken | 31 |
-| read in the code | 26 |
-| refused: mac alone, local | 25 |
-| refused: 3204 alone, local | 19 |
-| named: 3236 and mac, order | 18 |
+| refused: 3236 alone, local | 28 |
+| refused: mac alone, local | 28 |
+| read in the code | 27 |
+| named: 3236 and mac, order | 19 |
+| refused: 3204 alone, local | 15 |
 | differs from the map: mac alone, global | 14 |
+| named: 3236 alone, order | 13 |
 | refused: a class of the Linux build | 13 |
 | differs from the map: 3236 and 3204 | 12 |
-| named: 3236 alone, order | 10 |
 | differs from the map: 3204 alone, global | 9 |
-| differs from the map: 3236 and mac | 8 |
 | differs from the map: 3236 and mac, order | 8 |
-| named: mac alone, order | 8 |
-| differs from the map: 3236 alone, global | 6 |
+| differs from the map: 3236 alone, global | 7 |
+| differs from the map: 3236 and mac | 7 |
+| named: mac alone, order | 7 |
 | differs from the map: 3236 alone, local | 5 |
+| named: 3204 and mac, order | 3 |
 | named: 3236 and 3204, order | 3 |
 | refused: the parameters of an event | 3 |
+| differs from the map: 3204 alone, local | 2 |
 | differs from the map: 3236 alone, order | 2 |
 | differs from the map: 3236 and 3204, order | 2 |
-| named: 3204 and mac, order | 2 |
-| differs from the map: 3204 alone, local | 1 |
 | differs from the map: 3204 and mac | 1 |
 | differs from the map: mac alone, local | 1 |
 | differs from the map: mac alone, order | 1 |
@@ -99,23 +99,23 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 113 | 5 |
-| 3204 alone, local | 74 | 3 |
-| 3204 alone, order | 38 | 0 |
-| 3204 and mac | 71 | 0 |
-| 3204 and mac, order | 2 | 0 |
-| 3236 alone, global | 24 | 11 |
-| 3236 alone, local | 35 | 10 |
-| 3236 alone, order | 34 | 0 |
-| 3236 and 3204 | 49 | 1 |
-| 3236 and 3204, order | 26 | 0 |
-| 3236 and mac | 111 | 7 |
-| 3236 and mac, order | 16 | 0 |
-| all three clients | 735 | 4 |
-| mac alone, global | 74 | 11 |
-| mac alone, local | 15 | 0 |
-| mac alone, order | 21 | 0 |
-| the clients disagree | 0 | 82 |
+| 3204 alone, global | 137 | 2 |
+| 3204 alone, local | 68 | 0 |
+| 3204 alone, order | 34 | 0 |
+| 3204 and mac | 67 | 0 |
+| 3204 and mac, order | 3 | 0 |
+| 3236 alone, global | 26 | 14 |
+| 3236 alone, local | 39 | 15 |
+| 3236 alone, order | 42 | 1 |
+| 3236 and 3204 | 47 | 1 |
+| 3236 and 3204, order | 37 | 0 |
+| 3236 and mac | 109 | 8 |
+| 3236 and mac, order | 24 | 0 |
+| all three clients | 752 | 5 |
+| mac alone, global | 76 | 8 |
+| mac alone, local | 21 | 5 |
+| mac alone, order | 31 | 0 |
+| the clients disagree | 0 | 80 |
 <!-- /generated:linux-names -->
 
 ## Names that were wrong
@@ -134,8 +134,8 @@ A function that asserts was first named after the file of the assert, such as `E
 from here like any other. The label is kept in `inventory/source_labels.csv`, where the module attribution reads it. Pages written before the
 renaming call such a function by its label; the address beside it finds the name.
 
-The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 713 functions still have only a label, so
-12,821 of 17,553 (73.0%) have a name of their own.
+The share of named functions in `docs/STATUS.md` has always counted a source file label as a name. 684 functions still have only a label and 342
+only a slot placeholder such as `Factory_vt30`, so 12,520 of 17,553 (71.3%) have a name of their own.
 
 ## More builds do not help
 

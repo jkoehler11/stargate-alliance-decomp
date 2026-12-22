@@ -656,7 +656,7 @@ remains is whether the package loader itself resolves a root-relative name; that
 | literal | address | sites | at | in |
 |---|---|---|---|---|
 | `Z:\System` | `0x004c8ccc` | 4 | 0x0001a6d1 0x0001a6e6 0x0001a708 0x0001a713 | FUN_0001a3b0 |
-| `System\` | `0x004c9790` | 8 | 0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602 | FUN_0001d090 FUN_00027320 Engine_UExportCacheCommandlet Core_UnClass |
+| `System\` | `0x004c9790` | 8 | 0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602 | FUN_0001d090 FUN_00027320 UExportCacheCommandlet_Main UCacheManager_ScanDirectories |
 | `System` | `0x004d0e90` | 496 | 0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0 | FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem |
 | `System/` | `0x004d0ea0` | 1 | 0x000273c3 | FUN_00027320 |
 | `D:\System\` | `0x004d0ff8` | 1 | 0x000288fb | FConfigCacheIni_Find |
@@ -716,7 +716,7 @@ and answer 0, `+0x0c` (28) answering `-1`, `+0x10` (19) answering 0, `+0x28` (15
 (4), `+0x34` (4), `+0x2c` (2) and one each at `+0x00`, `+0x48` and `+0x4c`. The 37 that reach real code are `+0x30`
 (28), `+0x54` (5), `+0x38` (3, the device getter) and `+0x3c` (1).
 
-**The save module is one of the 20.** `0x0013499b`, inside `FUN_00134960` of the `0x00134xxx` save/profile family,
+**The save module is one of the 20.** `0x0013499b`, inside `UGameEngine_InitSpecial` of the `0x00134xxx` save/profile family,
 dispatches slot `+0x04` -- the body that logs `Called FFileManagerError::CreateFileReader` and answers 0. So the
 module does ask for a reader, and what it gets back is NULL whenever this object is the live one.
 
@@ -929,31 +929,31 @@ table: the field belongs to the class, and the object is whatever the record nam
 
 | at | in | what | instruction |
 |---|---|---|---|
-| `0x00051b48` | FUN_00051ad0 | address 0x006c2188 | `mov ecx,0x006c2188` |
-| `0x00051ec2` | Core_UnTemplate | read 0x006c2188 | `mov edx,ds:0x006c2188` |
-| `0x00051f2a` | Core_UnTemplate | address 0x006c2188 | `mov ecx,0x006c2188` |
+| `0x00051b48` | ULinkerLoad_Verify | address 0x006c2188 | `mov ecx,0x006c2188` |
+| `0x00051ec2` | ULinkerLoad_Destroy | read 0x006c2188 | `mov edx,ds:0x006c2188` |
+| `0x00051f2a` | ULinkerLoad_Destroy | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0005282e` | LinkerLoadGame_vt31 | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0005283e` | LinkerLoadGame_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x0005310e` | LinkerLoad_vt31 | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0005311e` | LinkerLoad_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x000635a6` | FUN_000635a0 | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
-| `0x00066431` | Core_UnObj | read 0x006c2188 | `mov eax,ds:0x006c2188` |
-| `0x00066612` | Core_UnObj | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
-| `0x00069c32` | Core_UnObj | address 0x006c2188 | `mov ecx,0x006c2188` |
+| `0x00066431` | UObject_BeginLoad | read 0x006c2188 | `mov eax,ds:0x006c2188` |
+| `0x00066612` | UObject_EndLoad | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
+| `0x00069c32` | UObject_StaticExit | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0006c772` | UObject_ResetLoaders | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
 | `0x0006c862` | UObject_ResetLoaders | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
 | `0x00072272` | UObject_StaticExec | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
-| `0x00072bce` | Core_UnObj | read 0x006c2188 | `mov edx,ds:0x006c2188` |
-| `0x00072e50` | Core_UnObj | read 0x006c2188 | `mov edx,ds:0x006c2188` |
+| `0x00072bce` | UObject_GetPackageLinker | read 0x006c2188 | `mov edx,ds:0x006c2188` |
+| `0x00072e50` | UObject_GetPackageLinker | read 0x006c2188 | `mov edx,ds:0x006c2188` |
 | `0x00148257` | FUN_00148250 | address 0x006c2188 | `push 0x006c2188` |
 | `0x00413cf1` | - | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x00418d51` | FUN_00418d50 | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x0003e45f` | UPackageMap_AddLinker | read 0x006c218c | `mov ecx,ds:0x006c218c` |
 | `0x0003e4bd` | UPackageMap_AddLinker | read 0x006c218c | `mov ecx,ds:0x006c218c` |
-| `0x00051ea5` | Core_UnTemplate | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x00051ee8` | Core_UnTemplate | read 0x006c218c | `cmp esi,ds:0x006c218c` |
-| `0x00051f07` | Core_UnTemplate | read 0x006c218c | `cmp edi,ds:0x006c218c` |
-| `0x00051f36` | Core_UnTemplate | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x00051ea5` | ULinkerLoad_Destroy | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x00051ee8` | ULinkerLoad_Destroy | read 0x006c218c | `cmp esi,ds:0x006c218c` |
+| `0x00051f07` | ULinkerLoad_Destroy | read 0x006c218c | `cmp edi,ds:0x006c218c` |
+| `0x00051f36` | ULinkerLoad_Destroy | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x0005201c` | LinkerLoadGame_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x00052067` | LinkerLoadGame_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x00052805` | LinkerLoadGame_vt31 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
@@ -962,21 +962,21 @@ table: the field belongs to the class, and the object is whatever the record nam
 | `0x000529d7` | LinkerLoad_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x000530e5` | LinkerLoad_vt31 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
 | `0x000530f5` | LinkerLoad_vt31 | write 0x006c218c | `mov ds:0x006c218c,ecx` |
-| `0x00066421` | Core_UnObj | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x0006645a` | Core_UnObj | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x00066602` | Core_UnObj | read 0x006c218c | `cmp esi,ds:0x006c218c` |
-| `0x00069c38` | Core_UnObj | write 0x006c218c | `mov ds:0x006c218c,esi` |
+| `0x00066421` | UObject_BeginLoad | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x0006645a` | UObject_BeginLoad | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x00066602` | UObject_EndLoad | read 0x006c218c | `cmp esi,ds:0x006c218c` |
+| `0x00069c38` | UObject_StaticExit | write 0x006c218c | `mov ds:0x006c218c,esi` |
 | `0x0006c752` | UObject_ResetLoaders | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x0006c850` | UObject_ResetLoaders | read 0x006c218c | `mov esi,ds:0x006c218c` |
 | `0x0007224d` | UObject_StaticExec | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x0007234a` | UObject_StaticExec | read 0x006c218c | `mov ecx,ds:0x006c218c` |
-| `0x00072bc2` | Core_UnObj | read 0x006c218c | `mov esi,ds:0x006c218c` |
-| `0x00072e4a` | Core_UnObj | read 0x006c218c | `mov esi,ds:0x006c218c` |
+| `0x00072bc2` | UObject_GetPackageLinker | read 0x006c218c | `mov esi,ds:0x006c218c` |
+| `0x00072e4a` | UObject_GetPackageLinker | read 0x006c218c | `mov esi,ds:0x006c218c` |
 | `0x0005280a` | LinkerLoadGame_vt31 | read 0x006c2190 | `mov eax,ds:0x006c2190` |
 | `0x00052834` | LinkerLoadGame_vt31 | write 0x006c2190 | `mov ds:0x006c2190,edx` |
 | `0x000530ea` | LinkerLoad_vt31 | read 0x006c2190 | `mov eax,ds:0x006c2190` |
 | `0x00053114` | LinkerLoad_vt31 | write 0x006c2190 | `mov ds:0x006c2190,edx` |
-| `0x00069c3e` | Core_UnObj | write 0x006c2190 | `mov ds:0x006c2190,esi` |
+| `0x00069c3e` | UObject_StaticExit | write 0x006c2190 | `mov ds:0x006c2190,esi` |
 
 **The per-element call cannot substitute an object.** `0x77210` answers its own argument on every path -- 1 ret; before it: mov    eax,edi. So the question the last reading left open (which element the file layer gets) has no second answer to find: the purge can only ever see the element it took out of the array, and the only thing that call changes is whether it logs the literal at `0x4d43dc` first.
 
@@ -1079,36 +1079,37 @@ almost never lost between a class and its super, while the bits it leaves out ar
 
 | mask | name | at | in |
 |---:|---|---|---|
-| `0x1` | Abstract | `0x0006c96b` | Core_UnObj |
 | `0x1` | Abstract | `0x0015975f` | Engine_UnLevAct |
+| `0x1` | Abstract | `0x0006c96b` | UObject_StaticAllocateObject |
 | `0x1` | Abstract | `0x002840a6` | UTrailEmitter_SetInitialPointColor |
-| `0x4` | Config | `0x0006a2dd` | Core_UnObj |
 | `0x4` | Config | `0x0006a293` | FUN_0006a260 |
-| `0x8` | Transient | `0x0006cd5f` | Core_UnObj |
-| `0x20` | Localized | `0x000c6add` | Core_UnTemplate |
+| `0x4` | Config | `0x0006a2dd` | UObject_LoadConfig |
+| `0x8` | Transient | `0x0006cd5f` | UObject_StaticAllocateObject |
+| `0x20` | Localized | `0x000c6add` | AActor_PostLoad |
 | `0x20` | Localized | `0x00064f04` | UObject_LoadLocalized |
 | `0x8000` | unnamed | `0x00067641` | FUN_00067450 |
-| `0x10000` | unnamed | `0x0010b553` | Engine_UnChan |
+| `0x10000` | unnamed | `0x0010b553` | UActorChannel_ReplicateActor |
 | `0x10000` | unnamed | `0x00047033` | UObject_execInstanceVariable |
 | `0x10000` | unnamed | `0x00046fb8` | UObject_execLocalVariable |
-| `0x20000` | unnamed | `0x0010a5ef`, `0x0010ae4b` | Engine_UnChan |
+| `0x20000` | unnamed | `0x0010ae4b` | UActorChannel_ReceivedBunch |
+| `0x20000` | unnamed | `0x0010a5ef` | UActorChannel_SetChannelActor |
 | `0x40000` | unnamed | `0x000630e2` | FUN_000630b0 |
-| `0x80000` | unnamed | `0x0010ac92` | Engine_UnChan |
+| `0x80000` | unnamed | `0x0010ac92` | UActorChannel_ReceivedBunch |
 | `0x80000` | unnamed | `0x00062fd6` | UObject_FindFunction |
 | `0x80000` | unnamed | `0x0006301c` | UObject_FindFunctionChecked |
 | `0x80000` | unnamed | `0x0006482c` | UObject_ScriptConsoleExec |
 | `0x80000` | unnamed | `0x00212b82` | execPlaySound |
-| `0x200000` | Instanced | `0x00078742` | Core_UnProp |
+| `0x200000` | Instanced | `0x00078742` | UClassProperty_Serialize |
 | `0x200000` | Instanced | `0x000786b2` | UObjectProperty_Serialize |
 | `0x400000` | HideDropDown | `0x0020c3f0` | AActor_execShouldBeHidden |
-| `0x1000000` | ParseConfig | `0x0003aaba` | Core_UnClass |
-| `0x4000000` | Exported | `0x0006ca8b` | Core_UnObj |
+| `0x1000000` | ParseConfig | `0x0003aaba` | UClass_Serialize |
 | `0x4000000` | Exported | `0x001598ad` | Engine_UnLevAct |
 | `0x4000000` | Exported | `0x00073d3a` | FUN_00073cf0 |
 | `0x4000000` | Exported | `0x00076660` | FUN_000765c0 |
 | `0x4000000` | Exported | `0x000490a1` | UObject_GotoState |
 | `0x4000000` | Exported | `0x00062535` | UObject_MarkForSaveGame |
-| `0x8000000` | unnamed | `0x0006ce14` | Core_UnObj |
+| `0x4000000` | Exported | `0x0006ca8b` | UObject_StaticAllocateObject |
+| `0x8000000` | unnamed | `0x0006ce14` | UObject_StaticAllocateObject |
 
 <!-- /generated:class-flag-word -->
 
@@ -1197,15 +1198,15 @@ registration, which does not filter the flags word its caller hands it.
 | `0x0003af99` | `FUN_0003af60` | map | `0x004d4870` | argument (slot 0x14) | `0x12` |
 | `0x0003c49d` | unmapped | pad | `0x004d4870` | argument (slot 0x14) | `0x12` |
 | `0x0006ce62` | `UObject_StaticAllocateObject` | map | - | argument (slot 0xc) | `0x0` |
-| `0x000e69e7` | `BeamEmitter_vt33` | map | - | read-modify-write | `0x0` |
+| `0x000e69e7` | `UBeamEmitter_Scale` | map | - | read-modify-write | `0x0` |
 | `0x001b721f` | `APawn_physFalling` | map | - | read-modify-write | `0x0` |
-| `0x002345b1` | `Core_UnObjBas` | map | - | immediate | `0x3` |
-| `0x002348a8` | `Core_UnObjBas` | map | - | immediate | `0x4` |
-| `0x00235e06` | `Core_UnObjBas` | map | - | immediate | `0x7` |
-| `0x0023694a` | `Core_UnObjBas` | map | - | immediate | `0xc` |
-| `0x00236adb` | `Core_UnObjBas` | map | - | immediate | `0xd` |
-| `0x00236c4f` | `Core_UnObjBas` | map | - | immediate | `0xf` |
-| `0x00236e24` | `Core_UnObjBas` | map | - | immediate | `0x10` |
+| `0x002345b1` | `USkeletalMeshInstance_Render` | map | - | immediate | `0x3` |
+| `0x002348a8` | `USkeletalMeshInstance_Render` | map | - | immediate | `0x4` |
+| `0x00235e06` | `USkeletalMeshInstance_Render` | map | - | immediate | `0x7` |
+| `0x0023694a` | `USkeletalMeshInstance_Render` | map | - | immediate | `0xc` |
+| `0x00236adb` | `USkeletalMeshInstance_Render` | map | - | immediate | `0xd` |
+| `0x00236c4f` | `USkeletalMeshInstance_Render` | map | - | immediate | `0xf` |
+| `0x00236e24` | `USkeletalMeshInstance_Render` | map | - | immediate | `0x10` |
 
 **The only write that filters is the constructor's inherit.** It `and`s the super's word with `0x0e0f86ec` before the store, so it can drop a bit and never add one; every bit of a class's word is either one of the two compiler bits `0x12` or a bit some caller handed the composition.
 
@@ -1462,7 +1463,7 @@ asserts belong to where the map does.
 | `0x00134d40` `FUN_00134d40` | 46 | 16 | 22 | 13 |
 | `0x00149370` `AGameInfo_execLoadSaveGame` | 4 | 2 | 3 | 0 |
 | `0x001347d0` `FUN_001347d0` | 11 | 1 | 6 | 3 |
-| `0x00134960` `FUN_00134960` | 11 | 11 | 7 | 0 |
+| `0x00134960` `UGameEngine_InitSpecial` | 11 | 11 | 7 | 0 |
 | `0x00073660` `FUN_00073660` | 6 | 0 | 5 | 0 |
 | `0x00062ff0` `UObject_FindFunctionChecked` | 7 | 0 | 4 | 2 |
 | `0x00063cb0` `UObject_IsValid` | 15 | 0 | 11 | 8 |
@@ -1485,7 +1486,7 @@ asserts belong to where the map does.
 * literals (3): `defaultdevice`, `%s%s`, `[VL:DELGAME]: Deleting save game: %s`
 * slots (1): `[edx+0x10]` x1
 
-`FUN_00134960` (`0x00134960`)
+`UGameEngine_InitSpecial` (`0x00134960`)
 
 * calls (11): `FUN_0001b260`, `appMD5Init`, `FUN_00058a80`, `FUN_00058b40`, `FString_Printf`, `FUN_000192a0`, `FArray_Realloc`, `Core_UnTemplate`, `FArray_Realloc`, `FArray_Realloc`, `Core_UnTemplate`
 * slots (11): `[edx+0x2c]` x3, `[eax+0x28]` x3, `[eax]` x2, `[eax+0x4]` x1, `[edx+0x4]` x1, `[edx+0x8]` x1
@@ -1625,7 +1626,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x00297d4c` | ctor_StreamTag | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
 | `0x002b116b` | FD3DStats_Init | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x002e58e6` | UFractalTexture_Prime | Fire | store | 1 | - | `mov byte [esi+0xa0],eax` |
-| `0x0031b2bd` | SGScreenDOF_vt31 | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
+| `0x0031b2bd` | USGScreenDOF_PostRender | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
 | `0x00349a13` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x1 | `mov [ebx+0xa0],imm` |
 | `0x00349a6b` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x0 | `and [ebx+0xa0],imm` |
 | `0x0034e129` | _prvDecodePacketHeader | (other named) | store | 4 | - | `mov [esi+0xa0],ecx` |
@@ -2934,7 +2935,7 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 | `0x000665bb` | `UObject_EndLoad` | always |
 | `0x00084e1d` | `AxEmitter_Spawned` | always |
 | `0x0008a7f9` | `AxProcMesh_Spawned` | always |
-| `0x0008c5f1` | `xWeatherEffect_vt40` | always |
+| `0x0008c5f1` | `AxWeatherEffect_Spawned` | always |
 | `0x00090d41` | `KInitActorKarma` | always |
 | `0x001118d9` | `AController_Spawned` | always |
 | `0x0012c369` | `AFluidSurfaceInfo_Spawned` | always |
@@ -2957,7 +2958,7 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 | `0x0003be7c` | `UStruct_SerializeTaggedProperties` | a property that is not `persistent` |
 | `0x0003c34a` | `UStruct_SerializeTaggedProperties` | a property that is not `persistent` |
 | `0x00063f76` | `UObject_Serialize` | an object without the mark |
-| `0x000a73f6` | `KMeshProps_vt11` | everything |
+| `0x000a73f6` | `UKMeshProps_Serialize` | everything |
 | `0x000e1d75` | `UProceduralSound_Serialize` | everything |
 | `0x000e3da5` | `USound_Serialize` | everything |
 | `0x000e4e65` | `USoundGroup_Serialize` | everything |
@@ -2966,10 +2967,10 @@ The bit `0x8000` has a second use: the linker sets it on an object while it load
 | `0x00172ae5` | `UMesh_Serialize` | everything |
 | `0x001bdcd4` | `UPlayer_Serialize` | everything |
 | `0x001ca686` | `UPrimitive_Serialize` | everything |
-| `0x002711ad` | `TerrainSector_vt11` | everything |
+| `0x002711ad` | `UTerrainSector_Serialize` | everything |
 | `0x0027bf85` | `UPalette_Serialize` | everything |
 | `0x0028d025` | `UVertMeshInstance_Serialize` | everything |
-| `0x0028ed66` | `VertMesh_vt11` | everything |
+| `0x0028ed66` | `UVertMesh_Serialize` | everything |
 <!-- /generated:save-marking -->
 
 ## The arm sets are checked against the image before a boot spends them (2026-11-30)

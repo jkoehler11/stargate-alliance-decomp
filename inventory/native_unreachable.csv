@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2836;named_lib=2549;named_file=68;named_other=219;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
+census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2842;named_lib=2549;named_file=54;named_other=239;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -470,8 +470,8 @@ body,0x03316b,FUN_0003316b,start=map size=0x60 in=0 self=0 aligned=no,no edge in
 body,0x033329,Engine_UnController,start=map size=0x87 in=0 self=0 aligned=no,no edge in any section
 body,0x0345c0,FUN_000345c0,start=map size=0x61 in=1 self=0 aligned=yes,0x035454 call from 0x0350d0
 body,0x034bc0,ctor_Exporter,start=map size=0x12 in=0 self=0 aligned=yes,no edge in any section
-body,0x034f40,Core_UExporter,start=map size=0xc0 in=1 self=0 aligned=yes,0x035494 call from 0x0350d0
-body,0x0350d0,Core_UExporter,start=map size=0x5af in=0 self=0 aligned=yes,no edge in any section
+body,0x034f40,UExporter_ExportToArchive,start=map size=0xc0 in=1 self=0 aligned=yes,0x035494 call from 0x0350d0
+body,0x0350d0,UExporter_ExportToFile,start=map size=0x5af in=0 self=0 aligned=yes,no edge in any section
 body,0x035df0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x036bf0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x036d40,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
@@ -504,7 +504,7 @@ body,0x04f940,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any secti
 body,0x04fa40,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x04fbb0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x04ffcf,FUN_0004ffcf,start=map size=0x4f in=0 self=0 aligned=no,no edge in any section
-body,0x054c60,FUN_00054c60,start=map size=0x135 in=0 self=0 aligned=yes,no edge in any section
+body,0x054c60,FQuatFindBetween,start=map size=0x135 in=0 self=0 aligned=yes,no edge in any section
 body,0x0552d0,FUN_000552d0,start=map size=0x97 in=0 self=0 aligned=yes,no edge in any section
 body,0x055370,Core_UnMath,start=map size=0x133 in=0 self=0 aligned=yes,no edge in any section
 body,0x055810,FUN_00055810,start=map size=0x8c in=0 self=0 aligned=yes,no edge in any section
@@ -554,14 +554,14 @@ body,0x065d60,FUN_00065d60,start=map size=0x227 in=0 self=0 aligned=yes,no edge 
 body,0x0679c0,-,start=pad size=0xc0 in=1 self=0 aligned=yes,0x067a9c call from 0x067a80
 body,0x067a80,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x0695c0,-,start=pad size=0xc0 in=0 self=0 aligned=yes,no edge in any section
-body,0x06a2ce,Core_UnObj,start=map size=0x17d2 in=0 self=0 aligned=no,no edge in any section
+body,0x06a2ce,UObject_LoadConfig,start=map size=0x17d2 in=0 self=0 aligned=no,no edge in any section
 body,0x073810,Core_UnObj,start=map size=0xb2 in=2 self=0 aligned=yes,0x038cfb call from 0x038ce0; 0x03bd6e call from 0x03bd30
 body,0x073de0,-,start=pad size=0x30 in=2 self=0 aligned=yes,0x06b3f4 imm from 0x06a2ce; 0x06b914 imm from 0x06a2ce
 body,0x0743d0,FUN_000743d0,start=map size=0x48 in=2 self=0 aligned=yes,0x06b013 call from 0x06a2ce; 0x06b245 call from 0x06a2ce
 body,0x075020,FUN_00075020,start=map size=0xf7 in=1 self=0 aligned=yes,0x06965a call from 0x0695c0
 body,0x0771a0,FUN_000771a0,start=map size=0x4c in=1 self=0 aligned=yes,0x06ae06 call from 0x06a2ce
 body,0x0773c0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
-body,0x078c20,Core_UnProp,start=map size=0x6d in=0 self=0 aligned=yes,no edge in any section
+body,0x078c20,UFixedArrayProperty_AddCppProperty,start=map size=0x6d in=0 self=0 aligned=yes,no edge in any section
 body,0x07e230,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x07e390,Core_UnVcWin32,start=map size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x07e3b0,Core_UnVcWin32,start=map size=0x41 in=0 self=0 aligned=yes,no edge in any section
@@ -578,7 +578,7 @@ body,0x07e8c0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any secti
 body,0x07eee0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x07ff20,FUN_0007ff20,start=map size=0x41 in=1 self=0 aligned=yes,0x07eee7 call from 0x07eee0
 body,0x081650,-,start=pad size=0x90 in=0 self=0 aligned=yes,no edge in any section
-body,0x0816e0,Engine_AxEmitter,start=map size=0x80 in=0 self=0 aligned=yes,no edge in any section
+body,0x0816e0,CalcBlendFlags,start=map size=0x80 in=0 self=0 aligned=yes,no edge in any section
 body,0x081790,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x081920,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x081b40,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
@@ -664,7 +664,7 @@ body,0x0ab700,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any secti
 body,0x0ab730,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ab770,-,start=pad size=0xa0 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ab810,FUN_000ab810,start=map size=0x9b in=0 self=0 aligned=yes,no edge in any section
-body,0x0ad444,Engine_KTriListGen,start=map size=0xbe in=0 self=0 aligned=yes,no edge in any section
+body,0x0ad444,KTriListGenerator,start=map size=0xbe in=0 self=0 aligned=yes,no edge in any section
 body,0x0ad6b0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ad6e0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ad710,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
@@ -776,7 +776,7 @@ body,0x0eae80,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any secti
 body,0x0eaec0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x0eaed0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x0eb070,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
-body,0x0ec190,Engine_UnCacheManager,start=map size=0x74 in=0 self=0 aligned=yes,no edge in any section
+body,0x0ec190,FCacheTracker_IsUnregistered,start=map size=0x74 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ee440,-,start=pad size=0xc0 in=0 self=0 aligned=yes,no edge in any section
 body,0x0eea00,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x0eebf0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
@@ -809,7 +809,7 @@ body,0x129450,FUN_00129450,start=map size=0x124 in=2 self=0 aligned=yes,0x12a47e
 body,0x1295d0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x12a290,-,start=pad size=0x540 in=0 self=0 aligned=yes,no edge in any section
 body,0x12ed30,FPoly_Fix,start=map size=0x10d in=3 self=0 aligned=yes,0x12f502 call from 0x12ef70; 0x12f7d2 call from 0x12ef70; 0x130707 call from 0x130700
-body,0x12ef70,Engine_UnFPoly,start=map size=0x8a2 in=2 self=0 aligned=yes,0x130cb0 call from 0x130c60; 0x13100e call from 0x130cc0
+body,0x12ef70,FPoly_SplitWithPlane,start=map size=0x8a2 in=2 self=0 aligned=yes,0x130cb0 call from 0x130c60; 0x13100e call from 0x130cc0
 body,0x12fd80,FPoly_SplitInHalf,start=map size=0xef in=0 self=0 aligned=yes,no edge in any section
 body,0x12fe70,FPoly_CalcNormal,start=map size=0x1b5 in=1 self=0 aligned=yes,0x1307a1 call from 0x130700
 body,0x130030,FPoly_Transform,start=map size=0x3e1 in=1 self=0 aligned=yes,0x175862 call from 0x1757a0
@@ -821,11 +821,11 @@ body,0x130c60,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any secti
 body,0x130cc0,-,start=pad size=0x3e0 in=0 self=0 aligned=yes,no edge in any section
 body,0x1310a0,FUN_001310a0,start=map size=0x1ec in=0 self=0 aligned=yes,no edge in any section
 body,0x131410,-,start=pad size=0x180 in=0 self=0 aligned=yes,no edge in any section
-body,0x131590,Engine_UnFPoly,start=map size=0x186 in=0 self=0 aligned=yes,no edge in any section
+body,0x131590,FPoly_InsertVertex,start=map size=0x186 in=0 self=0 aligned=yes,no edge in any section
 body,0x1322f0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x132e70,UGameEngine_ServerUpdateMD5,start=map size=0x3d3 in=0 self=0 aligned=yes,no edge in any section
 body,0x134690,UGameEngine_CheckForRogues,start=map size=0x137 in=0 self=0 aligned=yes,no edge in any section
-body,0x134960,FUN_00134960,start=map size=0x21d in=0 self=0 aligned=yes,no edge in any section
+body,0x134960,UGameEngine_InitSpecial,start=map size=0x21d in=0 self=0 aligned=yes,no edge in any section
 body,0x150d50,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x150d70,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
 body,0x150de0,-,start=pad size=0xe0 in=0 self=0 aligned=yes,no edge in any section
@@ -834,17 +834,17 @@ body,0x1596d0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any secti
 body,0x15c7b0,UModel_new_TCHAR,start=map size=0x5e in=1 self=0 aligned=yes,0x161af3 call from 0x161860
 body,0x15cc90,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x15e040,Core_UnClass,start=map size=0x180 in=2 self=0 aligned=yes,0x15e4cc call from 0x15e390; 0x15e546 call from 0x15e390
-body,0x15e390,Core_UnObjBas,start=map size=0x29e in=0 self=0 aligned=yes,no edge in any section
+body,0x15e390,ULevel_CheckDefaultGameType,start=map size=0x29e in=0 self=0 aligned=yes,no edge in any section
 body,0x161860,Engine_UnLevel,start=map size=0x30d in=0 self=0 aligned=yes,no edge in any section
 body,0x162010,Cast_UCacheManager,start=map size=0x55 in=1 self=0 aligned=yes,0x15e0aa call from 0x15e040
-body,0x171580,Engine_UnMatineeTools,start=map size=0x323 in=0 self=0 aligned=yes,no edge in any section
+body,0x171580,FMatineeTools_Init,start=map size=0x323 in=0 self=0 aligned=yes,no edge in any section
 body,0x1718b0,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any section
 body,0x171910,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x171950,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x171b10,-,start=pad size=0x1e0 in=0 self=0 aligned=yes,no edge in any section
 body,0x172c20,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x175250,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x1757a0,Engine_UnModel,start=map size=0xe5 in=0 self=0 aligned=yes,no edge in any section
+body,0x1757a0,UModel_Transform,start=map size=0xe5 in=0 self=0 aligned=yes,no edge in any section
 body,0x177670,FUN_00177670,start=map size=0x83 in=2 self=0 aligned=yes,0x177719 call from 0x177700; 0x177764 call from 0x177730
 body,0x177700,FUN_00177700,start=map size=0x2f in=0 self=0 aligned=yes,no edge in any section
 body,0x177730,FUN_00177730,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
@@ -884,7 +884,7 @@ body,0x192730,-,start=pad size=0x350 in=0 self=0 aligned=yes,no edge in any sect
 body,0x192a80,Core_UnTemplate,start=map size=0x617 in=3 self=0 aligned=yes,0x194bce call from 0x194bb0; 0x194c21 call from 0x194bb0; 0x194c6a call from 0x194bb0
 body,0x1930a0,Core_UnTemplate,start=map size=0x6b8 in=0 self=0 aligned=yes,no edge in any section
 body,0x193760,FPathBuilder_testPathwithRadius,start=map size=0x235 in=3 self=0 aligned=yes,0x193a5a call from 0x1939a0; 0x193a73 call from 0x1939a0; 0x193a8c call from 0x1939a0
-body,0x1939a0,FUN_001939a0,start=map size=0xfb in=1 self=0 aligned=yes,0x193c80 call from 0x193aa0
+body,0x1939a0,FPathBuilder_testPathsFrom,start=map size=0xfb in=1 self=0 aligned=yes,0x193c80 call from 0x193aa0
 body,0x193aa0,FPathBuilder_createPaths,start=map size=0x110a in=1 self=0 aligned=yes,0x194c31 call from 0x194bb0
 body,0x194bb0,-,start=pad size=0xf0 in=0 self=0 aligned=yes,no edge in any section
 body,0x194ca0,-,start=pad size=0x60 in=1 self=0 aligned=yes,0x1927b7 call from 0x192730
@@ -926,12 +926,12 @@ body,0x1d2110,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any secti
 body,0x1d2160,FUN_001d2160,start=map size=0x44 in=3 self=0 aligned=yes,0x17f56b call from 0x17f440; 0x17f5f5 call from 0x17f440; 0x1822e5 call from 0x182270
 body,0x1d2620,-,start=pad size=0x90 in=0 self=0 aligned=yes,no edge in any section
 body,0x1d2f00,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
-body,0x1d2f40,FUN_001d2f40,start=map size=0x77 in=3 self=0 aligned=yes,0x1d35ed call from 0x1d3540; 0x1d3836 call from 0x1d37d0; 0x1d385a call from 0x1d37d0
+body,0x1d2f40,FRebuildOptions_Init,start=map size=0x77 in=3 self=0 aligned=yes,0x1d35ed call from 0x1d3540; 0x1d3836 call from 0x1d37d0; 0x1d385a call from 0x1d37d0
 body,0x1d2fd0,FUN_001d2fd0,start=map size=0x149 in=2 self=0 aligned=yes,0x1d3492 call from 0x1d3430; 0x1d35a8 call from 0x1d3540
 body,0x1d3120,FUN_001d3120,start=map size=0x142 in=1 self=0 aligned=yes,0x1d3735 call from 0x1d36d0
 body,0x1d3270,-,start=pad size=0x1c0 in=0 self=0 aligned=yes,no edge in any section
 body,0x1d3430,Engine_UnRebuildTools,start=map size=0x103 in=0 self=0 aligned=yes,no edge in any section
-body,0x1d3540,FUN_001d3540,start=map size=0x18e in=1 self=0 aligned=yes,0x1d39c0 call from 0x1d37d0
+body,0x1d3540,ctor_FRebuildOptions,start=map size=0x18e in=1 self=0 aligned=yes,0x1d39c0 call from 0x1d37d0
 body,0x1d36d0,FUN_001d36d0,start=map size=0x9d in=0 self=0 aligned=yes,no edge in any section
 body,0x1d3770,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x1d3780,FUN_001d3780,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
@@ -975,7 +975,7 @@ body,0x2050f0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any secti
 body,0x205cb0,FUN_00205cb0,start=map size=0xf6 in=1 self=0 aligned=yes,0x2090e2 call from 0x209060
 body,0x209060,-,start=pad size=0xd0 in=0 self=0 aligned=yes,no edge in any section
 body,0x2176e0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
-body,0x21eefb,FUN_0021eefb,start=map size=0xfe in=0 self=0 aligned=no,no edge in any section
+body,0x21eefb,FShadowBitmapRenderInterface_SetMaterial,start=map size=0xfe in=0 self=0 aligned=no,no edge in any section
 body,0x220c20,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x221290,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x221ab0,FUN_00221ab0,start=map size=0x4d in=0 self=0 aligned=yes,no edge in any section
@@ -1002,7 +1002,7 @@ body,0x23f1f0,FUN_0023f1f0,start=map size=0x4fa in=1 self=0 aligned=yes,0x242f53
 body,0x23ff70,-,start=pad size=0x90 in=0 self=0 aligned=yes,no edge in any section
 body,0x2419b0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x241ad0,FUN_00241ad0,start=map size=0x39c in=0 self=0 aligned=yes,no edge in any section
-body,0x242e30,Core_UnTemplate,start=map size=0xec9 in=0 self=0 aligned=yes,no edge in any section
+body,0x242e30,USkeletalMesh_ExtractRigidParts,start=map size=0xec9 in=0 self=0 aligned=yes,no edge in any section
 body,0x244280,FUN_00244280,start=map size=0x1fb in=1 self=0 aligned=yes,0x243bb0 call from 0x242e30
 body,0x244540,FUN_00244540,start=map size=0x29e in=1 self=0 aligned=yes,0x243758 call from 0x242e30
 body,0x2484c0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
@@ -1052,7 +1052,7 @@ body,0x27a710,-,start=pad size=0x120 in=0 self=0 aligned=yes,no edge in any sect
 body,0x27a830,UPalette_BestMatch,start=map size=0xc3 in=2 self=0 aligned=yes,0x27d632 call from 0x27cba0; 0x27d94c call from 0x27cba0
 body,0x27bfd0,UTexture_Decompress,start=map size=0x55a in=0 self=0 aligned=yes,no edge in any section
 body,0x27c690,Engine_UnTex,start=map size=0x1b3 in=0 self=0 aligned=yes,no edge in any section
-body,0x27cba0,Engine_UnTex,start=map size=0xea8 in=1 self=0 aligned=yes,0x27e28a call from 0x27e060
+body,0x27cba0,UTexture_CreateMips,start=map size=0xea8 in=1 self=0 aligned=yes,0x27e28a call from 0x27e060
 body,0x27da70,Engine_UnTex,start=map size=0x341 in=0 self=0 aligned=yes,no edge in any section
 body,0x27ddf0,Engine_UnTex,start=map size=0x253 in=0 self=0 aligned=yes,no edge in any section
 body,0x27e060,Engine_UnTex,start=map size=0x26b in=0 self=0 aligned=yes,no edge in any section

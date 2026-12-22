@@ -126,35 +126,35 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x001347d0,FUN_001347d0,call,0x00134918,0x0001b310,FUN_0001b310,unnamed,
 0x001347d0,FUN_001347d0,global_write,0x00134928,0x00000000,,,unnamed global
 0x001347d0,FUN_001347d0,global_write,0x00134941,0x00000000,,,unnamed global
-0x00134960,FUN_00134960,global_read,0x00134967,0x00000000,,,unnamed global
-0x00134960,FUN_00134960,global_write,0x0013496e,0x00000000,,,unnamed global
-0x00134960,FUN_00134960,global_read,0x00134982,0x005bf508,,,unnamed global
-0x00134960,FUN_00134960,global_read,0x00134988,0x005bf514,,,unnamed global
-0x00134960,FUN_00134960,slot,0x0013499b,,,,[eax+0x4]
-0x00134960,FUN_00134960,call,0x001349b2,0x0001b260,FUN_0001b260,unnamed,
-0x00134960,FUN_00134960,global_read,0x001349be,0x005bf510,,,unnamed global
-0x00134960,FUN_00134960,slot,0x001349d2,,,,[eax]
-0x00134960,FUN_00134960,call,0x001349db,0x000564b0,appMD5Init,-,
-0x00134960,FUN_00134960,slot,0x001349e7,,,,[edx+0x2c]
-0x00134960,FUN_00134960,slot,0x001349f0,,,,[eax+0x28]
-0x00134960,FUN_00134960,slot,0x001349fb,,,,[edx+0x2c]
-0x00134960,FUN_00134960,slot,0x00134a04,,,,[eax+0x28]
-0x00134960,FUN_00134960,slot,0x00134a1c,,,,[edx+0x4]
-0x00134960,FUN_00134960,call,0x00134a26,0x00058a80,FUN_00058a80,unnamed,
-0x00134960,FUN_00134960,slot,0x00134a32,,,,[edx+0x2c]
-0x00134960,FUN_00134960,slot,0x00134a3b,,,,[eax+0x28]
-0x00134960,FUN_00134960,call,0x00134a4c,0x00058b40,FUN_00058b40,unnamed,
-0x00134960,FUN_00134960,call,0x00134a80,0x00059180,FString_Printf,-,
-0x00134960,FUN_00134960,call,0x00134aa3,0x000192a0,FUN_000192a0,unnamed,
-0x00134960,FUN_00134960,call,0x00134abe,0x00055ed0,FArray_Realloc,-,
-0x00134960,FUN_00134960,call,0x00134acf,0x0001a920,Core_UnTemplate,Core,
-0x00134960,FUN_00134960,global_read,0x00134ada,0x005bf510,,,unnamed global
-0x00134960,FUN_00134960,slot,0x00134ae3,,,,[edx+0x8]
-0x00134960,FUN_00134960,slot,0x00134aec,,,,[eax]
-0x00134960,FUN_00134960,call,0x00134b06,0x00055ed0,FArray_Realloc,-,
-0x00134960,FUN_00134960,call,0x00134b4b,0x00055ed0,FArray_Realloc,-,
-0x00134960,FUN_00134960,call,0x00134b5b,0x0001a920,Core_UnTemplate,Core,
-0x00134960,FUN_00134960,global_write,0x00134b6d,0x00000000,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,global_read,0x00134967,0x00000000,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,global_write,0x0013496e,0x00000000,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,global_read,0x00134982,0x005bf508,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,global_read,0x00134988,0x005bf514,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,slot,0x0013499b,,,,[eax+0x4]
+0x00134960,UGameEngine_InitSpecial,call,0x001349b2,0x0001b260,FUN_0001b260,unnamed,
+0x00134960,UGameEngine_InitSpecial,global_read,0x001349be,0x005bf510,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,slot,0x001349d2,,,,[eax]
+0x00134960,UGameEngine_InitSpecial,call,0x001349db,0x000564b0,appMD5Init,-,
+0x00134960,UGameEngine_InitSpecial,slot,0x001349e7,,,,[edx+0x2c]
+0x00134960,UGameEngine_InitSpecial,slot,0x001349f0,,,,[eax+0x28]
+0x00134960,UGameEngine_InitSpecial,slot,0x001349fb,,,,[edx+0x2c]
+0x00134960,UGameEngine_InitSpecial,slot,0x00134a04,,,,[eax+0x28]
+0x00134960,UGameEngine_InitSpecial,slot,0x00134a1c,,,,[edx+0x4]
+0x00134960,UGameEngine_InitSpecial,call,0x00134a26,0x00058a80,FUN_00058a80,unnamed,
+0x00134960,UGameEngine_InitSpecial,slot,0x00134a32,,,,[edx+0x2c]
+0x00134960,UGameEngine_InitSpecial,slot,0x00134a3b,,,,[eax+0x28]
+0x00134960,UGameEngine_InitSpecial,call,0x00134a4c,0x00058b40,FUN_00058b40,unnamed,
+0x00134960,UGameEngine_InitSpecial,call,0x00134a80,0x00059180,FString_Printf,-,
+0x00134960,UGameEngine_InitSpecial,call,0x00134aa3,0x000192a0,FUN_000192a0,unnamed,
+0x00134960,UGameEngine_InitSpecial,call,0x00134abe,0x00055ed0,FArray_Realloc,-,
+0x00134960,UGameEngine_InitSpecial,call,0x00134acf,0x0001a920,Core_UnTemplate,Core,
+0x00134960,UGameEngine_InitSpecial,global_read,0x00134ada,0x005bf510,,,unnamed global
+0x00134960,UGameEngine_InitSpecial,slot,0x00134ae3,,,,[edx+0x8]
+0x00134960,UGameEngine_InitSpecial,slot,0x00134aec,,,,[eax]
+0x00134960,UGameEngine_InitSpecial,call,0x00134b06,0x00055ed0,FArray_Realloc,-,
+0x00134960,UGameEngine_InitSpecial,call,0x00134b4b,0x00055ed0,FArray_Realloc,-,
+0x00134960,UGameEngine_InitSpecial,call,0x00134b5b,0x0001a920,Core_UnTemplate,Core,
+0x00134960,UGameEngine_InitSpecial,global_write,0x00134b6d,0x00000000,,,unnamed global
 0x00073660,FUN_00073660,global_read,0x0007366a,0x00000000,,,unnamed global
 0x00073660,FUN_00073660,global_write,0x00073671,0x00000000,,,unnamed global
 0x00073660,FUN_00073660,call,0x00073685,0x00036cb0,thunk__wcslen,-,

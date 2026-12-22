@@ -487,7 +487,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051a810,0x0051a810,17,0x000bd370,NullRenderDevice_member_0xb8_vt17,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,18,0x001271f0,FUN_001271f0,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,19,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x0051a810,0x0051a810,20,0x000bd380,LodMeshInstance_vt91,3,stub,,,,,,,stub
+0x0051a810,0x0051a810,20,0x000bd380,ULodMeshInstance_GetMeshVerts,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,21,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,22,0x0021eb40,,,outside,,,,,,,outside
 0x0051a810,0x0051a810,23,0x0021eef0,,,gap,no-close,,,,,,gap-head
@@ -806,7 +806,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052d3e8,0x0052d3e8,17,0x002c4c60,,,gap,body,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,18,0x000ea7f0,FUN_000ea7f0,3,stub,,,,,,,stub
 0x0052d3e8,0x0052d3e8,19,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,20,0x000bd360,MeshInstance_vt86,3,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,20,0x000bd360,UMeshInstance_GetFrame,3,stub,,,,,,,stub
 0x0052d3e8,0x0052d3e8,21,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0052d3e8,0x0052d3e8,22,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0052d3e8,0x0052d3e8,23,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
@@ -841,7 +841,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052ef14,0x0052ef14,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 ctor_FIpAddr,FUN thunk ctor,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,5,0x002c6590,,,gap,body,,,,,,gap-head
-0x0052ef14,0x0052ef14,6,0x000bd380,LodMeshInstance_vt91,3,stub,,,,,,,stub
+0x0052ef14,0x0052ef14,6,0x000bd380,ULodMeshInstance_GetMeshVerts,3,stub,,,,,,,stub
 0x0052ef14,0x0052ef14,7,0x002cdc30,FUN_002cdc30,130,mapped,,no,FUN_002c6670 FUN_00037040 FUN_00037110 FUN_002c6760 Core_UnTemplate,FUN Core,,,mapped-unnamed
 0x0053a194,0x0053a194,0,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
 0x0053a194,0x0053a194,1,0x00309d40,,,gap,body,,,,,,gap-head

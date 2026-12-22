@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 898 |
+| agrees | 907 |
 | differs | 169 |
 | emptied | 9 |
 | filled | 0 |
-| no evidence | 2251 |
-| **paired** | **3327** |
+| no evidence | 2263 |
+| **paired** | **3348** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 894 | 171 | 9 | 0 | 2248 |
-| the game against 3236 | 896 | 168 | 9 | 0 | 2249 |
-| the game against 3270 | 893 | 173 | 9 | 0 | 2247 |
-| the game against 3323 | 889 | 176 | 9 | 0 | 2248 |
-| the game against 3339 | 885 | 179 | 9 | 0 | 2249 |
-| the game against 3355 | 884 | 180 | 9 | 0 | 2249 |
-| the game against 3369 | 880 | 184 | 9 | 0 | 2249 |
-| the game against 3236, the function next in size | 15 | 1327 | 9 | 1 | 1974 |
+| the game against 3204 | 903 | 171 | 9 | 0 | 2260 |
+| the game against 3236 | 905 | 168 | 9 | 0 | 2261 |
+| the game against 3270 | 902 | 173 | 9 | 0 | 2259 |
+| the game against 3323 | 898 | 176 | 9 | 0 | 2260 |
+| the game against 3339 | 894 | 179 | 9 | 0 | 2261 |
+| the game against 3355 | 893 | 180 | 9 | 0 | 2261 |
+| the game against 3369 | 889 | 184 | 9 | 0 | 2261 |
+| the game against 3236, the function next in size | 15 | 1340 | 9 | 1 | 1982 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 29 | 67 | 30 |
+| string | 30 | 66 | 30 |
 | float | 23 | 22 | 10 |
 
 | floats in 3236 | floats here | functions |
@@ -167,19 +167,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 309 | 67 | 124 |
-| differs | 34 | 41 | 29 |
+| agrees | 309 | 67 | 125 |
+| differs | 34 | 41 | 28 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 487 | 94 | 1027 |
-| **all** | **830** | **206** | **1181** |
+| no evidence | 487 | 94 | 1029 |
+| **all** | **830** | **206** | **1183** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 828 | 360 | 208 | 1178 |
-| the game against 3236 | 830 | 360 | 206 | 1178 |
-| the game against 3270 | 828 | 359 | 208 | 1178 |
-| the game against 3369 | 825 | 355 | 211 | 1178 |
-| the game against 3236, the next function of the class | 202 | 27 | 868 | 891 |
+| the game against 3204 | 828 | 360 | 208 | 1180 |
+| the game against 3236 | 830 | 360 | 206 | 1180 |
+| the game against 3270 | 828 | 359 | 208 | 1180 |
+| the game against 3369 | 825 | 355 | 211 | 1180 |
+| the game against 3236, the next function of the class | 201 | 27 | 868 | 894 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -289,34 +289,34 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 144 | 31 | 10 | 713 |
+| constants agree | 146 | 31 | 10 | 720 |
 | constants differ | 2 | 0 | 0 | 176 |
 | no constants, fields agree | 231 | 51 | 5 | 200 |
 | no constants, fields differ | 1 | 1 | 1 | 91 |
-| neither | 1242 | 74 | 32 | 322 |
-| **all** | 1620 | 157 | 48 | 1502 |
+| neither | 1247 | 74 | 35 | 326 |
+| **all** | 1627 | 157 | 51 | 1513 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 816 |
-| too many paths | 364 |
+| unequal | 823 |
+| too many paths | 368 |
 | stack not followed | 220 |
 | instruction not modelled | 65 |
 | switch | 37 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 95 | 0 |  |
+| links with the known partners hidden | 96 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 47 | 2640 |
+| the next function of the class, three steps or fewer |  | 47 | 2659 |
 | of these two, only with another layout |  | 4 |  |
 | pairs whose constants differ |  | 1 | 171 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
-| functions linked by a call from a proven body | 628 |
+| functions linked by a call from a proven body | 627 |
 |---|---:|
 | named | 487 |
-| no stock name | 126 |
+| no stock name | 125 |
 | refused: name taken | 9 |
 | keeps its label | 6 |
 
@@ -324,7 +324,7 @@ Controls:
 |---|---|---:|---:|---:|
 | element size |  | 80 | 68 | 1 |
 | element size |  | 100 | 88 | 1 |
-| element size |  | 160 | 112 | 13 |
+| element size |  | 160 | 112 | 14 |
 | member | `DemoRecConnection` | 108 | 112 | 1 |
 | member | `Level` | 268 | 260 | 1 |
 | member | `Linker` | 136 | 132 | 1 |
@@ -341,7 +341,7 @@ Controls:
 | member | `NetConnection` | 192 | 188 | 1 |
 | member | `NetConnection` | 196 | 192 | 1 |
 | member | `NetConnection` | 200 | 196 | 1 |
-| member | `NetConnection` | 216 | 212 | 4 |
+| member | `NetConnection` | 216 | 212 | 5 |
 | member | `NetConnection` | 20216 | 16092 | 1 |
 | member | `NetConnection` | 20220 | 16096 | 1 |
 | member | `NetConnection` | 20224 | 16100 | 1 |
@@ -358,6 +358,9 @@ Controls:
 | member | `StaticMesh` | 296 | 268 | 1 |
 | member | `TcpipConnection` | 20370 | 16246 | 1 |
 | member | `TcpipConnection` | 20372 | 16248 | 1 |
+| member | `Viewport` | 108 | 112 | 1 |
+| member | `Viewport` | 112 | 116 | 1 |
+| member | `Viewport` | 116 | 120 | 1 |
 | slot | `actor` | 118 | 109 | 2 |
 | slot | `actor` | 119 | 110 | 2 |
 | slot | `controller` | 118 | 109 | 2 |

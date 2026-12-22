@@ -171,8 +171,8 @@ table_va,slots,role,name,shape,family,family_tables,family_diff,twins,purecall,s
 0x0052be7c,5,anonymous,,276419f2,0x0052be7c,1,0,,0,3,1,1,0,1,0x60,allocation,,,interface-unnamed,no name; 5 slot(s); 1 in a family of 1; 0 twin(s); size 0x60
 0x0052c2b8,5,anonymous,,7dd104ef,0x0052c2b8,2,0,,0,3,1,1,0,1,,,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size unread
 0x0052c498,5,anonymous,,6923b846,0x0052c498,2,0,,0,3,1,1,0,1,0x38,allocation,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size 0x38
-0x0052c76c,5,anonymous,,eeaabe6f,0x0052c2b8,2,1,,0,3,1,1,0,1,,,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size unread
-0x0052c780,5,anonymous,,92029a57,0x0052c498,2,1,,0,3,1,1,0,1,,,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size unread
+0x0052c76c,5,anonymous,,eeaabe6f,0x0052c2b8,2,1,,0,3,1,1,0,1,0x40,allocation,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size 0x40
+0x0052c780,5,anonymous,,92029a57,0x0052c498,2,1,,0,3,1,1,0,1,0x40,allocation,,,interface-unnamed,no name; 5 slot(s); 2 in a family of 2; 0 twin(s); size 0x40
 0x0052cc50,22,anonymous,,2f88b55d,0x004c7860,33,1,,0,15,7,7,0,0,,,,,interface-unnamed,no name; 22 slot(s); 33 in a family of 33; 0 twin(s); size unread
 0x0052cefc,7,anonymous,,47924b23,0x0052cefc,2,0,,1,0,3,4,1,2,,,,,interface-unnamed,no name; 7 slot(s); 2 in a family of 2; 0 twin(s); size unread
 0x0052d1a0,22,anonymous,,85ab70ae,0x004c7860,33,3,,0,14,7,7,0,1,,,,,interface-unnamed,no name; 22 slot(s); 33 in a family of 33; 0 twin(s); size unread
