@@ -26714,3 +26714,18 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Corrected.** `0x2c563b` was an assert in the middle of `FTcpLink_Recv`.
 - **More from the clients.** `FMasterServerUplinkLink_SendStatLine`.
 - **Measured.** **13,708 of 17,632 (77.75%)** named, 12,697 (72.0%) without source file labels and slot placeholders.
+
+### Execution notes (2026-12-21, the methods of `TArray<T>`)
+
+- **Task.** PLAN 4.8: the unnamed small functions of Core. Most are copies of array methods, one for each element type.
+- **The change.** `tools/array-names.py` runs every function of 20 to 700 bytes in an emulator on random arrays, with the allocator, the archive and
+  all other functions replaced by recorders. A function is a method only when results, memory and calls are exactly those of the method.
+- **Named.** 574 functions: 261 destructors, 99 `Remove`, 68 `Empty`, 53 `Serialize` and others. 489 have only the size of the element in the name
+  and 85 do not. The names are ours, and copies share them: 253 different names.
+- **Control.** The two methods named by hand get the same method. 40 of the 42 element types have the same size in the Linux client 3236;
+  `FGUIListElem` and `FOutstandingPingInfo` do not (`docs/NATIVE_NOTES.md`). Two runs with different numbers of processes give the same file.
+- **Corrected.** `0x295960` was `FID3TagV1_ByteToString`, from the client matcher. It is `operator new` for an array of 36-byte elements.
+- **Fixed.** `tools/symbolic-body.py` crashed on a byte copy that has no whole-word copy before it. The new names made it read such a function.
+  `tools/stock-logic-match.py` crashed on a path that calls a constant.
+- **Open.** Functions with an array method inlined beside other code, `AddItem` of elements with their own copy constructor, and `TMap`'s other methods.
+- **Measured.** **14,018 of 17,632 (79.50%)** named, 13,271 (75.3%) without source file labels and slot placeholders.

@@ -3371,3 +3371,6 @@ address,action,target,size,evidence
 0x002c4c60,add,FTcpLink_Resolve,182,"the Mac client's class table names it: slot 17 of the table of FTcpLink at 0x0052d3e8, found by its slot 10 11 12 15; see tools/plain-class-names.py; 182 bytes to the return or jump no branch passes"
 0x002c3d90,add,FInternetLink_HasBudgetToRecv,27,"the Mac client's class table names it: slot 0 of the table of FServerQueryLink at 0x0052eb78, found by its slot 4 6; see tools/plain-class-names.py; 27 bytes to the return or jump no branch passes"
 0x002c6590,add,FUdpLink_SendTo,220,"the Mac client's class table names it: slot 5 of the table of FServerQueryLink at 0x0052eb78, found by its slot 4 6; see tools/plain-class-names.py; 220 bytes to the return or jump no branch passes"
+0x00076240,rename,thunk_TMap_Size12_dtor,,"`jmp 0x00075c30` in 5 bytes, no fall-through; the map names the target TMap_Size12_dtor, so the row spells its address instead of its name"
+0x0017a960,rename,thunk_TArray_Size64_dtor,,"`jmp 0x0017a250` in 5 bytes, no fall-through; the map names the target TArray_Size64_dtor, so the row spells its address instead of its name"
+0x00279200,rename,thunk_TArray_Size64_dtor,,"`jmp 0x00278780` in 5 bytes, no fall-through; the map names the target TArray_Size64_dtor, so the row spells its address instead of its name"

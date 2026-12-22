@@ -81,6 +81,7 @@ CORRECTED = {
     0x135700: ("MatchViewportsToActors", "logs its own name; UGameEngine::Serialize is slot 11 of the class table"),
     0x2CBC10: ("dtor_FServerQueryLink_Array", "destroys an array member; the deleting destructor is slot 0 of the class table"),
     0x32C2F0: ("UXboxClient_ShutdownAfterError", "logs its own name"),
+    0x295960: ("TArray_Size36_new", "adds an element of 36 bytes to the array it is given; the caller asserts on List and passes it on"),
 }
 TAG = "matched with the Linux and Mac clients of UT2004"
 # Classes the Xbox build has its own counterpart of: the body pairs, the name does not fit.
@@ -103,11 +104,22 @@ def old_mangling(symbol):
     return m[1] if m else symbol
 
 
+def template_name(text):
+    """`TArray<FString>::Empty` for a method of a template. No function gets such a name here; tools/array-names.py reads the type from it."""
+    m = re.match(r"(T\w+<.*>)::(~?)(\w+|operator[^(]*(?:\(\))?)\(", text)
+    if m:
+        return "%s::%s" % (m[1], "dtor" if m[2] else m[3])
+    m = re.match(r"operator<<\(FArchive&,(T\w+<.*>)&\)", text)
+    return m and m[1] + "::Serialize"
+
+
 def short_name(text):
     """The map's spelling of a demangled name: `Class_Method`, `ctor_X`, `dtor_X` without the A or U of an object class."""
     m = re.match(r"\w+\* Cast<(\w+)>\(", text)
     if m:
         return "Cast_" + m[1]
+    if "<" in text:
+        return template_name(re.sub(r"\bconst\b| ", "", text))
     parts = re.sub(r"\(.*", "", text).split("::")
     if "<" in text or len(parts) > 2 or not re.fullmatch(r"~?\w+", parts[-1]):
         return None
@@ -542,6 +554,8 @@ def generate(args):
             row.update(name=CORRECTED[va][0], verdict=FIXED)
         elif PLATFORM.search(name):
             row["verdict"] = "refused: a class of the Linux build"
+        elif "<" in name:
+            row.update(name="", verdict="refused: a template or several names")
         elif name.endswith("_Parms"):
             row["verdict"] = "refused: the parameters of an event"
         elif not name:

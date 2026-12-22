@@ -227,6 +227,8 @@ class Image(Build):
         return ("f", va), self.ret.get(va)
 
     def function(self, v):
+        if isinstance(v, int):  # a path that calls a constant, such as a null pointer
+            return ("const", v)
         return ("f", self.follow(v[2])) if v[0] == "g" and v[2] in self.bodies else v
 
 
@@ -316,6 +318,8 @@ class Stock(Build):
         return ("f", va), self.ret.get(va)
 
     def function(self, v):
+        if isinstance(v, int):  # a path that calls a constant, such as a null pointer
+            return ("const", v)
         if v[0] == "g" and isinstance(v[1], str) and v[2] == 0:
             return ("f", self.named(v[1]))
         if v[0] == "g" and v[1] == self.module:

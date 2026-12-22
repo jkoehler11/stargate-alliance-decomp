@@ -53,7 +53,7 @@ edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e027,call,0x000574d
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e03e,literal,0x004c85ac,bytes 00 00 00 00 a0 8f 01 00,data,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e044,call,0x00036d00,appStricmp,call,(other named)
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e088,call,0x00055ed0,FArray_Realloc,call,(other named)
-edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e097,call,0x0001a920,Core_UnTemplate,call,Core
+edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e097,call,0x0001a920,TArray_Size2_dtor,call,Core
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0b1,ret,0x00000010,stdcall 16 args bytes,width,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0db,literal,0x004d1d30,wide 'New Pending File',data,
 edge,0x0002dff0,XboxAudio_SetNextStream,531,XboxAudio,,0x0002e0e1,call,0x000574d0,FUN_000574d0,call,
@@ -257,7 +257,7 @@ edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc13,call,0x00
 edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc29,call,0x0033d437,_CloseHandle@4,call,(other named)
 edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc5b,call,0x0002eee0,XboxAudio_XboxAudioSubsystem,call,XboxAudio
 edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc67,call,0x0002dbe0,Core_UnTemplate,call,Core
-edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc72,call,0x0001afc0,Core_UnTemplate,call,Core
+edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc72,call,0x0001afc0,TArray_Size4_Remove,call,Core
 edge,0x0002fbb0,XboxAudio_CompleteStreamRead,203,XboxAudio,,0x0002fc7a,ret,0x00000000,cdecl,width,
 body,0x0002b140,XboxAudio_RemoveLiveKey,228,XboxAudio,callee of 0x0002b320,,,,,,callers=2 refs=0 stdcall 16 args bytes
 edge,0x0002b140,XboxAudio_RemoveLiveKey,228,XboxAudio,,0x0002b18b,jmp,0x0002b1cd,XboxAudio_RemoveLiveKey+0x8d,call,

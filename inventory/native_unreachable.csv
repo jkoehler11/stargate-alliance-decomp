@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19794;map=17632;pad=2162;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2844;named_lib=2549;named_file=51;named_other=244;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106089 data dword, 2442 immediate"
+census,-,-,population=19794;map=17632;pad=2162;dead_map=3175;dead_pad=553;seeds=3325;closure=3728;named=2856;named_lib=2549;named_file=51;named_other=256;aligned=1827;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106089 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -576,7 +576,7 @@ body,0x07e7b0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any secti
 body,0x07e7d0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x07e8c0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x07eee0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x07ff20,FUN_0007ff20,start=map size=0x41 in=1 self=0 aligned=yes,0x07eee7 call from 0x07eee0
+body,0x07ff20,TArray_Size16_Empty,start=map size=0x41 in=1 self=0 aligned=yes,0x07eee7 call from 0x07eee0
 body,0x081650,-,start=pad size=0x90 in=0 self=0 aligned=yes,no edge in any section
 body,0x0816e0,CalcBlendFlags,start=map size=0x80 in=0 self=0 aligned=yes,no edge in any section
 body,0x081790,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
@@ -593,7 +593,7 @@ body,0x08da10,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any secti
 body,0x08dc00,-,start=pad size=0x60 in=0 self=0 aligned=yes,no edge in any section
 body,0x08dc60,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x090410,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x0913b0,FUN_000913b0,start=map size=0x35 in=1 self=0 aligned=yes,0x241c66 call from 0x241ad0
+body,0x0913b0,TArray_Size12_Add,start=map size=0x35 in=1 self=0 aligned=yes,0x241c66 call from 0x241ad0
 body,0x091d80,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x091db0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x091de0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
@@ -718,18 +718,18 @@ body,0x0b9cb0,-,start=pad size=0xa0 in=0 self=0 aligned=yes,no edge in any secti
 body,0x0b9e20,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ba4d0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x0ba4f0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
-body,0x0baec0,FUN_000baec0,start=map size=0xa5 in=4 self=0 aligned=yes,0x0b5d92 call from 0x0b5d30; 0x0b5e02 call from 0x0b5da0; 0x0b8ce4 call from 0x0b8340
-body,0x0baf70,FUN_000baf70,start=map size=0xf9 in=3 self=0 aligned=yes,0x0b5e3f call from 0x0b5e30; 0x0bbc45 call from 0x0bbbb0; 0x0bc2a3 call from 0x0bc240
-body,0x0bb070,FUN_000bb070,start=map size=0xe1 in=4 self=0 aligned=yes,0x0b5f09 jmp from 0x0b5eb0; 0x0b7fec call from 0x0b7260; 0x0bc6d7 call from 0x0bc6a0
-body,0x0bb180,FUN_000bb180,start=map size=0xce in=1 self=0 aligned=yes,0x0bb9d1 call from 0x0bb960
+body,0x0baec0,TArray_Size16_Assign,start=map size=0xa5 in=4 self=0 aligned=yes,0x0b5d92 call from 0x0b5d30; 0x0b5e02 call from 0x0b5da0; 0x0b8ce4 call from 0x0b8340
+body,0x0baf70,TArray_Size32_copy_ctor,start=map size=0xf9 in=3 self=0 aligned=yes,0x0b5e3f call from 0x0b5e30; 0x0bbc45 call from 0x0bbbb0; 0x0bc2a3 call from 0x0bc240
+body,0x0bb070,TArray_Size32_Assign,start=map size=0xe1 in=4 self=0 aligned=yes,0x0b5f09 jmp from 0x0b5eb0; 0x0b7fec call from 0x0b7260; 0x0bc6d7 call from 0x0bc6a0
+body,0x0bb180,TArray_Size16_copy_ctor,start=map size=0xce in=1 self=0 aligned=yes,0x0bb9d1 call from 0x0bb960
 body,0x0bb440,FUN_000bb440,start=map size=0xaf in=1 self=0 aligned=yes,0x0b7a54 call from 0x0b7260
 body,0x0bb4f0,FUN_000bb4f0,start=map size=0xaf in=1 self=0 aligned=yes,0x0b7b44 call from 0x0b7260
 body,0x0bb960,FUN_000bb960,start=map size=0x8c in=2 self=0 aligned=yes,0x0bba7e call from 0x0bb9f0; 0x0bbee2 call from 0x0bbe80
-body,0x0bb9f0,FUN_000bb9f0,start=map size=0xbd in=2 self=0 aligned=yes,0x0bc20b call from 0x0bc140; 0x0bc21c call from 0x0bc140
+body,0x0bb9f0,TArray_Size28_copy_ctor,start=map size=0xbd in=2 self=0 aligned=yes,0x0bc20b call from 0x0bc140; 0x0bc21c call from 0x0bc140
 body,0x0bbbb0,FUN_000bbbb0,start=map size=0xd0 in=1 self=0 aligned=yes,0x0bc292 call from 0x0bc240
-body,0x0bbe80,FUN_000bbe80,start=map size=0x92 in=2 self=0 aligned=yes,0x0bc309 call from 0x0bc2c0; 0x0bc315 call from 0x0bc2c0
+body,0x0bbe80,TArray_Size28_Assign,start=map size=0x92 in=2 self=0 aligned=yes,0x0bc309 call from 0x0bc2c0; 0x0bc315 call from 0x0bc2c0
 body,0x0bbfe0,-,start=pad size=0xa0 in=2 self=0 aligned=yes,0x0bc6cb call from 0x0bc6a0; 0x0bca63 call from 0x0bc980
-body,0x0bc0f0,FUN_000bc0f0,start=map size=0x41 in=1 self=0 aligned=yes,0x0b7216 call from 0x0b71d0
+body,0x0bc0f0,TArray_Size16_Empty,start=map size=0x41 in=1 self=0 aligned=yes,0x0b7216 call from 0x0b71d0
 body,0x0bc140,FUN_000bc140,start=map size=0xf8 in=1 self=0 aligned=yes,0x0bc9ef call from 0x0bc980
 body,0x0bc240,FUN_000bc240,start=map size=0x7d in=1 self=0 aligned=yes,0x0bc5b4 call from 0x0bc590
 body,0x0bc2c0,FUN_000bc2c0,start=map size=0x61 in=1 self=0 aligned=yes,0x0b9710 call from 0x0b96c0
@@ -936,8 +936,8 @@ body,0x1d3770,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any secti
 body,0x1d3780,FUN_001d3780,start=map size=0x4e in=0 self=0 aligned=yes,no edge in any section
 body,0x1d37d0,FUN_001d37d0,start=map size=0x319 in=0 self=0 aligned=yes,no edge in any section
 body,0x1d3af0,FUN_001d3af0,start=map size=0x4f in=2 self=0 aligned=yes,0x1d3013 call from 0x1d2fd0; 0x1d3163 call from 0x1d3120
-body,0x1d3b40,FUN_001d3b40,start=map size=0x76 in=4 self=0 aligned=yes,0x1d34bb call from 0x1d3430; 0x1d360a call from 0x1d3540; 0x1d387b call from 0x1d37d0
-body,0x1d3c60,FUN_001d3c60,start=map size=0x41 in=2 self=0 aligned=yes,0x1d37aa call from 0x1d3780; 0x1d37fa call from 0x1d37d0
+body,0x1d3b40,TArray_Size2_copy_ctor,start=map size=0x76 in=4 self=0 aligned=yes,0x1d34bb call from 0x1d3430; 0x1d360a call from 0x1d3540; 0x1d387b call from 0x1d37d0
+body,0x1d3c60,TArray_Size44_Empty,start=map size=0x41 in=2 self=0 aligned=yes,0x1d37aa call from 0x1d3780; 0x1d37fa call from 0x1d37d0
 body,0x1d3cb0,FUN_001d3cb0,start=map size=0xf8 in=3 self=0 aligned=yes,0x1d34c8 call from 0x1d3430; 0x1d3616 call from 0x1d3540; 0x1d3887 call from 0x1d37d0
 body,0x1d5190,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x1d51b0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
@@ -987,7 +987,7 @@ body,0x2260b0,USkeletalMesh_ConformSkeletonTo,start=map size=0x24e in=0 self=0 a
 body,0x226500,-,start=pad size=0xb0 in=0 self=0 aligned=yes,no edge in any section
 body,0x22c660,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x22c780,FUN_0022c780,start=map size=0x88 in=0 self=0 aligned=yes,no edge in any section
-body,0x237260,FUN_00237260,start=map size=0x4e in=1 self=0 aligned=yes,0x226595 call from 0x226500
+body,0x237260,TArray_Size48_AddItem,start=map size=0x4e in=1 self=0 aligned=yes,0x226595 call from 0x226500
 body,0x23db10,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x23db40,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x23db70,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section

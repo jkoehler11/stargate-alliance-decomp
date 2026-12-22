@@ -1,4 +1,5 @@
 address,name,paired_by,verdict,instructions,instructions_stock,strings_shared,strings_here,strings_stock,floats_shared,floats_here,floats_stock
+0x00011000,FArray_Add,name,no evidence,22,22,0,0,0,0,,
 0x00016ed0,FArchive_AtEnd,name,no evidence,21,21,0,0,0,0,,
 0x00016f00,FArchive_AtStopper,name,no evidence,17,17,0,0,0,0,,
 0x00016f30,FArchive_SetStopper,name,no evidence,3,3,0,0,0,0,,
@@ -3045,7 +3046,6 @@ address,name,paired_by,verdict,instructions,instructions_stock,strings_shared,st
 0x002957e0,UStream_execLoadID3Tag,registration,no evidence,20,70,0,0,0,0,,
 0x00295820,UStream_execSaveID3Tag,registration,no evidence,29,70,0,0,0,0,,
 0x00295880,UStreamInterface_execCreateStream,registration,no evidence,71,103,0,0,0,0,,
-0x00295960,FID3TagV1_ByteToString,name,no evidence,25,65,0,0,0,0,,
 0x002959a0,UStreamBase_InternalConstructor,name,no evidence,5,5,0,0,0,0,,
 0x002963b0,UStreamBase_eventConvertToFileType,name,no evidence,75,43,0,0,0,0,,
 0x002964a0,UStreamBase_eventConvertToFileExtension,name,no evidence,64,43,0,0,0,0,,

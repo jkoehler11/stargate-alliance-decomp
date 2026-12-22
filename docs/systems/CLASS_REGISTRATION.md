@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3728 of the image's 19794 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17632 bodies `symbols/xbox_functions.csv` names plus the 2162 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3325 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3728 in total (3175 the map names, 553 found only by padding), in 404 runs, 2844 of them carrying a real name and 1827 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3728 of the image's 19794 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17632 bodies `symbols/xbox_functions.csv` names plus the 2162 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3325 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3728 in total (3175 the map names, 553 found only by padding), in 404 runs, 2856 of them carrying a real name and 1827 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2844 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 51 a `<Module>_<File>` assert token and 244 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2856 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 51 a `<Module>_<File>` assert token and 256 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -668,7 +668,7 @@ Stubs a store names (the body each handler/thunk belongs to):
 
 | stub | kind | target | operand | stored by | body |
 |---|---|---|---|---|---|
-| `0x003f28b8` | eh-handler | `0x003e559e` | `0x00576210` | `0x0001a922` | `Core_UnTemplate+22` |
+| `0x003f28b8` | eh-handler | `0x003e559e` | `0x00576210` | `0x0001a922` | `TArray_Size2_dtor+22` |
 | `0x003f28f7` | eh-handler | `0x003e559e` | `0x005763c0` | `0x0001adf2` | `FUN_0001adf0` |
 | `0x003f2918` | eh-handler | `0x003e559e` | `0x0057642c` | `0x0001b312` | `FUN_0001b310+1` |
 | `0x003f2943` | eh-handler | `0x003e559e` | `0x005764b0` | `0x0001b572` | `dtor_MatSubAction` |

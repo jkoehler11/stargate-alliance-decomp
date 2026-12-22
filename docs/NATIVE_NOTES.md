@@ -1809,3 +1809,46 @@ most of the same class and event pairs, as the table shows.
 | IpDrv | 8 | not compared |
 | StargateVehicles | 2 | not compared |
 <!-- /generated:event-stub-names -->
+
+## The methods of `TArray<T>`
+
+The compiler made a copy of each array method for each element type, and most copies had no name. `tools/array-names.py` runs every function
+of 20 to 700 bytes in an emulator, on arrays filled with random numbers. The allocator, the archive and all other functions are replaced by
+recorders. A function is a method only when its results, its memory and its calls are exactly those of the method on ten arrays.
+
+The names are ours. `TArray_Size24_Empty` says what the function does and how large an element is. Several element types can share a name, because
+their code does the same. A type such as `FString` is in the name when the element's destructor has that name, or when the 3236 and Mac clients of
+UT2004 (`docs/LINUX_NAMES.md`) both name it. The client types are inferred. They are used only for destructors and for methods that call a
+function of the element, because the linker folds other methods of equal code.
+
+Control for the types: 40 of the 42 have the same element size in the Linux client 3236. `FGUIListElem` is 28 bytes here and 32 there,
+`FOutstandingPingInfo` 192 and 144. Either the structs changed or those two types are wrong.
+
+<!-- generated:array-names -->
+579 functions are array methods, 574 of them named here. Elements have 44 different sizes; the most common are 4 (54 functions), 16 (51 functions), 28 (51 functions), 12 (48 functions) bytes.
+
+| method | what it does | functions |
+|---|---|---:|
+| `Add` | adds N elements | 10 |
+| `FArray_Add` | the same with the size as an argument | 1 |
+| `AddItem` | adds a copy of one element | 8 |
+| `AddUniqueItem` | the same unless the array has it | 1 |
+| `new` | `operator new` that adds an element | 6 |
+| `Empty` | destroys all elements and makes room for N | 68 |
+| `Remove` | destroys and removes N elements at I | 99 |
+| `dtor` | the destructor | 261 |
+| `TMap_dtor` | the destructor of a `TMap`: the hash table, then the array of pairs | 17 |
+| `Assign` | `operator=` | 27 |
+| `copy_ctor` | the copy constructor | 23 |
+| `Serialize` | `operator<<`, both ways | 53 |
+
+| control | functions |
+|---|---:|
+| control: right | 3 |
+| keeps its name: XboxAudio_ResetStreamArray | 1 |
+| keeps its name: dtor_FServerQueryLink_Array | 1 |
+<!-- /generated:array-names -->
+
+```sh
+make array-names SG1_DUMP=<dump root> EMU_PYTHON=<python with unicorn> APPLY=1
+```

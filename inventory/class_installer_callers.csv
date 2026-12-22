@@ -399,8 +399,8 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00510e6c,plain-only,installed-by-ctor,9,,1,3,3,0,,0/1,,,,,,,callers-unnamed,"callers FUN_0017a0b0, FUN_0017ac10, UModel_Serialize"
 0x00510e90,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0017a0b0
 0x00510eb8,plain-only,installed-by-ctor,18,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_00179ab0, FUN_001ea3a0"
-0x00510f00,plain-only,installed-by-ctor,16,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers FUN_0017aaa0
-0x00510f78,plain-only,dtor-only,18,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0017b1f0
+0x00510f00,plain-only,installed-by-ctor,16,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers TArray_Size108_Serialize
+0x00510f78,plain-only,dtor-only,18,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers TArray_Size176_Serialize
 0x00510fc8,named,ctor-and-dtor,39,Model,3,2,3,0,,1/3,,,,,,,callers-unnamed,"callers Engine_UnLevel, deleting_dtor_Model"
 0x005110c8,named,ctor-and-dtor,125,Mover,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Mover
 0x00511308,named,ctor-and-dtor,30,Movie,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Movie
@@ -466,7 +466,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00517430,plain-only,installed-by-ctor,5,,2,2,3,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001e0df0, RenderLevel"
 0x00517444,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FBspLightDrawList_Render
 0x00517468,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001e04e0
-0x0051748c,plain-only,unclassified,2,,4,6,6,0,,1/4,,,,,,,callers-unnamed,"callers FUN_0004f090, FUN_000599e0, FUN_001fc630"
+0x0051748c,plain-only,unclassified,2,,4,4,4,0,,1/4,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel, TArray_Size20_Remove"
 0x005174a0,plain-only,unclassified,2,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001fc630, RenderLevel"
 0x005174a8,plain-only,dtor-only,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
 0x00517588,plain-only,unclassified,18,,2,1,2,0,,0/2,,,,,,,callers-unnamed,callers FBspDrawList_Render
@@ -480,7 +480,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00517c10,named,ctor-and-dtor,32,VertexStreamUV,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_VertexStreamUV
 0x00517c90,named,ctor-and-dtor,32,VertexStreamPosNormTex,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_VertexStreamPosNormTex
 0x00517d10,named,ctor-and-dtor,30,SkinVertexBuffer,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_SkinVertexBuffer
-0x00517e88,plain-only,dtor-only,5,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers Core_UnTemplate, FUN_0004f090, FUN_000599e0"
+0x00517e88,plain-only,dtor-only,5,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers Core_UnTemplate, TArray_Size20_Remove"
 0x00517ff0,plain-only,ctor-and-dtor,9,,5,5,16,1,,0/5,,,,,,,callers-unnamed,"callers Engine_UnRenderUtil, USGScreenBloom_PostRender, USGScreenMotionBlur_PostRender"
 0x00518080,plain-only,installed-by-ctor,18,,1,16,17,0,,0/1,,,,,,,callers-unnamed,"callers Core_UnTemplate, FBspDrawList_Render, FBspLightDrawList_Render"
 0x005180c8,plain-only,ctor-and-dtor,15,,2,9,12,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001ebb90, UCanvas_execDrawActorClipped, UMotionBlur_Destroy"
@@ -524,13 +524,13 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051af50,named,ctor-and-dtor,31,AnimNotify_LIPSinc,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_AnimNotify_LIPSinc
 0x0051afd0,named,ctor-and-dtor,31,AnimNotify_DestroyEffect,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_AnimNotify_DestroyEffect
 0x0051b050,named,ctor-and-dtor,31,AnimNotify_Effect,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_AnimNotify_Effect
-0x0051b0cc,plain-only,dtor-only,6,,5,11,24,0,,0/5,,,,,,,callers-unnamed,"callers FUN_0004f090, FUN_000599e0, FUN_0023a9e0"
+0x0051b0cc,plain-only,dtor-only,6,,5,9,22,0,,0/5,,,,,,,callers-unnamed,"callers FUN_0023a9e0, FUN_0023c110, FUN_0023c230"
 0x0051b0e4,plain-only,unclassified,6,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_0023a9e0, FUN_0023c110"
 0x0051b100,named,ctor-and-dtor,30,Animation,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Animation
 0x0051b178,plain-only,unclassified,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers USkeletalMeshInstance_Render
 0x0051bc08,at-least,ctor-and-dtor,2,,3,5,5,0,,0/3,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
 0x0051bc10,at-least,ctor-and-dtor,2,,3,5,5,0,,0/3,SkeletalMesh,dtor,SkeletalMesh,0x0051c310,,,second-table,"its only caller class is SkeletalMesh, whose own table is 0x0051c310"
-0x0051bc18,plain-only,ctor-and-dtor,2,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0023ba40, FUN_0023cbb0, FUN_00241ad0"
+0x0051bc18,plain-only,ctor-and-dtor,2,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0023ba40, FUN_00241ad0, TArray_Size312_Serialize"
 0x0051bc20,plain-only,installed-by-ctor,11,,1,2,2,0,,0/1,VertMesh,ctor,VertMesh,0x00520fd8,,,second-table,"its only caller class is VertMesh, whose own table is 0x00520fd8"
 0x0051bc4c,plain-only,installed-by-ctor,9,,1,2,2,0,,0/1,SkeletalMeshInstance,ctor,SkeletalMeshInstance,0x0051c188,,,second-table,"its only caller class is SkeletalMeshInstance, whose own table is 0x0051c188"
 0x0051bc70,plain-only,installed-by-ctor,6,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0023a8f0

@@ -3090,7 +3090,7 @@ a `pmemsave` covers that stack anyway.
 --watch-key=x` resolves every copy of the text to its `FString` field (`ramscan.string_copies`), translates the winner
 with `vamap.py`, arms `Z3` on its *linear* address and sends one key so that something reads it. On `findtext8` the line
 is `Console.TypedStr` at `+0x44` of `0x02661b00`, `Count/Max 6/6`, and the watchpoint's three stops are one instruction,
-`FUN_0001b2c0+0x40`, the `rep movsl` of an `FString` assignment copying `12` bytes *into* the line from `line+0xC`.
+`TArray_Size2_Assign+0x40` (`0x1b2c0`), the `rep movsl` of an `FString` assignment copying `12` bytes *into* the line from `line+0xC`.
 Settled: the console keeps the typed command where its class says it does, and a keystroke rewrites it in place
 (`Data` unchanged, `Max` 6, no realloc). Open: the instruction that *reads* it — this stub accepts `Z3` but traps the
 store, so **what would settle it** is the same run with `--watch-key=ret`, whose submit copies `TypedStr` into
@@ -5966,7 +5966,7 @@ the dword is a mark the bake wrote per map and re-wrote for the payloads it re-b
 `UStaticMeshInstance::Serialize` (`0x0024b5f0`) writes at `this+0x34` for a package version of 0x70 or more, ahead
 of the 20-byte record array at `this+0x28`. 206 payloads carry no record at all and still carry the dword, so the
 two members are separable in the bytes and the census pins it (`palette_empty`). **The old-version writer route is
-answered, and it cannot name the field:** `FUN_0024f160` writes an *array* of the same 0x1c-byte records
+answered, and it cannot name the field:** `TArray_FRawColorStream_Serialize` (`0x24f160`) writes an *array* of the same 0x1c-byte records
 (`count * 0x1c`, element constructor `0x001f7620`, element writer `FUN_001f7680`), so a payload this image wrote
 would put the member in exactly the same place. **The sweep route is measured dead:** `FieldReaders.java` records
 the base register, and of 3,447 accesses to `+0x4c` in 1,229 functions, keeping only object bases and requiring a
@@ -6012,7 +6012,7 @@ and `-t*s` on each offset on **66 of 66** exports (`frame_inverse` in `tools/map
 is a gate). `FUN_0026bda0` consumes the forward frame as `world = (grid - t) * s`, with the z scale world units
 per height sample from `Engine_UnTerrain(col, row)`.
 
-(2) **The 24-byte record is two triangle normals.** `FUN_00277ec0` is the array writer (`Preload(count*0x18,
+(2) **The 24-byte record is two triangle normals.** `TArray_Size24_Serialize` (`0x277ec0`) is the array writer (`Preload(count*0x18,
 max*0x18)`, compact count, `FUN_00263c10` per element) and `FUN_00263c10` is six four-byte writes. `FUN_0026bda0`
 fills both vectors per vertex: the normalised cross product (`FUN_001cb420`) of the vertex's two triangle
 neighbourhoods, stored at `index-1`'s first and second vectors. A flat terrain's records are therefore two

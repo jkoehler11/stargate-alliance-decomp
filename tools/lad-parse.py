@@ -11,8 +11,8 @@ Every scalar here is one of the loader's own leaf serialisers, which the image s
     FUN_00037110  4 raw bytes          FUN_00037040  1 raw byte
     FUN_00037080  2 raw bytes          FUN_000637e0  the 7-bit count (bit 0x40 = a second byte, << 6)
     FUN_00058850  a string: count, then count bytes (a negative count means 2-byte characters)
-    FUN_00035b60  an array of strings  FUN_000bc470  an array of {u32, array of 32-byte pose records}
-    FUN_000bcb60  an array of clips    FUN_000bcd30  an array of tracks
+    TArray_FString_Serialize (0x35b60)  an array of strings  FUN_000bc470  an array of {u32, array of 32-byte pose records}
+    FUN_000bcb60  an array of clips    TArray_Size72_Serialize (0xbcd30)  an array of tracks
 
 so the file is:
 

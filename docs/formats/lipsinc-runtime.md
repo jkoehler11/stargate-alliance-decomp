@@ -30,10 +30,10 @@ is the parse: a chain of stages, each handed the object and writing at a fixed o
 | stage | what it is | the object | the file |
 |---|---|---|---|
 | `FUN_00037110` ×2 | a 4-byte scalar | `+0x00`, `+0x14` | `0x00`/`0x04`: version `2`, `2` |
-| `FUN_00035b60` | an array of strings, element `FUN_00058850` | `+0x18` | `0x08`: the channel table |
+| `TArray_FString_Serialize` | an array of strings, element `FUN_00058850` | `+0x18` | `0x08`: the channel table |
 | `FUN_000bc470` | an array of `{u32, array of 32-byte records}`, record `FUN_000b1bf0` | — | the pose block: 20 frames × one record per channel |
 | `FUN_000bcb60` | an array of clips `{u32, bone names, pose array, name}` | — | the clip section |
-| `FUN_000bcd30` | an array of tracks `{u32, name, Map.Anim, u32, f32, f32, key block}` | — | the track table |
+| `TArray_Size72_Serialize` (`0xbcd30`) | an array of tracks `{u32, name, Map.Anim, u32, f32, f32, key block}` | — | the track table |
 | `FUN_00037110`, `FUN_00058850` ×3 | a `u32` and three strings | `+0x60`…`+0x7c` | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
 
 which **is** the file, in order, so the stages are no longer five variables in one equation: `tools/lad-parse.py`
