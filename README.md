@@ -78,7 +78,7 @@ so the target is semantic and opcode-level equivalence, not identical bytes. Sco
 | Content | music WAVs indexed | 1,923 | 1,923 | `████████████████████████` 100.00% | 🟩 |
 | Deliverables | payload resizes that round-trip (6.1 writer) | 84 | 84 | `████████████████████████` 100.00% | 🟩 |
 | Deliverables | asset packages exported (5.1) | 339 | 399 | `████████████████████░░░░` 84.96% | 🟨 |
-| Deliverables | bootable rebuild (6.x) | -- | -- | `░░░░░░░░░░░░░░░░░░░░░░░░` | ⬜ |
+| Deliverables | campaign entries that load from rebuilt packages (6.4) | 61 | 61 | `████████████████████████` 100.00% | 🟩 |
 
 <!-- status:end -->
 

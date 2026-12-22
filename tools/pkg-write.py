@@ -149,6 +149,73 @@ def region_order(pkg):
                                            (pkg.export_offset, "exports"), (payload_start, "payloads")])]
 
 
+# Classes whose payload holds lazy arrays (`TLazyArray`): the bytes of one element, how far behind the last array the
+# payload ends, and the bytes between two arrays (None when there is only one). A lazy array starts with the **file**
+# position of its own end, so the loader can seek over the elements. Measured over 416 packages by
+# `tools/lazy-arrays.py` (`inventory/lazy_arrays.csv`); no payload the script compiler writes has one.
+LAZY_ARRAYS = {"Texture": ((1,), (10,), 10), "Sound": ((1,), (0,), None), "StaticMesh": ((84, 132, 204), (9, 10), None),
+               "SkeletalMesh": None}        # has them, but their order is not read: never moved
+
+
+def lazy_fields(payload, offset, shape):
+    """Where `payload`, which sits at file position `offset`, keeps the end positions of its lazy arrays.
+
+    The field checks itself: it is `offset + i + 4 + width(count) + count * element size`. In a payload of a few
+    hundred kilobytes that still matches by chance now and then, so the arrays are taken from the payload's end
+    backwards, each at the distance `shape` gives.
+    """
+    sizes, tails, gap = shape
+    ends = {}
+    for high in range(offset >> 16, ((offset + len(payload)) >> 16) + 1):
+        needle = struct.pack("<H", high)
+        at = payload.find(needle, 2)
+        while at >= 0:
+            i = at - 2
+            end = struct.unpack_from("<I", payload, i)[0] - offset
+            if i + 5 <= end <= len(payload):
+                try:
+                    count, data = decode_index(payload, i + 4)
+                except IndexError:
+                    count, data = -1, 0
+                if count >= 0 and end - data in [count * size for size in sizes]:
+                    ends.setdefault(end, []).append(i)
+            at = payload.find(needle, at + 1)
+    found = []
+    last = next((len(payload) - tail for tail in tails if len(payload) - tail in ends), None)
+    while last in ends:
+        found.append(ends[last][0])
+        last = found[-1] - gap if gap is not None else None
+    return sorted(found)
+
+
+def place_payload_at(pkg, export, blob, offset):
+    """`blob` as it has to read at file position `offset`: its lazy arrays name their ends where they are now.
+
+    A payload an edit resized keeps its arrays at the same distance from its end (what an edit writes is the property
+    block in front of them). Anything else is refused: the loader seeks to these positions, and a stale one kills the
+    guest at the splash screen while every table and payload still reads back.
+    """
+    kind = pkg.class_name_of(export)
+    if kind not in LAZY_ARRAYS or not blob:
+        return blob
+    old = pkg.data[export["offset"]:export["offset"] + export["size"]]
+    if offset == export["offset"] and blob == old:
+        return blob
+    fields = lazy_fields(old, export["offset"], LAZY_ARRAYS[kind]) if LAZY_ARRAYS[kind] else []
+    if not fields:
+        raise SystemExit("%s: export %d is a %s and its lazy arrays were not found, so it cannot be moved"
+                         % (pkg.path, export["index"], kind))
+    grown = len(blob) - len(old)
+    if fields[0] + grown < 0 or blob[fields[0] + grown:] != old[fields[0]:]:
+        raise SystemExit("%s: export %d changed behind its first lazy array, so its positions cannot be rewritten"
+                         % (pkg.path, export["index"]))
+    out = bytearray(blob)
+    for i in fields:
+        end = struct.unpack_from("<I", old, i)[0] - export["offset"]
+        struct.pack_into("<I", out, i + grown, offset + end + grown)
+    return bytes(out)
+
+
 def relayout(pkg, export_index, delta, fill=0xCC):
     """Re-lay the whole file with one export's payload resized by `delta` bytes; negative shrinks.
 
@@ -158,7 +225,8 @@ def relayout(pkg, export_index, delta, fill=0xCC):
     more per offset once one crosses 0x3FFF), so a table that sits before the payloads makes the layout circular:
     the loop iterates until the offsets stop moving. That fixed point is the whole difficulty of the mode.
 
-    Returns (bytes, info). The resized payload's *contents* are not meaningful (fill bytes appended, or a truncated
+    Returns (bytes, info). A resized payload with lazy arrays keeps their positions as they were, because the fill sits
+    behind them; every other one is placed by `place_payload_at`. The resized payload's *contents* are not meaningful (fill bytes appended, or a truncated
     tail on a shrink) -- this proves the container, not the export.
     """
     exports = [dict(e) for e in pkg.exports]
@@ -219,7 +287,9 @@ def relayout(pkg, export_index, delta, fill=0xCC):
             out += table
         else:
             for e in order:
-                out += blobs[e["index"]]
+                blob = blobs[e["index"]]
+                out += (blob if e["index"] == export_index and delta
+                        else place_payload_at(pkg, e, blob, offsets[e["index"]]))
     if len(out) != total:
         raise SystemExit("%s: assembled %d bytes but the layout computed %d" % (pkg.path, len(out), total))
     # The header carries the table offsets, so moving a region means rewriting them: name_offset (0x10),
@@ -303,7 +373,7 @@ def relayout_blobs(pkg, blobs, counts=None, offsets=None, record_order=False):
             out += table
         else:
             for e in order:
-                out += blobs[e["index"]]
+                out += place_payload_at(pkg, e, blobs[e["index"]], offsets[e["index"]])
     if len(out) != total:
         raise SystemExit("%s: assembled %d bytes, layout says %d" % (pkg.path, len(out), total))
     if len(out) < 0x24:
@@ -387,7 +457,8 @@ def check_resize(pkg, export_index, delta, tmpdir):
         if e["index"] == export_index:
             continue
         now = again.exports[e["index"]]
-        if again.data[now["offset"]:now["offset"] + now["size"]] != pkg.data[e["offset"]:e["offset"] + e["size"]]:
+        was = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        if again.data[now["offset"]:now["offset"] + now["size"]] != place_payload_at(pkg, e, was, now["offset"]):
             problems.append("payload %d did not survive the move" % e["index"])
             break
     back, _back_info = relayout(again, export_index, -delta)
@@ -514,14 +585,14 @@ def resize_report(system_dir, delta, export_index, out_dir, exts=(".u",)):
     return 0 if ok_all == len(files) else 1
 
 
-def synthesize(path, sizes):
+def synthesize(path, sizes, class_name="Beta", contents=None):
     """Write a small package of our own making, so the layout solver can be tested with no dump present.
 
     Nothing here comes from the game: four invented names, one import, one export per size. It goes through the same
     encoders and the same region order the real writer uses and is read back by the same reader, so a codec or
     layout disagreement shows up here without a package from the dump.
     """
-    names = [("Alpha", 0), ("Beta", 0), ("Gamma", 0), ("Delta", 0)]
+    names = [("Alpha", 0), (class_name, 0), ("Gamma", 0), ("Delta", 0)]
     imports = [{"class_package": 0, "class": 0, "package": 0, "name": 1}]
     enc_names, enc_imports = encode_names(names), encode_imports(imports)
     head_len = 4 + 2 + 2 + 4 * 7 + 32          # the reader's fields, then 32 bytes it does not read
@@ -530,7 +601,7 @@ def synthesize(path, sizes):
     for i, size in enumerate(sizes):
         exports.append({"index": i, "class": -1, "super": 0, "outer": 0, "name": i,
                         "flags": 0, "size": size, "offset": offset})
-        blobs += bytes([0x40 + i]) * size
+        blobs += contents(i, offset) if contents else bytes([0x40 + i]) * size
         offset += size
     import_offset = payload_start + len(blobs)
     export_offset = import_offset + len(enc_imports)
@@ -620,6 +691,42 @@ def selftest():
                 return 1
         if info["resized"] != 2:
             print("FAIL synthetic blobs: %d payloads resized, two were given new lengths" % info["resized"])
+            return 1
+        # Lazy arrays: a texture that moves names the new ends of its mips, one that grew in front of them too, and a
+        # payload with no lazy array is refused rather than moved.
+        def mips(i, offset, front=7):
+            out = bytes([0x40 + i]) * front
+            for count in (100, 9):
+                body = write_index(count) + bytes(count)
+                out += struct.pack("<I", offset + len(out) + 4 + len(body)) + body + bytes(10)
+            return out
+
+        path = os.path.join(tmpdir, "synthetic-lazy.u")
+        size = len(mips(0, 0))
+        synthesize(path, [size] * 3, "Texture", mips)
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        want = {e["index"]: pkg.data[e["offset"]:e["offset"] + e["size"]] for e in pkg.exports}
+        want[1] = bytes([0x41]) * 5 + want[1]
+        with open(path, "wb") as fh:
+            fh.write(relayout_blobs(pkg, want)[0])
+        back = Package(path)
+        back.read_names()
+        back.read_imports()
+        back.read_exports()
+        for e in back.exports:
+            if back.data[e["offset"]:e["offset"] + e["size"]] != mips(e["index"], e["offset"], 12 if e["index"] == 1 else 7):
+                print("FAIL synthetic lazy arrays: export %d does not name the ends of its own arrays" % e["index"])
+                return 1
+        want[2] = bytes(size)
+        try:
+            relayout_blobs(pkg, want)
+        except SystemExit:
+            print("ok   synthetic lazy arrays: positions follow a moved and a grown texture, an unknown shape is refused")
+        else:
+            print("FAIL synthetic lazy arrays: a texture without its arrays was written")
             return 1
         print("ok   synthetic blobs: two of three payloads resized at once, file %d -> %d, every payload reads back"
               % (info["file_before"], info["file_after"]))

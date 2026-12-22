@@ -3,7 +3,7 @@
 
 The table in `README.md` and the page in `docs/STATUS.md` are generated: every percentage comes from a
 committed CSV or the symbol map, and each row names its source. Nothing here is estimated -- a metric
-that has not been measured prints as `--` (the bootable rebuild is the row that still does), and a measure
+that has not been measured prints as `--`, and a measure
 that quotes a reproduction says so in its own source line.
 
     python3 tools/status.py            # rewrites docs/STATUS.md, the README table and both badges
@@ -188,8 +188,10 @@ def collect():
                     "inventory/assets.csv (status ok / all packages; docs/ASSETS.md has the object counts)"))
     else:
         out.append(("Deliverables", "assets exported (5.1)", None, None, "PLAN 5.1 has not started"))
-    out.append(("Deliverables", "bootable rebuild (6.x)", None, None,
-                "PLAN 6.1 runs through repack (docs/REBUILD.md); no disc built from this tree has been booted"))
+    boots = [r for r in rows_of("inventory/rebuild_boot.csv") if re.match(r"^M[0-9]", r["name"])]
+    out.append(("Deliverables", "campaign entries that load from rebuilt packages (6.4)",
+                sum(1 for r in boots if r["result"] == "PASS"), len(campaign),
+                "inventory/rebuild_boot.csv (PASS rows, M* names) vs inventory/maps.csv (M* maps)"))
     return out
 
 
@@ -304,11 +306,10 @@ def main():
         + headline(rows) + "\n\n" + table + "\n"
         "| | |\n|---|---|\n"
         "| \U0001f7e9 \u2265 90% | \U0001f7e8 \u2265 50% | \U0001f7e7 \u2265 10% | \U0001f7e5 < 10% | \u2b1c not measured |\n\n"
-        "A row that has not been measured says `--` rather than `0.00%`: no disc built from this project's own\n"
-        "packages has been booted (6.x), so the honest number does not exist yet. That is different from a layer\n"
-        "that was measured and scored badly. The compile row is the emitter's own set -- every body of a class\n"
-        "that carries one compiles to the shipped bytes, which is reproduction and not a boot\n"
-        "(`docs/L1_READINESS.md`).\n\n"
+        "A row that has not been measured says `--` rather than `0.00%`. The compile row is the emitter's own set:\n"
+        "every body of a class that carries one compiles to the shipped bytes, which is reproduction and not a boot.\n"
+        "The boot is the row about rebuilt packages: a map counts when it loads in the emulator from a disc on which\n"
+        "every script package differs from the shipped one (`docs/REBUILD.md`). Nobody has played the maps through.\n\n"
         "## Where each number comes from\n\n" + sources(rows) + "\n"
         "## Reading the native rows\n\n"
         "`functions carrying a name` counts every function whose name is not `FUN_*`: assert-derived file\n"

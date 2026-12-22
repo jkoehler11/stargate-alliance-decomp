@@ -10834,7 +10834,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
                     keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None,
-                    rename_rows=None, name_order=None):
+                    rename_rows=None, name_order=None, hold_callers=False):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
@@ -10842,6 +10842,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
     bodies, or a shipped size dword that does not follow the widening rule makes the package **refusable** -- a
     partial package is a package that would read back with one class's payload describing another's body.
+
+    `hold_callers` is the first pass of an `--add`: a body the emitter refused keeps the package's own script and its
+    key goes to `st.held_callers`. An existing function that calls the new declaration cannot compile before the
+    declaration has a record, so the caller compiles the held bodies against the package this pass returns.
     """
     pkg = Package(path)
     _COMPILED_SCRIPTS.clear()
@@ -13314,6 +13318,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         return None, st
 
     mod_cache = {}
+    held_callers = st.held_callers = {}
     for e in pkg.exports:
         idx = e["index"]
         kind = kinds.get(idx + 1)
@@ -13402,6 +13407,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             # drops an ancestor leaves a descendant body comparing/concatenating an unknown type, and the
             # bare symptom read as a missing body (measured 2026-12-21).
             why = _RESIDUE_REASONS.get((pname.lower(), cls.lower(), state.lower(), fname.lower()), "")
+            if hold_callers and why:
+                held_callers[key] = "%s.%s%s" % (cls, fname, " (state %s)" % state if state else "")
+                body = old_body
+        if body is None:
             problems.append("no emitted body for %s.%s (%s)%s"
                             % (cls, fname, state or "class", (" -- " + why) if why else ""))
             st["missing"] += 1
@@ -14615,7 +14624,7 @@ def run(args):
                     path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
                     drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                    sub_defaults=sub_defaults, pending=pending)
+                    sub_defaults=sub_defaults, pending=pending, hold_callers=True)
                 if placeholder is None:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -14651,6 +14660,14 @@ def run(args):
                         continue
                     use_bodies[key] = body
                     compiled[key] = body
+                # An existing body the first run refused, compiled now that the declaration it calls has a record.
+                held = getattr(st_ph, "held_callers", None) or {}
+                for key, label in held.items():
+                    if key in found:
+                        use_bodies[key] = found[key]
+                    else:
+                        failed.append("%s: %s" % (label, reasons.get(key[1:]) or why
+                                                  or "the emitter's output carries no body for it"))
                 if failed:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -14670,6 +14687,7 @@ def run(args):
                                     class_scripts=class_scripts,
                                     rename_rows=(_RENAME_CASCADE or {}).get(pname[:-2].lower()))
         if compiled:
+            st["add_callers"] = len(held)
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
         row = {c: "" for c in COLUMNS}
@@ -14757,6 +14775,8 @@ def run(args):
         if st.get("add_emitted"):
             notes.append("%d new declaration body(ies) compiled by the emitter (%d bare stub)"
                          % (st["add_emitted"], st.get("add_emitted_stubs", 0)))
+            if st.get("add_callers"):
+                notes.append("%d existing body(ies) compiled once the new declaration had a record" % st["add_callers"])
         if st.get("super_remapped"):
             # A row that carries a remap has to say so: the read-back holds those records to a *different* super
             # than the shipped table names, and a note that reads "identical" without it reads as no edit there.

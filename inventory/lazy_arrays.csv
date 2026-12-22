@@ -1,0 +1,17 @@
+directory,class,payloads,found,arrays
+Animations,SkeletalMesh,225,0,0
+Animations,Texture,5,5,34
+Maps,Sound,2,2,2
+Maps,StaticMesh,111,111,111
+Maps,Texture,411,411,1163
+Sounds,Sound,3047,3047,3047
+StaticMeshes,SkeletalMesh,1,0,0
+StaticMeshes,StaticMesh,3538,3502,3502
+StaticMeshes,Texture,95,95,795
+System,Sound,2,2,2
+System,StaticMesh,2,2,2
+System,Texture,91,91,228
+Textures,SkeletalMesh,2,0,0
+Textures,Sound,3,3,3
+Textures,StaticMesh,28,27,27
+Textures,Texture,4412,4412,35973

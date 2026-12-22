@@ -5633,3 +5633,19 @@ package is the disc experiment's input (`docs/L1_READINESS.md`).
 local or struct member) that spells the enum's name, so the drop refuses rather than writing an inconsistent
 package. The residual U81 named for `ESheerAxis` and `EOutputBlending` is this rule, now measured with its
 population.
+
+## A new function and a call to it, in one edit (measured 2026-12-22)
+
+`--add` compiles a new function in two passes, because its body names records that do not exist yet: first the record with
+an empty body, then the emitter over that package. The first pass wanted a body for every existing function too. A function
+whose edited text calls the new one has none at that point (`a call to a name the class chain does not declare`), so the
+most ordinary edit of all, a new function that something calls, was refused.
+
+Such a caller now keeps its shipped body in the first pass and is compiled with the new function in the second. When it
+still does not compile there, the build stops with the emitter's reason, as before.
+
+    tools/build.sh --target hybrid --emit --edit StargateGame/GameHud=GameHud.uc \
+        --add StargateGame/GameHud.RebuildReadout --add StargateGame/GameHud.DrawRebuildReadout
+
+`StargateGame.u` goes from 3,031,678 to 3,032,881 bytes with two new bodies and one caller (`GameHud.PostRender`), and the
+game draws the line the new functions make (`docs/REBUILD.md`, *The game runs from rebuilt packages*).

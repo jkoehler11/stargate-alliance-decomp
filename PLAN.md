@@ -3632,6 +3632,8 @@ report cites file-level evidence for each claim.
       a 130/4 package, `docs/COMPILER.md`), and `--dry-run` reports 5-6 as a dry run instead of walking the corpus.
       **What is still missing**: a hybrid build's script half is a *source tree*, not packages without `--emit`,
       and the "which missions boot in each" column needs a disc built from these packages, so it stays empty.
+      **The hybrid build runs (2026-12-22):** `tools/xemu/rebuild-boot.py` boots a disc on which all 18 packages differ
+      from the shipped ones, and all 61 campaign maps load (`inventory/rebuild_boot.csv`, `docs/REBUILD.md`).
 
 **Acceptance:** `tools/build.sh` on a clean checkout produces bootable packages; rebuilt-vs-original package diffs
 are limited to expected fields (checksum/timestamp) and documented.
@@ -26838,3 +26840,19 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** **14,593 of 17,819 (81.90%)** named, 13,922 (78.1%) without source file labels and slot placeholders.
 - **Open.** 3,226 functions without any name. The plain tables left are classes of this game that no client has: two vertex streams of the lights,
   the full screen effects' vertices, a video texture, and the savegame twins of the two `SavePackage` archives.
+
+### Execution notes (2026-12-22, the game runs from rebuilt packages)
+
+- **Task.** PLAN 6.4: the boot of a disc with this project's own `System/`, which the notes since 2026-11-30 left open.
+- **Found.** The first disc died at the splash screen. A texture's mips are lazy arrays that hold the position of their own end in the file, and
+  `tools/pkg-write.py` moved them without rewriting it, so an edit that moves a payload in `Engine.u` or six other packages gave a package the game
+  cannot load. The read-back check compared with the shipped bytes and could not see it.
+- **The change.** The writer rewrites those positions and refuses a payload whose arrays it does not find (`docs/PACKAGE_WRITER.md`).
+  `tools/uscript-package.py` compiles an existing function that calls a function added in the same edit.
+- **Tools.** `tools/lazy-arrays.py` counts the arrays over every package of the game. `tools/xemu/rebuild-boot.py` puts packages on a copy of the disc and
+  loads maps from it, without a window and several at once. `tools/xemu/loaded-map.py` reads from the guest's memory which map that is; a first
+  campaign run without it counted wrong maps as loaded and was thrown away.
+- **Measured.** Edits in three packages show on the screen of the title and of `M00`, one of them from two functions the game never had. With the other 15
+  packages moved as well, all 61 campaign maps load, each checked by the name of its level in the guest's memory. 95 of 95 payloads with lazy arrays in the script packages are found.
+- **Not covered by a check.** The second pass for a caller has no fixture without the dump; the build of the three edits is what tests it.
+- **Open.** Playing a mission to its end on a rebuilt disc, and the `full` target with re-extracted assets.
