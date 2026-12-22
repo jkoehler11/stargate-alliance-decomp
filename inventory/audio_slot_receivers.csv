@@ -33,8 +33,8 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x000e1e8e,31,eax,USoundGroup_IsValid,0x000e1e80,0x000e1e8c,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,5,yes,agree,call   DWORD PTR [eax+0x7c],field,0x000e1e80,ecx<-eax
 0x000e2df6,31,eax,UProceduralSound_RenderSoundPlay,0x000e2df0,0x000e2df4,8b 06,"mov eax,[esi]",object-head,esi,,,,0,4,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
 0x000e680c,31,eax,UBeamEmitter_PostEditChange,0x000e6800,0x000e6808,8b 06,"mov eax,[esi]",object-head,esi,,,,0,5,yes,agree,call   DWORD PTR [eax+0x7c],this,,esi<-ecx
-0x000ea99a,31,edx,,0x00000000,,ff 8b 46 64 8b 88 c0 00 00 00 8b 44 24 08 8b 11 50 a1 54 21 6c 00 50 56,,not-a-boundary,,,,,0,0,no,none,,,,
-0x000eaa3d,31,edx,,0x00000000,,60 8b 48 28 8b 44 24 08 8b 89 c0 00 00 00 8b 11 50 a1 54 21 6c 00 50 56,,unread,,,,,0,0,no,none,,,,
+0x000ea99a,31,edx,FInBunch_op_ls_UObject,0x000ea960,0x000ea990,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,18,yes,agree,call   DWORD PTR [edx+0x7c],field,0x000ea986,ecx
+0x000eaa3d,31,edx,FOutBunch_op_ls_UObject,0x000eaa00,0x000eaa33,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,19,yes,agree,call   DWORD PTR [edx+0x7c],field,0x000eaa2d,ecx
 0x00109bb3,31,edx,UActorChannel_Destroy,0x00109b40,0x00109baf,8b 16,"mov edx,[esi]",object-head,esi,,,,0,31,yes,agree,call   DWORD PTR [edx+0x7c],this,,esi<-ecx
 0x0010a2a9,31,edx,UChannel_SendBunch,0x00109fa0,0x0010a2a5,8b 16,"mov edx,[esi]",object-head,esi,,,,0,213,yes,agree,call   DWORD PTR [edx+0x7c],this,,esi<-ecx
 0x0010e134,31,edi,UNetConnection_ReceiveFile,0x0010e010,0x0010e12b,8b 38,"mov edi,[eax]",object-head,eax,,,,0,91,yes,agree,call   DWORD PTR [edi+0x7c],call-result,0x0010e101,eax

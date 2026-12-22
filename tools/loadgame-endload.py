@@ -35,8 +35,8 @@ What the arms add up to:
   calls the object's vtable slot `0x24` with `(this)` (`[eax+0x24]` at `0x62f57`), and logs
   `%s failed to route PostLoad` when the callee did not set bit `0x20000000`. So the second loop is
   `UObject::ConditionalPostLoad` per loaded object, not a sweep.
-* **The tail sweeps the loaded packages' export maps, and a counter gates it.** Only when the dword at
-  `0x6c2100` is non-zero (the same word the 28-byte record constructor `FUN_0004fa50` increments) does the body
+* **The tail sweeps the loaded packages' import maps, and a counter gates it.** Only when the dword at
+  `0x6c2100` is non-zero (the same word the 28-byte record constructor `ctor_FObjectImport` increments) does the body
   walk the loaded-package array (`0x6c2188` data / `0x6c218c` count); each package's entry array at `+0x7c` with
   count `+0x80` holds 28-byte records, and an entry's object pointer at `+0x10` is zeroed when that object does
   not carry flag `0x4000000`. The body then clears `0x6c2100` and destroys the local list.
@@ -136,7 +136,7 @@ GLOBALS = [
     ("0x6c2194", "pending objects, data", "the array pointer copied into the local list"),
     ("0x6c2198", "pending objects, count", "zero skips the pass; drained before the list is copied"),
     ("0x6c219c", "pending objects, max", "cleared with the count when the list is emptied"),
-    ("0x6c2100", "the tail's counter", "a zero skips the export-map sweep; incremented by the 28-byte record constructor `FUN_0004fa50` and cleared by the tail"),
+    ("0x6c2100", "the tail's counter", "a zero skips the import-map sweep; incremented by the 28-byte record constructor `ctor_FObjectImport` and cleared by the tail"),
     ("0x6c2188", "loaded packages, data", "the array the tail walks, one loaded package per element"),
     ("0x6c218c", "loaded packages, count", "the tail's outer loop bound"),
     ("0x5bf508", "the log handle", "the first argument of the `Loading objects...` log"),

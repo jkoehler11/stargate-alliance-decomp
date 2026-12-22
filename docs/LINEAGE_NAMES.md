@@ -322,15 +322,31 @@ constructor named after the class stores it, or a body in it has the method's na
 A body that several tables share gets a name when it is in the same slot of all of them and the Mac says one of them inherits it: every
 link class shares `FTcpLink_Send`. A body only one table holds never gets the name of a base class, because the game overrides the method there.
 
-Many tables have nothing the rule can start from: no constructor and no method with a name. For 43 of them I found the class by reading, and
+Many tables have nothing the rule can start from: no constructor and no method with a name. For 97 of them I found the class by reading, and
 `READ` in the tool holds each with its reason. Usually a function with a name makes the object: `UNetConnection::ReceivedPacket` makes an
-`FInBunch`. A run checks that the same function still stores the table, and takes the slots from the Mac. Four of the classes are not in
-UT2004's clients, and take the slots of a class with the same base:
+`FInBunch`. A run checks that the same function still stores the table, and takes the slots from the Mac. Some of the classes are not in
+UT2004's clients, and take their slots from elsewhere:
 
 * `FFileManagerXbox`, `FFileManagerLinear` and `FMallocWindows` are named after the header their methods assert in. The linear manager writes the
   files a map loads into one `.lin` file, or reads them back from it. The Xbox build still has the Windows allocator.
 * `FReaderSaveLinear` and `FReaderLoadLinear` are named after the label they are allocated with. So is `FArchiveCompressedFileReader`, which reads
   blocks through `z_uncompress`; its label is `CompressedFileReader` and the full name is mine.
+
+* The tasks of Xbox Live (`SessionQueryTask`, `StatsReadTask` and twelve more, over `XboxLiveOnlineTask`) hand their own name to their
+  constructor. Slot 2 is `Finished`, the name six of them log. `SessionQueryTask_Finshed` and `SessionStartTask_Finsh` are spelt as in the log.
+  Slot 1 continues the task and slot 3 takes a result code; nothing names them.
+* `FParticleVertexStream_FBeamVertex` and its three sisters are templates, which only the Linux client has.
+* `FShadowBitmapRenderInterface` and `FNullRenderInterface` have 61 and 62 slots here, and 31 on the Mac. Their slots come from
+  `FD3DRenderInterface`, whose methods the map knew from their profiler labels. The shadow interface passes each call to the same slot of the
+  interface behind it, which bears the order out.
+
+`ALSO` in the tool holds more constructors and callers of these classes, and `SECOND` the tables of a `UObject`'s other bases: `FExec`,
+`FOutputDevice` and `FNetworkNotify`. A body another `UObject` table holds too is refused there; it caught `UDemoPlayPendingLevel_NotifySendingFile`,
+which the linker merged with a method of the mesh instances.
+
+Where a class has overloads, the name ends in the type of the argument: `FZoneInfo_Visible_FBox`, `UNetConnection_Serialize_TCHAR`. The two
+`operator<<` of an archive are `_op_ls_UObject` (slot 6) and `_op_ls_FName` (slot 7). The Xbox compiler puts overloads in reverse order, and
+`FPropertyTag_FArchiveCountSize` shows it: slot 6 asks `MapObject` and slot 7 `MapName`.
 
 I read the short bodies of these tables too. `ULinkerLoad_Tell`, `_TotalSize`, `_Seek` and `_Serialize` each call the same slot of the file
 reader behind the linker, and `FFileManagerXbox_CompareFileTimes` calls `stat` twice.
@@ -342,12 +358,12 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 <!-- generated:plain-class-names -->
 | verdict | functions |
 |---|---:|
-| added | 185 |
-| control: right | 30 |
-| named | 121 |
+| added | 268 |
+| control: right | 39 |
+| named | 228 |
 | refused: an overload | 1 |
-| refused: another table holds the body | 47 |
-| refused: the end is not certain | 1 |
+| refused: another table holds the body | 71 |
+| refused: the end is not certain | 3 |
 | refused: the name is taken | 1 |
 
 | class | table | found by | named | added to the map |
@@ -361,44 +377,98 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 | `FFileManagerLinear` | `0x004c85b0` | reading | 2 | 6 |
 | `FMallocWindows` | `0x004c882c` | reading | 6 | 1 |
 | `FFileManagerXbox` | `0x004c8db8` | reading | 10 | 3 |
+| `FBitWriter` | `0x004c9038` | reading | 5 | 0 |
+| `FBitWriter` | `0x004c9038` | slot 1 3 | 5 | 0 |
+| `UPlayer` | `0x004c9338` | FExec | 1 | 0 |
+| `UViewport` | `0x004c93c8` | FOutputDevice | 1 | 0 |
+| `UXboxViewport` | `0x004c960c` | FExec | 1 | 0 |
+| `FViewportRenderTarget` | `0x004c96fc` | reading | 1 | 3 |
+| `FViewportRenderTarget` | `0x004c96fc` | structor | 1 | 3 |
+| `FOutBunch` | `0x004c9738` | reading | 4 | 1 |
+| `FOutBunch` | `0x004c9738` | structor | 4 | 1 |
 | `FArchiveFileWriter` | `0x004c9858` | slot 15 | 4 | 1 |
 | `FArchiveFileWriter` | `0x004c9858` | structor | 4 | 1 |
 | `FReaderSaveLinear` | `0x004c9a98` | reading | 2 | 4 |
 | `FReaderSaveLinear` | `0x004c9a98` | structor | 2 | 4 |
 | `FReaderLoadLinear` | `0x004c9b50` | reading | 5 | 1 |
 | `FReaderLoadLinear` | `0x004c9b50` | structor | 5 | 1 |
+| `UNetConnection` | `0x004d03bc` | FOutputDevice | 1 | 0 |
+| `UTcpNetDriverXbox` | `0x004d0688` | FExec | 1 | 0 |
 | `FFileManagerArc` | `0x004d0d80` | slot 0 1 12 | 0 | 3 |
 | `FFileManagerArc_FFileReaderArc` | `0x004d0de8` | reading | 0 | 1 |
-| `FConfigCacheIni` | `0x004d0ec8` | slot 4 13 | 3 | 14 |
+| `FConfigCacheIni` | `0x004d0ec8` | reading | 6 | 14 |
+| `FConfigCacheIni` | `0x004d0ec8` | slot 4 13 | 6 | 14 |
 | `FBufferWriter` | `0x004d3118` | reading | 1 | 3 |
 | `FBufferWriter` | `0x004d3118` | structor | 1 | 3 |
 | `FBufferArchive` | `0x004d3248` | reading | 2 | 0 |
 | `FBufferArchive` | `0x004d3248` | structor | 2 | 0 |
 | `FBitReader` | `0x004d3ba0` | reading | 4 | 2 |
 | `FBitReader` | `0x004d3ba0` | structor | 4 | 2 |
-| `ULinkerLoad` | `0x004da720` | reading | 1 | 4 |
-| `ULinkerSave` | `0x004da850` | reading | 2 | 4 |
+| `FPropertyTag_FArchiveCountSize` | `0x004d40d0` | reading | 1 | 3 |
+| `FPropertyTag_FArchiveCountSize` | `0x004d40d0` | structor | 1 | 3 |
+| `ULinkerLoad` | `0x004da720` | reading | 3 | 4 |
+| `ULinkerSave` | `0x004da850` | reading | 4 | 4 |
 | `ULinkerSaveGame` | `0x004da970` | reading | 0 | 1 |
 | `ULinkerLoadGame` | `0x004daa48` | reading | 0 | 1 |
 | `FArchiveCountMem` | `0x004dd250` | reading | 1 | 1 |
 | `FArchiveCountMem` | `0x004dd250` | structor | 1 | 1 |
-| `FArchiveShowReferences` | `0x004dd488` | structor | 1 | 0 |
-| `FArchiveFindCulprit` | `0x004dd4e0` | structor | 1 | 0 |
-| `FArchiveTagUsed` | `0x004de3c0` | reading | 3 | 0 |
-| `FArchiveTagUsed` | `0x004de3c0` | structor | 3 | 0 |
+| `FArchiveShowReferences` | `0x004dd488` | reading | 1 | 1 |
+| `FArchiveShowReferences` | `0x004dd488` | structor | 1 | 1 |
+| `FArchiveFindCulprit` | `0x004dd4e0` | reading | 1 | 1 |
+| `FArchiveFindCulprit` | `0x004dd4e0` | structor | 1 | 1 |
+| `FArchiveSaveTagExports` | `0x004dd538` | reading | 2 | 0 |
+| `UObject` | `0x004dd538` | reading | 2 | 0 |
+| `FArchiveSaveTagImports` | `0x004dd640` | reading | 1 | 0 |
+| `FArchiveListRefs` | `0x004ddd50` | reading | 3 | 1 |
+| `FArchiveListRefs` | `0x004ddd50` | structor | 3 | 1 |
+| `UTextBuffer` | `0x004ddf70` | FOutputDevice | 1 | 0 |
+| `FArchiveTagUsed` | `0x004de3c0` | reading | 4 | 1 |
+| `FArchiveTagUsed` | `0x004de3c0` | structor | 4 | 1 |
+| `FArchiveTraceRoute` | `0x004de558` | reading | 2 | 0 |
+| `FArchiveTraceRoute` | `0x004de558` | structor | 2 | 0 |
+| `FWeatherQuadStream` | `0x004e3520` | reading | 1 | 1 |
+| `FWeatherQuadStream` | `0x004e3520` | structor | 1 | 1 |
+| `FNullRenderInterface` | `0x004eaf68` | reading | 1 | 0 |
 | `FCollisionHash` | `0x004ebb00` | slot 3 | 5 | 7 |
 | `FCollisionHash` | `0x004ebb00` | structor | 5 | 7 |
-| `FInBunch` | `0x004f7868` | reading | 3 | 0 |
-| `FInBunch` | `0x004f7868` | structor | 3 | 0 |
+| `FParticleVertexStream_FBeamVertex` | `0x004f7690` | structor | 1 | 0 |
+| `FInBunch` | `0x004f7868` | reading | 4 | 1 |
+| `FInBunch` | `0x004f7868` | structor | 4 | 1 |
+| `ULevelBase` | `0x004fc4cc` | FNetworkNotify | 1 | 0 |
+| `UDemoPlayPendingLevel` | `0x004fc610` | FNetworkNotify | 1 | 0 |
+| `AFluidSurfaceInfo` | `0x00507bb8` | reading | 3 | 3 |
+| `FDynamicActor` | `0x00507bb8` | reading | 3 | 3 |
+| `FFluidSurfaceVertexStream` | `0x00507bb8` | reading | 3 | 3 |
+| `FFluidSurfaceVertexStream` | `0x00507bb8` | structor | 3 | 3 |
+| `FFluidSurfaceIndexBuffer` | `0x00507c7c` | reading | 1 | 2 |
+| `FFluidSurfaceIndexBuffer` | `0x00507c7c` | structor | 1 | 2 |
+| `ULevel` | `0x0050e88c` | FNetworkNotify | 0 | 1 |
 | `FBspVertexStream` | `0x00510e6c` | reading | 1 | 5 |
 | `FBspVertexStream` | `0x00510e6c` | structor | 1 | 5 |
-| `FLevelSceneNode` | `0x00516fd4` | slot 2 | 2 | 0 |
-| `FLevelSceneNode` | `0x00516fd4` | structor | 2 | 0 |
+| `FStaticLightMapTexture` | `0x00510eb8` | reading | 2 | 5 |
+| `FStaticLightMapTexture` | `0x00510eb8` | structor | 2 | 5 |
+| `FLightMapTexture` | `0x00510f00` | reading | 3 | 1 |
+| `FLightMapTexture` | `0x00510f00` | structor | 3 | 1 |
+| `UNetPendingLevel` | `0x005139f4` | FNetworkNotify | 4 | 0 |
+| `FSceneNode` | `0x00516fa8` | reading | 3 | 0 |
+| `FSceneNode` | `0x00516fa8` | structor | 3 | 0 |
+| `FLevelSceneNode` | `0x00516fd4` | reading | 3 | 0 |
+| `FLevelSceneNode` | `0x00516fd4` | slot 2 | 3 | 0 |
+| `FLevelSceneNode` | `0x00516fd4` | structor | 3 | 0 |
+| `FMirrorSceneNode` | `0x0051700c` | reading | 4 | 0 |
+| `FMirrorSceneNode` | `0x0051700c` | structor | 4 | 0 |
+| `FWarpZoneSceneNode` | `0x00517044` | structor | 1 | 0 |
 | `FSpriteVertexStream` | `0x0051707c` | reading | 0 | 4 |
+| `FSkySceneNode` | `0x005170a8` | structor | 1 | 0 |
 | `FCameraSceneNode` | `0x005170f4` | slot 2 | 2 | 0 |
 | `FCameraSceneNode` | `0x005170f4` | structor | 2 | 0 |
+| `FActorSceneNode` | `0x005171b4` | reading | 1 | 0 |
 | `FCompositeVertexStream` | `0x00517214` | reading | 0 | 2 |
 | `FCompositeIndexBuffer` | `0x00517238` | reading | 1 | 0 |
+| `FStaticMeshBatch` | `0x00517260` | reading | 2 | 2 |
+| `FStaticMeshBatchVertexStream` | `0x00517260` | reading | 2 | 2 |
+| `FStaticMeshBatchVertexStream` | `0x00517260` | structor | 2 | 2 |
+| `FSortedStaticMeshBatchIndexBuffer` | `0x005172ec` | reading | 0 | 2 |
 | `FBspIndexBuffer` | `0x00517430` | reading | 1 | 2 |
 | `FBspIndexBuffer` | `0x00517430` | structor | 1 | 2 |
 | `FBspLightVertexStream` | `0x00517444` | reading | 1 | 3 |
@@ -415,18 +485,44 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 | `FCanvasUtil` | `0x00518184` | reading | 1 | 7 |
 | `FCanvasUtil` | `0x00518184` | structor | 1 | 7 |
 | `FRawColorStream` | `0x005181a8` | constructor | 0 | 7 |
-| `FScriptedPortalSceneNode` | `0x0051a27c` | reading | 4 | 0 |
-| `FScriptedPortalSceneNode` | `0x0051a27c` | structor | 4 | 0 |
+| `FZoneInfo` | `0x005181dc` | reading | 3 | 1 |
+| `FZoneInfo` | `0x005181dc` | structor | 3 | 1 |
+| `FScriptedPortalSceneNode` | `0x0051a27c` | structor | 1 | 0 |
 | `FScriptedRenderTarget` | `0x0051a3c4` | reading | 1 | 3 |
 | `FScriptedRenderTarget` | `0x0051a3c4` | structor | 1 | 3 |
+| `FShadowBitmapRenderInterface` | `0x0051a810` | reading | 1 | 23 |
+| `FShadowBitmapRenderInterface` | `0x0051a810` | structor | 1 | 23 |
 | `FShadowSceneNode` | `0x0051a9e4` | reading | 1 | 1 |
 | `FShadowSceneNode` | `0x0051a9e4` | structor | 1 | 1 |
 | `FAnimMeshVertexStream` | `0x0051bc20` | constructor | 0 | 6 |
+| `FSkinVertexStream` | `0x0051bc4c` | reading | 2 | 4 |
+| `FSkinVertexStream` | `0x0051bc4c` | structor | 2 | 4 |
+| `FParticleVertexStream_FSparkVertex` | `0x0051d238` | structor | 1 | 0 |
 | `FSparkVertexStream` | `0x0051d300` | slot 7 | 0 | 1 |
+| `FParticleVertexStream_FSpriteParticleVertex` | `0x0051d37c` | reading | 1 | 2 |
+| `FParticleVertexStream_FSpriteParticleVertex` | `0x0051d37c` | structor | 1 | 2 |
+| `FSpriteParticleVertexStream` | `0x0051d444` | reading | 0 | 2 |
+| `FStaticMeshVertexStream` | `0x0051d7c4` | reading | 1 | 1 |
+| `FStaticMeshVertexStream` | `0x0051d7c4` | structor | 1 | 1 |
+| `FStaticMeshUVStream` | `0x0051d7e8` | reading | 1 | 4 |
+| `FStaticMeshUVStream` | `0x0051d7e8` | structor | 1 | 4 |
 | `FStaticMeshColorStream` | `0x0051d830` | reading | 0 | 1 |
+| `FTerrainIndexBuffer` | `0x0051f6d8` | reading | 0 | 2 |
+| `FTerrainWireframeIndexBuffer` | `0x0051f6ec` | reading | 0 | 2 |
+| `FDynamicTerrainProjector` | `0x0051f700` | reading | 1 | 1 |
+| `FTerrainVertexStream` | `0x0051faa0` | reading | 1 | 3 |
+| `FTerrainVertexStream` | `0x0051faa0` | structor | 1 | 3 |
 | `FStaticTexture` | `0x0051ffd8` | slot 14 15 | 1 | 10 |
 | `FStaticCubemap` | `0x00520248` | constructor | 0 | 10 |
 | `FTrailIndexBuffer` | `0x0052075c` | slot 3 | 0 | 1 |
+| `FParticleVertexStream_FTrailVertex` | `0x005207a4` | structor | 1 | 0 |
+| `FTrailVertexStream` | `0x0052086c` | reading | 0 | 2 |
+| `FDynVertStream` | `0x00523340` | reading | 1 | 2 |
+| `FDynVertStream` | `0x00523340` | structor | 1 | 2 |
+| `FProjectorCubeMapFace` | `0x00523490` | reading | 1 | 0 |
+| `FProjectorCubeMap` | `0x0052352c` | reading | 1 | 2 |
+| `FProjectorCubeMap` | `0x0052352c` | structor | 1 | 2 |
+| `FD3DRenderInterface` | `0x0052bbf8` | reading | 3 | 0 |
 | `FUdpLink` | `0x0052cefc` | slot 3 4 | 2 | 2 |
 | `FArchiveUdpReader` | `0x0052d1a0` | reading | 2 | 1 |
 | `FArchiveUdpReader` | `0x0052d1a0` | structor | 2 | 1 |
@@ -445,12 +541,35 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 | `FServerLANInterface` | `0x0052ef54` | reading | 2 | 0 |
 | `FServerLANInterface` | `0x0052ef54` | structor | 2 | 0 |
 | `FMasterServerUplinkLink` | `0x0052f1c0` | slot 18 19 22 | 1 | 3 |
+| `SessionQueryTask` | `0x0053d5c8` | structor | 1 | 0 |
+| `SessionStartTask` | `0x0053d5fc` | reading | 1 | 1 |
+| `SessionStartTask` | `0x0053d5fc` | structor | 1 | 1 |
+| `SessionEndTask` | `0x0053d630` | reading | 1 | 1 |
+| `SessionEndTask` | `0x0053d630` | structor | 1 | 1 |
+| `QuickMatchQueryTask` | `0x0053d660` | structor | 1 | 0 |
+| `OptiMatchQueryTask` | `0x0053d698` | reading | 2 | 0 |
+| `OptiMatchQueryTask` | `0x0053d698` | structor | 2 | 0 |
+| `RetrieveExtraInfoTask` | `0x0053d6fc` | reading | 2 | 0 |
+| `RetrieveExtraInfoTask` | `0x0053d6fc` | structor | 2 | 0 |
+| `StatsWriteTask` | `0x0053d70c` | reading | 2 | 0 |
+| `StatsWriteTask` | `0x0053d70c` | structor | 2 | 0 |
+| `StatsReadTask` | `0x0053d73c` | structor | 1 | 0 |
+| `StatsEnumerateTask` | `0x0053d768` | structor | 1 | 0 |
+| `StatsResetTask` | `0x0053d7a0` | structor | 1 | 0 |
+| `StatsLadderWriteTask` | `0x0053d7fc` | reading | 4 | 0 |
+| `StatsLadderWriteTask` | `0x0053d7fc` | structor | 4 | 0 |
+| `MuteListQueryTask` | `0x0053d80c` | reading | 2 | 0 |
+| `MuteListQueryTask` | `0x0053d80c` | structor | 2 | 0 |
+| `StatsQueryTask` | `0x0053e3dc` | reading | 4 | 0 |
+| `StatsQueryTask` | `0x0053e3dc` | structor | 4 | 0 |
+| `StatsLadderReadTask` | `0x0053ec54` | reading | 3 | 1 |
+| `StatsLadderReadTask` | `0x0053ec54` | structor | 3 | 1 |
 <!-- /generated:plain-class-names -->
 
 Tables with fewer slots than the Mac's are left out. A table with more lines up as far as its last known method, which names three methods of
-`FFileManagerArc` and two destructors. The scene nodes have a new slot in the middle: `FLevelSceneNode_FilterActor` is at 11, not 10. That is why
-nothing behind the last known method gets a name. For the two scene nodes in `READ` the slot is taken into account; `FShadowSceneNode` then
-overrides `FilterAttachment`, as on the Mac.
+`FFileManagerArc` and two destructors. The scene nodes have a new slot in the middle, before
+`GetViewFrustum`: that one returns a volume and is at 10, not 9, and `FLevelSceneNode_FilterActor` is at 11, not 10. For the scene nodes in `READ`
+the slot is taken into account; `FShadowSceneNode` then overrides `FilterAttachment`, as on the Mac.
 
 ## What the verdicts mean
 

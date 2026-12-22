@@ -48,8 +48,8 @@ site_va,section,slot,disp,reg,function_va,function
 0x000592eb,.text,20,0x50,eax,0x00059250,appLoadFileToString
 0x000596bb,.text,20,0x50,edx,0x00059650,appCheckPackageFileGUID
 0x0005979b,.text,20,0x50,edx,0x00059650,appCheckPackageFileGUID+0x14b
-0x000598ed,.text,20,0x50,edx,0x000597f0,FUN_000597f0
-0x0006dfc8,.text,20,0x50,edi,0x0006df00,Core_UnObj
+0x000598ed,.text,20,0x50,edx,0x000597f0,appGetPackageFileFlags
+0x0006dfc8,.text,20,0x50,edi,0x0006df00,UObject_SavePackage
 0x0006f57d,.text,20,0x50,esi,0x0006f4b0,Core_UnObjBas
 0x000c33b7,.text,20,0x50,ecx,0x000c2a30,FCollisionHash_ActorLineCheck
 0x001d6f3c,.text,20,0x50,edx,0x001d6e00,FCoronaRender_RenderCoronas

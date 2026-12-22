@@ -41,7 +41,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0015a913,0x0015a660,ULevel_MultiLineCheck,Engine,object-head,field,"mov edx,[ecx]",+0x94,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,field-of-holder+0x94,
 0x00166267,0x00165c30,Engine_UnLevTic,Engine,object-head,field,"mov eax,[ecx]",+0x94,Level,0x0050e8b0,0x0015cf20,ULevel_SetActorCollision,,,field-of-holder+0x94,
 0x000e1e8e,0x000e1e80,USoundGroup_IsValid,Engine,object-head,field,"mov eax,[ecx]",+0xac,SoundGroup,0x004f7468,0x000e1e80,USoundGroup_IsValid,,,field-of-holder+0xac,
-0x000ea99a,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
+0x000ea99a,0x000ea960,FInBunch_op_ls_UObject,(other named),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
 0x0012a753,0x00000000,,(unnamed),not-a-boundary,not-a-boundary,,,,,,,,,not-a-boundary,
 0x0013bffb,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[edi]",+0xc,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,receiver-argument,yes
 0x0013c8f0,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[ecx]",+0xc,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,receiver-argument,yes
@@ -87,7 +87,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x001f029f,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f0331,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x00233690,0x00231a10,USkeletalMeshInstance_Render,Core,object-head,unknown,"mov eax,[ebx]",+0x0,SkeletalMeshInstance,0x0051c188,0x00167f90,UMeshInstance_LineCheck,,,receiver-unknown,yes
-0x000eaa3d,0x00000000,,(unnamed),unread,unread,,,,,,,,,receiver-unread,
+0x000eaa3d,0x000eaa00,FOutBunch_op_ls_UObject,(other named),unread,unread,,,,,,,,,receiver-unread,
 0x000730f6,0x00072b70,UObject_GetPackageLinker,Core,object-head,zero,"mov edx,[eax]",,,,,,,,receiver-zero,
 0x000c6315,0x000c62a0,AActor_IsOverlapping,Engine,object-head,this,"mov eax,[ebx]",,Actor,0x004c9c60,0x000c53c0,AActor_IsJoinedTo,,Actor,typed-slot31-other,
 0x000e1ac5,0x000e1ac0,UProceduralSound_GetData,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,UProceduralSound_IsValid,,ProceduralSound,typed-slot31-other,

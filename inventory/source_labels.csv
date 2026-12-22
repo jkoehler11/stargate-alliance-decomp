@@ -848,7 +848,7 @@ address,label
 0x001e32e0,Engine_UnRenderBSP
 0x001e75b0,Engine_UnRenderLight
 0x001ea290,Engine_UnRenderLight
-0x001ea31e,Engine_UnRenderLight
+0x001ea300,Engine_UnRenderLight
 0x001ea500,Core_UnClass
 0x001ea6a0,Engine_UnRenderLight
 0x001eaac0,Engine_UnRenderPrivate

@@ -311,8 +311,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b0,0x001bd2cc,UPSSubtractiveDistortion_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001bd3dc,UPSVDM_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001bde9c,UPlayer_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x001be07b,FUN_001bdf20,,,plain,field,edx,,"mov eax,[edx+0x4b0]",2,eax,,,,77,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x001be08d,FUN_001bdf20,,,plain,field,eax,,"mov ecx,[eax+0x4b0]",2,ecx,,,,72,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x001be07b,UPlayer_Exec,,,plain,field,edx,,"mov eax,[edx+0x4b0]",2,eax,,,,77,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x001be08d,UPlayer_Exec,,,plain,field,eax,,"mov ecx,[eax+0x4b0]",2,ecx,,,,72,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001be20c,UPlayerProfile_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001c015c,UPlayerStats_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x001c026c,UStatsQuery_InitializePrivateStaticClass,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
@@ -552,6 +552,11 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b4,0x0020be03,ctor_SceneManager,,,plain,store,esi,,"mov [esi+0x4b4],eax",2,,,,,18,store,TrailEmitter,TrailEmitter=28
 0x4b4,0x002837e9,UTrailEmitter_CleanUp,,TrailEmitter@31,table,lea-field,esi,,"lea ecx,[esi+0x4b4]",2,ecx,,,,13,no indexed use in 12,TrailEmitter,TrailEmitter=28
 0x4b4,0x002841f0,dtor_TrailEmitter,,,plain,lea-field,esi,,"lea ecx,[esi+0x4b4]",2,ecx,,,,10,no indexed use in 12,TrailEmitter,TrailEmitter=28
+0x4b4,0x0028439f,FTrailVertexStream_GetStreamData,,,plain,field,edx,,"add ebx,[edx+0x4b4]",2,ebx,,,,511,no indexed use in 12,TrailEmitter,TrailEmitter=28
+0x4b4,0x002843d1,FTrailVertexStream_GetStreamData,,,plain,field,edx,,"mov edx,[edx+0x4b4]",2,edx,,,,499,no indexed use in 12,TrailEmitter,TrailEmitter=28
+0x4b4,0x0028440b,FTrailVertexStream_GetStreamData,,,plain,field,ecx,,"mov ebx,[ecx+0x4b4]",2,ebx,,,,484,no indexed use in 12,TrailEmitter,TrailEmitter=28
+0x4b4,0x00284be1,FTrailVertexStream_GetStreamData,,,plain,field,eax,,"mov eax,[eax+0x4b4]",2,eax,,,,69,no indexed use in 12,TrailEmitter,TrailEmitter=28
+0x4b4,0x00284c41,FTrailVertexStream_GetStreamData,,,plain,field,eax,,"mov ecx,[eax+0x4b4]",2,ecx,,,,44,no indexed use in 12,TrailEmitter,TrailEmitter=28
 0x4b4,0x002974f4,ctor_FrameTypeList,,,plain,lea-field,esi,,"lea ecx,[esi+0x4b4]",2,ecx,,,,142,no indexed use in 12,TrailEmitter,TrailEmitter=28
 0x4b4,0x0032ca95,XboxClient_vt37,,XboxClient@37,table,field,esi,,"mov edx,[esi+0x4b4]",2,edx,4,0x0032caa1,"mov edx,[esi+edx*4]",25,,TrailEmitter,TrailEmitter=28
 0x4b4,0x00354834,_prvShiftEncodeStatus,,,plain,field,esi,,"mov eax,[esi+0x4b4]",2,eax,,,,5,no indexed use in 12,TrailEmitter,TrailEmitter=28

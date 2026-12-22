@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-3,327 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+3,633 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 1,076 hold something to compare. 169 differ in a string or a float, 9 are emptied (they only return here and
-  have a body in 3236), 898 agree.
-* **Fields.** Of the 2,251 without a constant, 487 use the same object fields and 94 do not.
-* **Logic.** 1,825 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,348 of the 1,670 that neither constants nor
+* **Constants.** 1,157 hold something to compare. 187 differ in a string or a float, 11 are emptied (they only return here and
+  have a body in 3236), 959 agree.
+* **Fields.** Of the 2,476 without a constant, 504 use the same object fields and 98 do not.
+* **Logic.** 1,978 functions do the same as in 3236 on every path that was followed, many of them made by the class macros. That settles 1,483 of the 1,874 that neither constants nor
   fields could decide.
 
-**322 stay open.** They have no constants, no fields and no proof.
+**391 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 952 |
-| differs | 185 |
+| agrees | 959 |
+| differs | 187 |
 | emptied | 11 |
 | filled | 0 |
-| no evidence | 2452 |
-| **paired** | **3600** |
+| no evidence | 2476 |
+| **paired** | **3633** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 947 | 188 | 11 | 0 | 2449 |
-| the game against 3236 | 950 | 184 | 11 | 0 | 2450 |
-| the game against 3270 | 947 | 189 | 11 | 0 | 2448 |
-| the game against 3323 | 942 | 193 | 11 | 0 | 2449 |
-| the game against 3339 | 938 | 196 | 11 | 0 | 2450 |
-| the game against 3355 | 937 | 197 | 11 | 0 | 2450 |
-| the game against 3369 | 933 | 201 | 11 | 0 | 2450 |
-| the game against 3236, the function next in size | 14 | 1419 | 11 | 2 | 2153 |
+| the game against 3204 | 954 | 190 | 11 | 0 | 2473 |
+| the game against 3236 | 957 | 186 | 11 | 0 | 2474 |
+| the game against 3270 | 954 | 191 | 11 | 0 | 2472 |
+| the game against 3323 | 949 | 195 | 11 | 0 | 2473 |
+| the game against 3339 | 945 | 198 | 11 | 0 | 2474 |
+| the game against 3355 | 944 | 199 | 11 | 0 | 2474 |
+| the game against 3369 | 940 | 203 | 11 | 0 | 2474 |
+| the game against 3236, the function next in size | 14 | 1427 | 11 | 2 | 2178 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 32 | 72 | 30 |
+| string | 32 | 73 | 31 |
 | float | 27 | 24 | 12 |
 
 | floats in 3236 | floats here | functions |
@@ -147,7 +147,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,983 of the pairs are methods of a class both builds lay out: **779 use the same fields, 196 do not, 1,008 show none.**
+keeps its name. 2,279 of the pairs are methods of a class both builds lay out: **863 use the same fields, 220 do not, 1,196 show none.**
 
 What it adds to the list above:
 
@@ -172,18 +172,18 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
 | agrees | 319 | 73 | 126 |
-| differs | 40 | 45 | 29 |
+| differs | 40 | 45 | 30 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 503 | 97 | 1039 |
-| **all** | **862** | **219** | **1195** |
+| no evidence | 504 | 98 | 1039 |
+| **all** | **863** | **220** | **1196** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 861 | 381 | 220 | 1192 |
-| the game against 3236 | 862 | 380 | 219 | 1192 |
-| the game against 3270 | 860 | 379 | 221 | 1192 |
-| the game against 3369 | 857 | 375 | 224 | 1192 |
-| the game against 3236, the next function of the class | 204 | 26 | 903 | 913 |
+| the game against 3204 | 862 | 381 | 221 | 1193 |
+| the game against 3236 | 863 | 380 | 220 | 1193 |
+| the game against 3270 | 861 | 379 | 222 | 1193 |
+| the game against 3369 | 858 | 375 | 225 | 1193 |
+| the game against 3236, the next function of the class | 203 | 25 | 906 | 914 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -276,8 +276,8 @@ So the proofs measure layouts that no script shows: an animation channel takes 1
 sequence 100 for 88, and `UNetConnection` is about 4 KB larger. The table below has them all.
 
 **It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
-622 functions were linked this way and 482 of them have their name confirmed or given by it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
-`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 115 have no plain name in 3236: operators, destructors and internal functions.
+638 functions were linked this way and 501 of them have their name confirmed or given by it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
+`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 131 have no plain name in 3236: operators, destructors and internal functions.
 
 Limits: loops are compared for two rounds. A store through one pointer is taken not to change what another reads before the next call.
 A local that is passed by address is compared by its first word.
@@ -294,28 +294,28 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 153 | 31 | 10 | 758 |
-| constants differ | 2 | 0 | 0 | 194 |
-| no constants, fields agree | 235 | 54 | 5 | 209 |
-| no constants, fields differ | 1 | 1 | 1 | 94 |
-| neither | 1354 | 78 | 38 | 382 |
-| **all** | 1745 | 164 | 54 | 1637 |
+| constants agree | 155 | 31 | 10 | 763 |
+| constants differ | 2 | 0 | 0 | 196 |
+| no constants, fields agree | 235 | 54 | 5 | 210 |
+| no constants, fields differ | 1 | 1 | 1 | 95 |
+| neither | 1365 | 79 | 39 | 391 |
+| **all** | 1758 | 165 | 55 | 1655 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 878 |
-| too many paths | 407 |
-| stack not followed | 245 |
-| instruction not modelled | 69 |
+| unequal | 888 |
+| too many paths | 412 |
+| stack not followed | 247 |
+| instruction not modelled | 70 |
 | switch | 38 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
 | links with the known partners hidden | 107 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 50 | 2876 |
+| the next function of the class, three steps or fewer |  | 50 | 2901 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 189 |
+| pairs whose constants differ |  | 1 | 191 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
 | functions linked by a call from a proven body | 638 |
@@ -330,6 +330,7 @@ Controls:
 | element size |  | 80 | 68 | 1 |
 | element size |  | 100 | 88 | 1 |
 | element size |  | 160 | 112 | 14 |
+| element size |  | 176 | 164 | 1 |
 | member | `DemoRecConnection` | 108 | 112 | 1 |
 | member | `Level` | 268 | 260 | 1 |
 | member | `Linker` | 136 | 132 | 1 |
@@ -395,7 +396,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 322 pairs have no constants, no fields and no proof. 247 came out unequal. Many are string functions, where one compiler has the
+* 391 pairs have no constants, no fields and no proof. 289 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

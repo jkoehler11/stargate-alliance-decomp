@@ -21,7 +21,8 @@ READ lists tables whose class I found by reading: from the constructor that stor
 checks that the constructor still stores the table. The slots then follow the class on the Mac that READ names. Where that is another class
 with the same base, such as `FMallocAnsi` for `FMallocWindows`, its own methods take the name of the class in the image.
 
-The function that slot 0 of a certain table calls first is the destructor of its class.
+The function that slot 0 of a certain table calls first is the destructor of its class. ALSO lists further constructors and callers, and SECOND
+the tables of a UObject's other bases, such as FExec. Overloads of one method are told apart by the type of the argument.
 
 The control takes each slot whose body has a name already, finds the class without that slot, and compares.
 
@@ -107,16 +108,115 @@ READ = {
     0x52EF14: ("FNATHeartbeatLink", "FNATHeartbeatLink", 0x2CCDB0, "ctor_FNATHeartbeatLink", "the constructor of FMasterServerUplinkLink makes it"),
     0x52EF34: ("FServerQueryInterface", "FServerQueryInterface", 0x2CCE10, "ctor_FServerQueryInterface", "the constructor of FMasterServerUplinkLink makes it"),
     0x52EF54: ("FServerLANInterface", "FServerLANInterface", 0x2CD2E0, "ctor_FServerLANInterface", "the constructor of FMasterServerUplinkLink makes it"),
+    0x4C9738: ("FOutBunch", "FOutBunch", 0xEAAB0, "ctor_FOutBunch", "UActorChannel::ReplicateActor makes it"),
+    0x4D40D0: ("FPropertyTag_FArchiveCountSize", "FArchive", 0x38B50, "ctor_FPropertyTag_FArchiveCountSize",
+               "the constructor of FPropertyTag makes it, as on Linux, and its Serialize only adds up the length"),
+    0x4DD538: ("FArchiveSaveTagExports", "FArchiveSaveTagExports", 0x6DF00, None, "UObject::SavePackage makes it; it collects objects, not names"),
+    0x4DD640: ("FArchiveSaveTagImports", "FArchiveSaveTagImports", 0x6DF00, None, "UObject::SavePackage makes it; it marks names too"),
+    0x4DDD50: ("FArchiveListRefs", "FArchiveListRefs", 0x74D10, "ctor_FArchiveListRefs", "it adds each object but the class Class to an array, as on Linux"),
+    0x4DE558: ("FArchiveTraceRoute", "FArchiveTraceRoute", 0x76250, "ctor_FArchiveTraceRoute", "it fills a map of routes for UObject::StaticExec"),
+    0x4E3520: ("FWeatherQuadStream", "FWeatherQuadStream", 0x8B280, "ctor_FWeatherQuadStream", "the map knew its GetStreamData"),
+    0x4C96FC: ("FViewportRenderTarget", "FViewportRenderTarget", 0xFB890, "ctor_FViewportRenderTarget", "the constructor of UViewport makes it"),
+    0x4F7690: ("FParticleVertexStream_FBeamVertex", "FSpriteVertexStream", 0xEA6A0, "ctor_FParticleVertexStream_FBeamVertex",
+               "UBeamEmitter::RenderParticles makes it, with 24 bytes a vertex as on Linux"),
+    0x51D238: ("FParticleVertexStream_FSparkVertex", "FSpriteVertexStream", 0x2454C0, "ctor_FParticleVertexStream_FSparkVertex",
+               "USparkEmitter::RenderParticles makes it, with 24 bytes a vertex as on Linux"),
+    0x51D37C: ("FParticleVertexStream_FSpriteParticleVertex", "FSpriteVertexStream", 0x247D90, "ctor_FParticleVertexStream_FSpriteParticleVertex",
+               "USpriteEmitter::RenderParticles makes it, with 32 bytes a vertex as on Linux"),
+    0x5207A4: ("FParticleVertexStream_FTrailVertex", "FSpriteVertexStream", 0x284020, "ctor_FParticleVertexStream_FTrailVertex",
+               "UTrailEmitter::RenderParticles makes it, with 24 bytes a vertex as on Linux"),
+    0x51D444: ("FSpriteParticleVertexStream", "FSpriteVertexStream", 0x247870, None, "USpriteEmitter::RenderParticles makes it; four vertices a particle"),
+    0x52086C: ("FTrailVertexStream", "FSpriteVertexStream", 0x283820, None, "UTrailEmitter::RenderParticles makes it; its size comes from the same field as on Linux"),
+    0x507BB8: ("FFluidSurfaceVertexStream", "FFluidSurfaceVertexStream", 0x128F70, "ctor_FFluidSurfaceVertexStream",
+               "AFluidSurfaceInfo::Render makes it, with 36 bytes a vertex as on Linux"),
+    0x507C7C: ("FFluidSurfaceIndexBuffer", "FFluidSurfaceIndexBuffer", 0x12D750, "ctor_FFluidSurfaceIndexBuffer", "AFluidSurfaceInfo::Render makes it"),
+    0x510EB8: ("FStaticLightMapTexture", "FStaticLightMapTexture", 0x179A10, "ctor_FStaticLightMapTexture", "the constructors of FLightMapTexture make it"),
+    0x510F00: ("FLightMapTexture", "FLightMapTexture", 0x179AB0, "ctor_FLightMapTexture", "a composite texture with one FStaticLightMapTexture inside"),
+    0x516FA8: ("FSceneNode", "FSceneNode", 0x1D3F70, "ctor_FSceneNode", "the constructors of FLevelSceneNode call its constructor"),
+    0x51700C: ("FMirrorSceneNode", "FMirrorSceneNode", 0x1D5050, "ctor_FMirrorSceneNode", "it is made from a plane, and GetMirrorSceneNode returns it"),
+    0x517044: ("FWarpZoneSceneNode", "FWarpZoneSceneNode", 0x1D50D0, "ctor_FWarpZoneSceneNode",
+               "it is made from the coordinates of two zones, and GetWarpZoneSceneNode returns it"),
+    0x5170A8: ("FSkySceneNode", "FSkySceneNode", 0x1D6B60, "ctor_FSkySceneNode", "GetSkySceneNode returns it"),
+    0x5171B4: ("FActorSceneNode", "FActorSceneNode", 0x1DBED0, "ctor_FActorSceneNode", "its constructor stores it"),
+    0x517260: ("FStaticMeshBatchVertexStream", "FStaticMeshBatchVertexStream", 0x1DE090, "ctor_FStaticMeshBatchVertexStream",
+               "the constructor of FStaticMeshBatch makes it"),
+    0x5172EC: ("FSortedStaticMeshBatchIndexBuffer", "FSortedStaticMeshBatchIndexBuffer", None, None, "code beside the constructor of FStaticMeshBatch stores it"),
+    0x5181DC: ("FZoneInfo", "FZoneInfo", None, None, "it asks each convex volume of its list, as on Linux"),
+    0x51A810: ("FShadowBitmapRenderInterface", "FD3DRenderInterface", 0x21ED80, "ctor_FShadowBitmapRenderInterface",
+               "UShadowBitmapMaterial::Get makes it, and it passes each call to the same slot of the interface behind it"),
+    0x4EAF68: ("FNullRenderInterface", "FD3DRenderInterface", 0xBD3C0, None, "the constructor of UNullRenderDevice stores it"),
+    0x52BBF8: ("FD3DRenderInterface", "FD3DRenderInterface", 0x2B9BB0, None, "its constructor stores it"),
+    0x51BC4C: ("FSkinVertexStream", "FSkinVertexStream", 0x23A140, "ctor_FSkinVertexStream", "the constructors of FStaticLODModel and USkeletalMeshInstance make it"),
+    0x51D7C4: ("FStaticMeshVertexStream", "FStaticMeshVertexStream", 0x24E140, "ctor_FStaticMeshVertexStream",
+               "the constructor of UStaticMesh makes it, with 24 bytes a vertex as on Linux"),
+    0x51D7E8: ("FStaticMeshUVStream", "FStaticMeshUVStream", 0x24E230, "ctor_FStaticMeshUVStream", "UStaticMesh::Build makes it, with 8 bytes a vertex"),
+    0x51F6D8: ("FTerrainIndexBuffer", "FTerrainIndexBuffer", 0x274290, None, "ATerrainInfo::Render makes it; its size is a sum over a list, as on Linux"),
+    0x51F6EC: ("FTerrainWireframeIndexBuffer", "FTerrainWireframeIndexBuffer", 0x274290, None, "ATerrainInfo::Render makes it; it copies one array, as on Linux"),
+    0x51F700: ("FDynamicTerrainProjector", "FDynamicTerrainProjector", 0x274290, None, "ATerrainInfo::Render makes it; 12 bytes a quad of a rectangle, as on Linux"),
+    0x51FAA0: ("FTerrainVertexStream", "FTerrainVertexStream", 0x278450, "ctor_FTerrainVertexStream",
+               "UTerrainSector::GenerateTriangles and the serializer of an array of them make it"),
+    0x523340: ("FDynVertStream", "FDynVertStream", 0x2984E0, "ctor_FDynVertStream", "one bit for each of six components, at the same offsets as on Linux"),
+    0x523490: ("FProjectorCubeMapFace", "FProjectorCubeMapFace", 0x2AAAE0, None, "the constructor of FProjectorCubeMap makes six"),
+    0x52352C: ("FProjectorCubeMap", "FProjectorCubeMap", 0x2AAAE0, "ctor_FProjectorCubeMap", "FD3DRenderInterface::SetProjectorMaterial makes it"),
+    0x53D590: ("XboxLiveOnlineTask", "XboxLiveOnlineTask", 0x32A200, None, "the constructors of the other tasks call it by this name"),
+}
+# The tasks of Xbox Live: each constructor hands the name of its class to the task. {table: (class, constructor)}
+TASKS = {0x53D5C8: ("SessionQueryTask", 0x329C80), 0x53D5FC: ("SessionStartTask", 0x329D10), 0x53D630: ("SessionEndTask", 0x329D90),
+         0x53D660: ("QuickMatchQueryTask", 0x329E10), 0x53D698: ("OptiMatchQueryTask", 0x329EB0), 0x53D6FC: ("RetrieveExtraInfoTask", 0x329F30),
+         0x53D70C: ("StatsWriteTask", 0x32A040), 0x53D73C: ("StatsReadTask", 0x32A0C0), 0x53D768: ("StatsEnumerateTask", 0x32A170),
+         0x53D7A0: ("StatsResetTask", 0x32A230), 0x53D7FC: ("StatsLadderWriteTask", 0x32A2B0), 0x53D80C: ("MuteListQueryTask", 0x32A410),
+         0x53E3DC: ("StatsQueryTask", 0x32A7B0), 0x53EC54: ("StatsLadderReadTask", 0x32AD20)}
+READ.update({t: (cls, "XboxLiveOnlineTask", store, "ctor_" + cls, "its constructor gives the task this name") for t, (cls, store) in TASKS.items()})
+# More functions of a class whose table is known: {address: (name, its table, what says so)}. A run checks that each one stores the table, is
+# in it, or calls or is called by a function that does or by another of ALSO.
+ALSO = {
+    0x1CF20: ("ctor_FOutBunch", 0x4C9738, "it copies a bunch for UChannel::SendBunch"),
+    0xEAA50: ("ctor_FOutBunch", 0x4C9738, "it makes an empty bunch for the constructor of UNetConnection"),
+    0x1B7E0: ("deleting_dtor_FBitWriter", 0x4C9038, "slot 0, which FOutBunch inherits"),
+    0x1B6C0: ("dtor_FBitWriter", 0x4C9038, "slot 0 calls it"),
+    0x379B0: ("ctor_FBitWriter", 0x4C9038, "it stores the table, and the constructors of FOutBunch call it"),
+    0x1B770: ("ctor_FBitWriter", 0x4C9038, "the copy constructor of FOutBunch calls it"),
+    0x27C10: ("ctor_FConfigCacheIni", 0x4D0EC8, "it stores the table last"),
+    0x2A1B0: ("dtor_FConfigCacheIni", 0x4D0EC8, "slot 20 calls it, and it flushes the cache"),
+    0x2A120: ("FConfigCacheIni_Factory", 0x4D0EC8, "it allocates one and calls the constructor, as on Linux"),
+    0x1EA3A0: ("ctor_FLightMapTexture", 0x510F00, "the constructor with a level"),
+    0x1D48B0: ("ctor_FLevelSceneNode", 0x516FD4, "the constructor from a parent node, which the mirror, sky and warp zone nodes call"),
+    0x1DF420: ("ctor_FStaticMeshBatch", 0x517260, "ULevel::BuildRenderData makes it, and it makes the stream"),
+    0x12BBF0: ("AFluidSurfaceInfo_Render", 0x507BB8, "it makes the stream and the index buffer, and FDynamicActor::Render calls it"),
+    0x1DBFD0: ("FDynamicActor_Render", 0x507BB8, "it calls AFluidSurfaceInfo::Render, and FActorSceneNode::Render calls it, as on Linux"),
+    0x6DF00: ("UObject_SavePackage", 0x4DD538, "it makes both archives, and four callers are the ones on Linux"),
+}
+# Tables of a UObject's other bases, whose methods the class overrides: {table: (class, the base, a constructor that stores it, {slot: name})}
+SECOND = {
+    0x4C9338: ("UPlayer", "FExec", 0x1BE140, {0: "UPlayer_Exec"}),
+    0x4C93C8: ("UViewport", "FOutputDevice", 0xF9CE0, {0: "UViewport_Serialize_TCHAR"}),
+    0x4C960C: ("UXboxViewport", "FExec", 0x32D910, {0: "UXboxViewport_Exec"}),
+    0x4D03BC: ("UNetConnection", "FOutputDevice", 0x110120, {0: "UNetConnection_Serialize_TCHAR"}),
+    0x4D0688: ("UTcpNetDriverXbox", "FExec", 0x264F0, {0: "UTcpNetDriverXbox_Exec"}),
+    0x4DDF70: ("UTextBuffer", "FOutputDevice", 0x669E0, {0: "UTextBuffer_Serialize_TCHAR"}),
+    0x4FC4CC: ("ULevelBase", "FNetworkNotify", 0x1617D0, {7: "ULevelBase_NotifyProgress"}),
+    0x4FC610: ("UDemoPlayPendingLevel", "FNetworkNotify", 0x11C0F0, {3: "UDemoPlayPendingLevel_NotifyGetLevel", 5: "UDemoPlayPendingLevel_NotifySendingFile"}),
+    0x50E88C: ("ULevel", "FNetworkNotify", 0x162F10, {3: "ULevel_NotifyGetLevel"}),
+    0x5139F4: ("UNetPendingLevel", "FNetworkNotify", 0x1A6C40, {
+        0: "UNetPendingLevel_NotifyAcceptingConnection", 1: "UNetPendingLevel_NotifyAcceptedConnection",
+        2: "UNetPendingLevel_NotifyAcceptingChannel", 3: "UNetPendingLevel_NotifyGetLevel"}),
 }
 # A body such a table shares with its parent's is the parent's method. A parent comes before its children in READ.
 PARENTS = {0x4C8410: 0x4C7860, 0x4C84D0: 0x4C7860, 0x4C9A98: 0x4C7860, 0x4C9B50: 0x4C7860, 0x4D0DE8: 0x4C7860, 0x4DA720: 0x4C7860, 0x4DA850: 0x4C7860,
-           0x4DAA48: 0x4DA720, 0x4DA970: 0x4DA850}
+           0x4DAA48: 0x4DA720, 0x4DA970: 0x4DA850, 0x4D40D0: 0x4C7860}
 # Methods the linear manager inherits. What it overrides only calls the manager behind it; these two do the work, as on Linux, where
-# FFileManagerGeneric has them.
-INHERITED = {0x4C85B0: {6: "FFileManagerGeneric_Copy", 7: "FFileManagerGeneric_Move"}}
-# The scene nodes of the image have a slot the Mac's do not have: FilterActor, which the map knew, is in slot 11 and not 10. With the later
-# slots moved by one, FShadowSceneNode overrides FilterAttachment, as on the Mac.
-EXTRA = {0x51A27C: 10, 0x51A9E4: 10}
+# FFileManagerGeneric has them. The Xbox compiler puts the overloads of FZoneInfo::Visible the other way round: the first asks the volumes about a
+# sphere, the second halves the sides of a box. Two tasks log a misspelt name.
+INHERITED = {0x4C85B0: {6: "FFileManagerGeneric_Copy", 7: "FFileManagerGeneric_Move"},
+             0x5181DC: {1: "FZoneInfo_Visible_FSphere", 2: "FZoneInfo_Visible_FBox"},
+             0x53D5C8: {2: "SessionQueryTask_Finshed"}, 0x53D5FC: {2: "SessionStartTask_Finsh"}}
+# The scene nodes of the image have a slot the Mac's do not have: GetViewFrustum, the one that returns a volume, is in slot 10 and not 9, and
+# FilterActor, which the map knew, in slot 11 and not 10. With the later slots moved by one, FShadowSceneNode overrides FilterAttachment, as on
+# the Mac.
+EXTRA = dict.fromkeys((0x51A27C, 0x51A9E4, 0x51700C, 0x517044, 0x5170A8, 0x5171B4), 9)
+# The render interface of the image has twice the slots of the Mac's. The map knows most methods of FD3DRenderInterface from their profiler
+# labels; these three follow from their neighbours, whose order is the Mac's.
+RENDER = {0: "FD3DRenderInterface_PushState", 12: "FD3DRenderInterface_PopHit", 36: "FD3DRenderInterface_DrawPrimitive"}
 
 
 def mac_tables(path):
@@ -161,6 +261,20 @@ def mac_tables(path):
             slots.pop()
         if slots:
             out[cls] = slots
+    return out
+
+
+def with_image(tables, mac, names):
+    """`mac` with the lists the image itself gives, and with names for the two operators << of an archive."""
+    out = {}
+    for cls, slots in mac.items():
+        if len(slots) > 21 and (slots[1] or "").endswith("_Serialize") and slots[6:8] == [None, None]:
+            # The Xbox compiler puts the overload for a name behind the one for an object: slot 7 of FArchiveCountSize asks MapName.
+            slots = slots[:6] + [cls + "_op_ls_UObject", cls + "_op_ls_FName"] + slots[8:]
+        out[cls] = slots
+    out["XboxLiveOnlineTask"] = ["deleting_dtor_XboxLiveOnlineTask", None, "XboxLiveOnlineTask_Finished"]
+    own = [names.get(va, "") for va in tables[0x52BBF8]]
+    out["FD3DRenderInterface"] = [RENDER.get(i) or (n if n.startswith("FD3DRenderInterface_") else None) for i, n in enumerate(own)]
     return out
 
 
@@ -251,7 +365,7 @@ def solve(tables, mac, names, stores, objects=(), read=None):
     return rows
 
 
-def structors(rows, tables, read, names, functions, xbe):
+def structors(rows, tables, read, names, functions, xbe, objects):
     """Rows for the constructors READ gives, and for the destructors that slot 0 of a certain table calls."""
     out, users = [], collections.defaultdict(set)
     for r in rows:
@@ -262,10 +376,35 @@ def structors(rows, tables, read, names, functions, xbe):
                 users[(va + 8 + struct.unpack_from("<i", blob, 4)[0]) & 0xFFFFFFFF].add((r["table"], r["class"]))
     found = [(va, "dtor_" + next(iter(u))[1], next(iter(u))[0], next(iter(u))[1], 0) for va, u in users.items() if len(u) == 1 and va in functions]
     found += [(store, name, "0x%08x" % t, cls, "-") for t, (cls, _order, store, name, _why) in READ.items() if name]
+    found += [(va, name, "0x%08x" % t, m[1] if (m := OWNER.match(name)) else name.rsplit("_", 1)[0], "also") for va, (name, t, _w) in ALSO.items()]
     for va, name, table, cls, slot in found:
         verdict = (RIGHT if names[va] == name else WRONG) if va in names else NAMED
-        out.append({"table": table, "class": cls, "found_by": "structor", "slot": slot, "address": "0x%08x" % va, "name": name, "verdict": verdict})
+        how = "structor" if slot != "also" else "reading"
+        out.append({"table": table, "class": cls, "found_by": how, "slot": slot, "address": "0x%08x" % va, "name": name, "verdict": verdict})
+    for t, (cls, base, _store, slots) in SECOND.items():
+        for i, name in slots.items():
+            va = struct.unpack("<I", xbe.read_va(t + 4 * i, 4))[0]
+            verdict = (RIGHT if names[va] == name else WRONG) if va in names else NAMED
+            if verdict == NAMED and any(va in tables[o] for o in objects if o in tables):
+                verdict = "refused: another table holds the body"
+            out.append({"table": "0x%08x" % t, "class": cls, "found_by": base, "slot": i, "address": "0x%08x" % va, "name": name, "verdict": verdict})
     return out
+
+
+def proven(functions, tables, xbe):
+    """The entries of ALSO and SECOND the image does not bear out."""
+    def calls(va):
+        blob = xbe.read_va(va, functions[va][1])
+        return {(va + i + 5 + struct.unpack_from("<i", blob, i + 1)[0]) & 0xFFFFFFFF for i in range(len(blob) - 4) if blob[i] in (0xE8, 0xE9)}
+
+    def holds(va, table):
+        return va in tables.get(table, ()) or struct.pack("<I", table) in xbe.read_va(va, functions[va][1])
+    bad = ["0x%08x" % t for t, (_c, _b, store, _s) in SECOND.items() if not holds(store, t)]
+    for va, (_name, table, _why) in ALSO.items():
+        near = calls(va) | {f for f in functions if holds(f, table) and va in calls(f)}
+        if not holds(va, table) and not any(f in ALSO or f in functions and holds(f, table) for f in near):
+            bad.append("0x%08x" % va)
+    return bad
 
 
 def generate(args):
@@ -293,7 +432,10 @@ def generate(args):
         if table not in tables:
             n = len(mac[order])
             tables[table] = struct.unpack("<%dI" % n, xbe.read_va(table, 4 * n))
-    mac, read = with_read(tables, mac)
+    bad = proven(functions, tables, xbe)
+    if bad:
+        sys.exit("nothing ties these to their table any more: %s" % ", ".join(bad))
+    mac, read = with_read(tables, with_image(tables, mac, names))
     # A body that a UObject's table holds too was folded by the linker.
     objects = {int(r["table_va"], 16) for r in lv.read_csv(lv.TABLES)} - set(tables)
     for r in lv.read_csv(lv.TABLES):
@@ -301,7 +443,9 @@ def generate(args):
         if va in objects:
             tables[va] = struct.unpack("<%dI" % n, xbe.read_va(va, 4 * n))
     rows = solve(tables, mac, names, stores, objects, read)
-    rows += structors(rows, tables, read, names, functions, xbe)
+    # The list for the render interface comes from the map, so its own table is no control.
+    rows = [r for r in rows if int(r["table"], 16) != 0x52BBF8 or r["slot"] in RENDER]
+    rows += structors(rows, tables, read, names, functions, xbe, objects)
     starts = [int(r["address"], 16) for r in rows if int(r["address"], 16) not in functions]
     sizes = lm.measure(starts, xbe.read_va, lm.limits(starts, functions))
     # A row the map has for an assert inside a body cuts the body in two. Such a row gives way when the whole body closes behind it.
@@ -319,7 +463,7 @@ def generate(args):
     for r in rows:
         va = int(r["address"], 16)
         r["size"] = functions[va][1] if va in functions else sizes.get(va, "")
-        if r["verdict"] == NAMED and taken[r["name"]]:
+        if r["verdict"] == NAMED and taken[r["name"]] and not r["name"].startswith("ctor_"):
             r["verdict"] = "refused: the name is taken"
         elif r["verdict"] == NAMED and va not in functions:
             r["verdict"] = ADDED if va in sizes else "refused: the end is not certain"
@@ -328,6 +472,10 @@ def generate(args):
 
 
 def evidence(r):
+    if r["slot"] == "also":
+        return "%s: %s at %s: %s; see tools/plain-class-names.py" % (TAG, r["class"], r["table"], ALSO[int(r["address"], 16)][2])
+    if int(r["table"], 16) in SECOND:
+        return "%s: slot %s of the %s table of %s at %s; see tools/plain-class-names.py" % (TAG, r["slot"], r["found_by"], r["class"], r["table"])
     if r["found_by"] in ("reading", "structor") and int(r["table"], 16) in READ:
         what = "slot %s of" % r["slot"] if r["found_by"] == "reading" else "%s" % ("a constructor that stores" if r["slot"] == "-" else "called by slot 0 of")
         return "%s: %s the table of %s at %s, a class found by reading: %s; see tools/plain-class-names.py" % (
@@ -376,7 +524,7 @@ def check(args):
     rows, names = lv.read_csv(args.out), lv.function_names(args.functions)
     done = [r for r in rows if r["verdict"] in (NAMED, ADDED)]
     bad = selftest() + [r["address"] for r in done if names.get(int(r["address"], 16), ("",))[0] != r["name"]]
-    bad += [n for n, k in collections.Counter(r["name"] for r in done).items() if k > 1]
+    bad += [n for n, k in collections.Counter(r["name"] for r in done).items() if k > 1 and not n.startswith("ctor_")]
     if bad or not done:
         print("FAIL plain-class-names: %s" % ", ".join(map(str, bad[:8])))
         return 1
