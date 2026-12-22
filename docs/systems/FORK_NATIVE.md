@@ -290,36 +290,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 148 | 31 | 10 | 722 |
+| constants agree | 149 | 31 | 10 | 725 |
 | constants differ | 2 | 0 | 0 | 180 |
 | no constants, fields agree | 231 | 51 | 5 | 200 |
 | no constants, fields differ | 1 | 1 | 1 | 91 |
-| neither | 1298 | 75 | 35 | 335 |
-| **all** | 1680 | 158 | 51 | 1528 |
+| neither | 1311 | 75 | 35 | 339 |
+| **all** | 1694 | 158 | 51 | 1535 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 829 |
-| too many paths | 376 |
-| stack not followed | 220 |
+| unequal | 833 |
+| too many paths | 377 |
+| stack not followed | 222 |
 | instruction not modelled | 66 |
 | switch | 37 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 99 | 0 |  |
+| links with the known partners hidden | 100 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 50 | 2717 |
+| the next function of the class, three steps or fewer |  | 50 | 2736 |
 | of these two, only with another layout |  | 4 |  |
 | pairs whose constants differ |  | 1 | 175 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
-| functions linked by a call from a proven body | 630 |
+| functions linked by a call from a proven body | 632 |
 |---|---:|
 | named | 489 |
-| no stock name | 125 |
-| refused: name taken | 9 |
-| keeps its label | 7 |
+| no stock name | 127 |
+| refused: name taken | 8 |
+| keeps its label | 8 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|

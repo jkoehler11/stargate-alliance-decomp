@@ -787,7 +787,7 @@ scale) -- three census columns, all read back by `--check` with no dump.
 
 ## The 24-byte record is two triangle normals (measured 2026-11-19)
 
-`FUN_00277ec0` is the array writer: `Preload(count*0x18, max*0x18)`, then the compact count, then `FUN_00263c10`
+`TArray_Size24_Serialize` (`0x277ec0`) is the array writer: `Preload(count*0x18, max*0x18)`, then the compact count, then `FUN_00263c10`
 per element, and `FUN_00263c10` is six four-byte writes at `param+0x00`..`param+0x14`. The element is two
 `FVector`s, and `FUN_0026bda0` writes both: for the vertex at `(col, row)` it takes the three neighbouring
 positions, takes their cross product (`FUN_001cb420`), normalises it, and stores it at element `index-1`'s first
@@ -863,7 +863,7 @@ members are these:
 | `+0x18` | one dword -- **the head** | **yes** -- four raw bytes through `FUN_00037110` |
 
 **`UStaticMeshInstance::Serialize` (`0x0024b5f0`) writes that record in one of three shapes.** A package version
-below `0x70` writes an *array* of them (`FUN_0024f160`: preload `count * 0x1c`, construct each with `0x001f7620`,
+below `0x70` writes an *array* of them (`TArray_FRawColorStream_Serialize` at `0x24f160`: preload `count * 0x1c`, construct each with `0x001f7620`,
 serialize each with `FUN_001f7680`); `0x70` and above write the single record the object embeds at `this+0x34`
 (`FUN_001f7680`); and `0x6e` and above then write the 20-byte record array the object holds at `this+0x28`. The
 payload is therefore `[instance record][record list]`, and the head belongs to the first member, not to the second:

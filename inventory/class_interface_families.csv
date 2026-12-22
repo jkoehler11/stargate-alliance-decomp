@@ -49,10 +49,10 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x005172ec,1,5,0,0,1,0x005172ec,anonymous,,5,,0,0,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x005172ec anonymous
 0x00517428,1,2,0,0,1,0x00517428,anonymous,,2,,1,2,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x00517428 anonymous
 0x00517444,2,9,0,0,2,0x00517444,anonymous,,9,,1,1,,yes,anonymous,2 table(s) of 9 slot(s); rep 0x00517444 anonymous
-0x0051748c,1,2,0,0,1,0x0051748c,anonymous,,2,,4,6,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x0051748c anonymous
+0x0051748c,1,2,0,0,1,0x0051748c,anonymous,,2,,4,4,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x0051748c anonymous
 0x005174a0,1,2,0,0,1,0x005174a0,anonymous,,2,,1,2,,yes,anonymous,1 table(s) of 2 slot(s); rep 0x005174a0 anonymous
 0x00517778,1,9,0,0,1,0x00517778,anonymous,,9,0x24,4,FVertexPool,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517778 anonymous
-0x00517e88,1,5,0,0,1,0x00517e88,anonymous,,5,,2,4,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x00517e88 anonymous
+0x00517e88,1,5,0,0,1,0x00517e88,anonymous,,5,,2,2,,yes,anonymous,1 table(s) of 5 slot(s); rep 0x00517e88 anonymous
 0x00517ff0,1,9,0,0,1,0x00517ff0,anonymous,,9,,5,5,,yes,anonymous,1 table(s) of 9 slot(s); rep 0x00517ff0 anonymous
 0x00518080,1,18,0,0,1,0x00518080,anonymous,,18,,1,16,,yes,anonymous,1 table(s) of 18 slot(s); rep 0x00518080 anonymous
 0x005180c8,1,15,0,0,1,0x005180c8,anonymous,,15,0x2c,2,9,,yes,anonymous,1 table(s) of 15 slot(s); rep 0x005180c8 anonymous
@@ -64,7 +64,7 @@ family,tables,slots,named,member,anonymous,rep_va,rep_role,rep_name,rep_slots,re
 0x005181d0,1,3,0,0,1,0x005181d0,anonymous,,3,,1,1,,yes,anonymous,1 table(s) of 3 slot(s); rep 0x005181d0 anonymous
 0x005181dc,1,3,0,0,1,0x005181dc,anonymous,,3,,0,0,,yes,anonymous,1 table(s) of 3 slot(s); rep 0x005181dc anonymous
 0x0051a810,1,61,0,0,1,0x0051a810,anonymous,,61,,2,1,,yes,anonymous,1 table(s) of 61 slot(s); rep 0x0051a810 anonymous
-0x0051b0cc,1,6,0,0,1,0x0051b0cc,anonymous,,6,,5,11,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051b0cc anonymous
+0x0051b0cc,1,6,0,0,1,0x0051b0cc,anonymous,,6,,5,9,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051b0cc anonymous
 0x0051b0e4,1,6,0,0,1,0x0051b0e4,anonymous,,6,,1,2,,yes,anonymous,1 table(s) of 6 slot(s); rep 0x0051b0e4 anonymous
 0x0051b178,2,9,0,0,2,0x0051b178,anonymous,,9,,1,1,,yes,anonymous,2 table(s) of 9 slot(s); rep 0x0051b178 anonymous
 0x0051bc08,1,2,0,1,0,0x0051bc08,member,SkeletalMesh@0xd8/0x164,2,,3,SkeletalMesh,,no,member-held,1 table(s) of 2 slot(s); rep 0x0051bc08 member-held

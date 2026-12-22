@@ -1,7 +1,7 @@
 module,functions,named_from_asserts,bytes,mean_size
-(other named),6830,6830,1423921,208.5
+(other named),7143,7143,1463224,204.8
 Engine,4003,4003,1131817,282.7
-(unnamed),3945,0,865902,219.5
+(unnamed),3632,0,826599,227.6
 Core,1212,1212,474118,391.2
 Gui,488,488,94526,193.7
 (dispatch: declared),273,273,84397,309.1

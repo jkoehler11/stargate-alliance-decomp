@@ -40,10 +40,10 @@ stages is one leaf of the grammar:
 | stage | what it serialises | which section |
 |---|---|---|
 | `FUN_00037110` ×2 | four raw bytes each | `0x00`, `0x04`: version `2`, `2` |
-| `FUN_00035b60` (element `FUN_00058850`) | an array of strings | `0x08`: the channel table, `n` names |
+| `TArray_FString_Serialize` (element `FUN_00058850`) | an array of strings | `0x08`: the channel table, `n` names |
 | `FUN_000bc470` (record `FUN_000b1bf0`) | an array of `{u32, array of 32-byte records}`; a record is a tag, a position and a quaternion | the pose block: 20 frames × `n` records |
 | `FUN_000bcb60` | an array of `{u32, bone names, pose array, name}` | the clip section |
-| `FUN_000bcd30` | an array of `{u32, name, Map.Anim, u32, f32, f32, key block}` | the track table |
+| `TArray_Size72_Serialize` (`0xbcd30`) | an array of `{u32, name, Map.Anim, u32, f32, f32, key block}` | the track table |
 | `FUN_00037110`, `FUN_00058850` ×3 | a `u32` and three strings | the tail: `2`, `BN-Head`, `undefined`, `undefined` |
 
 and the file is
@@ -128,7 +128,7 @@ table, so the same 32-byte record layout appears at two strides in one file.
 
 ## The track table
 
-`FUN_000bcd30`'s array is the 2,231 `<Map>.<Animation>` records the track census found, and each record is
+`TArray_Size72_Serialize`'s array is the 2,231 `<Map>.<Animation>` records the track census found, and each record is
 `{u32 2, short name, <Map>.<Animation>, u32 1, f32 160.0, f32 220.0, 26 key groups, 0x00}`: the short name is the
 animation (`Beware`), the long one prefixes the level (`AlkeshBomber.Beware` — `AlkeshBomber` is the only map named
 in all eight files), and `160.0`/`220.0` are the same two floats in every one of the 2,231 records, so they are a

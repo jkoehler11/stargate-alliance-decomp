@@ -1971,7 +1971,7 @@ this time, so the swallow is not deterministic across boots.
 | `EDI` / `ESI` | `0x07ffdb78` / `0x07ffdb84` |
 | stack | `0xd0169218` = `0x07ffdb6c`, the line − 0xC: nothing here points *at* the line |
 
-`FUN_0001b2c0` is 79 bytes at `0x1b2c0`, and `0x1b300` is `+0x40` inside it. The bytes two before it are `f3 a5`
+`TArray_Size2_Assign` is 79 bytes at `0x1b2c0`, and `0x1b300` is `+0x40` inside it. The bytes two before it are `f3 a5`
 (`rep movsl`, at `0x1b2fe`), so the stub reports the PC *after* the repeated instruction while the register file is that
 instruction's pre-execution state — `EDI` is the line's first character and `ESI` is `[src.Data]`. The function is an
 `FString` assignment, and the disassembly says so without a symbol: a self-assignment test (`cmp esi,ebx`), `Max` and

@@ -1,4 +1,9 @@
 address,name,paired_by,by_constants,by_fields,verdict,reason,steps
+0x00011000,FArray_Add,name,no evidence,,not shown,unequal,
+0x00016ed0,FArchive_AtEnd,name,no evidence,,same,,7
+0x00016f00,FArchive_AtStopper,name,no evidence,,same,,8
+0x00016f30,FArchive_SetStopper,name,no evidence,,same,,2
+0x00016f50,FArchive_GetError,name,no evidence,,same,,1
 0x00016ff0,FArray_Empty,call from a proven body,no evidence,,same,,4
 0x000170e0,UClass_StaticClass,name,no evidence,,same,,1
 0x00017110,UMaterial_StaticClass,name,no evidence,no evidence,same,,1
@@ -73,6 +78,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00018160,UIceTexture_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00018170,UGUIController_StaticClass,name,no evidence,no evidence,same,,1
 0x000181a0,UGUIPage_StaticClass,name,no evidence,no evidence,same,,1
+0x00019240,FArchive_SerializeBits,name,no evidence,,same,,5
+0x0001b230,FArchive_SerializeInt,name,no evidence,,not shown,stack not followed,
 0x0001cb00,FString_Mid,call from a proven body,no evidence,,same,,17
 0x0001db40,ULodMeshInstance_GetMesh,class table,no evidence,,same,,1
 0x0001f9c0,UBitmapMaterial_MaterialVSize,class table,no evidence,agrees,same,,1
@@ -92,6 +99,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000268f0,UTcpipConnection_InternalConstructor,name,no evidence,,same,,4
 0x00026900,UTcpNetDriver_InternalConstructor,name,no evidence,,same,,4
 0x00026b50,FFileManagerArc_CreateFileReader,name,no evidence,,not shown,instruction not modelled,
+0x00026ff0,FFileManagerArc_FileSize,name,no evidence,,same,,5
 0x00027560,FString_Left,call from a proven body,no evidence,,same,,14
 0x00027fb0,TMapBase_Dump,name,agrees,,not shown,unequal,
 0x000287d0,FConfigCacheIni_Find,name,differs,,not shown,stack not followed,
@@ -3038,7 +3046,6 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002957e0,UStream_execLoadID3Tag,registration,no evidence,no evidence,same,,10
 0x00295820,UStream_execSaveID3Tag,registration,no evidence,no evidence,same,,17
 0x00295880,UStreamInterface_execCreateStream,registration,no evidence,no evidence,not shown,unequal,
-0x00295960,FID3TagV1_ByteToString,name,no evidence,,not shown,unequal,
 0x002959a0,UStreamBase_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002963b0,UStreamBase_eventConvertToFileType,name,no evidence,no evidence,not shown,unequal,
 0x002964a0,UStreamBase_eventConvertToFileExtension,name,no evidence,no evidence,same,,50
@@ -3117,15 +3124,23 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002c1bc0,UHTTPDownload_Tick,name,agrees,,not shown,switch,
 0x002c2730,UHTTPDownload_Serialize,name,no evidence,,not shown,unequal,
 0x002c2780,UHTTPDownload_ReceiveFile,name,agrees,,not shown,too many paths,
+0x002c3d90,FInternetLink_HasBudgetToRecv,name,no evidence,,same,,5
+0x002c3db0,FInternetLink_NetworkError,name,no evidence,,same,,1
 0x002c4650,AInternetLink_Destroy,class table,no evidence,agrees,same,,7
 0x002c4680,AInternetLink_execIsDataPending,registration,no evidence,agrees,same,,8
 0x002c46c0,AInternetLink_execGetLastError,registration,no evidence,no evidence,same,,10
 0x002c46f0,FTcpLink_Listen,unique string,agrees,,not shown,unequal,
+0x002c47e0,FTcpLink_WaitForConnections,name,agrees,,not shown,stack not followed,
 0x002c48e0,FTcpLink_Poll,name,agrees,,not shown,unequal,
+0x002c4c20,FTcpLink_Close,name,no evidence,,same,,7
+0x002c4c60,FTcpLink_Resolve,name,agrees,,same,,13
 0x002c4d20,FTcpLink_Connect,unique string,agrees,,not shown,unequal,
 0x002c4f1c,FUdpLink_BindPort,unique string,agrees,,not shown,stack not followed,
 0x002c50b0,FUdpLink_Poll,unique string,agrees,,not shown,stack not followed,
+0x002c52d0,FTcpLink_ReceivePendingData,name,no evidence,,not shown,too many paths,
 0x002c5430,FTcpLink_SendPendingData,unique string,agrees,,not shown,too many paths,
+0x002c5600,FTcpLink_Recv,name,no evidence,,not shown,unequal,
+0x002c5690,FTcpLink_PeekData,name,no evidence,,same,,3
 0x002c5970,AInternetLink_Tick,class table,agrees,agrees,not shown,unequal,
 0x002c5af0,AInternetLink_execResolve,registration,agrees,agrees,not shown,unequal,
 0x002c5c60,AInternetLink_execIpAddrToString,registration,agrees,no evidence,not shown,unequal,
@@ -3133,8 +3148,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002c5e70,AInternetLink_execGameSpyGameName,registration,no evidence,no evidence,not shown,unequal,
 0x002c5f10,AInternetLink_execGameSpyValidate,registration,agrees,no evidence,not shown,unequal,
 0x002c6050,AInternetLink_execGetLocalIP,registration,no evidence,no evidence,not shown,unequal,
+0x002c62c0,FTcpLink_Send,name,agrees,,not shown,unequal,
+0x002c6590,FUdpLink_SendTo,name,agrees,,not shown,unequal,
 0x002c6a90,AInternetLink_execParseURL,registration,no evidence,no evidence,not shown,too many paths,
+0x002c6ed0,FTcpLink_SetLinkMode,name,no evidence,,not shown,unequal,
 0x002c6fc0,AInternetLink_eventResolved,name,no evidence,no evidence,same,,3
+0x002c7250,FTcpLink_HasBudgetToRecv,name,no evidence,,same,,9
+0x002c7280,FTcpLink_HasSendPending,name,no evidence,,same,,27
+0x002c72c0,FTcpLink_DataAvailable,name,no evidence,,same,,4
 0x002c74e0,AInternetLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002c77a0,AServerQueryClient_Poll,class table,no evidence,agrees,same,,4
 0x002c77c0,AServerQueryClient_Destroy,class table,no evidence,agrees,same,,8

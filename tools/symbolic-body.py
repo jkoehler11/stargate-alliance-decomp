@@ -578,7 +578,7 @@ class Machine:
         """memcpy or memset of unknown length, in place: n/4 words, then n%4 bytes. Answered as the call it stands for."""
         count, size = s.regs["ecx"], 4 if "DWORD" in text else 1 if "BYTE" in text else 2
         what, to = "memcpy" if "movs" in text else "memset", s.regs["edi"]
-        if size == 1 and to == ("after", what, s.calls) and count == both(self.copied.get(i), 3):
+        if size == 1 and to == ("after", what, s.calls) and i in self.copied and count == both(self.copied[i], 3):
             s.regs["ecx"] = 0
             return None
         rest = any(n.startswith("rep") and "BYTE" in a or n.startswith("rep") and "BYTE" in n for n, a, _t, _b in self.insns[i + 1:i + 5])
