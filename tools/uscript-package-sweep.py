@@ -157,10 +157,17 @@ def read_rows(path=None):
 
 
 def reason_of(row):
+    """The refusal's family, not its sentence: the writer names each declaration, so the raw note is 198
+    one-off strings. The two measured families are a `ByteProperty` type reference and an inline `var` enum;
+    anything else falls through verbatim so a new family shows up as its own row."""
     note = (row.get("note") or "").strip()
     if row["verdict"] == "differs":
         return "round trip does not close"
     note = re.sub(r"^(drop refused|add refused):\s*", "", note)
+    if "is declared inline on" in note and "drop the `var` instead" in note:
+        return "declared inline on a `var` -- drop the `var` instead"
+    if "names it as its type" in note and "a record that names the enum keeps it" in note:
+        return "a `ByteProperty` names it as its type (a type-reference cascade)"
     note = re.sub(r"\s+", " ", note)
     return note or "(no reason recorded)"
 
