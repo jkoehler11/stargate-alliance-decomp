@@ -277,8 +277,7 @@ def apply_stale(stale, overrides_path, functions_path):
             parts[name_col] = want[parts[addr_col]][1]
             renamed += 1
         out.append(",".join(parts))
-    with open(functions_path, "w", newline="", encoding="utf-8") as fh:
-        fh.write(nl.join(out) + nl)
+    replace_text(functions_path, nl.join(out) + nl)
 
     with open(overrides_path, newline="", encoding="utf-8") as fh:
         text = fh.read()
@@ -306,8 +305,7 @@ def apply_stale(stale, overrides_path, functions_path):
         added.append(",".join(_quote(row[k]) for k in oheader))
     if added:
         out = [out[0]] + sorted(out[1:] + added, key=lambda l: int(next(csv.reader([l]))[0], 16))
-    with open(overrides_path, "w", newline="", encoding="utf-8") as fh:
-        fh.write(nl.join(out) + nl)
+    replace_text(overrides_path, nl.join(out) + nl)
     return renamed, fixed, len(added)
 
 
@@ -649,6 +647,18 @@ def receiver_report(root, image_path):
     return rows
 
 
+def replace_text(path, text):
+    """Write a shared file in one step, and only when it changes. Other tools read the function map while this one runs; a plain
+    write let one of them read the first third of it."""
+    with open(path, newline="", encoding="utf-8") as fh:
+        if fh.read() == text:
+            return
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", newline="", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
 def write_receivers(rows, outdir):
     path = os.path.join(outdir, "class_ctor_receivers.csv")
     cols = ("function_va", "function_name", "stores", "verdict", "route", "site_va", "receiver",
@@ -715,8 +725,7 @@ def apply_names(kept, overrides_path, functions_path):
             parts[name_col] = address_name[parts[addr_col]][0]
             renamed += 1
         out.append(",".join(parts))
-    with open(functions_path, "w", newline="", encoding="utf-8") as fh:
-        fh.write(nl.join(out) + nl)
+    replace_text(functions_path, nl.join(out) + nl)
 
     # 2. symbols/xbe_overrides.csv -- so a future Ghidra import reproduces the same names.
     with open(overrides_path, newline="", encoding="utf-8") as fh:
@@ -735,8 +744,7 @@ def apply_names(kept, overrides_path, functions_path):
     if added:
         body = [lines[0]] + sorted(lines[1:] + added,
                                    key=lambda l: int(next(csv.reader([l]))[0], 16))
-        with open(overrides_path, "w", newline="", encoding="utf-8") as fh:
-            fh.write(nl.join(body) + nl)
+        replace_text(overrides_path, nl.join(body) + nl)
     return renamed, len(added), resynced
 
 

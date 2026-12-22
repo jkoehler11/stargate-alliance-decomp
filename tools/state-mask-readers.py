@@ -49,6 +49,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join("inventory", "state_mask_readers.csv")
+# The library sections of the image that hold code, and where they are.
+LIBRARIES = (("XNET", 0x419100, 0x42BDD8), ("XONLINE", 0x42BDE0, 0x44F030), ("D3D", 0x44F040, 0x4636D4), ("D3DX", 0x4636E0, 0x47DC00),
+             ("XGRPH", 0x47DC00, 0x49F348), ("DSOUND", 0x49F360, 0x4BD9EC), ("XPP", 0x4BDA00, 0x4C6B08))
 COLUMNS = ["kind", "at", "fn", "disp", "width", "op", "role", "detail", "evidence"]
 
 # the block `UState::Serialize` (`0x000394c0`) writes, one entry per displacement
@@ -415,6 +418,31 @@ def self_check():
     return 0
 
 
+def check_artifact(path=CSV_PATH):
+    """The committed rows against the committed function map: a run that read half the map names no function in the other half."""
+    cfw = sibling("class-flag-word")
+    table = cfw.load_symbols()
+    starts, rows = [row[0] for row in table], load_csv(path)
+    bad = []
+    for r in rows:
+        if r["kind"] == "site":
+            fn = cfw.owner(table, starts, r["_va"])
+            if r["fn"] != (fn[2] if fn else "-"):
+                bad.append("%s is in %s, the row says %s" % (r["at"], fn[2] if fn else "no function", r["fn"]))
+    per = collections.Counter(r["disp"] for r in rows if r["kind"] == "site")
+    for r in rows:
+        if r["kind"] == "summary" and r["disp"] != "-" and r["evidence"] != "%d site(s)" % per[r["disp"]]:
+            bad.append("%s: the summary says %s, the file has %d" % (r["disp"], r["evidence"], per[r["disp"]]))
+    # A section the run left out leaves no wrong row, so look for the sections themselves.
+    missing = [name for name, lo, hi in LIBRARIES if not any(r["kind"] == "site" and lo <= r["_va"] < hi for r in rows)]
+    bad += ["no site in %s" % name for name in missing]
+    if bad:
+        print("FAIL state-mask-readers: %d disagree with the function map: %s" % (len(bad), "; ".join(bad[:4])))
+        return 1
+    print("ok   state-mask-readers: %d sites agree with the function map" % sum(per.values()))
+    return 0
+
+
 # ---------------------------------------------------------------- main
 
 def main(argv=None):
@@ -426,7 +454,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.check:
-        return self_check()
+        return self_check() or check_artifact()
     if args.report:
         return report(load_csv())
     if not args.xbe:
