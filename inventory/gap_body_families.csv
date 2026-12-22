@@ -332,7 +332,7 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x002bda20,564,push-reg,ret,D3DERR_WRONGTEXTUREFORMAT / D3DERR_OUTOFVIDEOMEM,0,,,,,,,,,silent,FD3DDeferredState_ReleaseStream,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002bdec0,26,getter-disp8,ret,,0,,,,,,,,,silent,FUN_002bdeb0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002be020,26,arg-load,ret,,0,,,,,,,,,silent,FD3DIndexBuffer_GetSize,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-0x002c3dc0,34,arg-load,ret,,0,,,,,,,,,silent,FUN_002c3db0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0x002c3dc0,34,arg-load,ret,,0,,,,,,,,,silent,FInternetLink_NetworkError,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002c44d0,106,push-reg,ret,,0,,,,,,,,,silent,FUN_002c43f0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002c5290,63,arg-load,ret,,0,,,,,,,,,silent,FUN_002c5270,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002c61b0,118,arg-load,ret-imm,,0,,,,,,,,,silent,FUN_002c60f0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -473,4 +473,4 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x00405c41,283,push-reg,jmp,,0,,,,,,,,,silent,FUN_00404f90,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x00406e92,105,add-reg-imm8,jmp,,0,,,,,,,,,silent,FUN_00406330,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x0040a736,18,push-reg,jmp,,0,,,,,,,,,silent,FUN_00409100,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,census,,,1543,474,99332,71,7,7,2,0x005ccadc,0x005ccae0,0,0,6,0,297,0,0,0,0,0,0,58,54,6,52,3,2,0,0,1,416,17617,964,792,195,2,2000,23,?=53 head=2 XboxAudio=1 Core=1 gap=1,47053,18
+,,,,,,,,,,,,,,census,,,1531,474,99332,71,7,7,2,0x005ccadc,0x005ccae0,0,0,6,0,297,0,0,0,0,0,0,58,54,6,52,3,2,0,0,1,416,17632,964,792,195,2,2000,23,?=53 head=2 XboxAudio=1 Core=1 gap=1,47053,18

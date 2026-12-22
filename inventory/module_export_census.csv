@@ -28,7 +28,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00019180,FUN_00019180,Core,.text,12,1,1,0,0,0,0,0,0,0,silent,,
 0x00019190,FUN_00019190,Core,.text,58,2,1,0,0,0,0,0,0,0,silent,,
 0x000191d0,FUN_000191d0,Core,.text,61,2,1,0,0,0,0,0,0,0,silent,,
-0x00019240,FUN_00019240,Core,.text,78,1,0,31,0,0,0,0,0,0,silent,,
+0x00019240,FArchive_SerializeBits,Core,.text,78,1,0,31,0,0,0,0,0,0,silent,,
 0x00019290,FUN_00019290,Core,.text,16,1,3,0,0,0,0,0,0,0,silent,,
 0x000192a0,FUN_000192a0,Core,.text,125,3,194,0,0,0,0,0,0,0,silent,,
 0x00019320,FUN_00019320,Core,.text,60,1,121,0,0,0,0,0,0,0,silent,,
@@ -72,7 +72,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0001b110,Core_UnTemplate,Core,.text,5,1,1,0,4,2,0,0,0,2,src,Core,h
 0x0001b120,Core_UnTemplate,Core,.text,118,1,3,0,6,3,0,0,0,3,src,Core,h
 0x0001b1a0,Core_UnObjBas,Core,.text,131,2,1,0,3,1,0,0,0,2,src,Core,h
-0x0001b230,FUN_0001b230,Core,.text,46,2,0,31,0,0,0,0,0,0,silent,,
+0x0001b230,FArchive_SerializeInt,Core,.text,46,2,0,31,0,0,0,0,0,0,silent,,
 0x0001b260,FUN_0001b260,Core,.text,84,2,868,0,0,0,0,0,0,0,silent,,
 0x0001b2c0,FUN_0001b2c0,Core,.text,79,2,374,0,0,0,0,0,0,0,silent,,
 0x0001b310,FUN_0001b310,Core,.text,79,2,1781,0,0,0,0,0,0,0,silent,,
@@ -5287,7 +5287,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002c3c60,dtor_HTTPDownload,IpDrv,.text,143,5,1,0,0,0,0,0,0,0,silent,,
 0x002c3d00,FUN_002c3d00,IpDrv,.text,48,3,1,0,0,0,0,0,0,0,silent,,
 0x002c3d30,FUN_002c3d30,IpDrv,.text,92,1,2,0,0,0,0,0,0,0,silent,,
-0x002c3db0,FUN_002c3db0,IpDrv,.text,12,1,0,8,0,0,0,0,0,0,silent,,
+0x002c3db0,FInternetLink_NetworkError,IpDrv,.text,12,1,0,8,0,0,0,0,0,0,silent,,
 0x002c3e00,FUN_002c3e00,IpDrv,.text,109,1,1,0,0,0,0,0,0,0,silent,,
 0x002c3e70,FUN_002c3e70,IpDrv,.text,232,1,1,0,0,0,0,0,0,0,silent,,
 0x002c3f60,FUN_002c3f60,IpDrv,.text,78,3,1,0,0,0,0,0,0,0,silent,,
@@ -5325,7 +5325,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002c69d0,AInternetLink_GetPrivateStaticClass,IpDrv,.text,180,1,7,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002c6a90,AInternetLink_execParseURL,IpDrv,.text,1009,3,0,2,0,0,0,0,0,0,silent,,
 0x002c6e90,FUN_002c6e90,IpDrv,.text,57,2,1,0,0,0,0,0,0,0,silent,,
-0x002c6ed0,FUN_002c6ed0,IpDrv,.text,239,3,2,3,0,0,0,0,0,0,silent,,
+0x002c6ed0,FTcpLink_SetLinkMode,IpDrv,.text,239,3,2,3,0,0,0,0,0,0,silent,,
 0x002c6fc0,AInternetLink_eventResolved,IpDrv,.text,61,2,1,0,0,0,0,0,0,0,silent,,
 0x002c7000,FUN_002c7000,IpDrv,.text,62,1,0,1,0,0,0,0,0,0,silent,,
 0x002c7040,FUN_002c7040,IpDrv,.text,8,1,6,0,0,0,0,0,0,0,ret-stub,,
@@ -5417,7 +5417,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002cd7c0,FUN_002cd7c0,IpDrv,.text,594,13,0,1,3,0,0,0,3,0,format,,
 0x002cda30,AMasterServerUplink_GetPrivateStaticClass,IpDrv,.text,183,1,3,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002cdaf0,Cast_UTcpNetDriverXbox,IpDrv,.text,85,2,2,0,1,0,0,0,0,1,text,,
-0x002cdb50,FUN_002cdb50,IpDrv,.text,173,7,2,0,0,0,0,0,0,0,silent,,
+0x002cdb50,FMasterServerUplinkLink_SendStatLine,IpDrv,.text,173,7,2,0,0,0,0,0,0,0,silent,,
 0x002cdc00,FUN_002cdc00,IpDrv,.text,33,1,0,3,0,0,0,0,0,0,silent,,
 0x002cdc30,FUN_002cdc30,IpDrv,.text,130,5,0,3,0,0,0,0,0,0,silent,,
 0x002cdcc0,FUN_002cdcc0,IpDrv,.text,89,2,1,0,0,0,0,0,0,0,silent,,

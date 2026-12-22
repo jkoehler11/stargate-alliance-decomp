@@ -317,8 +317,10 @@ client of build 3236 has a symbol for every class table, and each slot leads to 
 where the Xbox compiler keeps one. After that the order is the same, except for overloads, which are refused.
 
 `tools/plain-class-names.py` takes a table of the image for the table of a class when both have the same number of slots and either a
-constructor named after the class stores it, or a body only that table holds has the method's name in that slot. One contradiction
-refuses the table.
+constructor named after the class stores it, or a body in it has the method's name in that slot. One contradiction refuses the table.
+
+A body that several tables share gets a name when it is in the same slot of all of them and the Mac says one of them inherits it: every
+link class shares `FTcpLink_Send`. A body only one table holds never gets the name of a base class, because the game overrides the method there.
 
 The control is small, because few of these methods had a name. A second look does not use the rule: I read the short bodies. The seven
 `FStaticTexture` getters return the texture's `USize`, `VSize`, mip count, `Format`, `UClampMode` and `VClampMode` and the texture itself, and
@@ -327,32 +329,39 @@ seven `FStaticCubemap` methods make a texture of a face and call the same slot o
 <!-- generated:plain-class-names -->
 | verdict | functions |
 |---|---:|
-| added | 66 |
-| control: right | 13 |
-| named | 22 |
-| refused: another table holds the body | 103 |
+| added | 82 |
+| control: right | 18 |
+| named | 33 |
+| refused: another table holds the body | 35 |
 | refused: the end is not certain | 1 |
 
 | class | table | found by | named | added to the map |
 |---|---|---|---:|---:|
-| `FArchiveFileWriter` | `0x004c9858` | slot 15 | 3 | 1 |
+| `FArchiveFileWriter` | `0x004c9858` | slot 15 | 9 | 1 |
+| `FFileManagerArc` | `0x004d0d80` | slot 0 1 12 | 0 | 3 |
 | `FCollisionHash` | `0x004ebb00` | slot 3 | 4 | 7 |
 | `FCollisionOctree` | `0x005124a4` | slot 4 11 | 5 | 5 |
+| `FLevelSceneNode` | `0x00516fd4` | slot 2 | 1 | 0 |
+| `FCameraSceneNode` | `0x005170f4` | slot 2 | 1 | 0 |
 | `FVertexPool` | `0x00517778` | constructor | 5 | 0 |
 | `FSortedIndexBuffer` | `0x00517e88` | slot 3 | 0 | 2 |
 | `FSolidColorTexture` | `0x00518080` | constructor | 0 | 12 |
 | `FRawIndexBuffer` | `0x00518104` | constructor | 1 | 6 |
 | `FRawColorStream` | `0x005181a8` | constructor | 0 | 1 |
 | `FAnimMeshVertexStream` | `0x0051bc20` | constructor | 0 | 6 |
+| `FSparkVertexStream` | `0x0051d300` | slot 7 | 0 | 1 |
 | `FStaticTexture` | `0x0051ffd8` | slot 14 15 | 1 | 10 |
 | `FStaticCubemap` | `0x00520248` | constructor | 0 | 10 |
 | `FTrailIndexBuffer` | `0x0052075c` | slot 3 | 0 | 1 |
+| `FTcpLink` | `0x0052d3e8` | slot 10 11 12 15 | 3 | 10 |
 | `FMasterServerClientLink` | `0x0052e0c8` | slot 18 19 22 24 | 1 | 2 |
-| `FServerQueryLink` | `0x0052eb78` | slot 4 6 | 1 | 0 |
+| `FServerQueryLink` | `0x0052eb78` | slot 4 6 | 1 | 2 |
 | `FMasterServerUplinkLink` | `0x0052f1c0` | slot 18 19 22 | 1 | 3 |
 <!-- /generated:plain-class-names -->
 
-Tables with one slot more or less than the Mac's are left out: the scene nodes and render targets have one more here.
+Tables with fewer slots than the Mac's are left out. A table with more lines up as far as its last known method, which names three methods of
+`FFileManagerArc` and two destructors. The scene nodes have a new slot in the middle: `FLevelSceneNode_FilterActor` is at 11, not 10. That is why
+nothing behind the last known method gets a name.
 
 ## What the verdicts mean
 

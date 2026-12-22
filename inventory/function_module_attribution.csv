@@ -27,11 +27,11 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00016e80,??2@YAPAXI@Z,21,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016ea0,??3@YAXPAX@Z,17,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016ec0,FUN_00016ec0,4,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
-0x00016ed0,FUN_00016ed0,40,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
-0x00016f00,FUN_00016f00,36,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
-0x00016f30,FUN_00016f30,10,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
+0x00016ed0,FArchive_AtEnd,40,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
+0x00016f00,FArchive_AtStopper,36,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
+0x00016f30,FArchive_SetStopper,10,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016f40,FUN_00016f40,11,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
-0x00016f50,FUN_00016f50,4,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
+0x00016f50,FArchive_GetError,4,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016f60,FUN_00016f60,83,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016ff0,FArray_Empty,27,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00017010,FUN_00017010,43,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
@@ -186,7 +186,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00019180,FUN_00019180,12,(unnamed),Core,propagated,locality,1,1.00,0.500,0x00019100
 0x00019190,FUN_00019190,58,(unnamed),Core,propagated,locality,1,1.00,0.500,0x00019100
 0x000191d0,FUN_000191d0,61,(unnamed),Core,propagated,locality,1,1.00,0.500,0x00019100
-0x00019240,FUN_00019240,78,(unnamed),Core,propagated,locality,1,1.00,0.500,0x00019100
+0x00019240,FArchive_SerializeBits,78,(other named),Core,propagated,locality,1,1.00,0.500,0x00019100
 0x00019290,FUN_00019290,16,(unnamed),stargategame,propagated,locality,1,1.00,0.500,0x00019380
 0x000192a0,FUN_000192a0,125,(unnamed),stargategame,propagated,locality,1,1.00,0.500,0x00019380
 0x00019320,FUN_00019320,60,(unnamed),stargategame,propagated,locality,1,1.00,0.500,0x00019380
@@ -233,7 +233,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0001b110,Core_UnTemplate,5,Core,Core,assert,,0,,,
 0x0001b120,Core_UnTemplate,118,Core,Core,assert,,0,,,
 0x0001b1a0,Core_UnObjBas,131,Core,Core,assert,,0,,,
-0x0001b230,FUN_0001b230,46,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0001b1a0
+0x0001b230,FArchive_SerializeInt,46,(other named),Core,propagated,locality,1,2.00,1.000,0x0001b1a0
 0x0001b260,FUN_0001b260,84,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0001b1a0
 0x0001b2c0,FUN_0001b2c0,79,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0001b1a0
 0x0001b310,FUN_0001b310,79,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0001b1a0
@@ -595,6 +595,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00026a10,dtor_StargatePlayer,95,stargategame,stargategame,assert,,0,,,
 0x00026a70,ctor_StargatePlayer,18,stargategame,stargategame,assert,,0,,,
 0x00026a90,StargatePlayer_vt3,93,stargategame,stargategame,assert,,0,,,
+0x00026b20,FFileManagerArc_Copy,8,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026b30,FFileManagerArc_Move,8,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026b50,FFileManagerArc_CreateFileReader,133,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026c30,FFileManagerArc_FFileReaderArc_Serialize,102,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026ca0,deleting_dtor_FFileManagerArc_FFileReaderArc,33,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
@@ -602,6 +604,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00026cf0,FFileManagerArc_FindItem,270,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026e00,WildcardMatch,145,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00026ea0,FFileManagerArc_ToArchivePath,323,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
+0x00026ff0,FFileManagerArc_FileSize,40,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x00027040,FFileManagerArc_FindFiles,650,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00026a90
 0x000272d0,FString_Equals,70,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
 0x00027320,FFileManagerArc_FromArchivePath,567,(other named),stargategame,propagated,locality,1,2.00,1.000,0x00027830
@@ -6585,10 +6588,10 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x001ddac0,Cast_AxEmitter,85,(other named),Engine,propagated,locality,1,2.00,1.000,0x001dd3b0
 0x001ddb20,FUN_001ddb20,462,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x001dd3b0
 0x001ddd50,FUN_001ddd50,33,(unnamed),(unnamed),none,,,,,
-0x001ddd80,FUN_001ddd80,33,(unnamed),(unnamed),none,,,,,
+0x001ddd80,deleting_dtor_FLevelSceneNode,33,(other named),(other named),none,,,,,
 0x001dddb0,FUN_001dddb0,33,(unnamed),(unnamed),none,,,,,
 0x001ddde0,FUN_001ddde0,7,(unnamed),(unnamed),none,,,,,
-0x001dddf0,FUN_001dddf0,33,(unnamed),(unnamed),none,,,,,
+0x001dddf0,deleting_dtor_FCameraSceneNode,33,(other named),(other named),none,,,,,
 0x001dde20,FUN_001dde20,33,(unnamed),(unnamed),none,,,,,
 0x001ddf30,FUN_001ddf30,113,(unnamed),(unnamed),none,,,,,
 0x001de030,FUN_001de030,82,(unnamed),(unnamed),none,,,,,
@@ -7713,6 +7716,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00245520,ctor_SparkEmitter,18,Engine,Engine,assert,,0,,,
 0x00245540,deleting_dtor_SparkEmitter,33,Engine,Engine,assert,,0,,,
 0x00245570,dtor_SparkEmitter,95,Engine,Engine,assert,,0,,,
+0x002455d0,FSparkVertexStream_GetSize,20,(other named),Engine,propagated,locality,1,2.00,1.000,0x00245570
 0x002455f0,FSparkVertexStream_GetStreamData,713,(other named),Engine,propagated,locality,1,2.00,1.000,0x00245570
 0x002458c0,USparkEmitter_InternalConstructor,14,Engine,Engine,assert,,0,,,
 0x002458d0,USpriteEmitter_InitializePrivateStaticClass,264,Engine,Engine,assert,,0,,,
@@ -8766,7 +8770,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002c3cf0,UHTTPDownload_InternalConstructor,14,IpDrv,IpDrv,assert,,0,,,
 0x002c3d00,FUN_002c3d00,48,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
 0x002c3d30,FUN_002c3d30,92,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
-0x002c3db0,FUN_002c3db0,12,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
+0x002c3d90,FInternetLink_HasBudgetToRecv,27,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
+0x002c3db0,FInternetLink_NetworkError,12,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
 0x002c3e00,FUN_002c3e00,109,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
 0x002c3e70,FUN_002c3e70,232,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
 0x002c3f60,FUN_002c3f60,78,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c3cf0
@@ -8777,7 +8782,10 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002c4680,AInternetLink_execIsDataPending,58,IpDrv,IpDrv,assert,,0,,,
 0x002c46c0,AInternetLink_execGetLastError,46,IpDrv,IpDrv,assert,,0,,,
 0x002c46f0,FTcpLink_Listen,235,IpDrv,IpDrv,assert,,0,,,
+0x002c47e0,FTcpLink_WaitForConnections,243,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c46f0
 0x002c48e0,FTcpLink_Poll,820,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c46f0
+0x002c4c20,FTcpLink_Close,49,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c4d20
+0x002c4c60,FTcpLink_Resolve,182,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c4d20
 0x002c4d20,FTcpLink_Connect,337,IpDrv,IpDrv,assert,,0,,,
 0x002c4e90,FUN_002c4e90,70,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c4f10
 0x002c4ee0,FUN_002c4ee0,39,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c4f10
@@ -8786,9 +8794,11 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002c50b0,FUdpLink_Poll,207,(other named),IpDrv,propagated,locality,1,1.00,0.500,0x002c4f1c
 0x002c5180,FUN_002c5180,152,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c4f1c
 0x002c5270,FUN_002c5270,11,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002c5430
+0x002c52d0,FTcpLink_ReceivePendingData,340,(other named),Core,propagated,locality,1,1.00,0.500,0x002c5430
 0x002c5430,FTcpLink_SendPendingData,450,Core,Core,assert,,0,,,
-0x002c563b,Core_UnTemplate,70,Core,Core,assert,,0,,,
-0x002c56b0,FUN_002c56b0,280,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002c563b
+0x002c5600,FTcpLink_Recv,133,Core,Core,assert,,0,,,
+0x002c5690,FTcpLink_PeekData,21,(other named),Core,propagated,locality,1,1.00,0.500,0x002c5600
+0x002c56b0,FUN_002c56b0,280,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002c5600
 0x002c57f0,FUN_002c57f0,144,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c5970
 0x002c5880,FUN_002c5880,100,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c5970
 0x002c5950,GameSpyGameName,31,(other named),IpDrv,propagated,locality,1,1.00,0.500,0x002c5970
@@ -8801,21 +8811,26 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002c6050,AInternetLink_execGetLocalIP,160,IpDrv,IpDrv,assert,,0,,,
 0x002c60f0,FUN_002c60f0,191,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6050
 0x002c6230,FUN_002c6230,137,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6050
+0x002c62c0,FTcpLink_Send,387,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c6050
 0x002c6450,FUN_002c6450,68,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6050
 0x002c64a0,FUN_002c64a0,83,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6880
 0x002c6500,FUN_002c6500,144,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6880
+0x002c6590,FUdpLink_SendTo,220,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c6880
 0x002c6670,FUN_002c6670,225,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6880
 0x002c6760,FUN_002c6760,275,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6880
 0x002c6880,ctor_InternetLink,176,IpDrv,IpDrv,assert,,0,,,
 0x002c69d0,AInternetLink_GetPrivateStaticClass,180,IpDrv,IpDrv,assert,,0,,,
 0x002c6a90,AInternetLink_execParseURL,1009,IpDrv,IpDrv,assert,,0,,,
 0x002c6e90,FUN_002c6e90,57,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
-0x002c6ed0,FUN_002c6ed0,239,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
+0x002c6ed0,FTcpLink_SetLinkMode,239,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
 0x002c6fc0,AInternetLink_eventResolved,61,IpDrv,IpDrv,assert,,0,,,
 0x002c7000,FUN_002c7000,62,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
 0x002c7040,FUN_002c7040,8,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
 0x002c7050,getlocalhostaddr,482,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c6fc0
-0x002c72e0,FUN_002c72e0,33,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
+0x002c7250,FTcpLink_HasBudgetToRecv,33,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
+0x002c7280,FTcpLink_HasSendPending,52,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
+0x002c72c0,FTcpLink_DataAvailable,18,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
+0x002c72e0,deleting_dtor_FTcpLink,33,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
 0x002c7310,FUN_002c7310,44,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
 0x002c7340,FUN_002c7340,33,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
 0x002c7370,FUN_002c7370,67,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002c73c0
@@ -8944,7 +8959,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002cd7c0,FUN_002cd7c0,594,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002cd5a0
 0x002cda30,AMasterServerUplink_GetPrivateStaticClass,183,IpDrv,IpDrv,assert,,0,,,
 0x002cdaf0,Cast_UTcpNetDriverXbox,85,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002cda30
-0x002cdb50,FUN_002cdb50,173,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002cda30
+0x002cdb50,FMasterServerUplinkLink_SendStatLine,173,(other named),IpDrv,propagated,locality,1,2.00,1.000,0x002cda30
 0x002cdc00,FUN_002cdc00,33,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002cdd20
 0x002cdc30,FUN_002cdc30,130,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002cdd20
 0x002cdcc0,FUN_002cdcc0,89,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002cdd20
