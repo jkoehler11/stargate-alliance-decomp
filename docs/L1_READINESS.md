@@ -2990,3 +2990,17 @@ position while a rename that appends a shared name entry had grown the Class pay
 builds, every stage PASS, nothing boots: the five cascade/rename builds and a `--drop` of
 `StargateVehicles/AlkeshBomber.const:ALKESH_NUMSUBPARTS` beside its own value edit (498,874 -> 498,792 sha
 `a4834e59...`, equal to the drop-only control). Tables in `docs/COMPILE.md`; nothing here is a boot.
+
+
+## An edited ancestor's declaration reaches a descendant the same run edits (measured 2026-12-21)
+
+The previous section's remaining composition -- a class that both receives a cascade row and moves its own
+declaration fields -- is written. `tools/uscript-package.py` takes the run's edited declarations
+(`--decl-edits-out`/`--decl-edits`, `decl_edit_tables`) into `apply_class_flag_edits`,
+`apply_class_group_edits` and `changed_flag_descendants`, so an edited ancestor's flag or closing-group
+change reaches a descendant the same run edits. Pre-fix the flag composition refused at repack (`the
+inherited-word cascade is not written`) and the group composition passed with `TexMatrix` left at
+`cfg='System'` `cats=['Object','Material']` (`Engine.u` 3,090,782 sha `731f57dd...`); post-fix three builds
+(`Engine.u`, every stage PASS, nothing boots) write `TexMatrix` `ClassFlags` 0x3052 (`3,090,630` sha
+`5bfb62dd...`) and `cfg=sgprobecfg` `within=Actor` (`3,090,787` sha `8471f399...`), the cross-axis run
+`3,090,782` sha `1e132da2...` repeated. Tables and the boundary are in `docs/COMPILE.md`.

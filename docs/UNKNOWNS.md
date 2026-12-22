@@ -9704,3 +9704,16 @@ ancestor-renamed `Engine.u` 3,090,782 `6f0cc5a0...`; group append `Engine.u` 3,0
 gives `StargateVehicles.u` 498,792 `a4834e59...`, equal to the drop-only control. Adding `native` to `Engine/Armor`
 moves no descendant (`Core.Object` declares it). **Still open:** a class both a cascade row and changing its
 own declaration fields; expression-valued consts and struct-member/dimension rows (0 in corpus); nothing boots.
+
+
+**2026-12-21 (later): the own-path composition is written.** A class that both gets a cascade row and moves
+its own declaration fields lifts from `cascade_rows_for` to the two own writers (`apply_class_flag_edits`,
+`apply_class_group_edits`), which read the run's edited declarations (`--decl-edits-out`/`--decl-edits`,
+`decl_edit_tables`); `changed_flag_descendants` takes `words_new`/`over`. Pre-fix the flag composition
+(`Engine/TexModifier` drops `noteditinlinenew`, `Engine/TexMatrix` adds `safereplace`) refused at repack
+(`the inherited-word cascade is not written`) and the group composition (`config(SGProbeCfg)`
+`hidecategories(SGProbeCat)` + `within Actor`) passed with `TexMatrix` left at `cfg='System'`
+`cats=['Object','Material']` (`Engine.u` 3,090,782 sha `731f57dd...`); post-fix `Engine.u` 3,090,630 sha
+`5bfb62dd...` (`TexMatrix` 0x3052), 3,090,787 sha `8471f399...` (`cfg=sgprobecfg`), and the cross-axis run
+3,090,782 sha `1e132da2...` (repeated). **Still open:** a mid-table name's round trip rotates the name table;
+expression-valued consts and struct-member/dimension cascade rows (0 in corpus); nothing boots.

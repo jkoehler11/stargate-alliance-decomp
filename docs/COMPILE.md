@@ -5428,3 +5428,47 @@ that is both a cascade row and changes its own declaration fields (words, `Withi
 cascade row -- its own writer path, an unmeasured composition; expression-valued consts (0 of 368),
 struct-member and parameter/local dimension cascade rows (0) stay refused by name; a mid-table name's round
 trip still differs by the name-table rotation.
+
+
+## An edited ancestor's declaration reaches a descendant the same run edits (measured 2026-12-21)
+
+The 2026-12-21 section above left one composition open: a class that is both a cascade row and changes its
+own declaration fields. `cascade_rows_for` gives such a class no cascade row (its own writer path), but both
+own writers (`apply_class_flag_edits`, `apply_class_group_edits`) computed the new expectation against the
+base's ancestor chain, and `changed_flag_descendants` scored descendants on the base's own words -- so the
+edited ancestor's same-run change was dropped. Two builds on `Engine/TexModifier` and `Engine/TexMatrix`
+(both in `Engine.u`; nothing boots) measured both halves before the fix:
+
+| pre-fix edit (`tools/build.sh --target hybrid --emit --edit ...`) | result |
+|---|---|
+| `TexModifier` drops `noteditinlinenew`; `TexMatrix` adds `safereplace` (flag cascade + own word edit) | repack **FAIL**: `TexModifier: the edit moves the ClassFlags of 1 descendant class(es) (engine.texmatrix) in engine; the inherited-word cascade is not written` -- 0 Function payloads written, 1 refused |
+| `TexModifier` adds `config(SGProbeCfg)` `hidecategories(SGProbeCat)`; `TexMatrix` adds `within Actor` (closing-group cascade + own group edit) | every stage PASS, but `Engine.u` 3,090,635 -> 3,090,782 sha `731f57dd...`: `TexMatrix`'s record stays at `cfg='System'` `cats=['Object','Material']` with its new `within='Actor'`, while the ten sibling descendants get `cfg=sgprobecfg` `cats` carrying `sgprobecat` from the cascade rows |
+
+**The change** (`tools/uscript-package.py`, `tools/build.sh`).
+
+* `plan_class_edits` returns `decl_rows` -- every `--edit` spec's new `words`, `Within`, base and `own_path`
+  (the `class_edit_own_path` test factored out of `cascade_rows_for`) -- and `run_flag_cascade_plan` writes
+  it with `--decl-edits-out` (`package,class,words,within,base_package,base_class,own_path`).
+  `tools/build.sh` passes that CSV to stage 6 as `--decl-edits`.
+* `load_decl_edits`/`decl_edit_tables` turn it into `words_full`, `withins_full` and `over` (each edited
+  class's new base), so a writer computing an edited class's expectation walks the ancestor chain as the run
+  leaves it. `apply_class_flag_edits` and `apply_class_group_edits` use them for an `own_path` class
+  (without the CSV, `own_path` falls back to the edited declaration for synthetic fixtures).
+* `changed_flag_descendants` takes `words_new`/`over` and scores a moved descendant on its new own words and
+  new base. A descendant the same run edits is `own_path` and its own writer handles it (the coverage check
+  skips it); every other moved descendant still needs its `--flag-cascade` row.
+* `--check` fixtures drive the `decl_rows` beside the cascade rows, the CSV round-trip,
+  `decl_edit_tables`, and `changed_flag_descendants` on a descendant that spells the moved word itself (it
+  stays unmoved).
+
+| post-fix build (`--target hybrid --emit`, every stage PASS, nothing boots) | result |
+|---|---|
+| flag: `TexModifier` drops `noteditinlinenew`; `TexMatrix` adds `safereplace` | `Engine.u` 3,090,635 -> **3,090,630** sha `5bfb62dd...`; 2 payloads resized (both `ScriptText`), names 10,406 / exports 17,980 unchanged; `TexModifier` `ClassFlags` 0x2012 -> **0x3012**, `TexMatrix` 0x2012 -> **0x3052** (the dropped word's 0x1000 + own 0x40), 0 refused |
+| group: `TexModifier` adds `config(SGProbeCfg)` `hidecategories(SGProbeCat)`; `TexMatrix` adds `within Actor` | `Engine.u` 3,090,635 -> **3,090,787** sha `8471f399...`, names 10,406 -> **10,408**, exports 17,980 unchanged; `TexMatrix` record `cfg=sgprobecfg` `cats=['Object','Material','sgprobecat']` `within=Actor`; `TexCoordSource` and the other nine siblings also `cfg=sgprobecfg` |
+| cross-axis: both edits in one run (`TexModifier` drops `noteditinlinenew` + adds `config`/`hidecategories`; `TexMatrix` adds `safereplace` + `within Actor`) | `Engine.u` 3,090,635 -> **3,090,782** sha `1e132da2...`, names 10,406 -> **10,408**; `TexMatrix` `ClassFlags` **0x3052** and `cfg=sgprobecfg` `cats=['Object','Material','sgprobecat']` `within=Actor`; repeated with the same sha256 |
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument). A class
+whose own edit changes its `extends` base in the same run an ancestor's declaration moves was not built
+separately (the `over` table carries the new base, and the plan's base-drop check is unchanged);
+expression-valued consts (0 of 368) and struct-member or parameter/local dimension cascade rows (0 in the
+corpus) stay refused by name; a mid-table name's round trip still differs by the name-table rotation.
