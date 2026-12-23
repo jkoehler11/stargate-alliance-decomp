@@ -84,7 +84,31 @@ emulators at once every index "loaded", and many had loaded another map: index 5
 map counts only when it is the map asked for, and anything else is booted again.
 
 **What this does not say.** A map counts when its first frame draws, the guest is running and its level is in memory.
-Nobody has played a mission through on a rebuilt disc. The 15 other packages carry their shipped bodies, which the emitter reproduces byte for byte.
+The one recorded playthrough of a mission did not reach its end (next section). The 15 other packages carry their shipped bodies, which the emitter reproduces byte for byte.
+
+### Playing `M00` on a rebuilt disc: it runs out of memory (measured 2026-12-23)
+
+I played `M00` on a disc whose 18 packages all differ from the shipped ones and carry no edit. The screen ended at
+"Please insert an Xbox disc..." three times. I recorded the third run with a dump of the guest's memory every 20 seconds.
+
+- The log in the last dump says `Critical: Error reentered: Ran out of virtual memory`.
+- It was not the change to the next map. O'Neill was at the firing range, about 5,000 units from the lift that
+  ends the map. For the first two runs I have no dump, so what ended them is not known.
+- The memory that no page table maps (`tools/xemu/loaded-map.py --memory`) went down until nothing was left:
+
+| when | disc | unmapped |
+|---|---|---|
+| `M00` just started | shipped | 15.3 MB |
+| `M00` just started | rebuilt | 15.2 MB |
+| 2 minutes before the end | rebuilt | 1.8 MB |
+| last dump before the end | rebuilt | 0.4 MB |
+
+Most of the growth is in the contiguous region at `0x80000000`: 4,574 pages at the start, 7,911 in the last dump. At the
+start both discs hold the same 48,637 objects, and the rebuilt one uses 8 pages more.
+
+**The change of map itself works on a rebuilt disc.** With a test edit that puts O'Neill in the lift right after the start,
+`M00` ends and `M02A` loads. **Open:** whether the shipped disc runs out in the same way, and what fills the memory
+(`docs/UNKNOWNS.md` U83).
 
 ## A State export's own pair moves with the text too (measured 2026-12-15)
 
