@@ -26865,3 +26865,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** Both discs start `M00` with the same number of objects and 15.3 (shipped) and 15.2 MB (rebuilt) unmapped. `M00` changes to `M02A` on a
   rebuilt disc when a test edit starts the change early.
 - **Open.** The same playthrough on the shipped disc. Milestone E stays partial.
+
+### Execution notes (2026-12-23, a rebuild scored against the shipped packages)
+
+- **Task.** PLAN 3.8, which had the comparator and no rebuild to score, and milestone D.
+- **Tool.** `tools/rebuild-match.py` (`make rebuild-match BUILT=...`) compares a built `System/` with the shipped one, function by function.
+- **Measured.** A build of the unedited source tree: **11,687 of 11,687** scripts at L2 and at L3. A build with three
+  edited classes scores 11,686 and 11,684, and every function named is in an edited class.
+- **Corrected.** The status row "functions whose shipped bytecode matches (L2)" read `matching_baseline.csv`, which compares the shipped packages with
+  themselves. It now reads the rebuild, over the functions that have a script.
+- **Result.** Milestone D is met by the project front end. No release is cut here.
+- **Open.** B (classes against the 2006 source), E (a mission played to its end, U83) and F (assets).
