@@ -92,6 +92,19 @@ def loaded(path):
         return levels(Dump(fh.read()), load("names"))
 
 
+def unmapped(blob, cr3=CR3):
+    """Bytes of physical memory that no page table of the guest maps. The 4 MB pages are left out: the kernel's window
+    covers all of the memory, used or not."""
+    used, pages = set(), len(blob) // PAGE
+    for entry in struct.unpack_from("<1024I", blob, cr3):
+        table = entry & 0xFFFFF000
+        if not entry & 1 or entry & 0x80 or table == cr3 or table + PAGE > len(blob):
+            continue
+        used.add(table // PAGE)
+        used.update(page >> 12 for page in struct.unpack_from("<1024I", blob, table) if page & 1 and page >> 12 < pages)
+    return (pages - len(used)) * PAGE
+
+
 def selftest():
     """A small dump with its own page tables: two levels, one of them Entry, at linear addresses that are not physical."""
     blob = bytearray(0x40000)
@@ -121,12 +134,21 @@ def selftest():
     got = levels(Dump(bytes(blob)), load("names"))
     ok = got == ["M99X"]
     print("%s loaded-map: a synthetic dump with Entry, one map and one other object reads %s" % ("ok  " if ok else "FAIL", got))
-    return 0 if ok else 1
+    # Two tables in a 4 MB dump, three pages in one and one of them again in the other: five pages are mapped.
+    small = bytearray(4 << 20)
+    struct.pack_into("<3I", small, CR3, 0x10001, 0x11001, 0x00000081)
+    struct.pack_into("<3I", small, 0x10000, 0x20001, 0x21001, 0x22001)
+    struct.pack_into("<2I", small, 0x11000, 0x20001, 0x23000)
+    free = unmapped(bytes(small))
+    good = free == (4 << 20) - 5 * PAGE
+    print("%s loaded-map: two page tables map 5 pages of a 4 MB dump, %d bytes are left" % ("ok  " if good else "FAIL", free))
+    return 0 if ok and good else 1
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ram", help="a dump of the guest's physical memory")
+    ap.add_argument("--memory", action="store_true", help="also print how much physical memory nothing maps")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -135,6 +157,9 @@ def main():
         ap.error("give --ram or --selftest")
     found = loaded(args.ram)
     print(" ".join(found) or "no map")
+    if args.memory:
+        with open(args.ram, "rb") as fh:
+            print("%.1f MB unmapped" % (unmapped(fh.read()) / (1 << 20)))
     return 0 if found else 1
 
 

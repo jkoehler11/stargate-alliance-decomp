@@ -26856,3 +26856,12 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   packages moved as well, all 61 campaign maps load, each checked by the name of its level in the guest's memory. 95 of 95 payloads with lazy arrays in the script packages are found.
 - **Not covered by a check.** The second pass for a caller has no fixture without the dump; the build of the three edits is what tests it.
 - **Open.** Playing a mission to its end on a rebuilt disc, and the `full` target with re-extracted assets.
+
+### Execution notes (2026-12-23, `M00` played on a rebuilt disc)
+
+- **Task.** The open end of PLAN 6.4 and milestone E: a mission played to its end on a rebuilt disc.
+- **Result.** Not reached. The recorded run died at the firing range of `M00`, out of memory (`docs/REBUILD.md`, `docs/UNKNOWNS.md` U83).
+- **Tool.** `tools/xemu/loaded-map.py --memory` prints how much of the guest's memory no page table maps.
+- **Measured.** Both discs start `M00` with the same number of objects and 15.3 (shipped) and 15.2 MB (rebuilt) unmapped. `M00` changes to `M02A` on a
+  rebuilt disc when a test edit starts the change early.
+- **Open.** The same playthrough on the shipped disc. Milestone E stays partial.

@@ -1155,6 +1155,9 @@ is invalid), booted it, opened `QUICK SELECT MAP`, ten `pad=down`, `pad=a`. Twen
 "Please insert an Xbox disc..." in the top left, and both `EIP` samples are in the kernel idle loop (`0x80024a97`,
 `0x80024a98`). The shot step that captured it **passed** (176,832 pixels changed, threshold 200).
 
+The same screen comes up when the game ends itself in the middle of a map, for example when it runs out of memory
+(`docs/UNKNOWNS.md` U83). So the prompt does not say that a map failed to load.
+
 **The measurement that separates the two states**, over four real frames:
 
 | frame | black (<= 20) | p99 | text pixels, top-left |

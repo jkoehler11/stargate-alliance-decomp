@@ -9731,6 +9731,18 @@ and the writer moved them without rewriting it. With the positions rewritten the
 **Still open.** 37 of 3,679 static meshes do not fit the rule, all in asset packages, and the arrays of a skeletal mesh are
 not read. The writer refuses to move both.
 
+## U83. Why `M00` runs out of memory when it is played, and whether the shipped disc does too -- open (measured 2026-12-23)
+
+**Observed.** On a rebuilt disc, `M00` died about 7 minutes into the map with `Ran out of virtual memory` in the log. Unmapped memory
+was 15.2 MB at the start and 0.4 MB in the last dump before the end, and most of the growth is contiguous memory
+(`docs/REBUILD.md`).
+
+**What speaks against the rebuild as the cause.** At the start of the map the shipped disc has 15.3 MB unmapped and holds
+the same number of objects. That compares only the start: the shipped disc has not been played that long.
+
+**What would settle it.** The same playthrough on the shipped disc with the same recording. If it runs out too, the next
+question is which allocations fill the contiguous region, and whether the emulator is a part of it.
+
 ## U81. A relocated table's records carried a packed offset, and a mid-table name round trip rotated the table -- answered (measured 2026-12-22)
 
 **Observed.** A drop-then-add round trip of a mid-table `const`/`enum` differed by the name table's rotation
