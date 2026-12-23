@@ -9743,12 +9743,11 @@ the same number of objects. That compares only the start: the shipped disc has n
 **What would settle it.** The same playthrough on the shipped disc with the same recording. If it runs out too, the next
 question is which allocations fill the contiguous region, and whether the emulator is a part of it.
 
-## U84. How a `MeshAnimation` of this build is stored -- open (measured 2026-12-23)
+## U84. How a `MeshAnimation` of this build is stored -- answered (measured 2026-12-23)
 
-**Observed.** The game has 133 `MeshAnimation` objects and the asset export writes none (`inventory/asset_held.csv`). For 13 packages `umodel` has to
-skip the class to export anything; on `jaffa_anim` it stops with "2 unread bytes". For the others it exports the meshes and says nothing.
-
-**What would settle it.** A reader that takes all 133 payloads to their last byte, and one animation played on its mesh.
+**Answer.** `tools/animation-export.py` reads all 133 sets to their last byte, 3,003 sequences, and four meshes were drawn moving with them. Package
+versions 129 and 130 add a flag, a bone list and a name behind the sequences; one set uses them (`docs/ASSETS.md`). What the engine does
+with the named mesh is still open.
 
 ## U85. Which other readers end a property block at name 0 -- open (measured 2026-12-23)
 

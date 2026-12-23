@@ -184,6 +184,9 @@ def rescue(fallback, args, entries, rows):
             umodel_run(args.umodel, args.dump, os.path.join(dest, fallback.GROUPS), os.path.relpath(path, args.dump), ["-groups"])
             row["files"], row["out_bytes"] = tree_files(dest)
         more = fallback.leftovers(path, dest)
+        sets = fallback.animations(path, dest)
+        if sets:
+            more["MeshAnimation"] = sets
         if more:
             row["objects"] += sum(more.values())
             row["exported"] += sum(more.values())
@@ -293,6 +296,7 @@ def write_doc(path, rows, classes, failures):
               "| class family | path | note |", "|---|---|---|",
               "| `Texture` and the materials | umodel `-png` | one image per texture, a `.mat` per material |",
               "| `StaticMesh`, `VertMesh`, `SkeletalMesh` | umodel `-gltf` | `.gltf` + `.bin` per mesh |",
+              "| `MeshAnimation` | `tools/animation-export.py` | `.gltf` + `.bin` per set: skeleton and all sequences |",
               "| `Sound` | `tools/sound-export.py` | one `.wav` per sound; umodel cannot read them |",
               "| packages umodel refuses | `tools/asset-fallback.py` | the `flags` column of `assets.csv` says how |", "",
               "`-nostat` is **not** a quiet flag in this umodel: it means *do not load StaticMesh* and it",
