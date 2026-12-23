@@ -50,7 +50,7 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
 tables.
 
-**F is not started.** All 399 asset packages export, but no animation does (`docs/ASSETS.md`), and nothing writes an edited asset back
+**F is not started.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Nothing writes an edited asset back
 into a package yet.
 
 ## What goes in a release body

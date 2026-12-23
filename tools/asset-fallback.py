@@ -32,7 +32,7 @@ def load(name):
     return module
 
 
-tex, snd = load("texture-export"), load("sound-export")
+tex, snd, anim = load("texture-export"), load("sound-export"), load("animation-export")
 EMPTY = 9           # a mesh without shapes ends in an int, four empty counts or references and one more: nine zero bytes
 
 
@@ -79,15 +79,23 @@ def leftovers(path, out):
     return done
 
 
-# The classes an export has to account for. `MeshAnimation` is here because nothing writes it yet.
+def animations(path, out):
+    """The package's animation sets as glTF. Returns how many."""
+    return len({row[2] for row in anim.export_package(path, os.path.join(out, "MeshAnimation"))})
+
+
+# The classes an export has to account for.
 HELD = ("Texture", "StaticMesh", "SkeletalMesh", "VertMesh", "Sound", "MeshAnimation")
 WRITTEN = (".png", ".dds", ".gltf", ".wav", ".3d")
 GROUPS = "by-group"      # umodel's output with group names, for a package that repeats a mesh name
 
 
-def has_vertices(path):
+def has_content(path):
+    """A mesh with a vertex, or a set with an animation."""
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
+    if "meshes" not in data:
+        return bool(data.get("animations"))
     return any(data["accessors"][p["attributes"]["POSITION"]]["count"]
                for mesh in data.get("meshes", []) for p in mesh["primitives"])
 
@@ -110,7 +118,7 @@ def census(path, out):
         grouped = GROUPS in os.path.relpath(root, out).split(os.sep)
         for f in names:
             stem, ext = os.path.splitext(f)
-            if ext in WRITTEN and (ext != ".gltf" or has_vertices(os.path.join(root, f))):
+            if ext in WRITTEN and (ext != ".gltf" or has_content(os.path.join(root, f))):
                 files[GROUPS if grouped else os.path.basename(root)].append(stem.lower())
     result = {}
     for kind in HELD:

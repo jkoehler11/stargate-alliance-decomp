@@ -26886,3 +26886,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `umodel` refuses or passes over, and counts objects held against files written (`inventory/asset_held.csv`).
 - **Corrected.** Packages are opened by path: a bare name found a script package or a map of the same name. The sounds are Xbox ADPCM, not PCM.
 - **Open.** The animations (U84), and other readers that end a block at name 0 (U85).
+
+### Execution notes (2026-12-23, the animations export)
+
+- **Task.** `docs/UNKNOWNS.md` U84: the 133 `MeshAnimation` sets that no tool wrote.
+- **Result.** All 133 export, 3,003 sequences, as one glTF per set (`tools/animation-export.py`, `make animations`, and part of `make assets`).
+- **Found.** The SG-1 set only turns bones and takes their positions from the mesh. The flag for that is new in package version 129.
+- **Checked.** Every payload reads to its last byte; four characters drawn in motion look right.
+- **Open.** `veh_jeep` is the last mesh without an export; U85; writing an edited asset back into a package.
