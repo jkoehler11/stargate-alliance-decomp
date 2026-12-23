@@ -4,12 +4,28 @@ The project grades a function in four tiers: **L0 present** (the class exists), 
 sequence matches** the shipped script, **L3 byte-exact**. `tools/uscript-dis.py --compare A B` scores two packages
 function by function and keeps L3 and L2 apart, because an operand that moved is not an opcode that moved.
 
-The comparator needs no compiler — only two packages — so it is built and validated while `ucc` is still missing
-(`PLAN 3.6`). What it cannot do without one is *score a rebuild*. This page is the other half of that: the
-**baseline** a rebuild is scored against, package by package, so the day a compiled package exists the comparison
-has a denominator instead of a fresh start.
+The comparator needs only two packages. This page has the **baseline** a rebuild is scored against, package by package,
+and the score of a rebuild.
 
     python3 tools/uscript-dis.py --compare BUILT.u SHIPPED.u -o "$WORK/match"
+
+## The score of a rebuild (measured 2026-12-23)
+
+`tools/build.sh --target hybrid --emit` compiles the 18 packages from the source tree, and `tools/rebuild-match.py` runs the
+comparator over all of them (`inventory/rebuild_match.csv`):
+
+| build | scripts at L2 | scripts at L3 | whole payloads equal | extra functions |
+|---|---:|---:|---:|---:|
+| the source tree, unedited | 11,687 of 11,687 | 11,687 | 12,472 of 12,472 | 0 |
+| control: three classes edited | 11,686 | 11,684 | 12,462 | 2 |
+
+The control is the build of `docs/REBUILD.md` that shows its edits on the screen. The score names functions of the edited
+classes there and no other function, so a full score is not what the tool always says.
+
+**What the score rests on.** The compiler wrote the scripts from text; none was copied. 783 of the functions without a script
+are natives and operators whose payload the writer copies, so that they are equal proves nothing. The name, import and export tables of a
+package come from the shipped file, and the compiler was developed against these same bytes. So this shows that the source
+and the compiler reproduce this build. It says nothing about code the corpus does not have.
 
 ## The columns
 

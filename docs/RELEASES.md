@@ -18,7 +18,7 @@ A release is cut from `main` only after its milestone's exit criteria are met â€
 | A | inventory and tooling | every artifact in the repository can be regenerated from the dump | **met** |
 | B | scripts decompiled | all classes decompile to readable source and the tree is complete | partial |
 | C | scripts compile | the tree compiles with a UE2 build of the same generation | **met by the project front end** |
-| D | bytecode match | recompiled bytecode matches the original function for function | not started |
+| D | bytecode match | recompiled bytecode matches the original function for function | **met by the project front end** |
 | E | playable rebuild | a rebuilt package set boots and plays a mission in the emulator | partial |
 | F | asset-complete rebuild | rebuilt packages plus original assets reproduce the build | not started |
 
@@ -45,7 +45,12 @@ is milestone E's experiment, not this one's.
 screen and loads all 61 campaign maps (`docs/REBUILD.md`, `inventory/rebuild_boot.csv`). No mission has been
 played to its end on it.
 
-**D and F are not started.** Bytecode match needs the comparator run against a rebuild (3.7). The asset export (5.1) is partial (339 of 399 packages, `docs/STATUS.md`) and is what
+**Why D is met by the project front end:** the comparator over a build of the unedited source tree reads **11,687 of 11,687**
+scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebuild_match.csv`, `docs/MATCHING.md`). The other
+785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
+tables.
+
+**F is not started.** The asset export (5.1) is partial (339 of 399 packages, `docs/STATUS.md`) and is what
 F additionally needs.
 
 ## What goes in a release body

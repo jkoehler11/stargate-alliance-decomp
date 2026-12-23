@@ -87,11 +87,12 @@ def collect():
     oracle_match = sum(1 for r in od if r["bucket"] == "matched")
     out.append(("Script", "classes agreeing with the 2006 source", oracle_match, oracle_total,
                 "inventory/oracle_diff.csv (bucket=matched / all oracle classes)"))
-    l2_rows = rows_of("inventory/matching_baseline.csv")
+    # A rebuild against the shipped packages. `matching_baseline.csv` is the shipped set against itself: a ceiling.
+    l2_rows = rows_of("inventory/rebuild_match.csv")
     l2_match = sum(int(r["l2"]) for r in l2_rows)
-    l2_funcs = sum(int(r["functions"]) for r in l2_rows)
-    out.append(("Script", "functions whose shipped bytecode matches (L2)", l2_match, l2_funcs,
-                "inventory/matching_baseline.csv (l2 / functions)"))
+    l2_funcs = sum(int(r["scripted"]) for r in l2_rows)
+    out.append(("Script", "recompiled functions whose bytecode matches (L2)", l2_match, l2_funcs,
+                "inventory/rebuild_match.csv (l2 / scripted)"))
     # The compile stage's own measure: a class whose every body `tools/uscript-emit.py` compiles to the shipped
     # bytes (inventory/l1_ready.csv, coverage 100). It is **reproduction, not a boot** -- docs/L1_READINESS.md
     # states the boundary -- and the row used to print `--` because nothing had measured it.
