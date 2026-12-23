@@ -26876,3 +26876,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   themselves. It now reads the rebuild, over the functions that have a script.
 - **Result.** Milestone D is met by the project front end. No release is cut here.
 - **Open.** B (classes against the 2006 source), E (a mission played to its end, U83) and F (assets).
+
+### Execution notes (2026-12-23, every asset package exports)
+
+- **Task.** PLAN 5.1 and milestone F: the 60 packages the asset export listed as failed.
+- **Result.** 399 of 399 packages export. By object, 11,358 of 11,359 textures, meshes and sounds are written; the one left is `veh_jeep`. **0 of 133
+  `MeshAnimation` objects are**, which the count by package had hidden.
+- **Tools.** `tools/texture-export.py` reads all 4,512 textures to their last byte (it wrote 51 before). `tools/asset-fallback.py` exports what
+  `umodel` refuses or passes over, and counts objects held against files written (`inventory/asset_held.csv`).
+- **Corrected.** Packages are opened by path: a bare name found a script package or a map of the same name. The sounds are Xbox ADPCM, not PCM.
+- **Open.** The animations (U84), and other readers that end a block at name 0 (U85).

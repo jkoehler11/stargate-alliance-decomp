@@ -15,6 +15,7 @@ under $WORK) and never into this repository. What is committed is the *measureme
 import argparse
 import collections
 import csv
+import importlib.util
 import os
 import re
 import subprocess
@@ -42,9 +43,12 @@ EXPORTED = re.compile(r"Exported (\d+)/(\d+) objects")
 EXPORTING = re.compile(r"^Exporting (\w+) (.+?) to (.+)$")
 WARNING = re.compile(r"^(?:\*\*\* )?(WARNING|ERROR): (.+)$")
 
+END = "<!-- end of the generated part -->"
+
 PACKAGE_COLUMNS = ["dir", "package", "bytes", "objects", "exported", "files",
                    "out_bytes", "seconds", "status", "flags", "error"]
 CLASS_COLUMNS = ["class", "objects"]
+HELD_COLUMNS = ["dir", "class", "held", "written"]
 
 
 def discover(dump, only):
@@ -77,12 +81,13 @@ def tree_files(path):
 
 def run_one(umodel, dump, out_root, entry):
     rel, package, path, ext = entry
-    dest = os.path.join(out_root, package)
+    dest = os.path.join(out_root, rel, package)      # six package names stand in two directories
     started = time.time()
     used_flags, first_failure = "", ""
     for extra, label in FLAG_SETS:
         cmd = [umodel, "-path=%s" % dump, "-game=ue2"] + COMMON_FLAGS + extra + EXTENSIONS[ext]
-        cmd += ["-out=%s" % dest, package]
+        # By path: a bare name also finds a script package or a map of that name, and umodel then exports the wrong one.
+        cmd += ["-out=%s" % dest, os.path.relpath(path, dump)]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800,
                                env=dict(os.environ, SDL_VIDEODRIVER="dummy"))
@@ -123,6 +128,80 @@ def run_one(umodel, dump, out_root, entry):
     return row, classes, errors, (rc, log[-400:] if status in ("fail", "partial") else "")
 
 
+def umodel_run(umodel, game, dest, name, extra=()):
+    """(objects, exported, classes) of one umodel run, or None when it failed."""
+    cmd = [umodel, "-path=%s" % game, "-game=ue2"] + COMMON_FLAGS + list(extra) + ["-out=%s" % dest, name]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800, env=dict(os.environ, SDL_VIDEODRIVER="dummy"))
+    m = EXPORTED.search(r.stdout)
+    if r.returncode or not m:
+        return None
+    seen = (EXPORTING.match(line.strip()) for line in r.stdout.splitlines())
+    return int(m.group(2)), int(m.group(1)), collections.Counter(x.group(1) for x in seen if x)
+
+
+def load_fallback():
+    spec = importlib.util.spec_from_file_location("asset_fallback", os.path.join(ROOT, "tools", "asset-fallback.py"))
+    fallback = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fallback)
+    return fallback
+
+
+def rescue(fallback, args, entries, rows):
+    """The packages umodel refused, through `asset-fallback.py`. Changes their rows; returns the classes it wrote."""
+    paths = {(rel, package): (os.path.abspath(path), ext) for rel, package, path, ext in entries}
+    failed = [r for r in rows if r["status"] != "ok"]
+    classes = collections.Counter()
+    hidden = {p for p, ext in (paths[r["dir"], r["package"]] for r in failed) if ext == ".utx"}
+    for row in failed:
+        path, ext = paths[row["dir"], row["package"]]
+        started, dest, got = time.time(), os.path.join(args.out, row["dir"], row["package"]), None
+        if ext == ".uax":
+            total, written = fallback.sounds(path, dest)
+            got, how = (total, written, {"Sound": written}), "sound-export"
+        elif ext == ".utx":
+            try:
+                n = len(fallback.tex.export_package(path, os.path.dirname(dest)))
+                got, how = (n, n, {"Texture": n}), "texture-export"
+            except fallback.tex.Refused as err:
+                row["error"] = str(err)
+        else:
+            data, changed = fallback.without_collision(path)
+            with fallback.view(args.dump, hidden, {path: data} if changed else {}) as game:
+                got = umodel_run(args.umodel, game, dest, os.path.join(row["dir"], os.path.basename(path)))
+            how = "umodel without collision shapes" if changed else "umodel without refused textures"
+        if not got or got[0] != got[1]:
+            continue
+        files, size = tree_files(dest)
+        row.update(objects=got[0], exported=got[1], files=files, out_bytes=size, status="ok", flags=how, error="",
+                   seconds=round(time.time() - started, 1))
+        classes.update(got[2])
+    for row in rows:
+        path, ext = paths[row["dir"], row["package"]]
+        if ext == ".uax" or row["flags"] == "texture-export" or row["status"] != "ok":
+            continue
+        dest = os.path.join(args.out, row["dir"], row["package"])
+        if fallback.repeats_mesh(path):
+            umodel_run(args.umodel, args.dump, os.path.join(dest, fallback.GROUPS), os.path.relpath(path, args.dump), ["-groups"])
+            row["files"], row["out_bytes"] = tree_files(dest)
+        more = fallback.leftovers(path, dest)
+        if more:
+            row["objects"] += sum(more.values())
+            row["exported"] += sum(more.values())
+            row["files"], row["out_bytes"] = tree_files(dest)
+            classes.update(more)
+    return classes
+
+
+def census(fallback, args, entries):
+    """What each directory's packages hold against what was written, per class."""
+    total = collections.defaultdict(lambda: [0, 0])
+    for rel, package, path, _ext in entries:
+        for kind, (held, written) in fallback.census(path, os.path.join(args.out, rel, package)).items():
+            total[rel, kind][0] += held
+            total[rel, kind][1] += written
+    return [dict(zip(HELD_COLUMNS, key + tuple(n))) for key, n in sorted(total.items())]
+
+
 def export(args):
     if not os.path.isfile(args.umodel):
         raise SystemExit("no umodel at %s" % args.umodel)
@@ -140,8 +219,9 @@ def export(args):
         for i, fut in enumerate(futures, 1):
             row, classes, errors, detail = fut.result()
             rows.append(row)
-            for name, n in classes.items():
-                class_objects[name] += n
+            if row["status"] == "ok":
+                for name, n in classes.items():
+                    class_objects[name] += n
             for msg, n in errors.items():
                 class_errors[msg] += n
             if row["status"] != "ok":
@@ -151,6 +231,14 @@ def export(args):
                       % (i, len(entries), sum(r["exported"] for r in rows),
                          sum(r["files"] for r in rows), sum(r["out_bytes"] for r in rows) / 1e6))
 
+    fallback = load_fallback()
+    class_objects.update(rescue(fallback, args, entries, rows))
+    held = census(fallback, args, entries)
+    write_csv(os.path.join(args.out_dir, "asset_held.csv"), HELD_COLUMNS, held)
+    for r in held:
+        print("  %-14s %-14s %5d of %5d written" % (r["dir"], r["class"], r["written"], r["held"]))
+    kept = {r["package"] for r in rows if r["status"] != "ok"}
+    failures = [f for f in failures if f[0] in kept]
     write_csv(os.path.join(args.out_dir, "assets.csv"), PACKAGE_COLUMNS, rows)
     classes = [{"class": k, "objects": class_objects[k]} for k in sorted(class_objects)]
     write_csv(os.path.join(args.out_dir, "asset_classes.csv"), CLASS_COLUMNS, classes)
@@ -203,14 +291,10 @@ def write_doc(path, rows, classes, failures):
               "umodel names the class as it writes the object; the path below is the one this run took, so",
               "it is measured rather than declared.", "",
               "| class family | path | note |", "|---|---|---|",
-              "| `Texture`, `Shader`, `Combiner`, `FinalBlend`, `TexEnvMap`, `TexOscillator`, `TexPanner`,"
-              " `TexRotator`, `TexScaler` | umodel `-png` | one image per material/master object |",
-              "| `StaticMesh`, `VertMesh` | umodel `-gltf` | `.gltf` + `.bin` per mesh |",
-              "| `SkeletalMesh`, `MeshAnimation` | umodel `-gltf` | animations are the class that umodel's"
-              " `MeshAnimation::Serialize` still refuses in 14 packages |",
-              "| `Sound` | **not umodel** | umodel leaves unread bytes in every `.uax` (`USound::Serialize`;"
-              " 53 of 55 packages failed), so sounds stay with this project's own reader (`docs/DIALOGUE.md`,"
-              " PLAN 5.3, 3,287 WAVs indexed) |", "",
+              "| `Texture` and the materials | umodel `-png` | one image per texture, a `.mat` per material |",
+              "| `StaticMesh`, `VertMesh`, `SkeletalMesh` | umodel `-gltf` | `.gltf` + `.bin` per mesh |",
+              "| `Sound` | `tools/sound-export.py` | one `.wav` per sound; umodel cannot read them |",
+              "| packages umodel refuses | `tools/asset-fallback.py` | the `flags` column of `assets.csv` says how |", "",
               "`-nostat` is **not** a quiet flag in this umodel: it means *do not load StaticMesh* and it",
               "silently exported 0 objects for 81 of the 91 mesh packages in the first pass. The driver",
               "therefore carries a retry ladder: a package that fails is retried with `-noanim`, which skips",
@@ -227,14 +311,19 @@ def write_doc(path, rows, classes, failures):
         for pkg, status, detail in failures[:50]:
             lines.append("- `%s` — %s%s" % (pkg, status,
                                             (": " + detail.replace("\n", " ")[:160]) if detail else ""))
+    rest = ""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            rest = fh.read().partition(END)[2]
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write("\n".join(lines + ["", END]) + (rest or "\n"))
 
 
 def check(args):
     """Validate the committed artifacts. No dump, no umodel, no export run."""
     problems = []
-    for name, columns in (("assets.csv", PACKAGE_COLUMNS), ("asset_classes.csv", CLASS_COLUMNS)):
+    for name, columns in (("assets.csv", PACKAGE_COLUMNS), ("asset_classes.csv", CLASS_COLUMNS),
+                          ("asset_held.csv", HELD_COLUMNS)):
         path = os.path.join(args.out_dir, name)
         if not os.path.isfile(path):
             raise SystemExit("%s missing -- run the exporter" % path)
@@ -246,6 +335,9 @@ def check(args):
             rows = list(rd)
         if not rows:
             problems.append("%s has no rows" % name)
+        if name == "asset_held.csv":
+            problems += ["%s %s: more written than held" % (r["dir"], r["class"]) for r in rows
+                         if int(r["written"]) > int(r["held"])]
         if name == "assets.csv":
             seen = set()
             for row in rows:

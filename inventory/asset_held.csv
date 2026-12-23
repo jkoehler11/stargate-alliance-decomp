@@ -1,0 +1,16 @@
+dir,class,held,written
+Animations,MeshAnimation,130,0
+Animations,SkeletalMesh,225,224
+Animations,Texture,5,5
+Animations,VertMesh,1,1
+Sounds,Sound,3047,3047
+StaticMeshes,MeshAnimation,1,0
+StaticMeshes,SkeletalMesh,1,1
+StaticMeshes,StaticMesh,3538,3538
+StaticMeshes,Texture,95,95
+Textures,MeshAnimation,2,0
+Textures,SkeletalMesh,2,2
+Textures,Sound,3,3
+Textures,StaticMesh,28,28
+Textures,Texture,4412,4412
+Textures,VertMesh,2,2
