@@ -97,19 +97,23 @@ def replace(fh, path, data):
         raise ValueError("%s does not read back from the image" % path)
 
 
-def build_disc(base, system, out):
-    """Copy `base` and swap in every package of `system` that differs. Returns the names swapped."""
+def build_disc(base, system, out, assets=None):
+    """Copy `base` and swap in every package that differs: the `.u` files of `system`, and every file under `assets`, which
+    has the game's directories (`texture-import.py --out`). Returns the names swapped."""
+    files = []
+    if system:
+        files += [("System/" + n, os.path.join(system, n)) for n in sorted(os.listdir(system)) if n.lower().endswith(".u")]
+    for root, _dirs, names in os.walk(assets or ""):
+        files += [(os.path.relpath(os.path.join(root, n), assets), os.path.join(root, n)) for n in sorted(names)]
     shutil.copyfile(base, out)
     changed = []
     with open(out, "r+b") as fh:
-        for name in sorted(os.listdir(system)):
-            if not name.lower().endswith(".u"):
-                continue
-            with open(os.path.join(system, name), "rb") as src:
+        for name, path in files:
+            with open(path, "rb") as src:
                 data = src.read()
-            if read_file(fh, "System/" + name) != data:
-                replace(fh, "System/" + name, data)
-                changed.append(name)
+            if read_file(fh, name) != data:
+                replace(fh, name, data)
+                changed.append(os.path.basename(name))
     return changed
 
 
@@ -225,6 +229,15 @@ def check():
         with open(path, "r+b") as fh:
             replace(fh, "System/a.u", b"A" * 9)
             replace(fh, "System/B.u", b"B" * (SECTOR + 1))
+        edits = os.path.join(tmp, "edits", "System")
+        os.makedirs(edits)
+        with open(os.path.join(edits, "A.u"), "wb") as fh:
+            fh.write(b"A" * 9)
+        again = path + ".2"
+        if build_disc(path, None, again, os.path.dirname(edits)) != []:
+            print("FAIL rebuild-boot: an unchanged package was swapped")
+            return 1
+        with open(path, "rb") as fh:
             got = read_file(fh, "System/A.u"), read_file(fh, "System/B.u"), find_entry(fh, "System/B.u")[1]
         if got != (b"A" * 9, b"B" * (SECTOR + 1), 40):
             print("FAIL rebuild-boot: the patched image does not read back")
@@ -260,6 +273,7 @@ def merge(path, row):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for name, text in (("iso", "the image of the shipped disc"), ("system", "the rebuilt System directory"),
+                       ("assets", "a directory of edited asset packages, laid out like the game"),
                        ("bios", "directory with mcpx*.bin and a debug flash"), ("hdd", "HDD image (qcow2)"),
                        ("eeprom", "EEPROM with a profile, so Continue opens the map list"), ("work", "scratch directory")):
         ap.add_argument("--" + name, help=text)
@@ -272,9 +286,11 @@ def main():
     args = ap.parse_args()
     if args.check:
         return check()
-    missing = [n for n in ("iso", "system", "bios", "hdd", "eeprom", "work") if not getattr(args, n)]
+    missing = [n for n in ("iso", "bios", "hdd", "eeprom", "work") if not getattr(args, n)]
     if missing:
         ap.error("missing --" + ", --".join(missing))
+    if not (args.system or args.assets):
+        ap.error("--system, --assets or both")
     maps = []
     for part in args.maps.split(","):
         low, _dash, high = part.partition("-")
@@ -284,7 +300,7 @@ def main():
     args.work = os.path.abspath(args.work)
     os.makedirs(args.work, exist_ok=True)
     disc = os.path.join(args.work, "rebuilt.iso")
-    changed = build_disc(args.iso, args.system, disc)
+    changed = build_disc(args.iso, args.system, disc, args.assets)
     print("disc: %d package(s) differ from the shipped ones: %s" % (len(changed), ", ".join(changed)), flush=True)
     pads = list(range(2, 2 + args.jobs))        # 1 is drive.py's own default
 

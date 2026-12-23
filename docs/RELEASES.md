@@ -20,7 +20,7 @@ A release is cut from `main` only after its milestone's exit criteria are met �
 | C | scripts compile | the tree compiles with a UE2 build of the same generation | **met by the project front end** |
 | D | bytecode match | recompiled bytecode matches the original function for function | **met by the project front end** |
 | E | playable rebuild | a rebuilt package set boots and plays a mission in the emulator | partial |
-| F | asset-complete rebuild | rebuilt packages plus original assets reproduce the build | not started |
+| F | asset-complete rebuild | rebuilt packages plus original assets reproduce the build | partial |
 
 **Why A is met:** every committed artifact has a target or tool that regenerates it — 13 `make` targets and
 20 tools, mapped step by step in `docs/BUILDING.md` — and `make ci` (which never touches the game) verifies
@@ -50,8 +50,8 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
 tables.
 
-**F is not started.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Nothing writes an edited asset back
-into a package yet.
+**F is partial.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Edited textures go back into their packages and
+show in the game; meshes, animations and sounds do not go back yet.
 
 ## What goes in a release body
 
