@@ -26894,3 +26894,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Found.** The SG-1 set only turns bones and takes their positions from the mesh. The flag for that is new in package version 129.
 - **Checked.** Every payload reads to its last byte; four characters drawn in motion look right.
 - **Open.** `veh_jeep` is the last mesh without an export; U85; writing an edited asset back into a package.
+
+### Execution notes (2026-12-23, edited textures go back into the game)
+
+- **Task.** Milestone F: a way to write an edited asset back into its package. Textures first.
+- **Result.** `tools/texture-import.py` puts pictures back at the same size and format. `make texture-round-trip`: 4,512 textures out and in, 180 of
+  180 packages identical.
+- **In the game.** Two edited textures show on a booted disc, on the title screen and in `M00` (`rebuild-boot.py --assets`).
+- **Open.** Sounds, meshes and animations; textures of another size.

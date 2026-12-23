@@ -138,6 +138,25 @@ textures the smallest mips hold no bytes.
 twin to compare with. `Asgard.aluminium` has the same colour averages and is fully transparent, which the comparison could
 not handle. `Asgard.Glass` showed the palette order above; with it, all 36 textures of a second sample have the same colours. Transparency was not compared there.
 
+## Putting a texture back (measured 2026-12-23)
+
+`tools/texture-import.py` puts edited pictures into their packages. A picture keeps the size and format of its texture, so nothing in the
+package moves and only pixels differ.
+
+```
+python3 tools/texture-export.py --dump GAME_DIR --out DIR --package SG1_MenusTex
+# edit a picture, and keep only the edited files, under their exported names
+python3 tools/texture-import.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
+```
+
+- **Round trip.** `make texture-round-trip` exports all 4,512 textures and imports them again. All 180 packages that hold textures come back byte for
+  byte.
+- **In the game.** Two textures were recoloured with ImageMagick and put back: `MM_main_menu` (512x512) and `HUD_Main` (128x32), both DXT5.
+  Both show on a booted disc, the first on the title screen and the second in `M00`.
+- **Not tried in the game.** The other formats, a texture with several mips, and a texture of another size (refused).
+- **Not possible yet.** Meshes, animations and sounds cannot be put back.
+
 ## Sounds
 
 `tools/sound-export.py` writes the WAV files of the `.uax` packages (`inventory/sound_export.csv`): 3,047 sounds, of which **2,925 are Xbox ADPCM** (format
