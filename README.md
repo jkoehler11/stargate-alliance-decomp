@@ -77,7 +77,9 @@ so the target is semantic and opcode-level equivalence, not identical bytes. Sco
 | Content | speech WAVs indexed | 1,364 | 1,364 | `████████████████████████` 100.00% | 🟩 |
 | Content | music WAVs indexed | 1,923 | 1,923 | `████████████████████████` 100.00% | 🟩 |
 | Deliverables | payload resizes that round-trip (6.1 writer) | 84 | 84 | `████████████████████████` 100.00% | 🟩 |
-| Deliverables | asset packages exported (5.1) | 339 | 399 | `████████████████████░░░░` 84.96% | 🟨 |
+| Deliverables | asset packages exported (5.1) | 399 | 399 | `████████████████████████` 100.00% | 🟩 |
+| Deliverables | textures, meshes and sounds exported (5.1) | 11,358 | 11,359 | `████████████████████████` 99.99% | 🟩 |
+| Deliverables | animation sets exported (5.1) | 0 | 133 | `░░░░░░░░░░░░░░░░░░░░░░░░` 0.00% | 🟥 |
 | Deliverables | campaign entries that load from rebuilt packages (6.4) | 61 | 61 | `████████████████████████` 100.00% | 🟩 |
 
 <!-- status:end -->

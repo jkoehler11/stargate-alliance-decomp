@@ -186,7 +186,13 @@ def collect():
         # would score the 73 refusals as if they held nothing (it read 100% while 18% of packages failed).
         out.append(("Deliverables", "asset packages exported (5.1)",
                     sum(1 for r in assets if r["status"] == "ok"), len(assets),
-                    "inventory/assets.csv (status ok / all packages; docs/ASSETS.md has the object counts)"))
+                    "inventory/assets.csv (status ok / all packages)"))
+        held = rows_of("inventory/asset_held.csv")
+        for label, kinds in (("textures, meshes and sounds exported (5.1)", lambda k: k != "MeshAnimation"),
+                             ("animation sets exported (5.1)", lambda k: k == "MeshAnimation")):
+            part = [r for r in held if kinds(r["class"])]
+            out.append(("Deliverables", label, sum(int(r["written"]) for r in part), sum(int(r["held"]) for r in part),
+                        "inventory/asset_held.csv (written / held, by object)"))
     else:
         out.append(("Deliverables", "assets exported (5.1)", None, None, "PLAN 5.1 has not started"))
     boots = [r for r in rows_of("inventory/rebuild_boot.csv") if re.match(r"^M[0-9]", r["name"])]
