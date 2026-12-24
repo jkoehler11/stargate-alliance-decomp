@@ -26951,3 +26951,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **In the game.** An edited font and swapped textures show in the map list and in `M00`. All 61 campaign maps load on the fully rebuilt disc.
 - **U83.** The shipped disc loses memory too when new things are drawn. Whether it runs out is still open.
 - **Open.** `teltak`, `veh_jeep`, 3 `VertMesh`, and a mission played to its end.
+
+### Execution notes (2026-12-24, the last meshes go back)
+
+- **Task.** What milestone F still kept as shipped: `teltak`, `veh_jeep` and 3 `VertMesh`.
+- **Result.** `mesh_data.py` reads all 3,797 meshes of the game to the last byte. `tools/vert-mesh.py` is new; `mesh-import.py` builds the older collision
+  tree and `skeletal-mesh.py` the model on whole bones. `make asset-rebuild`: 13,236 objects from files, no mesh kept.
+- **In the game.** All 61 campaign maps load on a disc with the complete set (50 on the first boot). No map places any of the five, so they were not seen.
+- **Open.** The shipped bytes of rebuilt meshes, collision shapes, and a mission played to its end (E).

@@ -11,7 +11,7 @@ materials. All nodes of the scene with a mesh are taken together, each where it 
 
 An unchanged mesh keeps its bytes. A changed one is built anew from its triangles: sections, boxes, sphere, edges, tangents, the
 collision tree and the editor's triangles. A material whose triangles stopped nothing before stops nothing now. A separate
-collision shape (`CollisionModel`, `KarmaProps`) stays as it is.
+collision shape (`CollisionModel`, `KarmaProps`) stays as it is. The one mesh of package version 126 gets the older collision tree.
 """
 import argparse
 import array
@@ -43,6 +43,8 @@ writer = load("pkg_write", "pkg-write.py")
 tex, Refused = mesh_data.tex, mesh_data.Refused
 LEAF = 4
 SPHERE = 1.001
+NONE = 0xFFFF
+NEAR = 0.01             # this far from a plane is still in it
 
 
 # ---- the file
@@ -196,6 +198,82 @@ def tree(points, triangles):
     return b"".join(nodes), b"".join(struct.pack("<4H", *triangles[i]) for i in order)
 
 
+def plane(p):
+    """(normal, distance) of a triangle, or None when its corners stand in a line."""
+    u, w = [p[1][k] - p[0][k] for k in range(3)], [p[2][k] - p[0][k] for k in range(3)]
+    n = u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]
+    size = math.sqrt(sum(x * x for x in n))
+    return ([x / size for x in n], sum(n[k] * p[0][k] for k in range(3)) / size) if size > 1e-6 else None
+
+
+def side(face, p):
+    """(in front of the plane, behind it) for a triangle; neither when it lies in the plane."""
+    far = [sum(face[0][k] * q[k] for k in range(3)) - face[1] for q in p]
+    return max(far) > NEAR, min(far) < -NEAR
+
+
+def old_tree(points, triangles):
+    """(nodes, step) of package version 126: planes of triangles part the rest, and a triangle on both sides stands in both trees."""
+    place = [[points[3 * v:3 * v + 3] for v in t[:3]] for t in triangles]
+    faces = [plane(p) for p in place]
+    step = [max(abs(x) for x in points[k::3]) / 32766.5 or 1.0 for k in range(3)]
+    boxes = [[min(q[k] for q in p) for k in range(3)] + [max(q[k] for q in p) for k in range(3)] for p in place]
+    nodes, todo = [], [(list(range(len(triangles))), None, 0)]
+    while todo:
+        part, parent, field = todo.pop()
+        if parent is not None:
+            nodes[parent][field] = len(nodes)
+        flat = [i for i in part if faces[i]]
+        best = None
+        for i in flat[::max(1, len(flat) // 12)]:
+            sides = [side(faces[i], place[j]) for j in part]
+            front, behind = sum(f for f, _ in sides), sum(b for _, b in sides)
+            cost = 4 * sum(f and b for f, b in sides) + abs(front - behind)
+            if best is None or cost < best[0]:
+                best = cost, i, sides
+        i, sides = best[1:] if best else (part[0], [(False, False)] * len(part))
+        here, chain = len(nodes), [i] + [j for j, s in zip(part, sides) if s == (False, False) and j != i]
+        for n, j in enumerate(chain):               # the triangle, and the others of its plane
+            below = chain[n:] if n else part
+            box = [f(boxes[x][k] for x in below) for k, f in enumerate((min,) * 3 + (max,) * 3)]
+            nodes.append([j, len(nodes) + 1 if n + 1 < len(chain) else NONE, NONE, NONE,
+                          *(round(v / step[k % 3]) & 0xFFFF for k, v in enumerate(box))])
+        for field, k in ((3, 1), (2, 0)):
+            half = [j for j, s in zip(part, sides) if s[k] and j != i]
+            if half:
+                todo.append((half, here, field))
+        if len(nodes) > NONE:
+            raise Refused("more nodes than the old collision tree can count")
+    return b"".join(struct.pack("<10H", *n) for n in nodes), tuple(step)
+
+
+def old_fault(p, tri, nodes, step):
+    """What is wrong with a tree of version 126: every triangle in it, each node once, and what is below a node in its box and on its side."""
+    nodes, order, todo = list(struct.iter_unpack("<4H6h", nodes)), [], [0]
+    while todo:
+        order.append(todo.pop())
+        todo += [c for c in nodes[order[-1]][1:4] if c != NONE]
+        if len(order) > len(nodes):
+            return "a node with two parents"
+    if len(order) != len(nodes) or {n[0] for n in nodes} != set(range(len(tri))):
+        return "a triangle or a node is not in the tree"
+    place, head = [[p[v] for v in t[:3]] for t in tri], {}
+    for i in order:
+        n = nodes[i]
+        head[n[1]] = head.get(i, i)                 # all triangles of a plane are measured from the first
+        for c in [None] + [c for c in n[1:4] if c != NONE]:
+            box = [f(q[k % 3] for q in place[n[0]]) / step[k % 3] for k, f in enumerate((min,) * 3 + (max,) * 3)] if c is None else nodes[c][4:]
+            if any(n[4 + k] > box[k] + 1 or n[7 + k] < box[3 + k] - 1 for k in range(3)):
+                return "a triangle outside its box"
+        face = plane(place[nodes[head.get(i, i)][0]])
+        for field, k in ((1, None), (2, 0), (3, 1)):
+            if n[field] != NONE and face:
+                sides = side(face, place[nodes[n[field]][0]])
+                if sides != (False, False) if k is None else not sides[k]:
+                    return "a triangle on the wrong side"
+    return ""
+
+
 def vertex(points, normals, uv, i):
     return tuple(points[3 * i:3 * i + 3]) + tuple(normals[3 * i:3 * i + 3]) + tuple(uv[2 * i:2 * i + 2])
 
@@ -298,7 +376,11 @@ def built(m, parts, afresh=False):
     m["bounds"], m["render_box"] = (*box, 1, *middle, far * SPHERE), (*box, 1)
     solid = [(*indices[3 * i:3 * i + 3], corner[i]) for i in range(len(corner)) if corner[i] in stops]
     if solid:
-        m["nodes"], m["collision_triangles"] = tree(points, solid)
+        if "step" in m:
+            m["nodes"], m["step"] = old_tree(points, solid)
+            m["collision_triangles"] = b"".join(struct.pack("<4H", *t) for t in solid)
+        else:
+            m["nodes"], m["collision_triangles"] = tree(points, solid)
         if len(solid) > 65535:
             raise Refused("more solid triangles than the collision tree can count")
     elif stops:
@@ -351,6 +433,9 @@ def solids(m):
     """The collision triangles by their points, and what is wrong with the tree above them."""
     p = [struct.unpack_from("<3f", m["vertices"], i) for i in range(0, len(m["vertices"]), 24)]
     tri = list(struct.iter_unpack("<4H", m["collision_triangles"]))
+    found = collections.Counter((p[t[0]], p[t[1]], p[t[2]], t[3]) for t in tri)
+    if "step" in m:
+        return found, old_fault(p, tri, m["nodes"], m["step"])
     nodes, seen, todo, wrong = list(struct.iter_unpack("<6fi2H", m["nodes"])), [0] * len(tri), [0], ""
     while todo and tri:
         *box, leaf, a, b = nodes[todo.pop()]
@@ -361,13 +446,11 @@ def solids(m):
         todo += [] if leaf else [a, b]
     if tri and set(seen) != {1}:
         wrong = "a triangle not in exactly one leaf"
-    return collections.Counter((p[t[0]], p[t[1]], p[t[2]], t[3]) for t in tri), wrong
+    return found, wrong
 
 
 def one_package(path):
     pkg, count, wrong = tex.opened(path), collections.Counter(), []
-    if pkg.data[4] < 127:
-        return count, wrong
     with tempfile.TemporaryDirectory() as folder:
         for name, e in ex.names(pkg).items():
             try:
@@ -417,8 +500,8 @@ def round_trip(dump):
     return 1 if bad or not total["meshes"] else 0
 
 
-def edited(folder, dump):
-    """{package path: {export index: payload}}"""
+def edited(folder, dump, kind="StaticMesh", change=None):
+    """{package path: {export index: payload}}. `change(pkg, export, document)` gives the new mesh, or None for no change."""
     paths = {os.path.basename(p).lower(): p for p in tex.packages(dump)}
     work = {}
     for directory, _, files in sorted(os.walk(folder)):
@@ -431,15 +514,15 @@ def edited(folder, dump):
             if not path:
                 raise Refused("no package %s; the directory has its full file name" % base)
             pkg = tex.opened(path)
-            e = {n.lower(): x for n, x in ex.names(pkg).items()}.get(stem.lower())
+            e = {n.lower(): x for n, x in ex.names(pkg, kind).items()}.get(stem.lower())
             if not e:
-                raise Refused("%s has no static mesh %s" % (base, stem))
+                raise Refused("%s has no %s %s" % (base, kind, stem))
             try:
-                new = changed(pkg, e, gltf_read.Document(os.path.join(directory, f)))
+                new = (change or changed)(pkg, e, gltf_read.Document(os.path.join(directory, f)))
             except (Refused, gltf_read.Unreadable) as err:
                 raise Refused("%s/%s: %s" % (base, f, err)) from err
             if new:
-                work.setdefault(path, {})[e["index"]] = mesh_data.write("StaticMesh", new)
+                work.setdefault(path, {})[e["index"]] = mesh_data.write(kind, new)
     return work
 
 
@@ -489,6 +572,14 @@ def check():
     if len(tri) != 57 * 8 or solids({"vertices": b"".join(struct.pack("<6f", *many[i:i + 3], 0, 0, 0) for i in range(0, 180, 3)),
                                      "nodes": nodes, "collision_triangles": tri})[1]:
         bad.append("the collision tree")
+    old = [(i, i + 1, i + 2, 0) for i in range(0, 57)]
+    nodes, step = old_tree(many, old)
+    if old_fault([tuple(many[i:i + 3]) for i in range(0, 180, 3)], old, nodes, step):
+        bad.append("the old collision tree")
+    fault = bytearray(nodes)
+    struct.pack_into("<H", fault, 0, struct.unpack_from("<H", nodes, 20)[0])
+    if not old_fault([tuple(many[i:i + 3]) for i in range(0, 180, 3)], old, bytes(fault), step):
+        bad.append("a fault in the old collision tree")
     print("FAIL mesh-import: %s" % "; ".join(bad) if bad else
           "ok   mesh-import: an unchanged, a scaled and a mirrored mesh come out right, an unknown material is refused")
     return 1 if bad else 0

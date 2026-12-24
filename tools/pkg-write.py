@@ -210,7 +210,7 @@ def place_payload_at(pkg, export, blob, offset):
     old = pkg.data[export["offset"]:export["offset"] + export["size"]]
     if offset == export["offset"] and blob == old:
         return blob
-    if kind == "SkeletalMesh" or kind == "StaticMesh" and struct.unpack_from("<H", pkg.data, 4)[0] > 126:
+    if kind in ("SkeletalMesh", "StaticMesh"):
         return place_mesh(pkg, export, kind, blob, old, offset)
     fields = lazy_fields(old, export["offset"], LAZY_ARRAYS[kind])
     if not fields:
