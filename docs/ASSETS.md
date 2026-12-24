@@ -263,3 +263,40 @@ materials may not, and the skeleton has to stand as it was exported.
 - **Only exported.** `veh_jeep` hangs on whole bones and keeps its vertices in another list. It is the only one.
 - **Not known.** Whether other bounds matter: the stored box and sphere are larger than the model and only grow here.
 - **Not tried.** A round trip through a 3D editor, a lower level seen from afar after an edit, and hits on an edited model.
+
+## Putting a material or a font back (measured 2026-12-24)
+
+```
+python3 tools/material-files.py --dump GAME_DIR --export DIR --package M02tex
+# edit a file, and keep only the edited files, in the directory with the package's file name
+python3 tools/material-files.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
+```
+
+A material is a list of properties with name, type and value, as JSON. Values may change and properties may come and go. A font is a list of
+characters with their places on its textures, and a kerning. Names and objects the package does not hold are refused.
+
+- **Round trip.** `make material-round-trip`: 1,718 materials of 22 classes and 26 fonts come back byte for byte.
+- **In the game.** In the four fonts of `StargateGameFontsTex` the `e` was given the place of the `X`, and shaders swapped their `Diffuse` textures.
+  The map list reads `DM-KXlownanTrain` and `SXlXct`, and the frame of the menu has other textures. On the shipped disc neither is so.
+- **Not tried.** New properties in the game: the test changed values only.
+
+## Every package from its exported files (measured 2026-12-24)
+
+`make asset-rebuild` exports each object to a file, builds it again from that file, and writes all 399 packages. Meshes and models are built
+anew even though nothing was edited, so their trees, edges and vertex order are this project's. Counts are in `inventory/asset_rebuild.csv`:
+
+| class | objects | from files | with the shipped bytes |
+|---|---:|---:|---:|
+| `Texture` | 4,512 | 4,512 | 4,512 |
+| `Sound` | 3,050 | 3,050 | 3,050 |
+| `MeshAnimation` | 133 | 133 | 133 |
+| materials | 1,718 | 1,718 | 1,718 |
+| `Font` | 26 | 26 | 26 |
+| `StaticMesh` | 3,566 | 3,565 | 37 |
+| `SkeletalMesh` | 228 | 227 | 0 |
+
+- **What is compared.** The first five classes: the content, byte for byte. Meshes and models: the same triangles with the same corners in the
+  same materials. 176 packages differ from the shipped ones.
+- **Kept as shipped.** `teltak`, `veh_jeep`, 3 `VertMesh`, and 16,490 objects of other classes, which no exporter writes as a file.
+- **Memory.** A large package takes 700 MB in a worker. `--jobs` sets how many run at once.
