@@ -1078,6 +1078,7 @@ ci:
 	@$(PYTHON) tools/rebuild-match.py --check
 	@$(PYTHON) tools/xemu/loaded-map.py --selftest
 	@$(PYTHON) tools/xemu/rebuild-boot.py --check
+	@$(PYTHON) tools/xemu/graphics-blocks.py --check
 	@$(PYTHON) tools/thunk-targets.py --check
 	@$(PYTHON) tools/mission-anchors.py --check
 	@$(PYTHON) tools/inventory-index.py --check

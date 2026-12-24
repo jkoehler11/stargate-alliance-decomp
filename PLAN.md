@@ -26967,3 +26967,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   objects as JSON and back, byte for byte. 20,078 objects come from files now, and 9,648 are kept: scripts, and one texture of the editor.
 - **In the game.** The 399 packages are the same files as in the set that loaded all 61 campaign maps, so they were not booted again.
 - **Open.** An edited physics shape or palette in the game, the tree of an edited brush, the shipped bytes of rebuilt meshes, and E.
+
+### Execution notes (2026-12-24, what fills the graphics memory of `M00`)
+
+- **Task.** `docs/UNKNOWNS.md` U83: most of what the recorded crash had used up was not explained.
+- **Result.** `tools/xemu/graphics-blocks.py` tells the blocks apart by the mark on their last page and names textures by their whole first mip. No leak:
+  0.07 MB of 30.1 MB is there twice. The rest is different content, and what could be named is on the shipped disc.
+- **Open.** The same recording on the shipped disc, and about 5 MB of small blocks without a name.
