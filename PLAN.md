@@ -26990,3 +26990,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   (`tools/old-scripts.py --refs`).
   The objects of those three point at textures, materials and a palette only.
 - **Open.** Nothing from the files; it was not watched in a running game.
+
+### Execution notes (2026-12-24, names for the rest of the graphics memory)
+
+- **Task.** `docs/UNKNOWNS.md` U83: 14.1 MB of the recorded crash were "other".
+- **Result.** 4.4 MB are left. The rest is textures loaded without their largest mips, arrays of meshes, the light of the map, posed models and
+  commands for the graphics card (`tools/xemu/graphics-blocks.py --map`). What grew at the end is textures and posed models.
+- **Open.** The same recording on the shipped disc.
