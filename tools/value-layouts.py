@@ -195,14 +195,14 @@ TYPE_CLASS = {1: "ByteProperty", 2: "IntProperty", 3: "BoolProperty", 4: "FloatP
 IMPOSSIBLE = ps.IMPOSSIBLE
 
 
-def decode(t, v, struct_name, native_width):
+def decode(t, v, struct_name, native_width, none=0):
     """The value rule, owned by the shipped reader: `prop-stream.decode_value`.
 
     It lives there because the locator now uses it too -- a block whose value does not decode is a start
     inside a value, and `find_block` passes it over -- and one implementation is what makes the census and
     the locator agree by construction rather than by inspection.
     """
-    return ps.decode_value(t, v, struct_name, native_width)
+    return ps.decode_value(t, v, struct_name, native_width, none)
 
 
 def struct_census(dump, limit=None):
@@ -218,7 +218,7 @@ def struct_census(dump, limit=None):
             for t in tags:
                 if t.get("terminator") or t["type"] != 10:
                     continue
-                name = pkg.name(t["struct"]) if t["struct"] else "?"
+                name = pkg.name(t["struct"]) if t["struct"] is not None else "?"
                 sizes[name][t["size"]] += 1
     return sizes
 
@@ -245,13 +245,13 @@ def blocks(pkg, native_width=None):
         if not exp["size"]:
             continue
         data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
-        found = ps.find_block(data, pkg, min_props=1, native_width=native_width)
+        found = ps.find_block(data, pkg, min_props=1, native_width=native_width, flags=exp["flags"])
         if not found:
             continue
         count, start, _props = found
-        header = ps.find_block(data, pkg, min_props=1, values=False)
+        header = ps.find_block(data, pkg, min_props=1, values=False, flags=exp["flags"])
         moved = header is not None and header[1] != start
-        tags, end, reason = te.walk(data[start:])
+        tags, end, reason = te.walk(data[start:], none=ps.none_index(pkg))
         if reason != "None" or start + end != len(data):
             yield (i, count, start, None, None, data, moved)
             continue
@@ -292,7 +292,7 @@ def sweep(dump, limit=None, native=()):
         pkg.read_names(); pkg.read_imports(); pkg.read_exports()
 
         def struct_of(t):
-            return pkg.name(t["struct"]) if t["struct"] else "?"
+            return pkg.name(t["struct"]) if t["struct"] is not None else "?"
 
         counts = collections.Counter()
         for _i, _c, start, tags, end, data, moved in blocks(pkg, native_width):
@@ -309,7 +309,7 @@ def sweep(dump, limit=None, native=()):
                 if t.get("terminator"):
                     continue
                 v = blob[t["header_end"]:t["header_end"] + t["size"]]
-                verdict, _detail = decode(t["type"], v, struct_of(t), native_width)
+                verdict, _detail = decode(t["type"], v, struct_of(t), native_width, ps.none_index(pkg))
                 marks.append((t, verdict))
             bad = [m for m in marks if m[1] == "inexact"]
             for t, verdict in marks:

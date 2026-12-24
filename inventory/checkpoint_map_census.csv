@@ -18,13 +18,13 @@ only_map,2214
 order_blocks,407
 order_ok,407
 placed_absent,1452
-placed_differs,967
-placed_same,3160
+placed_differs,963
+placed_same,3164
 residue_exports,1053
 tags,5579
 verdict_ambiguous-name,7
-verdict_changed,549
+verdict_changed,545
 verdict_default-no-placed-tag,25
 verdict_no-placed-tag,1427
 verdict_reset-to-default,418
-verdict_unchanged-default,3153
+verdict_unchanged-default,3157

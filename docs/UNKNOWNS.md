@@ -9749,14 +9749,28 @@ question is which allocations fill the contiguous region, and whether the emulat
 versions 129 and 130 add a flag, a bone list and a name behind the sequences; one set uses them (`docs/ASSETS.md`). What the engine does
 with the named mesh is still open.
 
-## U85. Which other readers end a property block at name 0 -- open (measured 2026-12-23)
+## U85. Which other readers end a property block at name 0 -- answered (measured 2026-12-24)
 
-**Observed.** `tools/prop-stream.py`, `checkpoint-set.py`, `class-defaults-promoted.py`, `defaults-blockstart.py` and `defaults-emit.py` treat name 0
-as `None`. That holds in all 18 script packages and 73 maps, and not in 107 of 170 `.utx`, 6 of 83 `.ukx`, 5 of 55 `.uax` and one of
-nine `.sgs` files. The texture exporter was wrong because of it.
+**Answer.** Seven did: `prop-stream.py`, `checkpoint-set.py`, `class-defaults.py`, `class-defaults-promoted.py`, `defaults-blockstart.py`,
+`defaults-emit.py` and `tag-encode.py`. All end at the name `None` now. In all 18 script packages and 73 maps that name is number 0. It
+stands elsewhere in 107 of 170 `.utx`, 6 of 83 `.ukx`, 4 of 55 `.uax` and one of nine `.sgs` files, and one `.uax` has no names.
 
-**What would settle it.** The rule changed to the name itself, and the artifacts over those files made again. The one checkpoint file is the
-case that matters.
+**The checkpoint.** In `C_M12A_Mission 12 - Checkpoint 1.sgs` name 0 is `Vector`. The value census had read **none** of its 218 blocks.
+
+**The start of a block is stored.** That file showed a second fault: its blocks were found a few bytes early. An object whose export has the flag
+`0x02000000` is saved with its state frame in front: node, state node, 8 bytes of probe mask, 4 of latent action, and a code offset when
+there is a node. Of the 81,398 such objects in the maps and checkpoints 81,332 read to their last byte from the end of that frame, all with
+possible types and values, and 66 have native data behind the block. The "prefix record" of `docs/T3D.md` is this frame with an untouched
+probe mask. `find_block` reads it when it gets the export's flags.
+
+| `inventory/value_layouts.csv`, `tag_encodings.csv` | before | after |
+|---|---:|---:|
+| tags of a type no property has | 26,257 | 787 |
+| blocks the writer's rules refuse | 377 | 40 |
+| tags in the nine checkpoints | 18,084 | 19,080 |
+
+19,080 is what `Sg1Tool save` reads, so the two readers no longer disagree. The map tools were right before: they pass the object's
+class, and their start is the frame's end in every map.
 
 ## U81. A relocated table's records carried a packed offset, and a mid-table name round trip rotated the table -- answered (measured 2026-12-22)
 

@@ -78,7 +78,7 @@ def walk(buf, pkg):
             name, off = ps.read_index(buf, off)
         except IndexError:
             break
-        if name == 0 or pkg.name(name) == "None":
+        if pkg.name(name) == "None":
             break
         try:
             entry, off = ps.read_value(buf, off, pkg, False)

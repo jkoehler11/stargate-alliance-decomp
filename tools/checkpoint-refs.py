@@ -116,14 +116,18 @@ def read_index(buf, off):
     return (-val if sign else val), off
 
 
-def locate(pkg, cls, data, declared, window=96):
+def locate(pkg, cls, data, declared, window=96, flags=None):
     """`(count, start, props)` for the export's property block: the longest start whose tags all resolve
     and whose every `(property, size)` pair the class is declared to carry.
 
     A start is accepted only when the block also ends exactly at the export's last byte, which is what
     rules out a parse that begins inside a value; the schema clause is what rules out a block that is
-    real but belongs to a shorter read of the same bytes.
+    real but belongs to a shorter read of the same bytes. With the export's `flags`, the start of an object that
+    has a state frame is read from the frame.
     """
+    framed = ps().framed_block(data, pkg, flags)
+    if framed:
+        return framed
     known = declared.get(cls)
     best = None
     for start in range(0, min(len(data), window)):
@@ -196,7 +200,7 @@ def census(dump, schema_path):
             if not e["size"]:
                 continue
             data = pkg.data[e["offset"]:e["offset"] + e["size"]]
-            got = locate(pkg, pkg.class_name_of(e), data, declared)
+            got = locate(pkg, pkg.class_name_of(e), data, declared, flags=e["flags"])
             if not got:
                 continue
             count, start, props = got
@@ -284,7 +288,7 @@ def compare_csv(dump, schema_path, csv_dir):
             if not e["size"]:
                 continue
             data = pkg.data[e["offset"]:e["offset"] + e["size"]]
-            got = locate(pkg, pkg.class_name_of(e), data, declared)
+            got = locate(pkg, pkg.class_name_of(e), data, declared, flags=e["flags"])
             mine = got[0] if got else 0
             objects += 1
             if mine != theirs.get((pkg.class_name_of(e), pkg.name(e["name"])), 0):

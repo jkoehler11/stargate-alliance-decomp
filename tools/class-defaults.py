@@ -945,7 +945,7 @@ def main():
             off = start
             while off < len(data):
                 name, after_name = mod.read_index(data, off)
-                if name == 0:
+                if pkg.name(name) == "None":
                     break
                 info = data[after_name]
                 _entry, after_value = mod.read_value(data, after_name, pkg, False)

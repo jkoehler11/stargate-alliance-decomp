@@ -1926,7 +1926,7 @@ whose two blocks were compared here.
 
 <!-- generated:checkpoint-map-baseline -->
 
-**The writer's baseline is the class default. Of the 5,579 tags on the 407 actors whose map block can be read, 3,153 carry exactly the value the level placed and a different value from the class default -- a writer measuring against placement would have dropped every one of them.**
+**The writer's baseline is the class default. Of the 5,579 tags on the 407 actors whose map block can be read, 3,157 carry exactly the value the level placed and a different value from the class default -- a writer measuring against placement would have dropped every one of them.**
 
 `tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`) reads the `.unr` block for every checkpoint export the reference census already matched by name and class, locates it with the map-side locator (`prop-stream.find_block`, which knows a placed actor's native prefix), and **re-reads the located block with its values decoded**: `find_block` answers the locator's name/type/width parse and no value, so comparing that parse canonised every reference on the map side as `None` and turned a 1,712-tag artefact into a population. All 407 of 407 map blocks decode, and the two blocks are then compared tag by tag in the class-default join's canonical form -- names as strings, references as the class and object they name, structs field by field. Of the nine files' 1,776 exports, 664 name an object their map also holds and 407 hold serialised data on both sides -- the actors whose two blocks can be compared; 257 of the matched names are of the zero-size exports that carry no block at all, and the other 1,112 exports are the runtime residue with no map object to read.
 
@@ -1934,10 +1934,10 @@ Each tag gets two readings -- is it its class default, and is it what the map pl
 
 | verdict | tags | what it says about the writer |
 |---|---:|---|
-| `unchanged-default` | 3,153 | unchanged since placement, yet written -- the placed baseline is excluded |
+| `unchanged-default` | 3,157 | unchanged since placement, yet written -- the placed baseline is excluded |
 | `both-default` | 0 | equal to the class default and to the placed value -- no residue left |
 | `ambiguous-name` | 7 | an object reference whose name the class's own package gives to a *different* object -- the name binds a load but cannot decide a delta |
-| `changed` | 549 | differs from the placed value and from the class default -- a real delta |
+| `changed` | 545 | differs from the placed value and from the class default -- a real delta |
 | `reset-to-default` | 418 | written 0 where the map placed a real object -- a reference the file cannot name |
 | `default-no-placed-tag` | 25 | written 0 where the map tags nothing -- the class assigns the property at run time, and the target is either cleared or outside the export set |
 | `no-placed-tag` | 1,427 | the map does not tag this property, so placement equals the class default and nothing about the baseline is decided |
@@ -1951,7 +1951,7 @@ Each tag gets two readings -- is it its class default, and is it what the map pl
 
 **The binder's name is unique, so the class is a check and not a disambiguator.** None of the 664 names a checkpoint takes from its map is duplicated in that map's export table, although 12 of the 73 maps do carry duplicate export names overall -- none of them on an object a checkpoint names. A load can therefore bind by name and verify the class, and the 257 matched exports that hold no serialised data carry that same name-and-class contract with no block to compare.
 
-**The control: the same rule on the maps, where the editor wrote the file.** Over the 121,884 blocks of all 73 maps (121,884 of them decoded), 184,237 tags take their default from an ancestor's own block and 43 of them equal it, 0.023% of that population, against 25 of 1,744 on the nine checkpoints by the same reading (1.4%): 7 of those are the `ambiguous-name` collision and the other 18 sit on exports no map block can be read for, so where a comparison exists the checkpoint's rule holds without exception. The 776,720 tags whose default is the type's zero (no ancestor tags the property) are the inferred half, and 1,375 of them equal it.
+**The control: the same rule on the maps, where the editor wrote the file.** Over the 121,884 blocks of all 73 maps (121,884 of them decoded), 184,237 tags take their default from an ancestor's own block and 43 of them equal it, 0.023% of that population, against 25 of 1,744 on the nine checkpoints by the same reading (1.4%): 7 of those are the `ambiguous-name` collision and the other 18 sit on exports no map block can be read for, so where a comparison exists the checkpoint's rule holds without exception. The 776,720 tags whose default is the type's zero (no ancestor tags the property) are the inferred half, and 1,295 of them equal it.
 
 <!-- /generated:checkpoint-map-baseline -->
 

@@ -26933,3 +26933,12 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** `tools/skeletal-mesh.py` exports and imports. `make mesh-round-trip`: 227 models with 905 levels, 0 faults, every stream of vertices the same.
 - **In the game.** A larger head on O'Neill and a cube on Teal'c show in `M02A`.
 - **Open.** `veh_jeep` (exports only), 3 `VertMesh`, fonts and materials; a full rebuild from exported files.
+
+### Execution notes (2026-12-24, a property block ends at `None`, and its start is stored)
+
+- **Task.** `docs/UNKNOWNS.md` U85: tools that end a property block at name 0.
+- **Result.** Seven tools end at the name now. One checkpoint, in which name 0 is `Vector`, is read for the first time by the value census.
+- **Found.** An export flag says that an object has its state frame in front, and the frame's end is the block's start: 81,332 of 81,398 such
+  objects read to their last byte from there. The two censuses that searched for the start had 26,257 tags of an impossible type, and have 787.
+- **Checked.** The nine checkpoints hold 19,080 tags in this project's Python reader and in `Sg1Tool`. No map table changes.
+- **Also.** `class_defaults_promoted.csv` on `main` was out of date by one class (1,665 is 1,664).

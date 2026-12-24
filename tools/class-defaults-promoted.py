@@ -111,7 +111,7 @@ def tag_spans(mod, data, start, pkg, limit=2000):
         at = off
         try:
             name, off = mod.read_index(data, off)
-            if name == 0 or pkg.name(name) == "None":
+            if pkg.name(name) == "None":
                 break
             entry, off = mod.read_value(data, off, pkg, False)
         except Exception:

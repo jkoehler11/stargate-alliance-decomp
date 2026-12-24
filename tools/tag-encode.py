@@ -145,19 +145,19 @@ def encode_tag(tag, bool_true):
 # ---------------------------------------------------------------- the walk
 
 
-def walk(buf, limit=4000):
+def walk(buf, limit=4000, none=0):
     """Tag spans and fields from the start of a property block. Returns (tags, end, reason).
 
     Every tag records `header_end` so the encoder's bytes can be compared with the file's own, and the
-    terminating zero index is a tag row too: it is one compact index on disk, and a rebuild has to write it.
+    terminating name is a tag row too: it is one compact index on disk, and a rebuild has to write it.
     """
     off, tags = 0, []
     while off < len(buf) and len(tags) < limit:
         start = off
         try:
             name, off = ps.read_index(buf, off)
-            if name == 0:
-                tags.append(dict(start=start, header_end=off, name=0, type=0, tbyte=0, struct=None,
+            if name == none:
+                tags.append(dict(start=start, header_end=off, name=name, type=0, tbyte=0, struct=None,
                                  size=0, index=0, terminator=True))
                 return tags, off, "None"
             if name < 0:
@@ -209,7 +209,7 @@ def compare(buf, tags):
     for tag in tags:
         disk = buf[tag["start"]:tag["header_end"]]
         if tag.get("terminator"):
-            if disk == pack_index(0):
+            if disk == pack_index(tag["name"]):
                 terminators += 1
             else:
                 reasons["terminator"] += 1
@@ -269,7 +269,7 @@ def relocate(data, pkg, chosen, limit=64):
     for start in range(0, min(len(data), limit)):
         if start == chosen:
             continue
-        tags, end, reason = walk(data[start:])
+        tags, end, reason = walk(data[start:], none=ps.none_index(pkg))
         if reason != "None" or start + end != len(data):
             continue
         equal, _terms, reasons = compare(data[start:], tags)
@@ -289,11 +289,11 @@ def walk_file(path, buckets, label):
         if not exp["size"]:
             continue
         data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
-        found = ps.find_block(data, pkg, min_props=1)
+        found = ps.find_block(data, pkg, min_props=1, flags=exp["flags"])
         if not found:
             continue
         _count, start, _props = found
-        tags, end, reason = walk(data[start:])
+        tags, end, reason = walk(data[start:], none=ps.none_index(pkg))
         if reason == "residue" and len(data) - (start + end) < 4:
             buckets["residue_blocks"] += 1
             buckets["residue_bytes"] += len(data) - (start + end)
@@ -547,14 +547,12 @@ def render(rows):
                       ", ".join("`%d` (%s)" % (w, format(n, ","))
                                 for w, n in [pair for pair in vec if pair[0] != 12][:3])))
         out.append("")
-    out.append("The checkpoints are the control: the nine `.sgs` files hold %s tags over %s blocks in this "
-               "walk, against the 19,080 `Sg1Tool save` records `docs/formats/sgs-checkpoint.md` tabulates. The "
-               "walk reads %s more, every header it counts re-encodes to the file's own bytes, and the older "
-               "table is lower on all nine files, so the two readers disagree about how many tags the saves hold "
-               "rather than about whether these tags are there. %s block(s) end without a zero index: the payload "
-               "ends past the last complete tag, which is the shape a save's last object takes."
-               % (format(sum(int(r["count"]) for r in saves), ","), format(save_blocks, ","),
-                  format(sum(int(r["count"]) for r in saves) - 19080, ","), format(census["residue_blocks"], ",")))
+    held = sum(int(r["count"]) for r in saves)
+    out.append("The checkpoints are the control: the nine `.sgs` files hold %s tags in %s blocks in this walk (their rows count "
+               "the name that ends each block too), and `Sg1Tool save` reads 19,080 (`docs/formats/sgs-checkpoint.md`), %s. The "
+               "start of a block is read from the object's state frame where it has one (`docs/UNKNOWNS.md` U85)."
+               % (format(held - save_blocks, ","), format(save_blocks, ","),
+                  "the same" if held - save_blocks == 19080 else "**another number**"))
     return "\n".join(out)
 
 

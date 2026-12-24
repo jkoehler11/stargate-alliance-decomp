@@ -301,7 +301,7 @@ def join(dump, scripts, defaults, schema, outdir):
             if not export["size"]:
                 continue
             data = pkg.data[export["offset"]:export["offset"] + export["size"]]
-            got = cr.locate(pkg, pkg.class_name_of(export), data, declared)
+            got = cr.locate(pkg, pkg.class_name_of(export), data, declared, flags=export["flags"])
             if not got:
                 continue
             _count, start, props = got
@@ -464,7 +464,7 @@ def main(argv=None):
     ap.add_argument("--check-doc", help="fail if that page's block is stale")
     args = ap.parse_args(argv)
 
-    if args.check_doc or (args.write_doc and not args.dump):
+    if args.check_doc or (args.write_doc and not args.scripts):    # --dump comes from the environment too
         objects, class_rows = from_csv(args.out)
         if args.check_doc:
             check_doc(args.check_doc, objects, class_rows)

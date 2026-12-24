@@ -62,7 +62,7 @@ def tag_offsets(buf, pkg, start=0):
     out, off = [], start
     while off < len(buf):
         name, after_name = cr.read_index(buf, off)
-        if name == 0 or pkg.name(name) == "None":
+        if pkg.name(name) == "None":
             return out, after_name
         entry, end = ps.read_value(buf, after_name, pkg, True)
         out.append((pkg.name(name), entry["type"], entry["size"], entry["value_offset"], entry.get("value")))
@@ -146,7 +146,7 @@ def patch(pkg, export_name, prop, value):
     cls = pkg.class_name_of(exp)
     data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
     declared = cr.read_schema(os.path.join(HERE, "..", "inventory", "sgs_schema.csv"))
-    got = cr.locate(pkg, cls, data, declared)
+    got = cr.locate(pkg, cls, data, declared, flags=exp["flags"])
     if not got:
         raise ValueError("%s'%s' has no block the schema locates" % (cls, export_name))
     count, start, _props = got
@@ -234,7 +234,7 @@ def reread(rebuilt, path, export_name, prop, value):
             raise ValueError("the rebuilt file has no export %r" % export_name)
         data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
         declared = cr.read_schema(os.path.join(HERE, "..", "inventory", "sgs_schema.csv"))
-        got = cr.locate(pkg, pkg.class_name_of(exp), data, declared)
+        got = cr.locate(pkg, pkg.class_name_of(exp), data, declared, flags=exp["flags"])
         if not got:
             raise ValueError("the rebuilt file's block does not locate")
         count, start, props = got
@@ -303,7 +303,7 @@ def main(argv=None):
         exp = exp[0]
         data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
         declared = cr.read_schema(os.path.join(HERE, "..", "inventory", "sgs_schema.csv"))
-        got = cr.locate(pkg, pkg.class_name_of(exp), data, declared)
+        got = cr.locate(pkg, pkg.class_name_of(exp), data, declared, flags=exp["flags"])
         if not got:
             sys.exit("%s'%s' has no block the schema locates" % (pkg.class_name_of(exp), args.export))
         count, start, _props = got
