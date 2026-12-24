@@ -9757,22 +9757,27 @@ once for 24, with a dump each minute. He did not get past the first rooms:
 - **In the recording that died** 4.6 to 5.1 MB of new textures and meshes can be named that way. The region grew by 13 MB, so most of it is not
   explained.
 
-**It is not a leak.** `tools/xemu/graphics-blocks.py` splits the graphics memory into the blocks the game asked for and names the textures in
-them by their whole first mip. The last dump before the end holds 1,346 blocks, 30.1 MB:
+**It is not a leak.** `tools/xemu/graphics-blocks.py --map M00` splits the graphics memory into the blocks the game asked for and names them. The
+last dump before the end holds 1,346 blocks, 30.1 MB. The other one, 81 seconds before it, holds 28.8 MB:
 
-| what | MB | how it is known |
-|---|---:|---|
-| textures | 10.1 | 230 are in a block to the last byte of their first mip |
-| screens | 5.9 | blocks of 300 and 600 pages |
-| other | 14.1 | in a looser search, two samples a page: about 2.9 of meshes, 2.4 of the map's own geometry, 2.2 of animations, some more textures |
+| what | MB before | MB last | how it is known |
+|---|---:|---:|---|
+| textures | 12.7 | 13.5 | 287 are in a block to the last byte of a mip; 4.0 MB of them are loaded without their largest one or two |
+| screens | 5.9 | 5.9 | blocks of 300 and 600 pages |
+| arrays of meshes | 1.9 | 1.9 | vertices, coordinates and tangents, byte for byte |
+| light of the map | 1.3 | 1.3 | a colour a vertex, the same as in a `StaticMeshInstance` of `M00` |
+| other colours | 0.5 | 0.5 | mostly all white or all black |
+| posed models | 1.1 | 1.6 | coordinates of a character model at a steady distance; the points are moved by the game |
+| commands for the graphics card | 1.0 | 1.0 | the pair that starts a batch of them |
+| no name | 4.4 | 4.4 | |
 
-- **Nothing is there again and again.** Blocks with the content of another block come to 0.07 MB, and textures in more than one block to 0.24 MB.
+- **Nothing is there again and again.** Blocks with the content of another block come to 0.07 MB, and textures in more than one block to 0.12 MB.
 - **What was found is on the shipped disc.** The samples were looked for in the shipped files. That disc had rebuilt scripts and shipped assets.
 - **Large ones.** The training rooms use at least nine pictures of 256 KB each, most of them without compression.
 - **The last megabyte.** In the 81 seconds between the two dumps kept 1.5 MB came in and 0.2 MB went. 0.8 MB of the new are the pictures of the menu and a font, so a menu was opened then.
 
-So `M00` most likely needs more than the 15.2 MB it starts with, on any disc. That is a conclusion from one recording of a rebuilt disc, and about
-5 MB in it have no name. Those are mostly small blocks and look like points of meshes in the form of the graphics card.
+So `M00` most likely needs more than the 15.2 MB it starts with, on any disc. That is a conclusion from one recording of a rebuilt disc, and 4.4 MB
+in it have no name. Those did not grow in the last 81 seconds: textures and posed models did, by 0.8 and 0.5 MB.
 
 **What would settle it.** The mission played to the firing range on the shipped disc with the same recording. A script that walks blindly does
 not get there. Whether the emulator is a part of it is open too.
