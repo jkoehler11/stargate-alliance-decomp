@@ -127,7 +127,7 @@ class Writing:
 
 def static_mesh(io, m):
     io.numbers(m, "bounds", "6fB4f")                # box, valid, sphere
-    io.array(m, "sections", 14)                     # strips int; first index, first vertex, last vertex, triangles, primitives
+    io.array(m, "sections", 14)                     # strips int; first index, first vertex, last vertex, a count that can be larger, triangles
     io.numbers(m, "render_box", "6fB")
     io.array(m, "vertices", 24)                     # position, normal
     io.numbers(m, "vertices_revision", "i")

@@ -155,7 +155,6 @@ python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
 - **In the game.** Two textures were recoloured with ImageMagick and put back: `MM_main_menu` (512x512) and `HUD_Main` (128x32), both DXT5.
   Both show on a booted disc, the first on the title screen and the second in `M00`.
 - **Not tried in the game.** The other formats, a texture with several mips, and a texture of another size (refused).
-- **Not possible yet.** Meshes cannot be put back.
 
 ## Sounds
 
@@ -206,3 +205,36 @@ sequences, new bones and cubic interpolation are refused.
 - **In the game.** In all 393 sequences of `sg1_p90_anim_default` the arms were set straight out. In `M02A` O'Neill and his team hold their arms out in the opening
   scene and in play; on the shipped disc, at the same moments, they hold their weapons.
 - **Not tried.** A 3D editor. The edit was made in the glTF file by a script, and editors may turn bone axes when they save.
+
+## Putting a static mesh back (measured 2026-12-23)
+
+```
+python3 tools/mesh-export.py --dump GAME_DIR --out DIR --package M02Meshes
+# edit a mesh, and keep only the edited files, in the directory with the package's file name
+python3 tools/mesh-import.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 11 ...
+```
+
+The files of `umodel` cannot be used here: `mesh-export.py` writes its own, with all sets of texture coordinates and the material's
+number in its name (`slot0 M02_column`). Points, triangles and their number may change. New materials are refused.
+
+**What a mesh stores** (`tools/mesh_data.py`): vertices, sections, coordinates and triangles; and what follows from them. An edited mesh gets
+all of that anew:
+
+| part | rule | against the stored ones, 3,565 meshes |
+|---|---|---|
+| triangles per material | from the file | all the same |
+| box | of the vertices | all the same |
+| sphere | middle of the box, farthest vertex times 1.001 | the stored one is often a little larger |
+| edges for the wire frame | each pair of vertices once | same number in 3,249 |
+| collision triangles | those of the materials that stopped things before | same in 3,465 |
+| collision tree | halves along the longest side, 4 triangles a leaf | other trees; each triangle is in one leaf and inside its boxes |
+| tangents, 205 meshes | direction of the first coordinate, across the normal | 81,875 of 123,079 within 10 degrees |
+
+Vertices that did not change keep their stored tangent. How the game's exporter averaged it is not known. A separate collision shape
+(`CollisionModel`, `KarmaProps`) stays as it was, whatever the new form.
+
+- **Round trip.** `make mesh-round-trip` builds all 3,565 meshes again from their exported files, without a fault. An unedited file leaves the package alone.
+- **In the game.** `M02_jaffa_firestand` was made 2.5 times as wide and got a cube above it (24 more vertices). Both show in `M02A`, at each stand.
+- **Not tried.** Walking into an edited mesh, and a round trip through a 3D editor.
+- **Left out.** `teltak` in `Goa_teltak.utx`, the one mesh of package version 126.

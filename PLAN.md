@@ -26919,3 +26919,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `SkeletalMesh` before, and since the sounds change it refused every package with a `StaticMesh` too. `make asset-move` covers that now: 399 of 399 packages.
 - **In the game.** Arms set straight out in `sg1_p90_anim_default` show in `M02A`.
 - **Open.** Meshes.
+
+### Execution notes (2026-12-23, edited static meshes go back into the game)
+
+- **Task.** Milestone F: meshes, after the animations.
+- **Result.** `tools/mesh-export.py` and `tools/mesh-import.py`. `make mesh-round-trip`: 3,565 meshes built again from their files, 0 faults.
+- **In the game.** An edited `M02_jaffa_firestand` with more vertices shows in `M02A`.
+- **Open.** Character and vehicle models (`SkeletalMesh`, 228), and 3 `VertMesh`.

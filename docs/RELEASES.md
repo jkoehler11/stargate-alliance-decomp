@@ -50,8 +50,8 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
 tables.
 
-**F is partial.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Edited textures, sounds and
-animations go back into their packages and work in the game; meshes do not go back yet.
+**F is partial.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Edited textures, sounds,
+animations and static meshes go back into their packages and work in the game; character and vehicle models do not go back yet.
 
 ## What goes in a release body
 
