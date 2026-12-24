@@ -765,6 +765,7 @@ ci:
 	@$(PYTHON) tools/mesh-import.py --check
 	@$(PYTHON) tools/skeletal-mesh.py --check
 	@$(PYTHON) tools/vert-mesh.py --check
+	@$(PYTHON) tools/shape_data.py --check
 	@$(PYTHON) tools/material-files.py --check
 	@$(PYTHON) tools/asset-rebuild.py --check
 	@$(PYTHON) tools/animation-import.py --check
@@ -1245,7 +1246,7 @@ mesh-round-trip:
 	@$(PYTHON) tools/vert-mesh.py --dump "$(GAME_DIR)" --round-trip
 
 # Move every object of every asset package and read them again.
-# Every material and font as a JSON file and back; the objects have to come back byte for byte.
+# Every material, font, palette, physics shape and brush as a JSON file and back; the objects have to come back byte for byte.
 material-round-trip:
 	@$(PYTHON) tools/material-files.py --dump "$(GAME_DIR)" --round-trip
 

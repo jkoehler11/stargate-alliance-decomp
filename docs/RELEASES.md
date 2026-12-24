@@ -50,10 +50,10 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
 tables.
 
-**F is partial.** All 399 asset packages build from exported files, and every texture, sound, animation, mesh, model, material and
-font in them does: 13,236 objects. All 61 campaign maps load on a disc with those packages and 18 rebuilt script packages
+**F is partial.** All 399 asset packages build from exported files, and every texture, sound, animation, mesh, model, material,
+font, palette, physics shape and brush in them does: 20,078 objects. All 61 campaign maps load on a disc with those packages and 18 rebuilt script packages
 (`docs/ASSETS.md`, `inventory/asset_rebuild.csv`, `inventory/asset_boot.csv`). What is missing: rebuilt meshes and models draw the
-same triangles but do not have the shipped bytes, and collision shapes, palettes and the scripts inside asset packages are kept as shipped.
+same triangles but do not have the shipped bytes, and 9,648 objects of scripts inside asset packages are kept as shipped.
 
 ## What goes in a release body
 
