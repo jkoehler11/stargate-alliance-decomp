@@ -26948,6 +26948,6 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Task.** Milestone F: what was still open there, and a full rebuild from exported files.
 - **Result.** `tools/material-files.py`: 1,718 materials and 26 fonts as JSON and back, byte for byte. `tools/asset-rebuild.py`: 399 packages from
   13,231 exported objects, 0 faults, 176 packages with other bytes than the shipped ones (`docs/ASSETS.md`).
-- **In the game.** An edited font and swapped textures show in the map list and in `M00`.
+- **In the game.** An edited font and swapped textures show in the map list and in `M00`. All 61 campaign maps load on the fully rebuilt disc.
 - **U83.** The shipped disc loses memory too when new things are drawn. Whether it runs out is still open.
 - **Open.** `teltak`, `veh_jeep`, 3 `VertMesh`, and a mission played to its end.

@@ -50,9 +50,11 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 785 functions are natives and operators without a script to compare. The packages keep the shipped name, import and export
 tables.
 
-**F is partial.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Edited textures, sounds,
-animations, static meshes and character models go back into their packages and work in the game. The jeep (`veh_jeep`), 3 `VertMesh`, fonts and
-materials do not go back yet, and no full set of assets has been rebuilt from exported files and played.
+**F is partial.** All 399 asset packages build from exported files, 13,231 objects of them, and all 61 campaign maps load
+on a disc with those packages and 18 rebuilt script packages (`docs/ASSETS.md`, `inventory/asset_rebuild.csv`,
+`inventory/asset_boot.csv`). Edited textures, sounds, animations, meshes, character models, materials and fonts go back in
+and show in the game. What is missing: the jeep (`veh_jeep`), `teltak` and 3 `VertMesh` are kept as shipped, and rebuilt
+meshes and models draw the same triangles but do not have the shipped bytes.
 
 ## What goes in a release body
 

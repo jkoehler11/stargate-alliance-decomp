@@ -196,6 +196,10 @@ def check():
     bad = [k for k, r in rows.items() if r["from_files"] + r["kept"] != r["objects"] or r["same_bytes"] > r["from_files"]]
     bad += [k for k in BUILT if not rows.get(k, {}).get("from_files")]
     bad += [k for k in EXACT if k in rows and rows[k]["same_bytes"] != rows[k]["objects"]]
+    with open(os.path.join(os.path.dirname(CSV), "asset_boot.csv"), newline="", encoding="utf-8") as fh:
+        boots = [r["result"] for r in csv.DictReader(fh)]
+    if not boots or set(boots) != {"PASS"}:
+        bad.append("asset_boot.csv")
     if bad:
         print("FAIL asset-rebuild: the rows of %s do not add up" % ", ".join(sorted(set(bad))))
         return 1
