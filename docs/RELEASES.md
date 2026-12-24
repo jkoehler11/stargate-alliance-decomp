@@ -51,7 +51,8 @@ scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebui
 tables.
 
 **F is partial.** All 399 asset packages export, animations included (`docs/ASSETS.md`). Edited textures, sounds,
-animations and static meshes go back into their packages and work in the game; character and vehicle models do not go back yet.
+animations, static meshes and character models go back into their packages and work in the game. The jeep (`veh_jeep`), 3 `VertMesh`, fonts and
+materials do not go back yet, and no full set of assets has been rebuilt from exported files and played.
 
 ## What goes in a release body
 

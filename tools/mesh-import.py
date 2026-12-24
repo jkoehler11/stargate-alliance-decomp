@@ -443,6 +443,20 @@ def edited(folder, dump):
     return work
 
 
+def write_packages(work, dump, out):
+    """`work` is {package path: {export index: payload for position 0}}."""
+    for path, new in work.items():
+        pkg = tex.opened(path)
+        blobs = {e["index"]: pkg.data[e["offset"]:e["offset"] + e["size"]] for e in pkg.exports}
+        data = writer.relayout_blobs(pkg, {**blobs, **new})[0]
+        target = os.path.join(out, os.path.relpath(path, dump))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "wb") as fh:
+            fh.write(data)
+        print("%s: %d mesh(es) changed, %+d bytes" % (os.path.relpath(target, out), len(new), len(data) - len(pkg.data)))
+    return 0
+
+
 def check():
     bad = []
     v = struct.pack("<24f", 0, 0, 0, 0, 0, 1, 10, 0, 0, 0, 0, 1, 10, 10, 0, 0, 0, 1, 0, 10, 3, 0, 0, 1)
@@ -501,16 +515,7 @@ def main():
     except Refused as err:
         print("FAIL mesh-import: %s" % err)
         return 1
-    for path, new in work.items():
-        pkg = tex.opened(path)
-        blobs = {e["index"]: pkg.data[e["offset"]:e["offset"] + e["size"]] for e in pkg.exports}
-        data = writer.relayout_blobs(pkg, {**blobs, **new})[0]
-        target = os.path.join(args.out, os.path.relpath(path, args.dump))
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "wb") as fh:
-            fh.write(data)
-        print("%s: %d mesh(es) changed, %+d bytes" % (os.path.relpath(target, args.out), len(new), len(data) - len(pkg.data)))
-    return 0
+    return write_packages(work, args.dump, args.out)
 
 
 if __name__ == "__main__":

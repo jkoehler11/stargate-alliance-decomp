@@ -763,6 +763,7 @@ ci:
 	@$(PYTHON) tools/mesh_data.py --check
 	@$(PYTHON) tools/mesh-export.py --check
 	@$(PYTHON) tools/mesh-import.py --check
+	@$(PYTHON) tools/skeletal-mesh.py --check
 	@$(PYTHON) tools/animation-import.py --check
 	@$(PYTHON) tools/asset-fallback.py --check
 	@$(PYTHON) tools/array-read-width.py --check-doc docs/COMPILER_FRONTEND.md
@@ -1233,10 +1234,11 @@ sound-round-trip:
 animation-round-trip:
 	@$(PYTHON) tools/animation-import.py --dump "$(GAME_DIR)" --round-trip
 
-# Read and write every mesh, then build every static mesh again from its exported file.
+# Read and write every mesh, then build every static mesh and character model again from its exported file.
 mesh-round-trip:
 	@$(PYTHON) tools/mesh_data.py --dump "$(GAME_DIR)"
 	@$(PYTHON) tools/mesh-import.py --dump "$(GAME_DIR)" --round-trip
+	@$(PYTHON) tools/skeletal-mesh.py --dump "$(GAME_DIR)" --round-trip
 
 # Move every object of every asset package and read them again.
 asset-move:
