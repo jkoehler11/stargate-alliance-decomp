@@ -74,7 +74,7 @@ A package counts as exported when a tool finished it. That says nothing about an
 | `VertMesh` | 3 | 3 |
 | `MeshAnimation` | 133 | 133 |
 
-- **`veh_jeep`** has 316 vertices, and `umodel` writes a `.gltf` without any. It counts as not written.
+- **`veh_jeep`** has 316 points, and `umodel` writes a `.gltf` without any. It counts as not written here; `tools/skeletal-mesh.py` writes it.
 - Fonts, `Model`, `Polys`, `KMeshProps` and the material classes `umodel` does not know are not counted.
 
 ## Animations (measured 2026-12-23)
@@ -238,3 +238,28 @@ Vertices that did not change keep their stored tangent. How the game's exporter 
 - **In the game.** `M02_jaffa_firestand` was made 2.5 times as wide and got a cube above it (24 more vertices). Both show in `M02A`, at each stand.
 - **Not tried.** Walking into an edited mesh, and a round trip through a 3D editor.
 - **Left out.** `teltak` in `Goa_teltak.utx`, the one mesh of package version 126.
+
+## Putting a character model back (measured 2026-12-23)
+
+```
+python3 tools/skeletal-mesh.py --dump GAME_DIR --export DIR --package sg1_anim
+# edit a model, and keep only the edited files, in the directory with the package's file name
+python3 tools/skeletal-mesh.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 11 ...
+```
+
+A file holds the most detailed level with its skeleton. Points, normals, coordinates, weights and the number of triangles may change. Bones and
+materials may not, and the skeleton has to stand as it was exported.
+
+- **Levels of detail.** 226 of the 228 models have four. All points of a lower level are points of the first, so while the triangles stay the
+  lower levels follow an edit. With other triangles each level gets the whole new model, which takes more memory.
+- **Vertices** (`skin`): packed words of bone and weight, then the coordinates. A point that several vertices share is moved once, kept, and named
+  by its number. The rule is in the tool's header; it gives all 905 stored streams byte for byte. A normal is three numbers of 10 bits.
+- **Round trip.** `make mesh-round-trip` builds 227 models with 905 levels again: the same triangles with the same corners, and an unedited model
+  keeps its bytes. With one triangle left out, each still reads back with the triangles it was given.
+- **In the game.** `sg1_crew_oneill` got a head twice as large (same triangles) and `sg1_crew_tealc` a cube above the head (24 more vertices). Both
+  show and move in the opening scene of `M02A`.
+- **A limit seen there.** The eyes turn around their own bones. The larger head took them away from those, and they swing out of the face.
+- **Only exported.** `veh_jeep` hangs on whole bones and keeps its vertices in another list. It is the only one.
+- **Not known.** Whether other bounds matter: the stored box and sphere are larger than the model and only grow here.
+- **Not tried.** A round trip through a 3D editor, a lower level seen from afar after an edit, and hits on an edited model.

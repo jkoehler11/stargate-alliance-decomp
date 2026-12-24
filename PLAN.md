@@ -26926,3 +26926,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** `tools/mesh-export.py` and `tools/mesh-import.py`. `make mesh-round-trip`: 3,565 meshes built again from their files, 0 faults.
 - **In the game.** An edited `M02_jaffa_firestand` with more vertices shows in `M02A`.
 - **Open.** Character and vehicle models (`SkeletalMesh`, 228), and 3 `VertMesh`.
+
+### Execution notes (2026-12-23, edited character models go back into the game)
+
+- **Task.** Milestone F: `SkeletalMesh`, after the static meshes.
+- **Result.** `tools/skeletal-mesh.py` exports and imports. `make mesh-round-trip`: 227 models with 905 levels, 0 faults, every stream of vertices the same.
+- **In the game.** A larger head on O'Neill and a cube on Teal'c show in `M02A`.
+- **Open.** `veh_jeep` (exports only), 3 `VertMesh`, fonts and materials; a full rebuild from exported files.
