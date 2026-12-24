@@ -2,9 +2,9 @@ class,objects,from_files,same_bytes,kept
 Texture,4512,4512,4512,0
 Sound,3050,3050,3050,0
 MeshAnimation,133,133,133,0
-StaticMesh,3566,3565,37,1
-SkeletalMesh,228,227,0,1
+StaticMesh,3566,3566,37,0
+SkeletalMesh,228,228,0,0
+VertMesh,3,3,0,0
 Font,26,26,26,0
 materials,1718,1718,1718,0
-VertMesh,3,0,0,3
 other classes,16490,0,0,16490

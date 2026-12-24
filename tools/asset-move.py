@@ -31,7 +31,7 @@ def content(pkg, e):
     kind, b = pkg.class_name_of(e), pkg.data[e["offset"]:e["offset"] + e["size"]]
     if kind == "Texture":
         return tex.read(pkg, e)
-    if kind in mesh_data.CLASSES and pkg.data[4] > 126:
+    if kind in mesh_data.CLASSES:
         return mesh_data.read(pkg, e)
     if kind in writer.LAZY_ARRAYS:
         fields = writer.lazy_fields(b, e["offset"], writer.LAZY_ARRAYS[kind])

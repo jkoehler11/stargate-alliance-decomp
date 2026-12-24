@@ -42,11 +42,12 @@ meshes = load("mesh_import", "mesh-import.py")
 models = load("skeletal_mesh", "skeletal-mesh.py")
 move = load("asset_move", "asset-move.py")
 texts = load("material_files", "material-files.py")
+shapes = load("vert_mesh", "vert-mesh.py")
 writer = meshes.writer
 CSV = os.path.join(os.path.dirname(HERE), "inventory", "asset_rebuild.csv")
 FIELDS = ["class", "objects", "from_files", "same_bytes", "kept"]
 EXACT = ("Texture", "Sound", "MeshAnimation", "Font", "materials")      # come back with the shipped content
-BUILT = ("Texture", "Sound", "MeshAnimation", "StaticMesh", "SkeletalMesh", "Font", "materials")
+BUILT = ("Texture", "Sound", "MeshAnimation", "StaticMesh", "SkeletalMesh", "VertMesh", "Font", "materials")
 
 
 def filed(folder, name, data):
@@ -75,11 +76,14 @@ def static_mesh(pkg, e, folder):
 def skeletal_mesh(pkg, e, folder):
     """The first level comes from the file. The lower ones are not in it, and are built from their own triangles."""
     m = mesh_data.read(pkg, e)
-    if not m["details"][0]["skin"]:
-        raise Refused("a model that hangs on whole bones")
     models.ex.write(*models.document(pkg, m, "model"), folder, "model")
     new = models.parts_of(gltf_read.Document(os.path.join(folder, "model.gltf")), m, models.bone_names(pkg, m))
     return mesh_data.write("SkeletalMesh", models.built(m, new, afresh=True))
+
+
+def vert_mesh(pkg, e, folder):
+    m, doc = shapes.exported(pkg, e, folder)
+    return mesh_data.write("VertMesh", shapes.built(m, *shapes.shape_of(doc, m)))
 
 
 def animation(pkg, e, folder):
@@ -101,7 +105,8 @@ def text(pkg, e, folder):
     return texts.payload(json.loads(filed(folder, "text.json", texts.as_text(texts.document(pkg, e, names)).encode())), names)
 
 
-BUILDERS = {"StaticMesh": static_mesh, "SkeletalMesh": skeletal_mesh, "MeshAnimation": animation, "Sound": sound,
+BUILDERS = {"StaticMesh": static_mesh, "VertMesh": vert_mesh, "SkeletalMesh": skeletal_mesh,
+            "MeshAnimation": animation, "Sound": sound,
             **dict.fromkeys(texts.CLASSES, text)}
 
 
@@ -111,8 +116,10 @@ def same(kind, old_pkg, old, new_pkg, new, from_file):
         return meshes.corners(a) == meshes.corners(b) and not meshes.solids(b)[1]
     if kind == "SkeletalMesh" and from_file:
         a, b = mesh_data.read(old_pkg, old), mesh_data.read(new_pkg, new)
-        return [models.drawn(models.as_filed(models.level_parts(x))) for x in a["details"]] == \
-               [models.drawn(models.as_filed(models.level_parts(x))) for x in b["details"]]
+        return [models.drawn(models.as_filed(models.all_parts(x))) for x in a["details"]] == \
+               [models.drawn(models.as_filed(models.all_parts(x))) for x in b["details"]]
+    if kind == "VertMesh" and from_file:
+        return shapes.shape(mesh_data.read(old_pkg, old)) == shapes.shape(mesh_data.read(new_pkg, new))
     return move.content(old_pkg, old) == move.content(new_pkg, new)
 
 
@@ -131,8 +138,6 @@ def one_package(job):
                     ext, data = tex.encode(pkg, *tex.read(pkg, e))
                     files[e["index"]] = filed(folder, "picture" + ext, data)
                 elif kind in BUILDERS:
-                    if kind.endswith("Mesh") and pkg.data[4] < 127:
-                        raise Refused("package version 126")
                     blobs[e["index"]] = BUILDERS[kind](pkg, e, folder)
                 else:
                     raise Refused("no importer")
@@ -176,9 +181,9 @@ def rebuild(dump, out, inventory, workers):
                     moved += a.read() != b.read()
     for line in bad[:30]:
         print("  " + line)
-    for kind in [k for k in total if k not in BUILT + ("VertMesh",)]:
+    for kind in [k for k in total if k not in BUILT]:
         total["materials" if kind in texts.MATERIALS else "other classes"].update(total.pop(kind))
-    rows = [dict({"class": k}, **{f: total[k][f] for f in FIELDS[1:]}) for k in BUILT + ("VertMesh", "other classes")]
+    rows = [dict({"class": k}, **{f: total[k][f] for f in FIELDS[1:]}) for k in BUILT + ("other classes",)]
     if inventory and not bad:
         with open(os.path.join(inventory, os.path.basename(CSV)), "w", newline="", encoding="utf-8") as fh:
             table = csv.DictWriter(fh, FIELDS, lineterminator="\n")

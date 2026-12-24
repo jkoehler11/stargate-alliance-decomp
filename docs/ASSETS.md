@@ -199,8 +199,8 @@ sequences, new bones and cubic interpolation are refused.
 
 - **Round trip.** `make animation-round-trip` exports the 133 sets and imports them again: 3,003 sequences, every package byte for byte.
 - **Neighbours.** `sg1_p90_anim_default` lies in one package with the characters' meshes, and a mesh keeps up to 22 file positions.
-  `tools/mesh_data.py` reads both mesh classes to the last byte (3,565 `StaticMesh`, 228 `SkeletalMesh`) and writes them back the same, so meshes
-  can move. One `StaticMesh` of package version 126 has another layout and is not read by it. `make asset-move` moves every
+  `tools/mesh_data.py` reads the mesh classes to the last byte (3,566 `StaticMesh`, 228 `SkeletalMesh`, 3 `VertMesh`) and writes them back the
+  same, so meshes can move. `make asset-move` moves every
   object of all 399 packages and reads them again: nothing changes.
 - **In the game.** In all 393 sequences of `sg1_p90_anim_default` the arms were set straight out. In `M02A` O'Neill and his team hold their arms out in the opening
   scene and in play; on the shipped disc, at the same moments, they hold their weapons.
@@ -234,10 +234,12 @@ all of that anew:
 Vertices that did not change keep their stored tangent. How the game's exporter averaged it is not known. A separate collision shape
 (`CollisionModel`, `KarmaProps`) stays as it was, whatever the new form.
 
-- **Round trip.** `make mesh-round-trip` builds all 3,565 meshes again from their exported files, without a fault. An unedited file leaves the package alone.
+- **Round trip.** `make mesh-round-trip` builds all 3,566 meshes again from their exported files, without a fault. An unedited file leaves the package alone.
 - **In the game.** `M02_jaffa_firestand` was made 2.5 times as wide and got a cube above it (24 more vertices). Both show in `M02A`, at each stand.
 - **Not tried.** Walking into an edited mesh, and a round trip through a 3D editor.
-- **Left out.** `teltak` in `Goa_teltak.utx`, the one mesh of package version 126.
+- **The old form.** `teltak` in `Goa_teltak.utx` is the one mesh of package version 126, and no map uses it. Its collision tree parts the triangles
+  by planes: a node has a triangle, the next one in the same plane, the tree before it, the tree behind it, and a box in 16-bit steps. That rule
+  holds for all 42,606 stored nodes. The one built here has 37,898 and is 54 deep instead of 572.
 
 ## Putting a character model back (measured 2026-12-23)
 
@@ -255,14 +257,26 @@ materials may not, and the skeleton has to stand as it was exported.
   lower levels follow an edit. With other triangles each level gets the whole new model, which takes more memory.
 - **Vertices** (`skin`): packed words of bone and weight, then the coordinates. A point that several vertices share is moved once, kept, and named
   by its number. The rule is in the tool's header; it gives all 905 stored streams byte for byte. A normal is three numbers of 10 bits.
-- **Round trip.** `make mesh-round-trip` builds 227 models with 905 levels again: the same triangles with the same corners, and an unedited model
+- **Round trip.** `make mesh-round-trip` builds 227 models with 905 levels, and the jeep, again: the same triangles with the same corners, and an unedited model
   keeps its bytes. With one triangle left out, each still reads back with the triangles it was given.
 - **In the game.** `sg1_crew_oneill` got a head twice as large (same triangles) and `sg1_crew_tealc` a cube above the head (24 more vertices). Both
   show and move in the opening scene of `M02A`.
 - **A limit seen there.** The eyes turn around their own bones. The larger head took them away from those, and they swing out of the face.
-- **Only exported.** `veh_jeep` hangs on whole bones and keeps its vertices in another list. It is the only one.
+- **The jeep.** `veh_jeep` is the only model whose parts hang on one bone each, in a vertex list of their own. It goes back too; a triangle on two
+  bones is refused there. No package uses it, so it was not seen in the game.
 - **Not known.** Whether other bounds matter: the stored box and sphere are larger than the model and only grow here.
 - **Not tried.** A round trip through a 3D editor, a lower level seen from afar after an edit, and hits on an edited model.
+
+## Putting a mesh with frames back (measured 2026-12-24)
+
+`tools/vert-mesh.py` has the same options as `skeletal-mesh.py`. The game has three `VertMesh`: `SG_Flag` with 9 frames, and `morphmesh` twice with
+31. The first frame is the mesh in the file, and each later one a morph target.
+
+- **What is stored.** Whole steps in 11, 11 and 10 bits for each point and frame, a normal for each, a box and a sphere for each frame, and the
+  corners of the first frame. An edited point is rounded to a step.
+- **Round trip.** The points, corners and triangles come back the same. All 11,287 normals built here are within one step of the stored ones.
+- **Not tried in the game.** No map places one of the three; their packages load with every map.
+- **Not known.** Two bytes in front of the sequences, 0 in all three.
 
 ## Putting a material or a font back (measured 2026-12-24)
 
@@ -293,12 +307,14 @@ anew even though nothing was edited, so their trees, edges and vertex order are 
 | `MeshAnimation` | 133 | 133 | 133 |
 | materials | 1,718 | 1,718 | 1,718 |
 | `Font` | 26 | 26 | 26 |
-| `StaticMesh` | 3,566 | 3,565 | 37 |
-| `SkeletalMesh` | 228 | 227 | 0 |
+| `StaticMesh` | 3,566 | 3,566 | 37 |
+| `SkeletalMesh` | 228 | 228 | 0 |
+| `VertMesh` | 3 | 3 | 0 |
 
 - **What is compared.** The first five classes: the content, byte for byte. Meshes and models: the same triangles with the same corners in the
-  same materials. 176 packages differ from the shipped ones.
-- **Kept as shipped.** `teltak`, `veh_jeep`, 3 `VertMesh`, and 16,490 objects of other classes, which no exporter writes as a file.
+  same materials. 181 packages differ from the shipped ones.
+- **Kept as shipped.** 16,490 objects of other classes: scripts and their properties inside the asset packages, collision shapes (`Model`, `Polys`,
+  `KMeshProps`), palettes and rosters. No exporter writes those as a file.
 - **Memory.** A large package takes 700 MB in a worker. `--jobs` sets how many run at once.
 - **In the game.** All 61 campaign maps load on a disc with these 399 packages and 18 rebuilt script packages (`inventory/asset_boot.csv`):
   44 on the first boot, 12 on the second, 5 on the third. Of the 22 repeats, 19 stopped at the map list and 3 because the

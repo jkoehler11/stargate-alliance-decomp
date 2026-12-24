@@ -17,6 +17,8 @@ bits 0-11, the weight * 65535 rounded down in bits 12-27, and in the first word 
 moved point is kept, because a later vertex has it too; that one is a single word, 0xf0000000 + 6 * the number of the kept
 point. A point without a bone is bone 0. When several vertices
 share one, the game's exporter counted it as kept and left out bit 31 (`Jaffa_Captain`). A file has bone 0 there, so an edited model gets the bit. The stream ends with 0xffffffff.
+
+**A model on whole bones** (only `veh_jeep`) has plain vertices instead, in one section for each material and bone.
 """
 import argparse
 import array
@@ -126,6 +128,33 @@ def built_level(level, parts):
     return level
 
 
+def built_rigid(level, parts):
+    """`level` of a model whose parts hang on one bone each, with the triangles of `parts`: one section for each material and bone."""
+    groups = collections.defaultdict(list)
+    for slot, corners, triangles in parts:
+        for t in triangles:
+            bones = {b for v in t for _, b in corners[v].bones}
+            if len(bones) != 1:
+                raise Refused("a triangle on several bones; each part of this model hangs on one")
+            groups[slot, bones.pop()].append([corners[v] for v in t])
+    vertices, indices, sections, points = [], [], [], {}
+    for (slot, bone), triangles in groups.items():
+        number, first = {}, len(indices)
+        for c in (c for t in triangles for c in t):
+            if c not in number:
+                number[c] = len(vertices)
+                vertices.append(c.place + struct.pack("<3f", *c.normal) + c.uv)
+                points.setdefault(c.place)
+            indices.append(number[c])
+        sections.append((slot, first, len(vertices) - len(number), len(vertices) - 1, len(indices) - first, bone, 0, first // 3, len(triangles)))
+    if not indices:
+        raise Refused("no triangles")
+    if max(len(vertices), len(indices)) > 65535:
+        raise Refused("more vertices or indices than a model can hold (65,535)")
+    return dict(level, rigid_vertices=b"".join(vertices), rigid_indices=struct.pack("<%dH" % len(indices), *indices),
+                rigid_sections=b"".join(struct.pack("<9H", *s) for s in sections), points=b"".join(points))
+
+
 # ---- the file
 
 def unpacked(n):
@@ -169,7 +198,7 @@ def scaled(place):
 
 
 def document(pkg, m, name):
-    """(document, binary). A model whose parts hang on one bone each (the jeep) is written too, from its other vertex list."""
+    """(document, binary). A model whose parts hang on one bone each (the jeep) has another vertex list."""
     level, slots, names = m["details"][0], [ex.reference(pkg, s["ref"]) for s in m["materials"]], bone_names(pkg, m)
     nodes, worlds = skeleton(m, names)
     blob, views, accessors, materials, prims = bytearray(), [], [], [], []
@@ -184,9 +213,7 @@ def document(pkg, m, name):
         blob.extend(raw)
         accessors.append(a)
         return len(accessors) - 1
-    parts = level_parts(level)
-    if level["rigid_vertices"]:
-        parts += rigid_parts(level)
+    parts = all_parts(level)
     for slot, corners, triangles in parts:
         n = len(corners)
         normals = b"".join(struct.pack("<3f", x, z, y) for x, y, z in (c.normal if isinstance(c.normal, tuple) else unpacked(c.normal) for c in corners))
@@ -222,6 +249,14 @@ def rigid_parts(level):
     return out
 
 
+def all_parts(level):
+    return level_parts(level) + (rigid_parts(level) if level["rigid_vertices"] else [])
+
+
+def is_rigid(m):
+    return not m["details"][0]["skin"]
+
+
 def skinned(doc):
     found = [n for n in doc.json.get("nodes", []) if "mesh" in n and "skin" in n]
     if len({n["skin"] for n in found}) != 1 or any("mesh" in n and "skin" not in n for n in doc.json["nodes"]):
@@ -251,14 +286,14 @@ def shift(doc, skin, names, worlds):
 def parts_of(doc, m, names):
     """The file's triangles as `level_parts` gives them."""
     known, sums, out = {}, set(), []
-    for k, (_s, corners, _t) in enumerate(level_parts(m["details"][0])):
+    for k, (_s, corners, _t) in enumerate(all_parts(m["details"][0])):
         for i, c in enumerate(corners):
             at = scaled(c.place)
             known[k, i, at] = c.place                # two points can be the same in the file
             known.setdefault(at, c.place)
             known.setdefault((at, c.uv), c.place)
             sums.add(tuple(sorted((w for w, _ in c.bones), reverse=True)))
-    slots = max([len(m["materials"])] + [s[0] + 1 for d in m["details"] for s in struct.iter_unpack("<9H", d["smooth_sections"])])
+    slots = max([len(m["materials"])] + [s[0] + 1 for d in m["details"] for s in struct.iter_unpack("<9H", d["smooth_sections"] + d["rigid_sections"])])
     try:
         meshes, skin = skinned(doc)
         bones, way = shift(doc, skin, names, skeleton(m, names)[1])
@@ -287,7 +322,8 @@ def parts_of(doc, m, names):
                     v = [x / size for x in v]
                 raw, at = struct.pack("<3f", *q), struct.pack("<2f", *uv[2 * i:2 * i + 2])
                 place = known.get((len(out), i, raw)) or known.get((raw, at)) or known.get(raw) or struct.pack("<3f", q[0] / SCALE, q[2] / SCALE, q[1] / SCALE)
-                corners.append(Corner(place, packed((v[0], v[2], v[1])), at, held(joints, weights, bones, i, sums)))
+                normal = (v[0], v[2], v[1])
+                corners.append(Corner(place, normal if is_rigid(m) else packed(normal), at, held(joints, weights, bones, i, sums)))
             out.append((int(slot[1]), corners, [tuple(tri[i:i + 3]) for i in range(0, len(tri), 3)]))
     except (KeyError, IndexError, TypeError, ValueError, gltf_read.Unreadable) as err:
         raise Refused("the file cannot be read: %s" % err) from err
@@ -310,7 +346,7 @@ def held(joints, weights, bones, i, sums=()):
 
 def as_filed(parts):
     """What a stored level looks like after its way through a file."""
-    return [(s, [c._replace(normal=c.normal & 0x3FFFFFFF, bones=tuple(sorted(c.bones, key=lambda x: -x[0])) or ((1.0, 0),)) for c in corners], t)
+    return [(s, [c._replace(normal=c.normal if isinstance(c.normal, tuple) else c.normal & 0x3FFFFFFF, bones=tuple(sorted(c.bones, key=lambda x: -x[0])) or ((1.0, 0),)) for c in corners], t)
             for s, corners, t in parts]
 
 
@@ -335,6 +371,17 @@ def built(m, new, afresh=False):
     """The model `m` with the triangles `new` as its first level. `afresh`: every level is laid out anew, also when nothing
     changed, and the lower ones from their own triangles."""
     m = dict(m, details=list(m["details"]))
+    if is_rigid(m):
+        m["details"] = [built_rigid(level, new) for level in m["details"]]
+        first = m["details"][0]["points"]
+        if sorted(first[i:i + 12] for i in range(0, len(first), 12)) != sorted(m["points"][i:i + 12] for i in range(0, len(m["points"]), 12)):
+            m["points"] = first
+        count = len(m["details"][0]["rigid_indices"]) // 6
+        if len(m["face_level"]) != 2 * count:       # what the numbers mean here is not known
+            m["face_level"] = bytes(2 * count)
+        m["version"] = m["version"][0], len(m["points"]) // 12
+        grow(m)
+        return m
     old = as_filed(level_parts(m["details"][0]))
     if not afresh and [(s, len(c), t) for s, c, t in old] == [(s, len(c), t) for s, c, t in new]:
         exact, near = follow(old, new)
@@ -382,8 +429,6 @@ def grow(m):
 
 def changed(pkg, e, doc):
     m = mesh_data.read(pkg, e)
-    if not m["details"][0]["skin"]:
-        raise Refused("this model hangs on whole bones; it can only be exported")
     names = bone_names(pkg, m)
     new = parts_of(doc, m, names)
     with tempfile.TemporaryDirectory() as folder:
@@ -411,10 +456,18 @@ def one_package(path):
                 m = mesh_data.read(pkg, e)
                 ex.write(*document(pkg, m, "mesh"), folder, "mesh")
                 doc = gltf_read.Document(os.path.join(folder, "mesh.gltf"))
-                if not m["details"][0]["skin"]:
-                    count["only exported"] += 1
-                    continue
                 count["models"] += 1
+                if is_rigid(m):
+                    count["on whole bones"] += 1
+                    new = parts_of(doc, m, bone_names(pkg, m))
+                    for want in (new, [(s, c, t[:-1] if j == len(new) - 1 else t) for j, (s, c, t) in enumerate(new)]):
+                        whole = mesh_data.write(KIND, built(m, want))
+                        back_again = mesh_data.parse(pkg, KIND, whole, 0)[0]
+                        if drawn(all_parts(back_again["details"][0])) != drawn(want) or mesh_data.write(KIND, back_again) != whole:
+                            wrong.append(name + ": does not read back")
+                    if drawn(new) != drawn(all_parts(m["details"][0])):
+                        wrong.append(name + ": other triangles after the file")
+                    continue
                 new = parts_of(doc, m, bone_names(pkg, m))
                 if drawn(new) != drawn(as_filed(level_parts(m["details"][0]))):
                     wrong.append(name + ": other triangles after the file")
@@ -451,9 +504,9 @@ def round_trip(dump):
             bad += wrong
     for line in bad[:30]:
         print("  " + line)
-    print("%s skeletal-mesh: %d models with %d levels built again, every stream of vertices the same, %d with a triangle less, %d only exported, %d faults"
+    print("%s skeletal-mesh: %d models with %d levels built again, every stream of vertices the same, %d with a triangle less, %d on whole bones, %d faults"
           % ("FAIL" if bad or not total["models"] else "ok  ", total["models"], total["levels"], total["with a triangle less"],
-             total["only exported"], len(bad)))
+             total["on whole bones"], len(bad)))
     return 1 if bad or not total["models"] else 0
 
 
@@ -494,6 +547,10 @@ def edited(folder, dump):
     return work
 
 
+def level_blank():
+    return dict.fromkeys(("skin", "skin_points", "influences", "wedges", "faces", "smooth_sections"), b"")
+
+
 def check():
     bad = []
     uv = bytes(8)
@@ -521,6 +578,15 @@ def check():
     new = built(m, [(0, square[0][1], [(0, 1, 2)])])
     if level_parts(new["details"][1]) != level_parts(new["details"][0]) or len(new["faces"]) != 12:
         bad.append("other triangles")
+    hard = [(0, [Corner(c.place, (0.0, 0.0, 1.0), c.uv, ((1.0, k),)) for c in square[0][1]], square[0][2]) for k in (0, 1)]
+    level = built_rigid({}, hard)
+    if all_parts(dict(level_blank(), **level)) != hard or len(level["points"]) != 48:
+        bad.append("a model on whole bones")
+    try:
+        built_rigid({}, [(0, [hard[0][1][0], hard[0][1][1], hard[1][1][2]], [(0, 1, 2)])])
+        bad.append("a triangle on two bones was taken")
+    except Refused:
+        pass
     print("FAIL skeletal-mesh: %s" % "; ".join(bad) if bad else
           "ok   skeletal-mesh: the stream of vertices, a level, and lower levels that follow an edit")
     return 1 if bad else 0

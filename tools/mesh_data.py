@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The stored form of `StaticMesh` and `SkeletalMesh`, read to the last byte and written back.
+"""The stored form of `StaticMesh`, `SkeletalMesh` and `VertMesh`, read to the last byte and written back.
 
     python3 tools/mesh_data.py --dump GAME_DIR     # every mesh of the game, read and written, compared
     python3 tools/mesh_data.py --check             # no dump
@@ -9,6 +9,8 @@ dict: numbers as tuples, arrays as bytes (their element size stands in the descr
 
 A lazy array starts with the file position of its own end. Reading checks it, writing sets it for the place the payload gets.
 A skeletal mesh has 10 of them with one level of detail and 22 with four.
+
+Package version 126 (one mesh, `teltak`) has another collision tree. Its mesh has a `step`; the triangles are kept in the newer form.
 """
 import argparse
 import collections
@@ -82,6 +84,11 @@ class Reading:
             raise Refused("%s ends at %d and not at %d" % (name, self.o, end))
         m[name] = n, self.b[start:self.o]
 
+    def old_triangles(self, m, name):
+        """The material is one byte in the file, and 16 bits in the mesh."""
+        self.array(m, name, 7)
+        m[name] = b"".join(m[name][i:i + 7] + b"\0" for i in range(0, len(m[name]), 7))
+
     def group(self, m, name, describe):
         m[name] = []
         for _ in range(self._count(1)):
@@ -119,6 +126,12 @@ class Writing:
         self.b += bytes(4) + index(m[name][0]) + m[name][1]
         self._close(at)
 
+    def old_triangles(self, m, name):
+        t = m[name]
+        if any(t[7::8]):
+            raise Refused("a material above 255")
+        self.b += index(len(t) // 8) + b"".join(t[i:i + 7] for i in range(0, len(t), 8))
+
     def group(self, m, name, describe):
         self.b += index(len(m[name]))
         for item in m[name]:
@@ -145,8 +158,13 @@ def static_mesh(io, m):
     io.array(m, "edges", 2)                         # for the wire frame, a strip
     io.numbers(m, "edges_revision", "i")
     io.index(m, "collision_model")
-    io.array(m, "nodes", 32)                        # collision tree: box; leaf int; triangles and first, or two children
-    io.array(m, "collision_triangles", 8)           # three vertices, material
+    if "step" in m:                                 # version 126
+        io.old_triangles(m, "collision_triangles")
+        io.array(m, "nodes", 20)                    # triangle; next in its plane, tree before it, tree behind it, or 65535; box in steps
+        io.numbers(m, "step", "3f")
+    else:
+        io.array(m, "nodes", 32)                    # collision tree: box; leaf int; triangles and first, or two children
+        io.array(m, "collision_triangles", 8)       # three vertices, material
     io.array(m, "tangents", 12)                     # none, or one a vertex
     io.numbers(m, "revision", "i")
     io.triangles(m, "triangles")
@@ -173,10 +191,11 @@ def detail(io, m):
     io.numbers(m, "distance", "2f4i")
 
 
-def skeletal_mesh(io, m):
+def mesh(io, m):
+    """What `SkeletalMesh` and `VertMesh` have in common."""
     io.numbers(m, "bounds", "6fB4f")
     io.numbers(m, "version", "2i")                  # 4, vertices
-    io.array(m, "vertices", 4)
+    io.array(m, "vertices", 4)                      # of a `VertMesh`: 11, 11 and 10 bits, for each frame all points
     io.group(m, "materials", lambda io, s: io.index(s, "ref"))
     io.numbers(m, "scale", "6f3i")                  # scale, origin, rotation
     io.array(m, "face_level", 2)
@@ -189,6 +208,30 @@ def skeletal_mesh(io, m):
     io.index(m, "impostor_material")
     io.numbers(m, "impostor_place", "3f3i3f4B3i")
     io.numbers(m, "tessellation", "f")
+
+
+def vert_mesh(io, m):
+    mesh(io, m)
+    io.array(m, "corners", 32)                      # of the first frame: position, normal, coordinates
+    io.numbers(m, "corners_revision", "i")
+    io.numbers(m, "unknown", "2B")                  # 0 in all three meshes: two empty lists or references
+
+    def sequence(io, s):
+        io.numbers(s, "zero", "i")
+        io.index(s, "name")
+        io.numbers(s, "groups", "B")                # 0 in all of them
+        io.numbers(s, "range", "2i")                # first frame, frames
+        io.numbers(s, "notifies", "B")              # 0 in all of them
+        io.numbers(s, "rate", "f")
+    io.group(m, "sequences", sequence)
+    io.array(m, "normals", 4)                       # 10 bits each, for each frame all points
+    io.numbers(m, "counts", "2i")                   # points, frames
+    io.array(m, "boxes", 25)                        # one a frame
+    io.array(m, "spheres", 16)
+
+
+def skeletal_mesh(io, m):
+    mesh(io, m)
     io.array(m, "points_2", 12)
 
     def bone(io, s):
@@ -230,14 +273,15 @@ def skeletal_mesh(io, m):
     io.index(m, "collision_mesh")
 
 
-CLASSES = {"StaticMesh": static_mesh, "SkeletalMesh": skeletal_mesh}
+CLASSES = {"StaticMesh": static_mesh, "SkeletalMesh": skeletal_mesh, "VertMesh": vert_mesh}
 
 
 def parse(pkg, kind, b, base):
     """(mesh, where `b` keeps the file positions of its lazy arrays), for the payload `b` at the file position `base`."""
-    if struct.unpack_from("<H", pkg.data, 4)[0] < 127:
-        raise Refused("package version 126 stores a mesh in another way")
-    m = {}
+    old = struct.unpack_from("<H", pkg.data, 4)[0] < 127
+    if old and kind == "SkeletalMesh":
+        raise Refused("package version 126 may store a model in another way, and has none")
+    m = {"step": None} if old and kind == "StaticMesh" else {}
     try:
         m["properties"], at = tex.tags(pkg, b)
         m["front"] = b[:at]
@@ -247,6 +291,8 @@ def parse(pkg, kind, b, base):
         raise Refused("the payload is too short") from err
     if io.o != len(b):
         raise Refused("%d bytes behind the mesh" % (len(b) - io.o))
+    if kind == "VertMesh" and any(s["groups"] != (0,) or s["notifies"] != (0,) for s in m["sequences"]):
+        raise Refused("a sequence with groups or notifies")
     return m, io.lazies
 
 
@@ -262,7 +308,7 @@ def write(kind, m, base=0):
 
 
 def compare(dump):
-    count, bad, old = collections.Counter(), 0, 0
+    count, bad = collections.Counter(), 0
     for path in tex.packages(dump):
         pkg = tex.opened(path)
         for e in pkg.exports:
@@ -272,15 +318,12 @@ def compare(dump):
             try:
                 same = write(kind, read(pkg, e), e["offset"]) == pkg.data[e["offset"]:e["offset"] + e["size"]]
             except Refused as err:
-                if "126" in str(err):
-                    old += 1
-                    continue
                 same = False
                 print("  %s: %s" % (pkg.name(e["name"]), err))
             count[kind] += 1
             bad += not same
-    print("%s mesh_data: %s read to the last byte and written the same, %d differ; %d of the old form left out"
-          % ("FAIL" if bad or not count else "ok  ", " and ".join("%d %s" % (n, k) for k, n in sorted(count.items(), reverse=True)), bad, old))
+    print("%s mesh_data: %s read to the last byte and written the same, %d differ"
+          % ("FAIL" if bad or not count else "ok  ", ", ".join("%d %s" % (n, k) for k, n in sorted(count.items(), reverse=True)), bad))
     return 1 if bad or not count else 0
 
 
@@ -313,6 +356,9 @@ def check():
 
         lazy = array
 
+        def old_triangles(self, m, name):
+            m[name] = bytes(range(7)) + bytes(9)
+
         def triangles(self, m, name):
             m[name] = 2, (bytes(36) + struct.pack("<i", 1) + bytes(44)) + (bytes(36) + struct.pack("<i", 2) + bytes(68))
 
@@ -320,8 +366,9 @@ def check():
             m[name] = [{}, {}]
             for item in m[name]:
                 describe(self, item)
-    for kind, lazies in (("StaticMesh", 1), ("SkeletalMesh", 14)):
-        m = dict(zero)
+    for kind, lazies, version in (("StaticMesh", 1, 128), ("StaticMesh", 1, 126), ("SkeletalMesh", 14, 128), ("VertMesh", 0, 128)):
+        Package.data = struct.pack("<IHH", 0, version, 4)
+        m = dict(zero, **({"step": None} if version == 126 else {}))
         CLASSES[kind](Blank(b"", 0), m)
         blob = write(kind, m, 100)
         e = {"offset": 100, "size": len(blob)}
@@ -330,14 +377,14 @@ def check():
         got.pop("properties")
         if got != m or len(parse(pkg, kind, blob, 100)[1]) != lazies:
             bad.append("%s does not come back" % kind)
-        for other, at, size in ((Package(kind, blob, 101), 101, len(blob)), (Package(kind, blob + b"\0", 100), 100, len(blob) + 1)):
+        for other, at, size in ((Package(kind, blob, 101), 101, len(blob)), (Package(kind, blob + b"\0", 100), 100, len(blob) + 1))[not lazies:]:
             try:
                 read(other, {"offset": at, "size": size})
                 bad.append("%s at a wrong place or with a rest was taken" % kind)
             except Refused:
                 pass
     print("FAIL mesh_data: %s" % "; ".join(bad) if bad else
-          "ok   mesh_data: both classes come back as written, a moved or longer payload is refused")
+          "ok   mesh_data: the classes and the old form come back as written, a moved or longer payload is refused")
     return 1 if bad else 0
 
 
