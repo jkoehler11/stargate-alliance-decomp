@@ -26974,3 +26974,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** `tools/xemu/graphics-blocks.py` tells the blocks apart by the mark on their last page and names textures by their whole first mip. No leak:
   0.07 MB of 30.1 MB is there twice. The rest is different content, and what could be named is on the shipped disc.
 - **Open.** The same recording on the shipped disc, and about 5 MB of small blocks without a name.
+
+### Execution notes (2026-12-24, older scripts inside the asset packages)
+
+- **Task.** What the 9,648 script objects are that `make asset-rebuild` keeps as shipped.
+- **Result.** 393 class texts in nine packages, 312 without the copies. 143 differ from the shipped class and 65 have no class of that name. The latest
+  comment is of 2004-03-01 (`tools/old-scripts.py`, `docs/OLD_SCRIPTS.md`).
+- **Open.** Whether the engine loads them, and the bytecode of the older package versions.

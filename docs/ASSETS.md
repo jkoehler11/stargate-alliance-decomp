@@ -335,7 +335,7 @@ anew even though nothing was edited, so their trees, edges and vertex order are 
 
 - **What is compared.** Meshes and models: the same triangles with the same corners in the same materials. All others: the content, byte for byte. 181 packages differ from the shipped ones.
 - **Kept as shipped.** 9,648 objects: classes, functions, their variables and texts of scripts inside the asset packages, and one texture of the
-  editor (`pMapAlpha`). No exporter writes those as a file.
+  editor (`pMapAlpha`). No exporter writes those as a file. Most of these scripts are older than the shipped ones: `docs/OLD_SCRIPTS.md`.
 - **Memory.** A large package takes 700 MB in a worker. `--jobs` sets how many run at once.
 - **In the game.** All 61 campaign maps load on a disc with these 399 packages and 18 rebuilt script packages (`inventory/asset_boot.csv`):
   50 on the first boot, 8 on the second, 3 on the third. Of the 14 repeats, 10 stopped at the map list, 2 because the

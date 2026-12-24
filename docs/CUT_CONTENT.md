@@ -131,7 +131,13 @@ Including `M00` — the map the release notes tell players to load from **Contin
 Except the menu maps, these are reachable only by direct load or the Continue flow: a prototype whose
 campaign glue was mid-rewrite while its content was complete.
 
-### 7. Not cut content (recorded so nobody re-derives it)
+### 7. Insects, a radio and three heavy weapons were in the scripts of 2004
+
+Nine asset packages hold older scripts with their text. 27 of their classes have no shipped class of that name; some were renamed, and the
+insects of the ambient creatures (9 classes), a radio held like a weapon, an Asgard heavy gun, a gatling gun and a plasma gun are gone
+(`docs/OLD_SCRIPTS.md`, `inventory/old_scripts.csv`).
+
+### 8. Not cut content (recorded so nobody re-derives it)
 
 13 classes exist in the Jun-2006 source and not in the build — the `SgPhys*` family
 (`SgPhysActor`, `SgPhysCarParams`, `SgPhysPawn`, `SgPhysProp`, `SgPhysVehicleParams`), `GSInterface`,
