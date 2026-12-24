@@ -4,7 +4,8 @@
     python3 tools/asset-rebuild.py --dump GAME_DIR --out DIR [-o inventory]    # 399 packages, about a minute
     python3 tools/asset-rebuild.py --check                                      # the committed counts, no dump
 
-For each package the textures, sounds, animations, meshes, character models, materials and fonts are written as files, those files are read, and
+For each package the textures, sounds, animations, meshes, character models, materials, fonts, palettes,
+physics shapes, brushes and small objects are written as files, those files are read, and
 the objects are built from them. A mesh or model is always built anew, also when its file says what the package says: that is the
 difference to the importers, which leave an unedited object alone. What no importer handles is kept as it is and counted as `kept`.
 
@@ -46,8 +47,10 @@ shapes = load("vert_mesh", "vert-mesh.py")
 writer = meshes.writer
 CSV = os.path.join(os.path.dirname(HERE), "inventory", "asset_rebuild.csv")
 FIELDS = ["class", "objects", "from_files", "same_bytes", "kept"]
-EXACT = ("Texture", "Sound", "MeshAnimation", "Font", "materials")      # come back with the shipped content
-BUILT = ("Texture", "Sound", "MeshAnimation", "StaticMesh", "SkeletalMesh", "VertMesh", "Font", "materials")
+SHAPES = texts.shape_data.CLASSES
+EXACT = ("Texture", "Sound", "MeshAnimation", "Font", "materials", *SHAPES, "small objects")      # come back with the shipped content
+BUILT = ("Texture", "Sound", "MeshAnimation", "StaticMesh", "SkeletalMesh", "VertMesh", "Font", "materials", *SHAPES,
+         "small objects")
 
 
 def filed(folder, name, data):
@@ -182,7 +185,7 @@ def rebuild(dump, out, inventory, workers):
     for line in bad[:30]:
         print("  " + line)
     for kind in [k for k in total if k not in BUILT]:
-        total["materials" if kind in texts.MATERIALS else "other classes"].update(total.pop(kind))
+        total["materials" if kind in texts.MATERIALS else "small objects" if kind in texts.BLOCKS + texts.FLAGGED else "other classes"].update(total.pop(kind))
     rows = [dict({"class": k}, **{f: total[k][f] for f in FIELDS[1:]}) for k in BUILT + ("other classes",)]
     if inventory and not bad:
         with open(os.path.join(inventory, os.path.basename(CSV)), "w", newline="", encoding="utf-8") as fh:

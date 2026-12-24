@@ -75,7 +75,7 @@ A package counts as exported when a tool finished it. That says nothing about an
 | `MeshAnimation` | 133 | 133 |
 
 - **`veh_jeep`** has 316 points, and `umodel` writes a `.gltf` without any. It counts as not written here; `tools/skeletal-mesh.py` writes it.
-- Fonts, `Model`, `Polys`, `KMeshProps` and the material classes `umodel` does not know are not counted.
+- Fonts, `Model`, `Polys`, `KMeshProps` and the material classes `umodel` does not know are not counted; `tools/material-files.py` writes them.
 
 ## Animations (measured 2026-12-23)
 
@@ -295,6 +295,26 @@ characters with their places on its textures, and a kerning. Names and objects t
   The map list reads `DM-KXlownanTrain` and `SXlXct`, and the frame of the menu has other textures. On the shipped disc neither is so.
 - **Not tried.** New properties in the game: the test changed values only.
 
+## Putting a palette, a physics shape or a brush back (measured 2026-12-24)
+
+`tools/material-files.py` writes these as JSON too, with the same commands. Their layouts are in `tools/shape_data.py`.
+
+| class | objects | what it holds |
+|---|---:|---|
+| `Palette` | 155 | 256 or 1,024 colours, red first |
+| `KMeshProps` | 1,195 | the physics shapes of a mesh: 6,944 convex solids as points, 36 boxes, 4 spheres, no cylinder; inertia and centre of mass |
+| `Polys` | 2,120 | the polygons of a brush |
+| `Model` | 2,122 | the tree built from them: nodes, surfaces, vertices, bounds |
+| small objects | 1,250 | groups, notifies of animations, rosters, orders, leftovers of the editor: properties only |
+
+- **Round trip.** They come back byte for byte. `make material-round-trip` does not open the sound packages, where 225 of the groups are;
+  `make asset-rebuild` does.
+- **Do the names fit?** In all 122,016 nodes the vertices lie on the node's plane, and all 66,189 children are on the side their name says.
+- **A brush is two objects.** An edited `Polys` does not change its `Model`. The editor builds that one, and this project does not.
+- **Leftovers.** 24 models hold vertices that no node uses, with numbers that point nowhere. They are kept.
+- **Not known.** `leaf_hulls` mixes node numbers with the bits of six floats, and 16 bytes of each node look like memory that was never set.
+- **Not tried in the game.** An edit of any of these. One box was added to a `KMeshProps` and read back from the new package.
+
 ## Every package from its exported files (measured 2026-12-24)
 
 `make asset-rebuild` exports each object to a file, builds it again from that file, and writes all 399 packages. Meshes and models are built
@@ -310,11 +330,12 @@ anew even though nothing was edited, so their trees, edges and vertex order are 
 | `StaticMesh` | 3,566 | 3,566 | 37 |
 | `SkeletalMesh` | 228 | 228 | 0 |
 | `VertMesh` | 3 | 3 | 0 |
+| `Palette`, `KMeshProps`, `Polys`, `Model` | 5,592 | 5,592 | 5,592 |
+| small objects | 1,250 | 1,250 | 1,250 |
 
-- **What is compared.** The first five classes: the content, byte for byte. Meshes and models: the same triangles with the same corners in the
-  same materials. 181 packages differ from the shipped ones.
-- **Kept as shipped.** 16,490 objects of other classes: scripts and their properties inside the asset packages, collision shapes (`Model`, `Polys`,
-  `KMeshProps`), palettes and rosters. No exporter writes those as a file.
+- **What is compared.** Meshes and models: the same triangles with the same corners in the same materials. All others: the content, byte for byte. 181 packages differ from the shipped ones.
+- **Kept as shipped.** 9,648 objects: classes, functions, their variables and texts of scripts inside the asset packages, and one texture of the
+  editor (`pMapAlpha`). No exporter writes those as a file.
 - **Memory.** A large package takes 700 MB in a worker. `--jobs` sets how many run at once.
 - **In the game.** All 61 campaign maps load on a disc with these 399 packages and 18 rebuilt script packages (`inventory/asset_boot.csv`):
   50 on the first boot, 8 on the second, 3 on the third. Of the 14 repeats, 10 stopped at the map list, 2 because the

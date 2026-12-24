@@ -26959,3 +26959,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   tree and `skeletal-mesh.py` the model on whole bones. `make asset-rebuild`: 13,236 objects from files, no mesh kept.
 - **In the game.** All 61 campaign maps load on a disc with the complete set (50 on the first boot). No map places any of the five, so they were not seen.
 - **Open.** The shipped bytes of rebuilt meshes, collision shapes, and a mission played to its end (E).
+
+### Execution notes (2026-12-24, palettes, physics shapes and brushes are files too)
+
+- **Task.** What `make asset-rebuild` still kept as shipped: 16,490 objects.
+- **Result.** `tools/shape_data.py` has the layouts of `Palette`, `KMeshProps`, `Polys` and `Model`, and `material-files.py` writes them and 1,250 small
+  objects as JSON and back, byte for byte. 20,078 objects come from files now, and 9,648 are kept: scripts, and one texture of the editor.
+- **In the game.** The 399 packages are the same files as in the set that loaded all 61 campaign maps, so they were not booted again.
+- **Open.** An edited physics shape or palette in the game, the tree of an edited brush, the shipped bytes of rebuilt meshes, and E.

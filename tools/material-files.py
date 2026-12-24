@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Materials and fonts as JSON files, and edited ones back into their packages.
+"""Materials, fonts, palettes, physics shapes and brushes as JSON files, and edited ones back into their packages.
 
     python3 tools/material-files.py --dump GAME_DIR --export DIR [--package M02Tex]
     python3 tools/material-files.py --dump GAME_DIR --edited DIR --out NEW
@@ -12,6 +12,10 @@ Values may change, and properties may come and go. A name or an object the packa
 
 A font is a list of characters, each with its place and size on one of the `textures` (`page`), and a kerning. The picture of a
 character is changed with `texture-import.py`. Fonts of package versions before 119 keep their characters in pages of their own.
+
+`Palette`, `KMeshProps` (physics shapes of a mesh), `Polys` and `Model` (a brush: its polygons, and the tree built from them) have their
+layouts in `shape_data.py`. An edited `Polys` does not change the `Model`; the editor builds that. The smaller classes in `BLOCKS` are
+properties and nothing else, like a material.
 """
 import argparse
 import collections
@@ -25,6 +29,7 @@ from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mesh_data  # noqa: E402
+import shape_data  # noqa: E402
 
 tex, Refused = mesh_data.tex, mesh_data.Refused
 
@@ -41,12 +46,22 @@ MATERIALS = ("BumpShader", "BumpSpecularShader", "ColorModifier", "Combiner", "C
              "MaterialSequence", "MaterialSwitch", "OpacityModifier", "PSDistortionMaterial", "PSModulatedDistortionMaterial",
              "PSShieldMaterial", "ParticleMaterial", "ScriptedTexture", "Shader", "TexEnvMap", "TexOscillator", "TexPanner", "TexRotator",
              "TexScaler", "VertexColor")
-CLASSES = MATERIALS + ("Font",)
+# Rosters, orders, notifies of animations, groups and what the editor left behind.
+BLOCKS = ("ACTION_GotoAction", "ACTION_MoveToPoint", "ACTION_SpawnBot", "ACTION_WaitForTimer", "AnimNotify_Script",
+          "AnimNotify_Sound", "BeamEmitter", "KarmaParamsSkel", "MeshEmitter", "Options2DShaperBezierDetail",
+          "Options2DShaperExtrude", "Options2DShaperExtrudeToBevel", "Options2DShaperExtrudeToPoint", "Options2DShaperRevolve",
+          "Options2DShaperSheet", "OptionsBrushScale", "OptionsDupTexture", "OptionsMapScale", "OptionsMatNewCameraPath",
+          "OptionsMatNewStaticMesh", "OptionsNewClassFromSel", "OptionsNewTerrain", "OptionsNewTerrainLayer",
+          "OptionsRotateActors", "OptionsSurfBevel", "OptionsTexAlignCylinder", "OptionsTexAlignPlanar", "Package",
+          "RosterEntry", "Roster_Jaffa_Grunt", "Roster_Replicator", "SGOrderAttack", "SGOrderEngineer", "SGOrderFollow",
+          "SGOrderGoto", "SpriteEmitter", "TexAlignerBox", "TexAlignerDefault", "TexAlignerFace", "TexAlignerPlanar")
+FLAGGED = ("BackBufferTexture", "Cubemap")          # one byte behind the properties
+CLASSES = MATERIALS + ("Font",) + shape_data.CLASSES + BLOCKS + FLAGGED
 KINDS = {"Byte": (1, "<B"), "Int": (2, "<i"), "Float": (4, "<f")}
 PLAIN = {"Color": "<4B", "Rotator": "<3i", "Vector": "<3f"}
 OTHER = {"Bool": 3, "Object": 5, "Name": 6, "Array": 9, "Struct": 10, "Str": 13}
 CHARACTER = "<4iB"
-REFERENCES = ("Materials",)         # arrays of objects; all others hold blocks of properties
+REFERENCES = ("Materials", "Sounds")         # arrays of objects; all others hold blocks of properties
 
 
 class Names:
@@ -222,10 +237,16 @@ def font_bytes(f, names):
 def document(pkg, e, names):
     kind, b = pkg.class_name_of(e), pkg.data[e["offset"]:e["offset"] + e["size"]]
     try:
-        found, end = block(b, names, whole=kind != "Font")
+        found, end = block(b, names, whole=kind in MATERIALS + BLOCKS)
         doc = {"class": kind, "properties": found}
         if kind == "Font":
             doc.update(font(b, end, names))
+        elif kind in shape_data.CLASSES:
+            doc.update(shape_data.tail(kind, b, end, names))
+        elif kind in FLAGGED:
+            if len(b) != end + 1:
+                raise Refused("%d bytes behind the properties" % (len(b) - end))
+            doc["last"] = b[end]
         return doc
     except (IndexError, struct.error) as err:
         raise Refused("the object is too short") from err
@@ -234,13 +255,24 @@ def document(pkg, e, names):
 def payload(doc, names):
     try:
         out = written(doc["properties"], names)
+        if doc["class"] in shape_data.CLASSES:
+            return out + shape_data.tail_bytes(doc["class"], doc, names)
+        if doc["class"] in FLAGGED:
+            return out + bytes([doc["last"]])
         return out + (font_bytes(doc, names) if doc["class"] == "Font" else b"")
     except (KeyError, TypeError, ValueError, struct.error, AttributeError) as err:
         raise Refused("the file cannot be used: %s %s" % (type(err).__name__, err)) from err
 
 
 def as_text(doc):
-    return json.dumps(doc, indent=1, ensure_ascii=False)
+    """JSON with one line for each property, character, polygon or node."""
+    lines = []
+    for key, value in doc.items():
+        text = json.dumps(value, ensure_ascii=False)
+        if isinstance(value, list) and value and isinstance(value[0], (list, dict)):
+            text = "[\n  %s\n ]" % ",\n  ".join(json.dumps(v, ensure_ascii=False) for v in value)
+        lines.append(" %s: %s" % (json.dumps(key), text))
+    return "{\n%s\n}\n" % ",\n".join(lines)
 
 
 def objects(pkg):
@@ -271,9 +303,10 @@ def round_trip(dump):
             bad += wrong
     for line in bad[:30]:
         print("  " + line)
-    fonts = total.pop("Font", 0)
-    print("%s material-files: %d materials of %d classes and %d fonts written as files and back, %d faults"
-          % ("FAIL" if bad or not fonts else "ok  ", sum(total.values()), len(total), fonts, len(bad)))
+    fonts, shapes = total["Font"], {k: total[k] for k in shape_data.CLASSES}
+    print("%s material-files: %d materials, %d fonts, %s and %d smaller objects written as files and back, %d faults"
+          % ("FAIL" if bad or not fonts else "ok  ", sum(total[k] for k in MATERIALS), fonts, ", ".join("%d %s" % (n, k) for k, n in shapes.items()),
+             sum(total[k] for k in BLOCKS + FLAGGED), len(bad)))
     return 1 if bad or not fonts else 0
 
 
@@ -304,7 +337,7 @@ def edited(folder, dump):
         names, found = Names(pkg), {"%s.%d.json" % (pkg.name(e["name"]), e["index"]): e for e in objects(pkg)}
         for f in sorted(os.listdir(os.path.join(folder, base))):
             if f not in found:
-                raise Refused("%s has no material or font %s" % (base, f))
+                raise Refused("%s has no such object %s" % (base, f))
             e = found[f]
             try:
                 with open(os.path.join(folder, base, f), encoding="utf-8") as fh:
