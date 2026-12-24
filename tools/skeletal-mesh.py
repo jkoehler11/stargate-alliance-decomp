@@ -331,11 +331,12 @@ def followed(c, exact, near):
                   now.bones if now.bones != was.bones else c.bones)
 
 
-def built(m, new):
-    """The model `m` with the triangles `new` as its first level."""
+def built(m, new, afresh=False):
+    """The model `m` with the triangles `new` as its first level. `afresh`: every level is laid out anew, also when nothing
+    changed, and the lower ones from their own triangles."""
     m = dict(m, details=list(m["details"]))
     old = as_filed(level_parts(m["details"][0]))
-    if [(s, len(c), t) for s, c, t in old] == [(s, len(c), t) for s, c, t in new]:
+    if not afresh and [(s, len(c), t) for s, c, t in old] == [(s, len(c), t) for s, c, t in new]:
         exact, near = follow(old, new)
         for i, level in enumerate(m["details"]):
             parts = level_parts(level)
@@ -344,7 +345,7 @@ def built(m, new):
                 m["details"][i] = built_level(level, there)
         base(m, exact, near)
     else:
-        m["details"] = [built_level(level, new) for level in m["details"]]
+        m["details"] = [built_level(level, level_parts(level) if afresh and i else new) for i, level in enumerate(m["details"])]
         first = m["details"][0]
         m["points"], m["influences"], m["wedges"] = first["points"], first["influences"], first["wedges"]
         m["faces"] = b"".join(struct.pack("<4HI", *f, 1) for f in struct.iter_unpack("<4H", first["faces"]))

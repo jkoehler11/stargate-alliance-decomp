@@ -107,8 +107,8 @@ Most of the growth is in the contiguous region at `0x80000000`: 4,574 pages at t
 start both discs hold the same 48,637 objects, and the rebuilt one uses 8 pages more.
 
 **The change of map itself works on a rebuilt disc.** With a test edit that puts O'Neill in the lift right after the start,
-`M00` ends and `M02A` loads. **Open:** whether the shipped disc runs out in the same way, and what fills the memory
-(`docs/UNKNOWNS.md` U83).
+`M00` ends and `M02A` loads. **Open:** whether the shipped disc runs out in the same way. It loses memory in the
+same region as new things are drawn, textures among them (`docs/UNKNOWNS.md` U83).
 
 ## A State export's own pair moves with the text too (measured 2026-12-15)
 
