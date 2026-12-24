@@ -26902,3 +26902,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   180 packages identical.
 - **In the game.** Two edited textures show on a booted disc, on the title screen and in `M00` (`rebuild-boot.py --assets`).
 - **Open.** Sounds, meshes and animations; textures of another size.
+
+### Execution notes (2026-12-23, edited sounds go back into the game)
+
+- **Task.** Milestone F: sounds, after the textures.
+- **Result.** `tools/sound-import.py` puts WAV files of any length back and packs 16-bit files to the game's ADPCM. `make sound-round-trip`: 3,050 sounds, 57
+  of 57 packages identical. `pkg-write.py` lays out a sound whose own data changed; it refused that before.
+- **In the game.** A test tone in `Menu.uax` is in the recorded sound of the edited disc and not in that of the shipped one.
+- **Open.** Meshes and animations.
