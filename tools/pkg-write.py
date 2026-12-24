@@ -192,7 +192,7 @@ def place_payload_at(pkg, export, blob, offset):
     """`blob` as it has to read at file position `offset`: its lazy arrays name their ends where they are now.
 
     A payload an edit resized keeps its arrays at the same distance from its end (what an edit writes is the property
-    block in front of them). Anything else is refused: the loader seeks to these positions, and a stale one kills the
+    block in front of them), or it is a sound and the edit is in its one array. Anything else is refused: the loader seeks to these positions, and a stale one kills the
     guest at the splash screen while every table and payload still reads back.
     """
     kind = pkg.class_name_of(export)
@@ -206,6 +206,13 @@ def place_payload_at(pkg, export, blob, offset):
         raise SystemExit("%s: export %d is a %s and its lazy arrays were not found, so it cannot be moved"
                          % (pkg.path, export["index"], kind))
     grown = len(blob) - len(old)
+    if LAZY_ARRAYS[kind][2] is None and blob[:fields[0]] == old[:fields[0]]:
+        # One array, and the edit is in it (`sound-import.py`). The new count has to reach the new end by itself.
+        count, data = decode_index(blob, fields[0] + 4)
+        if data + count != len(blob):
+            raise SystemExit("%s: the array of export %d holds %d elements and does not end with the payload"
+                             % (pkg.path, export["index"], count))
+        return blob[:fields[0]] + struct.pack("<I", offset + len(blob)) + blob[fields[0] + 4:]
     if fields[0] + grown < 0 or blob[fields[0] + grown:] != old[fields[0]:]:
         raise SystemExit("%s: export %d changed behind its first lazy array, so its positions cannot be rewritten"
                          % (pkg.path, export["index"]))

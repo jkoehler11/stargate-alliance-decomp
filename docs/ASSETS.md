@@ -155,10 +155,33 @@ python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
 - **In the game.** Two textures were recoloured with ImageMagick and put back: `MM_main_menu` (512x512) and `HUD_Main` (128x32), both DXT5.
   Both show on a booted disc, the first on the title screen and the second in `M00`.
 - **Not tried in the game.** The other formats, a texture with several mips, and a texture of another size (refused).
-- **Not possible yet.** Meshes, animations and sounds cannot be put back.
+- **Not possible yet.** Meshes and animations cannot be put back.
 
 ## Sounds
 
 `tools/sound-export.py` writes the WAV files of the `.uax` packages (`inventory/sound_export.csv`): 3,047 sounds, of which **2,925 are Xbox ADPCM** (format
 tag 105, 4 bits) and 122 PCM. Most players do not know tag 105. Three more sounds lie in texture packages.
 `M01A_sounds` holds none.
+
+**Layout.** A property block, the name of the file type, a float 1.0 (not in package version 126), and the WAV file with its length and the file
+position of its end. All 3,050 read this way to their last byte. An ADPCM block has 36 bytes for 64 samples: the first sample, a step index,
+and 4 bits for each of the other 63. `ffmpeg` reads the blocks the same way and rounds a little differently (at most 29 of 32,768 in the 12
+sounds compared).
+
+## Putting a sound back (measured 2026-12-23)
+
+```
+python3 tools/sound-import.py --dump GAME_DIR --export Menu --out DIR
+# edit a sound, save it as 16-bit PCM WAV, and keep only the edited files, under their exported names
+python3 tools/sound-import.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
+```
+
+A sound may have any length. A 16-bit file that replaces an ADPCM sound is packed to ADPCM, because plain it takes four times the memory. The
+number of channels has to stay.
+
+- **Round trip.** `make sound-round-trip` builds the 57 packages with sounds from their parts: all come back byte for byte. With the first sound of
+  each grown, every other sound still reads.
+- **In the game.** All 15 sounds of `Menu.uax` were replaced by a 1,733 Hz tone of one second, and `xemu`'s sound was recorded for 139 seconds with
+  the same button presses. The tone is there in four bursts. In a recording of the shipped disc it is not there at all.
+- **Not tried in the game.** Speech, sounds in the world, and packages with other lengths than this one.
