@@ -768,6 +768,7 @@ ci:
 	@$(PYTHON) tools/shape_data.py --check
 	@$(PYTHON) tools/material-files.py --check
 	@$(PYTHON) tools/asset-rebuild.py --check
+	@$(PYTHON) tools/old-scripts.py --check
 	@$(PYTHON) tools/animation-import.py --check
 	@$(PYTHON) tools/asset-fallback.py --check
 	@$(PYTHON) tools/array-read-width.py --check-doc docs/COMPILER_FRONTEND.md
