@@ -2,6 +2,7 @@
 """Older versions of the game's scripts, found inside asset packages, compared with the shipped ones (docs/OLD_SCRIPTS.md).
 
     python3 tools/old-scripts.py --dump GAME_DIR [--out DIR] [-o inventory]
+    python3 tools/old-scripts.py --dump GAME_DIR --refs                       # does a package refer to these classes?
     python3 tools/old-scripts.py --check                                      # the committed table, no dump
 
 A few texture, mesh and animation packages were saved with script classes in them, source text included. `--out` writes those texts, one
@@ -120,6 +121,51 @@ def survey(dump, out, inventory):
     return 0 if rows else 1
 
 
+def import_path(pkg, n):
+    """The dotted path of import `n` (negative, as an object reference is)."""
+    out = []
+    while n < 0 and len(out) < 16:
+        entry = pkg.imports[-n - 1]
+        out.append(pkg.name(entry["name"]))
+        n = entry["outer"]
+    return ".".join(reversed(out))
+
+
+def refs(dump):
+    """Imports of all packages against the nine: a class only they have, or a name the shipped script package of the same name lacks."""
+    with open(CSV, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    gone = {r["class"].lower() for r in rows if r["status"] == "gone"}
+    hosts = {r["package"].lower() for r in rows}
+    users, scripts, wanted, bad, count = collections.defaultdict(set), {}, [], 0, 0
+    for path in sorted(os.path.join(d, f) for d, _, files in os.walk(dump) for f in files if f.lower().endswith(ENDS + (".u", ".unr"))):
+        pkg, base = tex.opened(path), os.path.basename(path).lower()
+        if any(not -len(pkg.imports) <= e["outer"] <= 0 for e in pkg.imports):
+            print("%-22s not read: its import table has another form (docs/PACKAGE_READER.md)" % base)
+            continue
+        count += 1
+        if base.endswith(".u"):
+            scripts[base[:-2]] = {pkg.name(e["name"]).lower() for e in pkg.exports}
+        if base in hosts:
+            continue
+        for n, entry in enumerate(pkg.imports):
+            full = import_path(pkg, -n - 1).lower()
+            root, last = full.split(".")[0], full.split(".")[-1]
+            if pkg.name(entry["class"]) == "Class" and last in gone:
+                print("FAIL %s refers to the class %s" % (base, full))
+                bad += 1
+            if "." in full:
+                users[root].add(base)
+                wanted.append((base, root, last))
+    for host in sorted(hosts):
+        stem = host.rsplit(".", 1)[0]
+        lacking = {(b, last) for b, root, last in wanted if root == stem and stem in scripts and last not in scripts[stem]}
+        print("%-22s %3d packages refer to the name %s%s" % (host, len(users[stem]), stem, "" if stem not in scripts else
+              ", which %s.u has first; it lacks %s" % (stem, ", ".join("%s (for %s)" % (last, b) for b, last in sorted(lacking)) or "none of them")))
+    print("%s old-scripts: %d packages, %d references to a class only the old copies have" % ("FAIL" if bad else "ok  ", count, bad))
+    return 1 if bad else 0
+
+
 def check():
     bad = []
     sample = "// 1/3/04 and 27/02/04\nclass A extends B;\n/* function No() */\nsimulated function bool Yes( int i )\nstatic final event Go()\n"
@@ -149,12 +195,15 @@ def main():
     ap.add_argument("--dump", help="the game directory")
     ap.add_argument("--out", help="write the texts here, outside the repository")
     ap.add_argument("-o", "--inventory", help="directory for old_scripts.csv")
+    ap.add_argument("--refs", action="store_true", help="look for references to these classes in every package")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
         return check()
     if not args.dump:
         ap.error("--dump")
+    if args.refs:
+        return refs(args.dump)
     if args.out and os.path.realpath(args.out).startswith((os.path.realpath(ROOT) + os.sep, os.path.realpath(args.dump))):
         ap.error("--out is inside the repository or the game directory")
     return survey(args.dump, args.out, args.inventory)

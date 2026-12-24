@@ -26981,3 +26981,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** 393 class texts in nine packages, 312 without the copies. 143 differ from the shipped class and 65 have no class of that name. The latest
   comment is of 2004-03-01 (`tools/old-scripts.py`, `docs/OLD_SCRIPTS.md`).
 - **Open.** Whether the engine loads them, and the bytecode of the older package versions.
+
+### Execution notes (2026-12-24, whether the game loads the older scripts)
+
+- **Task.** The open question of `docs/OLD_SCRIPTS.md`.
+- **Result.** No route found. Four of the nine packages share their name with a `.u` file, which the search finds first (284 of 393 classes); two are
+  referred to by nothing; three are used for textures and shaders. No package of 489 refers to a class only the old copies have
+  (`tools/old-scripts.py --refs`).
+- **Open.** Textures of those three that might point at a class beside them.
