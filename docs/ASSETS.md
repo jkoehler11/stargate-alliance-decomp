@@ -155,7 +155,7 @@ python3 tools/xemu/rebuild-boot.py --assets NEW --maps 10 ...
 - **In the game.** Two textures were recoloured with ImageMagick and put back: `MM_main_menu` (512x512) and `HUD_Main` (128x32), both DXT5.
   Both show on a booted disc, the first on the title screen and the second in `M00`.
 - **Not tried in the game.** The other formats, a texture with several mips, and a texture of another size (refused).
-- **Not possible yet.** Meshes and animations cannot be put back.
+- **Not possible yet.** Meshes cannot be put back.
 
 ## Sounds
 
@@ -185,3 +185,24 @@ number of channels has to stay.
 - **In the game.** All 15 sounds of `Menu.uax` were replaced by a 1,733 Hz tone of one second, and `xemu`'s sound was recorded for 139 seconds with
   the same button presses. The tone is there in four bursts. In a recording of the shipped disc it is not there at all.
 - **Not tried in the game.** Speech, sounds in the world, and packages with other lengths than this one.
+
+## Putting an animation back (measured 2026-12-23)
+
+```
+python3 tools/animation-export.py --dump GAME_DIR --out DIR
+# edit a set, and keep only the edited files, under their exported names
+python3 tools/animation-import.py --dump GAME_DIR --edited EDITED --out NEW
+python3 tools/xemu/rebuild-boot.py --assets NEW --maps 11 ...
+```
+
+Sequences and bones are found by name. A sequence may get other keys and another length; what the file leaves unchanged keeps its bytes. New
+sequences, new bones and cubic interpolation are refused.
+
+- **Round trip.** `make animation-round-trip` exports the 133 sets and imports them again: 3,003 sequences, every package byte for byte.
+- **Neighbours.** `sg1_p90_anim_default` lies in one package with the characters' meshes, and a mesh keeps up to 22 file positions.
+  `tools/mesh_data.py` reads both mesh classes to the last byte (3,565 `StaticMesh`, 228 `SkeletalMesh`) and writes them back the same, so meshes
+  can move. One `StaticMesh` of package version 126 has another layout and is not read by it. `make asset-move` moves every
+  object of all 399 packages and reads them again: nothing changes.
+- **In the game.** In all 393 sequences of `sg1_p90_anim_default` the arms were set straight out. In `M02A` O'Neill and his team hold their arms out in the opening
+  scene and in play; on the shipped disc, at the same moments, they hold their weapons.
+- **Not tried.** A 3D editor. The edit was made in the glTF file by a script, and editors may turn bone axes when they save.

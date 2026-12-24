@@ -154,7 +154,7 @@ def region_order(pkg):
 # position of its own end, so the loader can seek over the elements. Measured over 416 packages by
 # `tools/lazy-arrays.py` (`inventory/lazy_arrays.csv`); no payload the script compiler writes has one.
 LAZY_ARRAYS = {"Texture": ((1,), (10,), 10), "Sound": ((1,), (0,), None), "StaticMesh": ((84, 132, 204), (9, 10), None),
-               "SkeletalMesh": None}        # has them, but their order is not read: never moved
+               "SkeletalMesh": None}        # as many as it has levels of detail: `mesh_data.py` reads the whole mesh
 
 
 def lazy_fields(payload, offset, shape):
@@ -188,6 +188,15 @@ def lazy_fields(payload, offset, shape):
     return sorted(found)
 
 
+def place_mesh(pkg, export, kind, blob, old, offset):
+    """A mesh at a new place. An edited one comes as `mesh_data.write(kind, mesh)` gives it, for position 0."""
+    import mesh_data
+    try:
+        return mesh_data.write(kind, mesh_data.parse(pkg, kind, blob, export["offset"] if blob == old else 0)[0], offset)
+    except mesh_data.Refused as why:
+        raise SystemExit("%s: export %d is a %s and cannot be moved: %s" % (pkg.path, export["index"], kind, why)) from why
+
+
 def place_payload_at(pkg, export, blob, offset):
     """`blob` as it has to read at file position `offset`: its lazy arrays name their ends where they are now.
 
@@ -201,12 +210,14 @@ def place_payload_at(pkg, export, blob, offset):
     old = pkg.data[export["offset"]:export["offset"] + export["size"]]
     if offset == export["offset"] and blob == old:
         return blob
-    fields = lazy_fields(old, export["offset"], LAZY_ARRAYS[kind]) if LAZY_ARRAYS[kind] else []
+    if kind == "SkeletalMesh" or kind == "StaticMesh" and struct.unpack_from("<H", pkg.data, 4)[0] > 126:
+        return place_mesh(pkg, export, kind, blob, old, offset)
+    fields = lazy_fields(old, export["offset"], LAZY_ARRAYS[kind])
     if not fields:
         raise SystemExit("%s: export %d is a %s and its lazy arrays were not found, so it cannot be moved"
                          % (pkg.path, export["index"], kind))
     grown = len(blob) - len(old)
-    if LAZY_ARRAYS[kind][2] is None and blob[:fields[0]] == old[:fields[0]]:
+    if kind == "Sound" and blob[:fields[0]] == old[:fields[0]]:
         # One array, and the edit is in it (`sound-import.py`). The new count has to reach the new end by itself.
         count, data = decode_index(blob, fields[0] + 4)
         if data + count != len(blob):

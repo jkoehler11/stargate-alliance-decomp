@@ -99,8 +99,9 @@ The field is `position + 4 + width(count) + count * element size`. Read from the
 * **95 of these payloads are in the script packages**, in seven of the 18: `Editor`, `Engine`, `GamePlay`,
   `StargateContent`, `UDebugMenu`, `UPreview` and `UWindow`. All 95 fit. `StargateGame.u` has none, which is why the tests
   that moved every payload of it passed (`docs/L1_READINESS.md`).
-* **Refused, not guessed.** A payload of these classes whose arrays are not found stops the writer. `SkeletalMesh` has
-  lazy arrays too, but I have not read their order, so it is never moved; no script package has one.
+* **Refused, not guessed.** A payload of these classes whose arrays are not found stops the writer. Since
+  2026-12-23 `StaticMesh` and `SkeletalMesh` are read whole by `tools/mesh_data.py` and written again for their new place, so the table's
+  rule for `StaticMesh` is only used for package version 126.
 * **Chance matches are real.** Without the rule for the end of the payload, one static mesh of `Editor.u` had a second
   match in its triangles after a move, and rewriting that would have damaged it.
 * **`VertMesh`** (4 in the script packages) shows no such field with an element size two of them share. `M00` loads from a
