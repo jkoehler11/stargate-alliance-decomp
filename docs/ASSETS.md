@@ -317,7 +317,8 @@ anew even though nothing was edited, so their trees, edges and vertex order are 
   `KMeshProps`), palettes and rosters. No exporter writes those as a file.
 - **Memory.** A large package takes 700 MB in a worker. `--jobs` sets how many run at once.
 - **In the game.** All 61 campaign maps load on a disc with these 399 packages and 18 rebuilt script packages (`inventory/asset_boot.csv`):
-  44 on the first boot, 12 on the second, 5 on the third. Of the 22 repeats, 19 stopped at the map list and 3 because the
-  frame of the map had not changed; each of those maps drew on a later boot. The six frames without a HUD are those of the shipped disc.
+  50 on the first boot, 8 on the second, 3 on the third. Of the 14 repeats, 10 stopped at the map list, 2 because the
+  frame of the map had not changed and 2 because the emulator's window did not open; each of those maps drew on a
+  later boot. The six frames without a HUD are those of the shipped disc.
 - **What that does not say.** A map counts when its first frame draws and its level is in memory. Nobody has played on this disc, so
   walking into a rebuilt mesh and shooting a rebuilt model are not tested.

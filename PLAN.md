@@ -26957,5 +26957,5 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Task.** What milestone F still kept as shipped: `teltak`, `veh_jeep` and 3 `VertMesh`.
 - **Result.** `mesh_data.py` reads all 3,797 meshes of the game to the last byte. `tools/vert-mesh.py` is new; `mesh-import.py` builds the older collision
   tree and `skeletal-mesh.py` the model on whole bones. `make asset-rebuild`: 13,236 objects from files, no mesh kept.
-- **Not seen in the game.** No map places any of the five.
+- **In the game.** All 61 campaign maps load on a disc with the complete set (50 on the first boot). No map places any of the five, so they were not seen.
 - **Open.** The shipped bytes of rebuilt meshes, collision shapes, and a mission played to its end (E).
