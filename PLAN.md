@@ -26910,3 +26910,12 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   of 57 packages identical. `pkg-write.py` lays out a sound whose own data changed; it refused that before.
 - **In the game.** A test tone in `Menu.uax` is in the recorded sound of the edited disc and not in that of the shipped one.
 - **Open.** Meshes and animations.
+
+### Execution notes (2026-12-23, edited animations go back into the game)
+
+- **Task.** Milestone F: animations, after the sounds.
+- **Result.** `tools/animation-import.py` puts edited glTF sets back, with other keys and lengths. `make animation-round-trip`: 133 sets, 3,003 sequences, 0 packages differ.
+- **Meshes can move.** `tools/mesh_data.py` reads and writes `StaticMesh` and `SkeletalMesh` to the last byte; `pkg-write.py` uses it. It refused to move a
+  `SkeletalMesh` before, and since the sounds change it refused every package with a `StaticMesh` too. `make asset-move` covers that now: 399 of 399 packages.
+- **In the game.** Arms set straight out in `sg1_p90_anim_default` show in `M02A`.
+- **Open.** Meshes.

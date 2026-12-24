@@ -88,16 +88,19 @@ def track(r):
 
 
 def move(r):
+    start = r.o
     m = {"speed": r.unpack("3f"), "frames": r.unpack("f")[0], "start": r.int(), "flags": r.int(), "bones": r.array("i", 1)}
     m["tracks"] = r.list(lambda: track(r))
     m["root"] = track(r)
     if r.index():
         raise Refused("a list behind the root track")
+    m["span"] = start, r.o
     return m
 
 
 def sequence(r):
-    s = {"position": r.unpack("f")[0], "name": r.name(), "groups": r.list(r.name), "start": r.int(), "frames": r.int()}
+    s = {"position": r.unpack("f")[0], "name": r.name(), "groups": r.list(r.name), "start": r.int()}
+    s["frames_at"], s["frames"] = r.o, r.int()
     s["notifies"] = r.list(lambda: (r.unpack("f")[0], r.name(), r.index()))
     s["rate"] = r.unpack("f")[0]
     return s
