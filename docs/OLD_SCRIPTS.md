@@ -58,8 +58,10 @@ No other package needs what is in them. `--refs` reads the imports of 489 packag
 
 By text, `UDebugMenu.u` still names `StargateTeamGame` and `StargateTeamGameReps`, in lines that are commented out.
 
-So the old classes are left over and the game has no route to them that was found. Not checked: a texture of `m19_tex`, `temp_flag_tex` or
-`Wep_Minigun_Tex` that points at a class in its own package, and a running game.
+The textures and materials of `m19_tex`, `temp_flag_tex` and `Wep_Minigun_Tex` do not lead there either: the property blocks of all their objects that are
+not script were read, and they point at textures, materials and a palette only.
+
+So the old classes are left over, and the game has no route to them that was found. This was read from the files, not seen in a running game.
 
 ## What this does not say
 

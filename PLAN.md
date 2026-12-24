@@ -26988,4 +26988,5 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** No route found. Four of the nine packages share their name with a `.u` file, which the search finds first (284 of 393 classes); two are
   referred to by nothing; three are used for textures and shaders. No package of 489 refers to a class only the old copies have
   (`tools/old-scripts.py --refs`).
-- **Open.** Textures of those three that might point at a class beside them.
+  The objects of those three point at textures, materials and a palette only.
+- **Open.** Nothing from the files; it was not watched in a running game.
