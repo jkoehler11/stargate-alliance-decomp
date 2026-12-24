@@ -103,8 +103,7 @@ ACTION_Talk,DialogueName,absent,0,719
 ACTION_Talk,ListenDistance,chain,0,44
 ACTION_Talk,LookAtTag,absent,0,282
 ACTION_Talk,Play3D,chain,0,12
-ACTION_Talk,SubTitleText,absent,0,638
-ACTION_Talk,SubTitleText,absent,1,80
+ACTION_Talk,SubTitleText,absent,0,718
 ACTION_Talk,TalkerTag,absent,0,714
 ACTION_Talk,myDirectory,absent,0,719
 ACTION_TeleportSpecificPawn,DestinationTag,absent,0,85

@@ -458,7 +458,7 @@ def render_tagged_struct(pkg, buf, start, end, ctx, depth=0, exact=True):
     while off < end:
         try:
             idx, off = ps.read_index(buf, off)
-            if idx == 0 or pkg.name(idx) == "None":
+            if pkg.name(idx) == "None":
                 break
             entry, off = ps.read_value(buf, off, pkg, True)
         except (IndexError, struct.error):

@@ -102,7 +102,7 @@ def struct_fields(buf, pkg, native_width=None, depth=0):
     if reason != "None" or end != len(buf) or not props:
         return None
     try:
-        tags, wend, treason = tag_walk().walk(buf)
+        tags, wend, treason = tag_walk().walk(buf, none=none_index(pkg))
         _equal, _terms, reasons = tag_walk().compare(buf, tags)
     except Exception:
         return None
@@ -203,12 +203,45 @@ def resolve_ref(pkg, ref):
         return "ref:%d" % ref
 
 
+HAS_STACK = 0x02000000      # an export flag: the object was saved with its state frame
+
+
+def framed_block(data, pkg, flags):
+    """`(count, start, properties)` of an object that was saved with its state frame, or `None` without that flag or when the
+    block does not end with the object.
+
+    The frame is the object's node and state node, 8 bytes of probe mask, 4 of latent action and, when there is a node, the
+    code offset. So the start is read and not searched: 81,332 of the 81,398 such objects in the maps and checkpoints read to
+    their last byte this way, and the other 66 have native data behind the block (`docs/UNKNOWNS.md` U85).
+    """
+    if not (flags or 0) & HAS_STACK:
+        return None
+    try:
+        node, off = read_index(data, 0)
+        off = read_index(data, off)[1] + 12
+        if node:
+            off = read_index(data, off)[1]
+        props, end, reason = read_block(data[off:], pkg, True)
+    except (IndexError, struct.error):
+        return None
+    return (len(props), off, props) if props and reason == "None" and off + end == len(data) else None
+
+
+def none_index(pkg):
+    """Where the name `None` stands in the package's name table. It is 0 in all scripts and maps, and not in 118 other
+    packages of the game (`docs/UNKNOWNS.md` U85)."""
+    if not hasattr(pkg, "none_at"):
+        table = [n[0] for n in getattr(pkg, "names", None) or ()]
+        pkg.none_at = table.index("None") if "None" in table else 0
+    return pkg.none_at
+
+
 def read_block(buf, pkg, want_values=False, limit=2000, native_width=None, depth=0):
     """Parse the property block at the start of `buf`; returns (properties, end offset, reason)."""
     off, props = 0, []
     while off < len(buf) and len(props) < limit:
         name, off = read_index(buf, off)
-        if name == 0 or pkg.name(name) == "None":
+        if pkg.name(name) == "None":
             return props, off, "None"
         entry, off = read_value(buf, off, pkg, want_values, native_width, depth)
         entry["name"] = pkg.name(name)
@@ -254,7 +287,7 @@ def prefix_record():
 
 
 def find_block(data, pkg, min_props=2, values=True, native_width=None, window=None,
-               preferred=None, pad_tail=0, record_class=None):
+               preferred=None, pad_tail=0, record_class=None, flags=None):
     """Locate the property block: the start whose block terminates exactly at the export's end.
 
     UE2 objects do not all begin with their property block -- a class can serialise native data first (a
@@ -285,7 +318,11 @@ def find_block(data, pkg, min_props=2, values=True, native_width=None, window=No
     `pad_tail` allows a block at the export's first byte to be followed by that many zero bytes, which is how
     an object with a native tail after its `None` is read; it is consulted only when no exact-end block passes
     the value test, so it cannot displace one.
+    `flags` are the export's own: with them the start of an object with a state frame is read, not searched.
     """
+    framed = framed_block(data, pkg, flags)
+    if framed and framed[0] >= min_props:
+        return framed
     found = candidates(data, pkg, min_props, window or WINDOW)
     best = max(found, key=lambda c: c[0]) if found else None
     if preferred is None and record_class is not None:
@@ -296,7 +333,7 @@ def find_block(data, pkg, min_props=2, values=True, native_width=None, window=No
         return best
     clean = []
     for count, start, props in sorted(found, key=lambda c: (-c[0], c[1])):
-        bad, seen = block_bad(props, data, start, native_width)
+        bad, seen = block_bad(props, data, start, native_width, none_index(pkg))
         if bad == 0 and seen:
             clean.append((count, start, props))
     # `preferred` is a start named by a positive rule outside this one -- the map side passes the end of the
@@ -314,7 +351,7 @@ def find_block(data, pkg, min_props=2, values=True, native_width=None, window=No
     if pad_tail:
         got = padded_block(data, pkg, min_props, pad_tail)
         if got:
-            bad, seen = block_bad(got[2], data, got[1], native_width)
+            bad, seen = block_bad(got[2], data, got[1], native_width, none_index(pkg))
             if bad == 0 and seen:
                 return got
     if window is not None:
@@ -323,7 +360,7 @@ def find_block(data, pkg, min_props=2, values=True, native_width=None, window=No
     # value test knows is wrong, and fall back to the header's choice only when nothing there does either.
     wider = candidates(data, pkg, min_props, PREFIX_WINDOW, WINDOW)
     for count, start, props in sorted(wider, key=lambda c: (-c[0], c[1])):
-        bad, seen = block_bad(props, data, start, native_width)
+        bad, seen = block_bad(props, data, start, native_width, none_index(pkg))
         if bad == 0 and seen:
             return count, start, props
     return best
@@ -357,7 +394,7 @@ def tag_walk():
     return _TAG
 
 
-def decode_value(t, v, struct_name, native_width=None):
+def decode_value(t, v, struct_name, native_width=None, none=0):
     """Does this value consume exactly its declared `Size`?  Returns `(verdict, detail)`.
 
     `exact`, `inexact`, `open` for a type with no self-describing rule (`Map`, `Array`, `FixedArray`, whose
@@ -391,7 +428,7 @@ def decode_value(t, v, struct_name, native_width=None):
             want = width[struct_name]
             return ("exact" if want == size else "inexact"), "native %d" % want
         te = tag_walk()
-        tags, end, reason = te.walk(v)
+        tags, end, reason = te.walk(v, none=none)
         if reason != "None" or end != len(v):
             return "inexact", "tagged walk %s at %d" % (reason, end)
         equal, _terms, reasons = te.compare(v, tags)
@@ -401,13 +438,13 @@ def decode_value(t, v, struct_name, native_width=None):
     return "open", ""
 
 
-def block_bad(props, data, start, native_width=None):
+def block_bad(props, data, start, native_width=None, none=0):
     """How many of this block's checkable values fail their class's rule, and how many were checked.
 
     `props` is `read_block`'s parse of `data[start:]`, so the value sits at `start + value_offset` and its
     declared width is the tag's `size`; the types with no rule of their own are not counted either way.
     A tag type no class reports is *not* counted here: it says the parse is wrong somewhere, but not which
-    start is right, and 26,257 of them sit in blocks no start fixes (the census counts those separately).
+    start is right. 787 such tags are left in the maps and checkpoints (`inventory/value_layouts.csv`).
     """
     bad = seen = 0
     for p in props:
@@ -416,7 +453,7 @@ def block_bad(props, data, start, native_width=None):
             continue
         seen += 1
         v = data[start + p["value_offset"]:start + p["value_offset"] + p["size"]]
-        verdict, _detail = decode_value(t, v, p.get("struct") or "?", native_width)
+        verdict, _detail = decode_value(t, v, p.get("struct") or "?", native_width, none)
         if verdict == "inexact":
             bad += 1
     return bad, seen

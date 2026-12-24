@@ -4655,7 +4655,7 @@ C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover2,CollisionRadius,Float,differs,
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover2,CollisionHeight,Float,differs,chain,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover2,ColLocation,Struct,differs,absent,differs,changed
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,Level,Object,differs,absent,same,unchanged-default
-C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,Region,Struct,differs,absent,differs,changed
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,Region,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,Tag,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,Event,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel2,PhysicsVolume,Object,same,absent,differs,reset-to-default
@@ -4722,7 +4722,7 @@ C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,IntelligentSpawner12,Phy
 C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,IntelligentSpawner12,Location,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,IntelligentSpawner12,Rotation,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,Level,Object,differs,absent,same,unchanged-default
-C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,Region,Struct,differs,absent,differs,changed
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,Region,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,Tag,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,Event,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,AlarmPanel3,PhysicsVolume,Object,same,absent,differs,reset-to-default
@@ -5441,7 +5441,7 @@ C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,SavedRot,Struct,differs,absen
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,RealPosition,Struct,differs,absent,absent,no-placed-tag
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,RealRotation,Struct,differs,absent,absent,no-placed-tag
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,Level,Object,differs,absent,same,unchanged-default
-C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,Region,Struct,differs,absent,differs,changed
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,Region,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,Tag,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,PhysicsVolume,Object,same,absent,differs,reset-to-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover55,Location,Struct,differs,absent,same,unchanged-default
@@ -5513,7 +5513,7 @@ C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,SavedRot,Struct,differs,absen
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,RealPosition,Struct,differs,absent,absent,no-placed-tag
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,RealRotation,Struct,differs,absent,absent,no-placed-tag
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,Level,Object,differs,absent,same,unchanged-default
-C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,Region,Struct,differs,absent,differs,changed
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,Region,Struct,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,Tag,Name,differs,absent,same,unchanged-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,PhysicsVolume,Object,same,absent,differs,reset-to-default
 C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,Mover56,Location,Struct,differs,absent,same,unchanged-default

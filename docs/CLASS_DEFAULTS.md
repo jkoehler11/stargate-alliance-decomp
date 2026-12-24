@@ -309,7 +309,7 @@ opens on a name that is not a property at all -- a package (`System`, `Lighting`
 An earlier note in this page quoted **535 promoted classes, 2,201 of 2,319, 16,764 properties, 272 unrendered
 values** for this variant. No ordering of `(fraction, bad, count, own, trailer)` produces that, and the weaker
 predicate that might — `bad == 0` with at least one declared name and no fraction requirement — selects
-**1,665 classes and 15,523 properties**, one class more than the shipped rule rather than 537; the figure is
+**1,664 classes and 15,521 properties**, as many classes as the shipped rule rather than 537; the figure is
 withdrawn here rather than carried.
 
 **The withheld starts are one-tag blocks, and the type map refuses five tags out of 330.**

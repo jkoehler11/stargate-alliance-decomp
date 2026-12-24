@@ -388,6 +388,8 @@ it produced as a start rule, not a value rule. The prefix is a record:
 encoded width (`tools/actor-prefix-record.py`), and the locator now reads it first. When the bytes *are* the
 record its end is the start; when they are not, the value test decides as before.
 
+*(2026-12-24: the record is the engine's state frame, and an export flag says that it is there. `docs/UNKNOWNS.md` U85.)*
+
 **What that moves.** 79,991 of these 194,190 exports carry the record. The old locator's start was the
 record's end on 54,348 of them and **inside the record's tail on 25,499**; those are the parses that read one to
 three bytes of the record as a property tag. Properties fall **1,174,435 -> 1,148,994** because the property

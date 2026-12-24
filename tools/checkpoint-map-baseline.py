@@ -293,7 +293,7 @@ def join(dump, schema_path, outdir, show=0):
                     census["names_in_map_zero_size"] += 1
                 continue
             data = pkg.data[e["offset"]:e["offset"] + e["size"]]
-            got = cr().locate(pkg, cls, data, declared)
+            got = cr().locate(pkg, cls, data, declared, flags=e["flags"])
             if not got:
                 census["exports_without_block"] += 1
                 continue
