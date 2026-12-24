@@ -26942,3 +26942,12 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   objects read to their last byte from there. The two censuses that searched for the start had 26,257 tags of an impossible type, and have 787.
 - **Checked.** The nine checkpoints hold 19,080 tags in this project's Python reader and in `Sg1Tool`. No map table changes.
 - **Also.** `class_defaults_promoted.csv` on `main` was out of date by one class (1,665 is 1,664).
+
+### Execution notes (2026-12-24, materials and fonts go back, and every package is built from files)
+
+- **Task.** Milestone F: what was still open there, and a full rebuild from exported files.
+- **Result.** `tools/material-files.py`: 1,718 materials and 26 fonts as JSON and back, byte for byte. `tools/asset-rebuild.py`: 399 packages from
+  13,231 exported objects, 0 faults, 176 packages with other bytes than the shipped ones (`docs/ASSETS.md`).
+- **In the game.** An edited font and swapped textures show in the map list and in `M00`.
+- **U83.** The shipped disc loses memory too when new things are drawn. Whether it runs out is still open.
+- **Open.** `teltak`, `veh_jeep`, 3 `VertMesh`, and a mission played to its end.

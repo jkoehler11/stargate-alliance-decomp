@@ -9731,7 +9731,7 @@ and the writer moved them without rewriting it. With the positions rewritten the
 **Still open.** 37 of 3,679 static meshes do not fit the rule, all in asset packages, and the arrays of a skeletal mesh are
 not read. The writer refuses to move both.
 
-## U83. Why `M00` runs out of memory when it is played, and whether the shipped disc does too -- open (measured 2026-12-23)
+## U83. Why `M00` runs out of memory when it is played, and whether the shipped disc does too -- open (measured 2026-12-24)
 
 **Observed.** On a rebuilt disc, `M00` died about 7 minutes into the map with `Ran out of virtual memory` in the log. Unmapped memory
 was 15.2 MB at the start and 0.4 MB in the last dump before the end, and most of the growth is contiguous memory
@@ -9740,8 +9740,25 @@ was 15.2 MB at the start and 0.4 MB in the last dump before the end, and most of
 **What speaks against the rebuild as the cause.** At the start of the map the shipped disc has 15.3 MB unmapped and holds
 the same number of objects. That compares only the start: the shipped disc has not been played that long.
 
-**What would settle it.** The same playthrough on the shipped disc with the same recording. If it runs out too, the next
-question is which allocations fill the contiguous region, and whether the emulator is a part of it.
+**The shipped disc loses memory in the same region.** I moved O'Neill about with a scripted pad on the shipped disc, once for 9 minutes and
+once for 24, with a dump each minute. He did not get past the first rooms:
+
+| shipped disc, `M00` | unmapped | contiguous pages |
+|---|---:|---:|
+| start | 15.2 MB | 4,574 |
+| after 3 minutes, second walk | 15.1 MB | 4,602 |
+| after 7 minutes | 12.8 MB | 5,158 |
+| after 24 minutes | 12.6 MB | 5,159 |
+
+- **It follows what is drawn, not the time.** For the last 16 minutes, among things already seen, it stayed within 0.2 MB. Standing still for
+  three minutes cost nothing.
+- **Textures are a part of it.** In the first walk 2.3 MB went in one minute. New in the contiguous region were 2.7 MB of textures by their full
+  size, 1.3 MB of it Teal'c's head and 0.7 MB Carter's. No texture found at the start was missing at the end.
+- **In the recording that died** 4.6 to 5.1 MB of new textures and meshes can be named that way. The region grew by 13 MB, so most of it is not
+  explained.
+
+**What would settle it.** The mission played to the firing range on the shipped disc with the same recording. A script that walks blindly does
+not get there. Whether the emulator is a part of it is open too.
 
 ## U84. How a `MeshAnimation` of this build is stored -- answered (measured 2026-12-23)
 
