@@ -41,16 +41,38 @@ A missing name can be a new name. Each old class was compared with all shipped o
 | `AsgaardHeavyGun`, `SGGattlingGun`, `WeapDGPlasma` and two attachments | gone. No shipped class has half of their lines |
 | `AssaultRifleAmmo`, `RifleAmmoPickup`, `SpawnerData`, `SG_Flag` | no shipped class like them |
 
+## Does the game load them?
+
+`StargateGame.utx`, `StargateContent.utx`, `StargateContent.ukx` and `Editor.usx` cannot be found by name. They share it with a script package, and
+`appFindPackageFile` (`0x0005a020`) walks the `Paths` of `System/Default.ini` upwards and returns at the first file that exists. `System\*.u` is the first
+entry, so `StargateGame` is always `StargateGame.u`. These four hold 284 of the
+393 classes. Another 54 are in the two packages nothing refers to, and 55 in the three that are used for their textures.
+
+No other package needs what is in them. `--refs` reads the imports of 489 packages: none refers to a class that only the old copies have, and
+`StargateGame.u` and `StargateContent.u` have every name asked of them. `M01A_sounds.uax` is not read, its tables have another form.
+
+| package | who refers to it |
+|---|---|
+| `m19_tex.utx`, `temp_flag_tex.utx`, `Wep_Minigun_Tex.utx` | 2, 2 and 1 packages, for textures and shaders only |
+| `M20_tex.utx`, `skin_test.usx` | none |
+
+By text, `UDebugMenu.u` still names `StargateTeamGame` and `StargateTeamGameReps`, in lines that are commented out.
+
+The textures and materials of `m19_tex`, `temp_flag_tex` and `Wep_Minigun_Tex` do not lead there either: the property blocks of all their objects that are
+not script were read, and they point at textures, materials and a palette only.
+
+So the old classes are left over, and the game has no route to them that was found. This was read from the files, not seen in a running game.
+
 ## What this does not say
 
 - Not when a package was saved. The packages of version 128 have no dates.
 - Not that a class was finished, or meant to ship. `CrawlingBug` and `BugSpawner` are one line of code each.
-- Whether the engine loads these classes with the textures is not known. The shipped classes of the same names are in `System/*.u`.
 
 ## Reproducing
 
 ```
 python3 tools/old-scripts.py --dump GAME_DIR --out DIR -o inventory
+python3 tools/old-scripts.py --dump GAME_DIR --refs
 ```
 
 `--out` writes the texts. They are the game's, so they stay out of this repository (`docs/LEGAL.md`).
