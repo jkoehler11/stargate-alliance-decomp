@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Source-level reconstruction of the cancelled Stargate SG-1: The Alliance, from the December&nbsp;15,&nbsp;2005 Xbox prototype.</strong><br>
-  UnrealScript decompilation, native symbol map and a bootable script rebuild.
+  UnrealScript decompilation, native symbol map, and a rebuild of the scripts and assets that you can play.
 </p>
 
 <p align="center">
@@ -19,6 +19,17 @@
 > **Bring your own dump.** This repository contains no game data: no Xbox executable, no `.u` packages, no
 > maps, no textures, no audio, no assets of any kind, and no code taken from the game. You need your own
 > copy of the prototype release. Everything here is tooling, documentation and code written from scratch.
+
+## The game can be built and played
+
+With your own dump, the tools here compile all 18 script packages from source, build all 399 asset packages from exported files, and put
+them on a disc image that runs in the [xemu](https://xemu.app) emulator. All 61 campaign maps load from it.
+
+**[docs/PLAYING.md](docs/PLAYING.md) has every step, from the dump to the first mission.**
+
+- The engine is the shipped `default.xbe`; it is named and documented here, not rebuilt. The maps, speech and music are the shipped files too.
+- It is still a 2005 prototype. The first mission can run out of memory after some minutes, and no mission is confirmed to its
+  end on a rebuilt disc yet. The guide says what is known about both.
 
 ## What this is
 
@@ -40,14 +51,14 @@ A "decompilation" here means reconstructing that in four layers, each with its o
 | Script | every class, state and function in the 18 shipped packages as readable `.uc` | compiles clean; bytecode re-disassembly matches ≥98% per function |
 | Native | `default.xbe` loaded and symbolised, game modules decompiled to C | every script `native()` mapped to a named address |
 | Assets | packages, levels, textures, meshes, audio exported with a manifest | every map dumps to T3D; meshes export |
-| Rebuild | packages rebuilt from our scripts | boots in an emulator and loads a mission |
+| Rebuild | packages rebuilt from our scripts and from exported assets | boots in an emulator and loads a mission |
 
 ## What this is not
 
 Not a remaster, not a port, not a reimplementation. There is no plan to rewrite the renderer or the netcode,
 and no claim that a bit-exact rebuild of the engine is achievable — the original compiler toolchain is gone,
-so the target is semantic and opcode-level equivalence, not identical bytes. Scope is written down in
-[docs/SCOPE.md](docs/SCOPE.md) once that exists; the current authority is [PLAN.md](PLAN.md).
+so the target there is names and documentation. The script packages are a different case: compiled by this project's own front end, they come
+out as the shipped bytes. [docs/SCOPE.md](docs/SCOPE.md) says what is in and out of scope, and [PLAN.md](PLAN.md) is the task list.
 
 ## Status
 
@@ -102,25 +113,37 @@ The recon it is built on was done against the real release, not guessed:
 
 Verify your own copy against that SHA-256 before reporting anything about the build.
 
-## How the work is expected to run
+## How the work runs, and where it stands
 
 Short version, with the details in [PLAN.md](PLAN.md):
 
-1. **Freeze the dump** — extract, hash every file, commit the manifest, keep a pristine copy.
-2. **Inventory** — packages, classes, `native()` indices, and the XBE's module map, as generated CSVs.
-3. **Decompile scripts** — UELib already carries a build profile for this exact game (version 130, licensee 4),
-   so this is a reconstruction and fix-up job rather than a parser-writing job.
-4. **Symbolise natives** — the VM's dispatch table has no bytes in the file, so it is read from a running
-   build over the emulator's GDB stub and joined with the script `native()` indices; 273 declared natives
-   are named that way (`docs/NATIVE_VM.md`, [PLAN.md](PLAN.md) 4.4).
-5. **Decompile the game modules** — `stargategame` and `stargatevehicles` first, engine internals only where
-   script-reachable.
-6. **Extract assets and levels**, then publish a cut-content report. The prototype ships maps and content that
-   never reached the later builds; that evidence is half the reason to do this.
+1. **Freeze the dump** (done): every file is hashed, and `make verify-dump` checks your copy.
+2. **Inventory** (done): packages, classes, `native()` indices and the XBE's module map are generated CSVs in `inventory/`.
+3. **Decompile and recompile the scripts** (done): no stock compiler reads these packages, so `tools/uscript-emit.py` compiles them, and
+   its output matches the shipped bytecode ([docs/MATCHING.md](docs/MATCHING.md)).
+4. **Symbolise natives** (under way): the VM's dispatch table was read from a running build and joined with the script `native()` indices
+   ([docs/NATIVE_VM.md](docs/NATIVE_VM.md)). More names come from public builds of the same engine
+   ([docs/LINEAGE_NAMES.md](docs/LINEAGE_NAMES.md), [docs/LINUX_NAMES.md](docs/LINUX_NAMES.md)).
+5. **Decompile the game modules** (open): `stargategame` and `stargatevehicles` first, engine internals only where script-reachable.
+6. **Extract assets and levels** (done): textures, sounds, animations, meshes and models export, and edited ones go back in
+   ([docs/ASSETS.md](docs/ASSETS.md)). What was cut from the game is in [docs/CUT_CONTENT.md](docs/CUT_CONTENT.md).
+7. **Rebuild and boot** (partial): rebuilt packages run and every campaign map loads ([docs/REBUILD.md](docs/REBUILD.md)). A mission
+   played to its end is still missing.
 
-Tooling is expected to be: UELib / UE Explorer for packages, Ghidra with the XBE loader for native code,
-umodel for assets, xemu in debug-kit configuration (128 MB, debug BIOS) for boot verification, and a matching
-UE2 compiler under Wine for the rebuild. Versions will be pinned.
+The tools are UELib for reading packages, Ghidra for the native code, xemu as a debug kit (128 MB, debug flash) for running the game, and
+this repository's own Python for the compiler, the package writer and the asset work. [docs/BUILDING.md](docs/BUILDING.md) covers the
+setup, and versions are in [tools/versions.lock](tools/versions.lock).
+
+## Where to read on
+
+| question | document |
+| --- | --- |
+| How do I build and play it? | [docs/PLAYING.md](docs/PLAYING.md) |
+| How do I regenerate the numbers and maps in this repository? | [docs/BUILDING.md](docs/BUILDING.md) |
+| How do I change a script or an asset? | [docs/REBUILD.md](docs/REBUILD.md), [docs/ASSETS.md](docs/ASSETS.md) |
+| How is the game put together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Which milestones are met? | [docs/RELEASES.md](docs/RELEASES.md) |
+| What is not known? | [docs/UNKNOWNS.md](docs/UNKNOWNS.md) |
 
 ## Requirements for contributors
 

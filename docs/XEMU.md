@@ -1,10 +1,12 @@
 # Boot verification with xemu
 
-Status: **xemu installed, blocked on firmware.**
+Status: **working.** The game boots and plays in xemu, from the shipped disc and from rebuilt ones. To play it, follow
+[PLAYING.md](PLAYING.md). This page is the record of how the setup was found and measured, oldest parts first, so some early sections
+describe problems that later ones solve.
 
 ## What is in place
 
-- xemu `0.8.139` (debug AppImage) on the desktop at `~/tools/xemu.AppImage`; it starts and reads its
+- xemu `0.8.139` (debug AppImage; `0.8.141` since December 2026) on the desktop at `~/tools/xemu.AppImage`; it starts and reads its
   settings from `~/.local/share/xemu/xemu/`, so it can run with `SDL_VIDEODRIVER=dummy` for a
   headless smoke test of the emulator itself.
 - The dump is staged on the desktop's NAS mount at `~/nfs/sg1-dump/Stargate_SG-1_-_The_Alliance-2005-12-15`
@@ -14,7 +16,7 @@ Status: **xemu installed, blocked on firmware.**
   (128 MB, serial log to a file, DVD path = the game directory) and reports whether the guest stayed
   alive for N seconds.
 
-## What is missing, and why it is not downloadable
+## What was missing at first, and why it is not downloadable
 
 xemu needs the console's own firmware:
 

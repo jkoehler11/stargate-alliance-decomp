@@ -21,12 +21,14 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | a UE2 `ucc` (for a *new* construct) | **not needed and not usable**: a stock UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr`, so a *new* construct is the front end's job (`tools/uscript-emit.py`): the spellings the engine declares no operator for are refused by name (`inventory/uscript_constructs.csv`), and all 107 declared operator rows compile to their own token (`inventory/uscript_operator_rows.csv`) | `docs/COMPILER.md`, `docs/COMPILER_FRONTEND.md` |
 | package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
+| rebuilt packages that run | **done**: all 61 campaign maps load with 18 rebuilt script packages and 399 rebuilt asset packages, and the game can be played from that disc | `docs/PLAYING.md`, `inventory/rebuild_boot.csv`, `inventory/asset_boot.csv` |
 | mission-load automation | **measured**: `tools/xemu/drive.py` + `vpad.py` press the pad and load the list's maps — 71 of 73 entries load | `inventory/map_loads.csv`, PLAN 7.2 |
 
-**Estimate: the compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
-package written from its output is the shipped file (`docs/COMPILE.md`), so the remaining work on Goal A is
-mechanical and enumerated: the classes the emitter has never been asked to compile a *new* construct for, and the
-boot-and-diff loop. A declaration the corpus does not carry gets its body from the same front end (two passes
+**Goal A is reached except for one thing: no mission is confirmed to its end on a rebuilt disc** (`docs/RELEASES.md`, milestone E).
+
+**The compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
+package written from its output is the shipped file (`docs/COMPILE.md`). Besides that mission, what is
+left is a *new* construct the emitter has never been asked to compile, and the boot-and-diff loop. A declaration the corpus does not carry gets its body from the same front end (two passes
 through the writer, `docs/COMPILE.md`), so the record is no longer the gap. The seven classes whose only located defaults parse contradicted its own declaration carry no
 block at all (measured with a control, `inventory/defaults_no_block.csv`), so a rebuild writes nothing there. The *binary*
 serialisation of an edited `defaultproperties` block is written too — `tools/uscript-defaults.py` compiles
@@ -42,16 +44,15 @@ the numbers are least encouraging:
 
 | what it needs | measured state |
 |---|---|
-| functions to reconstruct | **16,909** — the function map's entries (`symbols/xbox_functions.csv`); the registration table's 883 distinct native bodies are inside it (`inventory/native_census.csv`, `docs/NATIVE_CLASSES.md`) |
-| functions carrying any name at all | **10,685 of 16,909 (63.19%)** (`symbols/xbox_functions.csv`, the figure `docs/STATUS.md` prints) |
+| functions to reconstruct | **17,819** — the function map's entries (`symbols/xbox_functions.csv`); the registration table's 883 distinct native bodies are inside it (`inventory/native_census.csv`, `docs/NATIVE_CLASSES.md`) |
+| functions carrying any name at all | **14,593 of 17,819 (81.90%)** (`symbols/xbox_functions.csv`, the figure `docs/STATUS.md` prints) |
 | functions with reconstructed C | **0** — `src/Native/` is empty |
 | class tables named | **492 of 492** (`inventory/xbe_class_table_names.csv`) |
 | classes agreeing with the 2006 source | 204 of 291 (`inventory/oracle_diff.csv`) |
 | assets indexed | 73 maps, 1,923 music cues, 55 `.uax` packages / 3,047 sounds |
 
-At the rate this page recorded — a handful of measured chunks per session, ~19 new native names per session —
-naming the remaining 6,224 functions is on the order of **330 sessions**, before a single line of reconstructed C.
-Reconstruction is slower than naming. A realistic statement is **years, not months**, and the honest framing is
+3,226 functions have no name, and there is no reconstructed C. Naming went much faster once whole classes were matched against
+public builds of the same engine, so the older estimate by names per session is gone. Reconstruction is slower than naming. A realistic statement is **years, not months**, and the honest framing is
 that Goal B does not get there by continuing this pace function by function.
 
 What would change it: a different *method* rather than more effort. Reconstructing from a matching UE2.5 source
@@ -60,7 +61,7 @@ lineage (the engine portions are largely stock) and treating the fork's own clas
 time is not.
 
 **The lineage is measured** (`docs/ENGINE_LINEAGE.md`, 2026-12-16): the UT2004 code base from Epic's licensee drop,
-build 3323 or later, stamped `Version: 4236 (130.4)`. No source for that line is public, so "by lineage" means
+build 3236 or just after (before 3270), stamped `Version: 4236 (130.4)`. No source for that line is public, so "by lineage" means
 matching against the line's public Windows binaries, whose `Core.dll`/`Engine.dll` export their C++ names (the UE2
 Runtime 2226 pair alone exports 8,417). The first run
 (`docs/LINEAGE_NAMES.md`, 2026-12-18) aligns class tables against those two DLLs and names **556** bodies in one
@@ -90,9 +91,8 @@ unique literals) and the constructors they unlock add **1,087**, and the same ru
    bytes, not a refusal. A new declaration's *body* is no longer the blocker: its record is built with the bare
    trailer, the emitter compiles that one package against the text, and the bytes round-trip add -> drop
    (`docs/COMPILE.md`, 2026-12-14); a construct with no witness is what has no oracle.
-3. **Boot a package this project wrote, at package scale** (`docs/COMPILE.md`) — the disc's `System/` regenerated,
-   then one edited class swapped in. Per-body boots are all on `docs/L1_READINESS.md`; the package is the
-   untested unit, and it is the runtime stream's instrument.
+3. ~~**Boot a package this project wrote, at package scale**~~: **done (2026-12-22).** A disc on which all 18 packages differ from the
+   shipped ones, three of them with edited classes, loads all 61 campaign maps (`docs/REBUILD.md`).
 4. **Boot-and-compare loop** — the map-load automation now exists (`inventory/map_loads.csv`, 71 of 73), so "it
    runs" can mean a mission rather than the menu; what is missing is the diff, not the boot.
 5. **Goal B, restructured** — fork classes first, stock engine by lineage, not by address order.
@@ -102,12 +102,12 @@ unique literals) and the constructors they unlock add **1,087**, and the same ru
 * That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is the emitter's own set — **1,200 of
   1,200** classes that carry a body compile to the shipped bytes (`inventory/l1_ready.csv`, `docs/L1_READINESS.md`),
   which is reproduction, not a boot; the defaults a class carries are accounted for on 2,319 of 2,319, and their
-  binary streams compile on 1,981 of 1,981 located blocks. What no compiler run has done is a body that differs from
-  the shipped bytes at class scale, and that is the boot experiment, not this row.
+  binary streams compile on 1,981 of 1,981 located blocks. Bodies that differ from the shipped
+  ones were run in the game for three edited classes (`docs/REBUILD.md`), not for more.
 * That a hybrid build would *behave* identically: bytecode equality on the shipped tree is measured by construction
   (18 of 18 packages byte-identical, `inventory/package_emit.csv`) and the comparator exists
-  (`tools/uscript-dis.py --compare`, 3.8); whether a package this project wrote *runs* is the boot experiment on
-  `docs/L1_READINESS.md`, and a rebuild whose bodies differ has no oracle to grade them against.
-* Any date. The only defensible statement is the shape: Goal A is bounded by a construct the front end has not been
-  asked to compile and a boot of a disc this pipeline writes -- not by an acquisition, since the compiler in the loop
-  is this project's own (`tools/uscript-emit.py`, `docs/COMPILE.md`) -- and Goal B is bounded by a change of method.
+  (`tools/uscript-dis.py --compare`, 3.8); packages this project wrote do run
+  (`docs/REBUILD.md`), but a map that loads is not a mission compared step by step, and a rebuild whose bodies differ has no
+  oracle to grade them against.
+* Any date. The only defensible statement is the shape: Goal A is bounded by a mission
+  played to its end and by constructs the front end has not been asked to compile, and Goal B is bounded by a change of method.

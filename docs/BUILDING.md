@@ -1,8 +1,11 @@
 # Building this project
 
+**To build the game and play it, read [PLAYING.md](PLAYING.md).** This file is about the other half: regenerating the inventory, the
+symbol map and the documents of this repository.
+
 Everything here reproduces from an owned copy of the dump. There is no build that produces a game
 executable: the four artifacts are a recompilable script tree, a symbolized native map, an asset/level
-inventory, and eventually a bootable rebuild (PLAN §1). This file is the pipeline that produces them,
+inventory, and a rebuild that boots with the shipped `default.xbe` (PLAN §1). This file is the pipeline that produces them,
 in the order they depend on each other, with the trap that breaks each step.
 
 ## 1. What you must supply
@@ -36,8 +39,7 @@ umodel             UNPINNED     -          n/a (UNPINNED) --
 `make versions --strict` exits non-zero when an **installed** tool violates its constraint; an absent tool is not a
 failure, because that is a stage this machine has not run. Three entries say so out loud rather than pretending:
 `xbox-sigs` is `none` (Phase 4.2 is blocked on a signature database the repo may not carry), and `umodel`/`xemu` are
-`UNPINNED` with the reason — Phase 5.1 has not been run and the xemu build that booted is not recorded, which is
-exactly why its captures are not comparable yet. `make ci` checks the lock's shape: it must parse, nothing may be
+`UNPINNED` with the reason: `umodel` prints no version, and the xemu build of the first boots was not recorded. `make ci` checks the lock's shape: it must parse, nothing may be
 listed twice, every constraint must be a version, and an `UNPINNED`/`none` entry must say why.
 
 A minimal install:
@@ -131,7 +133,7 @@ Do not trust a count in prose; every number lives in a generated document that s
 
 `make ci` is the per-commit gate and it deliberately does **not** touch the game: `AGENTS.md` forbids
 CI from downloading it. It checks that the committed CSVs and symbol map have the shape the tools
-expect and that the generated docs reproduce. Its output on the current tree:
+expect and that the generated docs reproduce. Its output looks like this (the counts are from an early run, and there are many more checks now):
 
 ```
 ok   csv-shape: 73 files
@@ -186,13 +188,13 @@ PLAN 8.4 lists the milestones. For any of them:
 
 ### Expected hashes
 
-`inventory/artifact_hashes.csv` is the manifest: the path, size and SHA-256 of all 82 committed artifacts under
+`inventory/artifact_hashes.csv` is the manifest: the path, size and SHA-256 of every committed artifact under
 `inventory/` and `symbols/`. It answers the question a fresh checkout asks before trusting any number — *is this file
 the one the tools produce?* — without re-running the tools, which for half of them means a Ghidra run and the dump.
 
 ```
 $ python3 tools/artifact-hashes.py --check
-ok   artifact-hashes: 82 artifacts, 6.3 MiB, manifest matches
+ok   artifact-hashes: 617 artifacts, 72.0 MiB, manifest matches
 ```
 
 `make ci` runs that check, so three things fail a build: an artifact whose hash changed but whose manifest was not

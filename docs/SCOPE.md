@@ -20,7 +20,7 @@ than judged by eye:
 | Script | every class/state/function of the 18 shipped `.u` packages as readable `.uc` | no — game-derived, local only |
 | Native | `default.xbe` loaded, symbolised and annotated; game modules reconstructed as C | symbol map + notes only |
 | Assets | extraction tooling and a manifest schema for maps, textures, meshes, audio, speech | tooling only |
-| Rebuild | pipeline that recompiles our `.uc` tree into packages that boot in xemu | pipeline only |
+| Rebuild | pipeline that recompiles our `.uc` tree and rebuilds the asset packages, so the game boots and plays in xemu (`docs/PLAYING.md`) | pipeline only |
 
 Decompiled scripts, extracted assets and rebuilt packages are **derived from a copyrighted work**.
 They are produced into a local working tree and never committed (see `docs/LEGAL.md`). What is
@@ -51,7 +51,7 @@ only realistically reachable on small packages. **L2 is the success criterion fo
   (`stargategame`, `stargatevehicles`) decompiled to readable C.
 - Asset/level extraction and a cut-content report, because the prototype contains content that
   shipped in no later build.
-- A rebuild path that boots in an emulator, plus the CI that proves it still does.
+- A rebuild path that boots in an emulator, and a boot test to run by hand (CI never has the game).
 
 ## Out of scope
 
