@@ -34,36 +34,36 @@ in the symbol map is the address in the running game. Three structures anchor th
 
 | what | address | size | proof |
 |---|---|---|---|
-| code | `0x00011000` upward | 14,957 functions | `symbols/xbox_functions.csv` |
+| code | `0x00011000` upward | 17,819 functions | `symbols/xbox_functions.csv` |
 | class tables (`.rdata`) | `0x004c78c0`–`0x0053b168` | 462 KB, 492 tables | `inventory/xbe_class_tables.csv` |
 | name table | `0x006ba0c8` | 4,096 slots | `docs/NATIVE_PROPERTIES.md` §3 |
 
-Code is ordered **per translation unit, not per module**. `Core` functions span `0x00012620`–`0x0032a840`
-and `Engine` functions span `0x00033329`–`0x002980b0`: the ranges interleave across the whole 1.4 MB of
+Code is ordered **per translation unit, not per module**. `Core` functions span `0x00012110`–`0x0032ac30`
+and `Engine` functions span `0x00017110`–`0x003230b0`: the ranges interleave across the whole 1.4 MB of
 `.text` because the linker placed objects as the build emitted them, with unity-style grouping inside
-each module. Anything that assumed "Core lives at this address" would be wrong. Proof: the prefix
-ranges in `symbols/xbox_functions.csv`.
+each module. Anything that assumed "Core lives at this address" would be wrong. Proof: the addresses
+in `inventory/function_module_attribution.csv`.
 
-Function counts by attributed module — this is what assert-derived file attribution bought, and it is
-the honest picture of where the unnamed code is:
+Function counts by attributed module, from `inventory/xbe_functions_by_module.csv` (`docs/NATIVE.md` has the current table):
 
 | module | functions | bytes |
 |---|---:|---:|
-| (unnamed) | 13,044 | 3,117,291 |
-| Engine | 577 | 279,602 |
-| Core | 576 | 388,951 |
-| dispatch: declared | 273 | 83,301 |
-| other named | 215 | 22,915 |
-| dispatch: slot only | 83 | 9,761 |
-| Gui | 55 | 13,308 |
-| stargategame | 32 | 5,612 |
-| D3DDrv | 22 | 15,540 |
-| IpDrv | 22 | 7,543 |
-| XboxLive | 13 | 7,148 |
-| stargatevehicles | 12 | 2,521 |
-| XboxAudio | 9 | 9,556 |
-| Fire | 9 | 2,558 |
-| Gameplay | 9 | 1,604 |
+| other named | 7,638 | 1,551,124 |
+| Engine | 4,057 | 1,182,697 |
+| unnamed | 3,241 | 697,446 |
+| Core | 1,237 | 478,849 |
+| Gui | 489 | 94,864 |
+| dispatch: declared | 273 | 84,397 |
+| stargategame | 239 | 49,023 |
+| IpDrv | 192 | 45,536 |
+| stargatevehicles | 115 | 36,260 |
+| Fire | 98 | 34,737 |
+| XboxAudio | 60 | 19,179 |
+| Gameplay | 56 | 6,503 |
+| D3DDrv | 48 | 29,943 |
+| XboxDrv | 42 | 4,424 |
+| XboxLive | 21 | 10,312 |
+| dispatch: slot only | 13 | 2,702 |
 
 There is no import table: all 13 libraries are statically linked (XAPILIB, UIX, XONLINE, D3D8, D3DX8,
 XKBD, XGRAPHC, DSOUND, XBOXKRNL, XVOICE, VOICMAIL, LIBCP, LIBC — every one declaring version `1.0.5849`),
@@ -156,8 +156,9 @@ GDB stub — not inference from other UE2 titles.
 | script ↔ native | measured (VM entry points, dispatch table, property layout) |
 | native ↔ content | measured (package and map parsing, save format) |
 | native ↔ hardware | measured as a library list; no call graph per library yet |
-| script ↔ gameplay systems | **blocked**: needs the 2006 `Classes` oracle for system-level write-ups (PLAN 8.3) |
-| content ↔ assets | **blocked**: mesh/texture export needs an external tool (PLAN 5.1) |
+| script ↔ gameplay systems | written up per system in `docs/systems/` (PLAN 8.3) |
+| content ↔ assets | measured: all 399 asset packages export and build again from the exported files (`docs/ASSETS.md`) |
+| rebuilt packages ↔ shipped engine | measured: all 61 campaign maps load on a disc with rebuilt scripts and assets (`docs/PLAYING.md`) |
 
 ## 8. Checking a claim
 

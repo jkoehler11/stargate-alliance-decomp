@@ -1,10 +1,13 @@
 # What CI checks, and what it deliberately does not
 
-`make ci` (`.github/workflows/ci.yml`, every push and pull request) runs `tools/ci.py`. It is small on
-purpose: `AGENTS.md` forbids CI from downloading the game, a BIOS or an SDK library, so anything that
+`make ci` (`.github/workflows/ci.yml`, every push and pull request) runs `tools/ci.py` and the self-checks of the asset and
+emulator tools. It never needs the game, on purpose: `AGENTS.md` forbids CI from downloading the game, a BIOS or an SDK library, so anything that
 needs the dump cannot be a per-commit check, and a job that pretended otherwise would be theatre.
 
 ## What runs
+
+The output of `make ci` is the full list. These are the first checks and what they are for; most of the others recompute one
+committed artifact or document and compare it:
 
 | check | what it proves |
 |---|---|
@@ -15,8 +18,8 @@ needs the dump cannot be a per-commit check, and a job that pretended otherwise 
 | `docs-counts` | `tools/native-summary.py` reproduces `docs/NATIVE.md` and `inventory/xbe_functions_by_module.csv` |
 | `addresses-in-image` | every symbol address falls inside a section of the image — **skipped** unless `SG1_DUMP` holds one |
 
-The last check is the only one that touches the dump. It skips with a printed reason on a clean checkout,
-and CI reports that skip in the summary rather than passing silently.
+`addresses-in-image` and `checkpoint-arms-image` are the only ones that touch the dump. They skip with a printed reason on a clean checkout,
+and CI reports the skips in the summary rather than passing silently.
 
 ## What does not run, and where it lives instead
 
@@ -25,6 +28,7 @@ and CI reports that skip in the summary rather than passing silently.
   dump and the pinned UELib build.
 - `make ghidra` — the native pass (PLAN 4.x). Needs the dump, Ghidra 12.2 and JDK 25.
 - `make check` — manifest plus inventory drift. Needs the dump by definition.
+- building the game and booting it — `docs/PLAYING.md`, `make rebuild-boot`, `make asset-rebuild`. Need the dump, firmware and xemu.
 
 Those are run by hand or by whoever runs the nightly (PLAN 7.5), on a machine that has the dump. What CI
 protects is the half that goes stale silently: the committed generated artifacts and the numbers the docs

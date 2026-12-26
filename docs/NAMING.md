@@ -1,6 +1,6 @@
 # Naming a body from the image alone (PLAN 4.2 / 4.8)
 
-`docs/NATIVE.md` counts the population: 14,957 functions, and the great majority still `FUN_*`. PLAN 4.2
+`docs/NATIVE.md` counts the population: 17,819 functions, of which 3,226 are still `FUN_*`. PLAN 4.2
 would name most of those from MSVC 7.1 / Xbox-SDK signature databases, which `docs/UNKNOWNS.md` U9 says this
 repository may not carry — so the question that decides how much of 4.2 is *ours to do* is: how many
 bodies carry evidence of their own name?

@@ -42,8 +42,8 @@ changed length, a declaration added or cut, a struct/enum/state/defaults edit); 
 is milestone E's experiment, not this one's.
 
 **Why E is partial:** a disc on which all 18 script packages differ from the shipped ones boots, shows three edits on the
-screen and loads all 61 campaign maps (`docs/REBUILD.md`, `inventory/rebuild_boot.csv`). No mission has been
-played to its end on it.
+screen and loads all 61 campaign maps (`docs/REBUILD.md`, `inventory/rebuild_boot.csv`). The game can be built and played
+(`docs/PLAYING.md`), and `M00` has been, but no mission is confirmed to its end on a rebuilt disc.
 
 **Why D is met by the project front end:** the comparator over a build of the unedited source tree reads **11,687 of 11,687**
 scripts with the shipped opcode sequence and the shipped bytes (`inventory/rebuild_match.csv`, `docs/MATCHING.md`). The other
@@ -59,9 +59,8 @@ same triangles but do not have the shipped bytes, and 9,648 objects of scripts i
 
 The generator emits three things, in this order: the milestone's exit criteria, a table of measured state
 with the artifact each number came from, and the checks a reader can run. It also states what the release
-is *not* — no game data, and no playable rebuild until E lands. That last paragraph is not boilerplate: it
-is the difference between a reader trusting the numbers and a reader discovering later that "52.54% named"
-does not imply anything is playable.
+is *not*: no game data, and no mission confirmed to its end until E lands. That last paragraph is not boilerplate: a reader
+has to know how far the game was played before trusting the word "playable".
 
 ## Notes for whoever cuts the next one
 
