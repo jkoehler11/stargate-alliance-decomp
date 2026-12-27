@@ -359,10 +359,9 @@ Two things this deliberately does **not** claim:
   the same bytes — that is the identity `docs/COMPILE.md` measures — so the manifest cannot tell them apart, and the
   difference shows up only when a class is edited (its body and its text change length, the tables re-lay, and
   `manifest.csv` stops saying `identical=1`).
-* **no boot matrix yet.** PLAN 6.4 also asks which missions boot in each target. `missions.csv` carries the 18
-  campaign rows the build ships (`inventory/campaign_matrix.csv`) so the eventual per-target boot column has
-  something to attach to, and the `boot` stage stays SKIP until an HDD image can be built from these packages
-  (`docs/XEMU.md`).
+* **a mission that boots is not a mission played.** Which maps load is in `inventory/rebuild_boot.csv` (rebuilt scripts) and
+  `inventory/asset_boot.csv` (rebuilt scripts and assets): 61 of 61 campaign maps in both. The `boot` stage of the script stays SKIP;
+  `make rebuild-boot` does it. `docs/PLAYING.md` shows how to build a disc and play it.
 
 `make rebuild-hybrid` / `make rebuild-full` are the same two invocations. Verifying the hybrid target by hand:
 
@@ -615,7 +614,7 @@ unilateral choice: the next session should run the union measurement, and the de
 
 ```
 make rebuild              # == tools/build.sh --dry-run with SG1_DUMP
-make pkg-relay            # stage 1 alone
+python3 tools/pkg-write.py SYSTEM_DIR --relay    # stage 1 alone
 make pkg-rebuild          # stage 2 alone, on the 18 game packages
 make pkg-rebuild-all      # stage 2 over every container kind: .u, .sgs checkpoints and .unr maps
 make extract-script       # stage 3 alone

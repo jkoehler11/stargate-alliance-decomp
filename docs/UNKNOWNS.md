@@ -9856,3 +9856,13 @@ ones are the `var`'s own. The cost that had stopped the sweep was `header-run.py
 class text once per exported name (140 s of 194 s in a profile); the per-text index `_shape_index` takes one
 `Engine.u` spec from 161.6 s to 28.3 s and the whole 590 run is 12 min 11 s on eight workers. `docs/COMPILE.md`
 carries the table and the equivalence control (6,845 class-function pairs, 0 differences). Nothing boots.
+
+## U86. Why the game stops when a profile is created -- open (measured 2026-12-26)
+
+**Observed.** `Single Player`, then Y (`Create New`), a one-letter name and `Done`: the screen goes to "Please insert an Xbox disc". That was so in
+one run on the shipped disc (name `0`) and in two on a rebuilt one (names `0` and `a`), so the rebuild is not the cause. `Done` with an empty name does not
+stop it; it opens `CREATE NEW PROFILE`.
+
+**What works instead.** `Continue` opens the map list without a profile, and `M00` loads from there (`docs/PLAYING.md`).
+
+**Open.** Where it stops: no log or memory was kept. All runs were in xemu 0.8.141 with one hard disk image, so another image or real hardware may differ.

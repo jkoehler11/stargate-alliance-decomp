@@ -1,8 +1,8 @@
 # Nightly regression
 
 PLAN 7.5 asks for a nightly that rebuilds and boots, failing on any new assert dialog or missing class.
-Most of that needs a compile loop that does not exist yet (3.6), but the part that *can* run today is worth
-running on a timer, because it is the part nobody remembers to do: the checks CI is forbidden to make.
+`tools/nightly.sh` does not rebuild anything: a rebuild and its boot are run by hand (`docs/PLAYING.md`, `make rebuild-boot`). It runs
+the part nobody remembers to do, on a timer: the checks CI is forbidden to make.
 
     tools/nightly.sh                                        # the dump-free gate only
     SG1_DUMP=~/sg1/dump tools/nightly.sh                    # + manifest and the dump-side generators

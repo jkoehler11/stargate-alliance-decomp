@@ -1,11 +1,9 @@
 # Stargate SG-1: The Alliance (Xbox, 2005-12-15 prototype) — Decompilation Plan
 
-Status: **phase 0-2 done; phase 3 script tree complete, compile loop not started; phase 4 under way,
-4.4 re-done against the runtime dispatch table after the earlier correction, 4.3 executor, binder,
-expression decoder and `ProcessEvent` measured; 4.3's property type space, class roster and field
-layout measured, the tag record read and written, its value widths measured and the value layout
-open)**
-(last run 2026-11-06). This is the working task list for the
+Status: **the game can be built and played ([docs/PLAYING.md](docs/PLAYING.md)): all 18 script packages compile, all 399 asset packages
+build from exported files, and all 61 campaign maps load from that disc. Open: a mission confirmed to its end on it (milestone E), names and
+bodies of the native code (phase 4)**
+(last changed 2026-12-26). This is the working task list for the
 project described in [README.md](README.md). Section 0 was measured against the real release; every box
 ticked below was executed, and its output is committed under `inventory/`, `tools/` and `docs/`.
 Measured totals live in [docs/INVENTORY.md](docs/INVENTORY.md).
@@ -3630,10 +3628,10 @@ report cites file-level evidence for each claim.
       `Packages.md5` of its own, which is what "the packages are placed" looks like once nothing is copied. The
       stages share one function (`describe_tree`), the external-`ucc` branch is gone (a stock UE2 `ucc` cannot read
       a 130/4 package, `docs/COMPILER.md`), and `--dry-run` reports 5-6 as a dry run instead of walking the corpus.
-      **What is still missing**: a hybrid build's script half is a *source tree*, not packages without `--emit`,
-      and the "which missions boot in each" column needs a disc built from these packages, so it stays empty.
+      Without `--emit` a hybrid build's script half is a *source tree*, not packages.
       **The hybrid build runs (2026-12-22):** `tools/xemu/rebuild-boot.py` boots a disc on which all 18 packages differ
       from the shipped ones, and all 61 campaign maps load (`inventory/rebuild_boot.csv`, `docs/REBUILD.md`).
+      With the 399 rebuilt asset packages they load too (`inventory/asset_boot.csv`).
 
 **Acceptance:** `tools/build.sh` on a clean checkout produces bootable packages; rebuilt-vs-original package diffs
 are limited to expected fields (checksum/timestamp) and documented.
@@ -14457,7 +14455,8 @@ and a deliberate one-line script break is caught by the boot test.
       artifacts (so two releases diff and a stale figure fails rather than misleads). Cutting the tag is a maintainer
       action after merge; B stays partial because the oracle only agrees on 204 of 291 classes; C is met by the
       project front end (11,689 of 11,689 bodies, 553 of 553 State scripts, 18 of 18 packages byte-identical),
-      and D–F have not started.
+      D is met the same way (11,687 of 11,687 scripts), and E and F are
+      partial: the game can be built and played (`docs/PLAYING.md`), but no mission is confirmed to its end on a rebuilt disc.
 - [x] 8.5 Publish the tooling separately as generally useful UE2/Xbox RE tools.
       **Done 2026-11-19** — [`jkoehler11/xbox-ue2-re-tools`](https://github.com/jkoehler11/xbox-ue2-re-tools), MIT:
       the XBE reader (`xbox_re.xbe`, `xbe-info`) and the COFF masked-body matcher (`xbox_re.coff` +
@@ -26997,3 +26996,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Result.** 4.4 MB are left. The rest is textures loaded without their largest mips, arrays of meshes, the light of the map, posed models and
   commands for the graphics card (`tools/xemu/graphics-blocks.py --map`). What grew at the end is textures and posed models.
 - **Open.** The same recording on the shipped disc.
+
+### Execution notes (2026-12-26, a guide to building and playing the game)
+
+- **Task.** No page said how to get from the dump to a running game, and several still called the rebuild or the asset export open.
+- **Result.** `docs/PLAYING.md`. I ran its steps once: 18 script packages in 9.5 minutes, 399 asset packages in 2.6 minutes with one worker, one disc image. It
+  boots with new settings, and `M00` loads.
+- **Found on the way.** Creating a profile stops the game, on the shipped disc too (`docs/UNKNOWNS.md` U86).
+- **Open.** A mission played to its end on a rebuilt disc (E).
